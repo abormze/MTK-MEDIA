@@ -124,7 +124,6 @@ public class MainActivity extends Activity {
         root.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
         all.requestFocus();
-        load();
         handle(getIntent());
     }
 
@@ -150,7 +149,7 @@ public class MainActivity extends Activity {
                     } catch (Exception e) { x.remote = -1; }
                     l.add(x);
                 }
-                ui.post(() -> { apps.clear(); apps.addAll(l); render(); });
+                ui.post(() -> { if (current == null) { apps.clear(); apps.addAll(l); render(); } ui.removeCallbacks(tick); ui.postDelayed(tick, 120000); });
                 selfUpdate();
             } catch (Exception e) {
                 ui.post(() -> head.setText("ما قدرت جيب القائمة. تأكد من الإنترنت وافتح التطبيق كمان مرة."));
@@ -158,11 +157,16 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private boolean asked;
+    private final Runnable tick = () -> { if (current == null) load(); };
+
     private void selfUpdate() {
+        if (asked) return;
         try {
             JSONObject v = new JSONObject(get(SELF));
             long local = getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
             if (v.getLong("versionCode") <= local) return;
+            asked = true;
             App me = new App();
             me.name = "MTK STORE";
             me.pkg = getPackageName();
@@ -333,5 +337,12 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (current == null && !apps.isEmpty()) render();
+        if (current == null) load();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        ui.removeCallbacks(tick);
     }
 }
