@@ -20,12 +20,18 @@ def flat(url):
         return '', []
 
 
-out = {}
-with ThreadPoolExecutor(6) as ex:
-    for c, (name, es) in zip(CH, ex.map(lambda c: flat('https://www.youtube.com/channel/%s/playlists' % c), CH)):
-        print(c, name, len(es), file=sys.stderr)
-        for e in es:
-            if e.get('id'):
-                out[e['id']] = {'t': e.get('title') or '', 'ch': name, 'cu': 'https://www.youtube.com/channel/' + c, 'src': 'trusted', 'dub': 1}
-json.dump(out, open(os.path.expanduser('~/turk_disc4.json'), 'w'), ensure_ascii=False)
-print('playlists', len(out), file=sys.stderr)
+
+def main():
+    out = {}
+    with ThreadPoolExecutor(6) as ex:
+        for c, (name, es) in zip(CH, ex.map(lambda c: flat('https://www.youtube.com/channel/%s/playlists' % c), CH)):
+            print(c, name, len(es), file=sys.stderr)
+            for e in es:
+                if e.get('id'):
+                    out[e['id']] = {'t': e.get('title') or '', 'ch': name, 'cu': 'https://www.youtube.com/channel/' + c, 'src': 'trusted', 'dub': 1}
+    json.dump(out, open(os.path.expanduser('~/turk_disc4.json'), 'w'), ensure_ascii=False)
+    print('playlists', len(out), file=sys.stderr)
+
+
+if __name__ == '__main__':
+    main()

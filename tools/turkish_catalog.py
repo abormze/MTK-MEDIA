@@ -6,7 +6,7 @@ import yt_dlp
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'turkish')
-CACHE = os.path.expanduser('~/turk_cache.json')
+CACHE = os.path.expanduser(os.environ.get('TURK_CACHE', '~/turk_cache.json'))
 DISC = {}
 for _f in ('~/turk_disc.json', '~/turk_disc2.json', '~/turk_disc3.json', '~/turk_disc4.json'):
     if os.path.exists(os.path.expanduser(_f)):
@@ -234,4 +234,5 @@ def main():
     print('series', len(series), 'eps', sum(x['ne'] for x in series), file=sys.stderr)
 
 
-main()
+if __name__ == '__main__':
+    main()

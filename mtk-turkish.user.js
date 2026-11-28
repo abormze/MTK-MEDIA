@@ -211,6 +211,7 @@
     const top = topList().slice(0, 10);
     return hero() + row('تابع المشاهدة', cwList().slice(0, 20), { cw: 1 })
       + (top.length ? '<div class="row top"><h3>أعلى 10 مسلسلات</h3><div class="sc">' + top.map((x, i) => '<button class="cd f" data-sid="' + x.id + '"><span class="rk">' + (i + 1) + '</span><div class="im"><img loading="lazy" src="' + th(x.img) + '"></div></button>').join('') + '</div></div>' : '')
+      + row('أُضيف حديثاً', cat.series.filter((x) => x.add && x.add >= cat.d30).sort((a, b) => (b.add > a.add ? 1 : -1)).slice(0, 20))
       + row('قائمتي', list.map(byId).filter(Boolean))
       + cat.cats.map((c, i) => row(c, cat.series.filter((x) => x.cat === c).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 20), {}, i)).join('');
   }
