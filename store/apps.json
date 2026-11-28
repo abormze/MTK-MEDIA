@@ -54,5 +54,12 @@
   "info": "مسلسلات تركية مدبلجة للعربية، الحلقات الجديدة بتنزل لحالها",
   "color": "#e30a17",
   "version": "https://abormze.github.io/MTK-MEDIA/turkish/version.json"
+ },
+ {
+  "name": "MTK TV",
+  "pkg": "com.mtk.tv",
+  "info": "قنوات بث مباشر، القنوات بتتحدّث لحالها",
+  "color": "#1e9bff",
+  "version": "https://abormze.github.io/MTK-MEDIA/tv/version.json"
  }
 ]
