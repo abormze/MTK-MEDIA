@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private Button all, sil;
     private volatile Boolean adbOk;
     private Button selAll;
+    private boolean phone;
     private final java.util.Set<String> chosen = new java.util.HashSet<>();
     private final ArrayDeque<App> delQ = new ArrayDeque<>();
     private boolean deleting;
@@ -103,11 +104,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle s) {
         super.onCreate(s);
+        phone = getResources().getConfiguration().screenWidthDp < 600;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setBackgroundColor(Color.parseColor("#0B0F17"));
-        root.setPadding(dp(24), dp(20), dp(24), dp(20));
+        if (phone) root.setPadding(dp(12), dp(12), dp(12), dp(8));
+        else root.setPadding(dp(24), dp(20), dp(24), dp(20));
         TextView title = new TextView(this);
         title.setText("XCONN STORE");
         title.setTextColor(Color.WHITE);
@@ -139,6 +142,24 @@ public class MainActivity extends Activity {
         delSel.setOnClickListener(v -> deleteApps(true));
         Button delAll = button("احذف الكل", Color.parseColor("#7F1D1D"));
         delAll.setOnClickListener(v -> deleteApps(false));
+        if (phone) {
+            title.setTextSize(24);
+            head.setTextSize(13);
+            android.widget.GridLayout g = new android.widget.GridLayout(this);
+            g.setColumnCount(2);
+            for (Button b : new Button[]{all, selAll, insSel, sil, delSel, delAll}) {
+                b.setTextSize(14);
+                b.setMinWidth(0); b.setMinimumWidth(0);
+                b.setPadding(dp(6), dp(6), dp(6), dp(6));
+                android.widget.GridLayout.LayoutParams gp = new android.widget.GridLayout.LayoutParams(
+                        android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                        android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f));
+                gp.width = 0;
+                gp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                g.addView(b, gp);
+            }
+            root.addView(g, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        } else {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         for (Button b : new Button[]{all, selAll, insSel, delSel, delAll, sil}) {
@@ -150,6 +171,7 @@ public class MainActivity extends Activity {
         hs.setHorizontalScrollBarEnabled(false);
         hs.addView(bar);
         root.addView(hs);
+        }
         ScrollView sv = new ScrollView(this);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -250,20 +272,29 @@ public class MainActivity extends Activity {
             });
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             cp.setMarginEnd(dp(12));
+            if (phone) {
+                ck.setMinWidth(0); ck.setMinimumWidth(0); ck.setMinHeight(0); ck.setMinimumHeight(0);
+                ck.setPadding(dp(8), dp(4), dp(8), dp(4));
+                ck.setTextSize(18);
+                cp.setMarginEnd(dp(8));
+                row.setPadding(dp(10), dp(10), dp(10), dp(10));
+            }
             row.addView(ck, cp);
-            row.addView(dot, new LinearLayout.LayoutParams(dp(42), dp(42)));
+            if (phone) dot.setTextSize(16);
+            row.addView(dot, new LinearLayout.LayoutParams(dp(phone ? 34 : 42), dp(phone ? 34 : 42)));
             LinearLayout txt = new LinearLayout(this);
             txt.setOrientation(LinearLayout.VERTICAL);
-            txt.setPadding(dp(14), 0, dp(14), 0);
+            txt.setPadding(dp(phone ? 8 : 14), 0, dp(phone ? 8 : 14), 0);
             TextView n = new TextView(this);
             n.setText(x.name);
             n.setTextColor(Color.WHITE);
-            n.setTextSize(19);
+            n.setTextSize(phone ? 16 : 19);
+            if (phone) { n.setSingleLine(true); n.setEllipsize(android.text.TextUtils.TruncateAt.END); }
             n.setTypeface(null, android.graphics.Typeface.BOLD);
             txt.addView(n);
             x.status = new TextView(this);
             x.status.setTextColor(Color.parseColor("#9CA3AF"));
-            x.status.setTextSize(14);
+            x.status.setTextSize(phone ? 12 : 14);
             txt.addView(x.status);
             row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             String label;
@@ -282,6 +313,11 @@ public class MainActivity extends Activity {
                     if (i != null) startActivity(i);
                 } else { queue.clear(); queue.add(x); next(); }
             });
+            if (phone) {
+                x.btn.setTextSize(14);
+                x.btn.setMinWidth(0); x.btn.setMinimumWidth(0); x.btn.setMinHeight(0); x.btn.setMinimumHeight(0);
+                x.btn.setPadding(dp(12), dp(8), dp(12), dp(8));
+            }
             row.addView(x.btn);
             list.addView(row, rp);
         }
