@@ -18,7 +18,8 @@ APPS = [('media', 'android', 'mobile', 'MEDIA', '#ffcc00'),
         ('wwe', 'android-wwe', 'wwe', 'WWE', '#e11d2e'),
         ('wadi', 'android-wadi', 'wadi', 'WADI', '#c8102e'),
         ('syria', 'android-syria', 'syria', 'SYRIA', '#2bb673'),
-        ('turkish', 'android-turkish', 'turkish', 'TURKISH', '#e30a17')]
+        ('turkish', 'android-turkish', 'turkish', 'TURKISH', '#e30a17'),
+        ('islamic', 'android-islamic', 'islamic', 'ISLAMIC', '#1b8a5a')]
 ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))
 BRAND = re.compile(r'(?<!function )\bMTK\b(?![-(.])')
 
@@ -109,6 +110,7 @@ os.makedirs(os.path.join(X, 'store'), exist_ok=True)
 if not ONLY or 'store' in ONLY:
     android('store', 'android-store', 'STORE', '#ffcc00', store=True); page('store', 'store', 'STORE')
 cat = json.load(open(os.path.join(R, 'store/apps.json'), encoding='utf-8'))
+cat = [a for a in cat if a['pkg'] != 'com.mtk.tv']
 for a in cat:
     k = a['pkg'].split('.')[-1]
     a['name'] = brand(a['name']); a['pkg'] = f'com.xconn.{k}'; a['version'] = f'{XB}/{k}/version.json'
