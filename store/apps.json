@@ -56,6 +56,13 @@
   "version": "https://abormze.github.io/MTK-MEDIA/turkish/version.json"
  },
  {
+  "name": "MTK Islamic",
+  "pkg": "com.mtk.islamic",
+  "info": "القرآن الكريم بأجمل الأصوات، خطب، محاضرات، تفسير، أطفال، والجديد بينزل لحالو",
+  "color": "#1b8a5a",
+  "version": "https://abormze.github.io/MTK-MEDIA/islamic/version.json"
+ },
+ {
   "name": "MTK TV",
   "pkg": "com.mtk.tv",
   "info": "قنوات بث مباشر، القنوات بتتحدّث لحالها",

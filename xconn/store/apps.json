@@ -54,5 +54,12 @@
   "info": "مسلسلات تركية مدبلجة للعربية، الحلقات الجديدة بتنزل لحالها",
   "color": "#e30a17",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/turkish/version.json"
+ },
+ {
+  "name": "XCONN Islamic",
+  "pkg": "com.xconn.islamic",
+  "info": "القرآن الكريم بأجمل الأصوات، خطب، محاضرات، تفسير، أطفال، والجديد بينزل لحالو",
+  "color": "#1b8a5a",
+  "version": "https://abormze.github.io/MTK-MEDIA/xconn/islamic/version.json"
  }
 ]
