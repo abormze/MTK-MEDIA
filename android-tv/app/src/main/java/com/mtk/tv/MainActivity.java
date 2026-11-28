@@ -220,7 +220,7 @@ public class MainActivity extends Activity {
         cList = list();
         body.addView(cList, new LinearLayout.LayoutParams((int) (w * .44f), -1));
         TextView help = text(13, 0xFF8A93A8, false);
-        help.setText("OK تشغيل  •  ☰ مفضلة  •  ▲▼ تقليب القنوات  •  أرقام للانتقال");
+        help.setText("OK تشغيل  •  ▲▼ قناة قناة  •  ◀▶ قفز 6 قنوات  •  ☰ مفضلة  •  أرقام للانتقال");
         help.setGravity(Gravity.BOTTOM | Gravity.START);
         help.setPadding(dp(24), 0, dp(10), dp(4));
         body.addView(help, new LinearLayout.LayoutParams(0, -1, 1));
@@ -517,6 +517,8 @@ public class MainActivity extends Activity {
         else if (mimeTry == 2) b.setMimeType(null);
         else if (hls) b.setMimeType(MimeTypes.APPLICATION_M3U8);
         b.setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(8000).build());
+        player.stop();
+        player.clearMediaItems();
         player.setMediaSource(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)).createMediaSource(b.build()));
         player.prepare();
         player.setPlayWhenReady(true);
@@ -526,6 +528,19 @@ public class MainActivity extends Activity {
         if (cur == null) return;
         int i = all.indexOf(cur);
         play(all.get(((i + d) % all.size() + all.size()) % all.size()));
+    }
+
+    private void jump(int d) {
+        if (rows.isEmpty()) return;
+        int p = cList.getSelectedItemPosition();
+        if (p < 0) p = Math.max(0, cList.getFirstVisiblePosition());
+        int step = d > 0 ? 1 : -1, left = Math.abs(d), last = p;
+        for (int i = p + step; i >= 0 && i < rows.size() && left > 0; i += step)
+            if (rows.get(i) instanceof Ch) { last = i; left--; }
+        if (last == p) return;
+        sel = last;
+        cList.setSelectionFromTop(last, d > 0 ? cList.getHeight() - dp(140) : dp(60));
+        cAd.notifyDataSetChanged();
     }
 
     private void digit(int d) {
@@ -547,6 +562,10 @@ public class MainActivity extends Activity {
         if (k == KeyEvent.KEYCODE_CHANNEL_DOWN) { step(-1); return true; }
         boolean g = guide.getVisibility() == View.VISIBLE;
         if (g) {
+            if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_LEFT) {
+                jump(k == KeyEvent.KEYCODE_DPAD_RIGHT ? -6 : 6);
+                return true;
+            }
             if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_PROG_YELLOW) {
                 int p = cList.getSelectedItemPosition();
                 if (p >= 0 && p < rows.size() && rows.get(p) instanceof Ch) toggleFav((Ch) rows.get(p));
