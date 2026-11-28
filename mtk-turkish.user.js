@@ -199,7 +199,7 @@
   function hero() {
     const H = heroList(); if (!H.length) return '';
     heroI = heroI % H.length; const h = H[heroI], x = h.x, l = last[x.id];
-    return '<div class="hero"><img src="' + th(x.img, 'maxresdefault') + '" onerror="this.onerror=null;this.src=\'' + th(x.img, 'hqdefault') + '\'"><div class="sh"></div>'
+    return '<div class="hero"><img src="' + th(x.img, 'maxresdefault') + '" onload="if(this.naturalWidth<=120&&!this.dataset.f){this.dataset.f=1;this.src=\'' + th(x.img, 'hqdefault') + '\'}" onerror="this.onerror=null;this.src=\'' + th(x.img, 'hqdefault') + '\'"><div class="sh"></div>'
       + '<button class="ar r f" data-hr="-1">‹</button><button class="ar l f" data-hr="1">›</button>'
       + '<div class="tx"><p>' + h.tag + '</p><h2>' + esc(x.name) + '</h2><p>' + esc(x.cat) + ' • ' + (x.ns > 1 ? x.ns + ' مواسم • ' : '') + (mem[x.id] ? mem[x.id].seasons.reduce((a, b) => a + b.eps.length, 0) : x.ne) + ' حلقة' + (x.live ? ' • <b style="color:#E9C46A">● حلقات جديدة أول بأول</b>' : '') + '</p>'
       + '<button class="bt p f" data-pl="' + x.id + '">▶ ' + (l ? 'كمّل' : 'شاهد') + '</button>'
