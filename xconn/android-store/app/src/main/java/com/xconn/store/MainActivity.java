@@ -26,6 +26,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -53,7 +56,12 @@ public class MainActivity extends Activity {
     private App current;
     private LinearLayout list;
     private TextView head;
-    private Button all;
+    private Button all, sil;
+    private volatile Boolean adbOk;
+    private Button selAll;
+    private final java.util.Set<String> chosen = new java.util.HashSet<>();
+    private final ArrayDeque<App> delQ = new ArrayDeque<>();
+    private boolean deleting;
 
     private static String get(String u) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(u + (u.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis()).openConnection();
@@ -115,7 +123,33 @@ public class MainActivity extends Activity {
         all = button("ثبّت / حدّث الكل", Color.parseColor("#2563EB"));
         all.setTextSize(18);
         all.setOnClickListener(v -> installAll());
-        root.addView(all, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        sil = button("التثبيت الصامت", Color.parseColor("#374151"));
+        sil.setTextSize(16);
+        sil.setOnClickListener(v -> silentHelp());
+        selAll = button("تحديد الكل", Color.parseColor("#374151"));
+        selAll.setOnClickListener(v -> {
+            boolean none = chosen.isEmpty();
+            chosen.clear();
+            if (none) for (App x : apps) chosen.add(x.pkg);
+            render();
+        });
+        Button insSel = button("ثبّت المحدد", Color.parseColor("#16A34A"));
+        insSel.setOnClickListener(v -> installSel());
+        Button delSel = button("احذف المحدد", Color.parseColor("#B91C1C"));
+        delSel.setOnClickListener(v -> deleteApps(true));
+        Button delAll = button("احذف الكل", Color.parseColor("#7F1D1D"));
+        delAll.setOnClickListener(v -> deleteApps(false));
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        for (Button b : new Button[]{all, selAll, insSel, delSel, delAll, sil}) {
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (b != all) bp.setMarginStart(dp(10));
+            bar.addView(b, bp);
+        }
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.addView(bar);
+        root.addView(hs);
         ScrollView sv = new ScrollView(this);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -207,6 +241,16 @@ public class MainActivity extends Activity {
             dot.setTextSize(20);
             dot.setTypeface(null, android.graphics.Typeface.BOLD);
             dot.setGravity(Gravity.CENTER);
+            Button ck = button(chosen.contains(x.pkg) ? "☑" : "☐", Color.parseColor("#1F2937"));
+            ck.setTextSize(20);
+            ck.setOnClickListener(v -> {
+                if (!chosen.remove(x.pkg)) chosen.add(x.pkg);
+                ((Button) v).setText(chosen.contains(x.pkg) ? "☑" : "☐");
+                selAll.setText(chosen.isEmpty() ? "تحديد الكل" : "إلغاء التحديد (" + chosen.size() + ")");
+            });
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            cp.setMarginEnd(dp(12));
+            row.addView(ck, cp);
             row.addView(dot, new LinearLayout.LayoutParams(dp(42), dp(42)));
             LinearLayout txt = new LinearLayout(this);
             txt.setOrientation(LinearLayout.VERTICAL);
@@ -241,12 +285,97 @@ public class MainActivity extends Activity {
             row.addView(x.btn);
             list.addView(row, rp);
         }
-        head.setText(need == 0 ? "كل التطبيقات مثبّتة ومحدّثة." : need + " تطبيق بدهم تثبيت أو تحديث. أندرويد رح يطلب منك تكبس «تثبيت» لكل واحد.");
+        head.setText(need == 0 ? "كل التطبيقات مثبّتة ومحدّثة." : need + " تطبيق بدهم تثبيت أو تحديث." + (adbOn() ? " التثبيت الصامت شغّال: اكبس «ثبّت الكل» وبيتثبّتو لحالهم." : " أندرويد رح يطلب «تثبيت» لكل واحد، إلا إذا شغّلت «التثبيت الصامت»."));
+        selAll.setText(chosen.isEmpty() ? "تحديد الكل" : "إلغاء التحديد (" + chosen.size() + ")");
         all.setEnabled(need > 0);
         all.setAlpha(need > 0 ? 1f : .5f);
     }
 
+    private boolean adbOn() {
+        try { return Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1; } catch (Exception e) { return false; }
+    }
+
+    private void silentHelp() {
+        boolean dev = false;
+        try { dev = Settings.Global.getInt(getContentResolver(), Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1; } catch (Exception ignored) {}
+        final boolean d = dev;
+        String msg = adbOn()
+                ? "التثبيت الصامت مفعّل. اكبس «ثبّت الكل»، وأول مرة بيطلع سؤال «السماح بتصحيح الأخطاء؟»: علّم «السماح دائماً من هذا الكمبيوتر» واكبس «سماح». بعدها كل التثبيت والتحديث بيصير بصمت."
+                : d ? "مرة وحدة بس: شغّل «تصحيح أخطاء USB» (ADB debugging)، وإذا في «تصحيح الأخطاء عبر الشبكة» شغّلو كمان. ارجع عالمتجر واكبس «ثبّت الكل»، ولما يسألك علّم «السماح دائماً» واكبس «سماح»."
+                : "مرة وحدة بس: بالصفحة يلي رح تنفتح، اكبس 7 مرات على «رقم الإصدار» (Build) لتنفتح «خيارات المطوّر». بعدين ارجع عالمتجر واكبس «التثبيت الصامت» كمان مرة.";
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("التثبيت الصامت").setMessage(msg).setNegativeButton("إغلاق", null);
+        if (!adbOn()) b.setPositiveButton("فتح الإعدادات", (x, w) -> {
+            try { startActivity(new Intent(d ? Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS : Settings.ACTION_DEVICE_INFO_SETTINGS)); }
+            catch (Exception e) { try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Exception ignored) {} }
+        });
+        else b.setPositiveButton("ثبّت الكل", (x, w) -> installAll());
+        b.show();
+    }
+
+    private dadb.Dadb adb() throws Exception {
+        File pv = new File(getFilesDir(), "adbkey"), pb = new File(getFilesDir(), "adbkey.pub");
+        if (!pv.exists() || !pb.exists()) dadb.AdbKeyPair.generate(pv, pb);
+        return dadb.Dadb.create("127.0.0.1", 5555, dadb.AdbKeyPair.read(pv, pb), 3000, 120000);
+    }
+
+    private boolean silent(File f) {
+        if (Boolean.FALSE.equals(adbOk) || !adbOn()) return false;
+        try (dadb.Dadb d = adb()) { d.install(f); adbOk = true; return true; }
+        catch (Throwable e) { if (adbOk == null) adbOk = false; return false; }
+    }
+
+    private void installSel() {
+        if (chosen.isEmpty()) { head.setText("حدّد تطبيق أو أكتر بالمربع ☐ يلي جنبو."); return; }
+        adbOk = null;
+        queue.clear();
+        for (App x : apps) if (chosen.contains(x.pkg) && x.remote >= 0 && (x.local < 0 || x.remote > x.local)) queue.add(x);
+        if (queue.isEmpty()) { head.setText("التطبيقات المحدّدة مثبّتة ومحدّثة."); return; }
+        next();
+    }
+
+    private void deleteApps(boolean onlySel) {
+        if (onlySel && chosen.isEmpty()) { head.setText("حدّد تطبيق أو أكتر بالمربع ☐ يلي جنبو."); return; }
+        final List<App> l = new ArrayList<>();
+        StringBuilder names = new StringBuilder();
+        for (App x : apps) if (installed(x.pkg) >= 0 && (!onlySel || chosen.contains(x.pkg))) { l.add(x); names.append("\n• ").append(x.name); }
+        if (l.isEmpty()) { head.setText(onlySel ? "التطبيقات المحدّدة مش مثبّتة." : "ما في تطبيقات مثبّتة لتنحذف."); return; }
+        new AlertDialog.Builder(this).setTitle("حذف " + l.size() + " تطبيق")
+                .setMessage("رح ينحذفو هدول مع بياناتهم:" + names)
+                .setPositiveButton("احذف", (d, w) -> startDelete(l))
+                .setNegativeButton("إلغاء", null).show();
+    }
+
+    private void startDelete(List<App> l) {
+        delQ.clear();
+        delQ.addAll(l);
+        head.setText("عم احذف " + l.size() + " تطبيق...");
+        new Thread(() -> {
+            if (adbOn()) {
+                try (dadb.Dadb d = adb()) {
+                    App x;
+                    while ((x = delQ.peek()) != null) {
+                        final App y = x;
+                        ui.post(() -> { if (y.status != null) y.status.setText("عم ينحذف..."); });
+                        d.uninstall(x.pkg);
+                        delQ.poll();
+                    }
+                } catch (Throwable ignored) {}
+            }
+            ui.post(() -> { render(); nextDelete(); });
+        }).start();
+    }
+
+    private void nextDelete() {
+        App x = delQ.poll();
+        if (x == null) { deleting = false; render(); return; }
+        if (installed(x.pkg) < 0) { nextDelete(); return; }
+        deleting = true;
+        try { startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + x.pkg))); }
+        catch (Exception e) { nextDelete(); }
+    }
+
     private void installAll() {
+        adbOk = null;
         queue.clear();
         for (App x : apps) if (x.remote >= 0 && (x.local < 0 || x.remote > x.local)) queue.add(x);
         next();
@@ -267,48 +396,70 @@ public class MainActivity extends Activity {
     private void next() {
         current = queue.poll();
         if (current == null) { render(); return; }
-        if (!canInstall()) { queue.clear(); current = null; return; }
         final App x = current;
         head.setText("عم نزّل " + x.name + "... " + (queue.isEmpty() ? "" : "(بعدو " + queue.size() + ")"));
         if (x.status != null) x.status.setText("0%");
         new Thread(() -> {
+            File f = new File(getCacheDir(), "app.apk");
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(x.apk + "?t=" + System.currentTimeMillis()).openConnection();
                 c.setConnectTimeout(15000);
                 c.setReadTimeout(30000);
                 long total = c.getContentLengthLong();
-                PackageInstaller pi = getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                sp.setAppPackageName(x.pkg);
-                if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-                if (total > 0) sp.setSize(total);
-                int id = pi.createSession(sp);
-                try (PackageInstaller.Session s = pi.openSession(id)) {
-                    try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("app.apk", 0, total)) {
-                        byte[] b = new byte[65536];
-                        long done = 0;
-                        int n, last = -1;
-                        while ((n = in.read(b)) > 0) {
-                            out.write(b, 0, n);
-                            done += n;
-                            int pc = total > 0 ? (int) (done * 100 / total) : -1;
-                            if (pc != last) {
-                                last = pc;
-                                final int v = pc;
-                                ui.post(() -> { if (x.status != null) x.status.setText(v >= 0 ? "عم ينزل " + v + "%" : "عم ينزل..."); });
-                            }
+                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
+                    byte[] b = new byte[65536];
+                    long done = 0;
+                    int n, last = -1;
+                    while ((n = in.read(b)) > 0) {
+                        out.write(b, 0, n);
+                        done += n;
+                        int pc = total > 0 ? (int) (done * 100 / total) : -1;
+                        if (pc != last) {
+                            last = pc;
+                            final int v = pc;
+                            ui.post(() -> { if (x.status != null) x.status.setText(v >= 0 ? "عم ينزل " + v + "%" : "عم ينزل..."); });
                         }
-                        s.fsync(out);
                     }
-                    Intent i = new Intent(this, MainActivity.class).setAction(ACTION).putExtra("pkg", x.pkg);
-                    PendingIntent pe = PendingIntent.getActivity(this, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-                    s.commit(pe.getIntentSender());
                 }
-                ui.post(() -> { if (x.status != null) x.status.setText("عم يثبّت..."); });
             } catch (Exception e) {
                 ui.post(() -> { if (x.status != null) x.status.setText("فشل التنزيل"); next(); });
+                return;
             }
+            ui.post(() -> { if (x.status != null) x.status.setText("عم يثبّت..."); });
+            if (silent(f)) {
+                ui.post(() -> { if (x.status != null) x.status.setText("انثبّت ✓"); ui.postDelayed(this::next, 300); });
+                return;
+            }
+            ui.post(() -> {
+                if (!canInstall()) { queue.clear(); current = null; return; }
+                new Thread(() -> session(x, f)).start();
+            });
         }).start();
+    }
+
+    private void session(App x, File f) {
+        try {
+            long total = f.length();
+            PackageInstaller pi = getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            sp.setAppPackageName(x.pkg);
+            if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+            sp.setSize(total);
+            int id = pi.createSession(sp);
+            try (PackageInstaller.Session s = pi.openSession(id)) {
+                try (InputStream in = new FileInputStream(f); OutputStream out = s.openWrite("app.apk", 0, total)) {
+                    byte[] b = new byte[65536];
+                    int n;
+                    while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                    s.fsync(out);
+                }
+                Intent i = new Intent(this, MainActivity.class).setAction(ACTION).putExtra("pkg", x.pkg);
+                PendingIntent pe = PendingIntent.getActivity(this, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+                s.commit(pe.getIntentSender());
+            }
+        } catch (Exception e) {
+            ui.post(() -> { if (x.status != null) x.status.setText("ما انثبّت"); next(); });
+        }
     }
 
     @Override
@@ -336,6 +487,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (deleting) { ui.postDelayed(this::nextDelete, 400); return; }
         if (current == null && !apps.isEmpty()) render();
         if (current == null) load();
     }
