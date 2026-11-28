@@ -34,6 +34,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
@@ -62,7 +63,7 @@ public class MainActivity extends Activity {
     static final String VERSION_URL = "https://abormze.github.io/MTK-MEDIA/tv/version.json";
     static final String UA = "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
     static final int ACC = 0xFF1E9BFF, BG = 0xFF070A10, FAVC = 0xFFFFC53D;
-    static final String FAV = "★ المفضلة", ALL = "كل القنوات";
+    static final String FAV = "★ المفضلة";
     static final long REFRESH_MS = 5 * 60000L;
 
     static final class Ch { String name, url, group, ua, ref; int num; }
@@ -72,20 +73,19 @@ public class MainActivity extends Activity {
     private ExoPlayer player;
     private PlayerView pv;
     private LinearLayout guide;
-    private ListView gList, cList;
-    private TextView clock, nowTv, groupTitle, osd, status, numView;
+    private ListView cList;
+    private TextView clock, nowTv, osd, status, numView;
     private final List<Ch> all = new ArrayList<>();
-    private final List<String> groups = new ArrayList<>();
-    private final Map<String, List<Ch>> byGroup = new HashMap<>();
+    private final List<Object> rows = new ArrayList<>();
     private Set<String> favs = new HashSet<>();
-    private List<Ch> shown = new ArrayList<>(), zap = new ArrayList<>();
-    private String raw, shownGroup = ALL;
+    private String raw;
     private Ch cur;
     private int retries, mimeTry, resize;
     private boolean started;
     private long backAt;
     private final StringBuilder num = new StringBuilder();
-    private Ad gAd, cAd;
+    private Ad cAd;
+    private int sel = -1;
 
     private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
 
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
         int n = Integer.parseInt(num.toString());
         num.setLength(0);
         numView.setVisibility(View.GONE);
-        for (int i = 0; i < all.size(); i++) if (all.get(i).num == n) { play(all, i); return; }
+        for (Ch c : all) if (c.num == n) { play(c); return; }
         toast("ما في قناة رقم " + n);
     };
     private final Runnable retry = () -> { if (cur != null) start(cur); };
@@ -117,12 +117,13 @@ public class MainActivity extends Activity {
         sp = getSharedPreferences("tv", MODE_PRIVATE);
         favs = new HashSet<>(sp.getStringSet("favs", new HashSet<>()));
         build();
-        player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true)).build();
+        player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
+                .setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(3000, 30000, 300, 1000).setPrioritizeTimeOverSizeThresholds(true).build())
+                .build();
         pv.setPlayer(player);
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int st) {
-                if (st == Player.STATE_READY) { retries = 0; status.setVisibility(View.GONE); }
-                else if (st == Player.STATE_BUFFERING) showStatus("جاري التحميل…");
+                if (st == Player.STATE_READY) { retries = 0; status.setText(""); status.setVisibility(View.GONE); }
             }
 
             @Override public void onPlayerError(PlaybackException e) {
@@ -170,7 +171,7 @@ public class MainActivity extends Activity {
         ListView l = new ListView(this);
         l.setDivider(new ColorDrawable(0x00000000));
         l.setDividerHeight(dp(2));
-        l.setSelector(round(0xFF243B5E, 10, ACC));
+        l.setSelector(new ColorDrawable(0x00000000));
         l.setDrawSelectorOnTop(false);
         l.setCacheColorHint(0);
         l.setVerticalScrollBarEnabled(false);
@@ -216,45 +217,31 @@ public class MainActivity extends Activity {
         int w = getResources().getDisplayMetrics().widthPixels;
         LinearLayout body = new LinearLayout(this);
         body.setPadding(0, dp(12), 0, 0);
-        gList = list();
-        gList.setLayoutParams(new LinearLayout.LayoutParams((int) (w * .24f), -1));
-        body.addView(gList);
-        View sep = new View(this);
-        sep.setBackgroundColor(0x33FFFFFF);
-        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(dp(1), -1);
-        sl.setMargins(dp(10), dp(6), dp(10), dp(6));
-        body.addView(sep, sl);
-        LinearLayout cCol = new LinearLayout(this);
-        cCol.setOrientation(LinearLayout.VERTICAL);
-        groupTitle = text(15, ACC, true);
-        groupTitle.setPadding(dp(10), 0, dp(10), dp(6));
-        cCol.addView(groupTitle);
         cList = list();
-        cCol.addView(cList, new LinearLayout.LayoutParams(-1, 0, 1));
-        body.addView(cCol, new LinearLayout.LayoutParams((int) (w * .36f), -1));
+        body.addView(cList, new LinearLayout.LayoutParams((int) (w * .44f), -1));
         TextView help = text(13, 0xFF8A93A8, false);
         help.setText("OK تشغيل  •  ☰ مفضلة  •  ▲▼ تقليب القنوات  •  أرقام للانتقال");
         help.setGravity(Gravity.BOTTOM | Gravity.START);
-        help.setPadding(dp(20), 0, dp(10), dp(4));
+        help.setPadding(dp(24), 0, dp(10), dp(4));
         body.addView(help, new LinearLayout.LayoutParams(0, -1, 1));
         guide.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         root.addView(guide, new FrameLayout.LayoutParams(-1, -1));
 
-        gAd = new Ad(false);
-        cAd = new Ad(true);
-        gList.setAdapter(gAd);
+        cAd = new Ad();
         cList.setAdapter(cAd);
-        gList.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { if (gList.hasFocus()) showGroup(groups.get(pos), -1); }
-            @Override public void onNothingSelected(AdapterView<?> p) { }
+        cList.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { sel = pos; cAd.notifyDataSetChanged(); }
+            @Override public void onNothingSelected(AdapterView<?> p) { sel = -1; cAd.notifyDataSetChanged(); }
         });
-        gList.setOnItemClickListener((p, v, pos, id) -> { showGroup(groups.get(pos), -1); cList.requestFocus(); cList.setSelection(0); });
         cList.setOnItemClickListener((p, v, pos, id) -> {
-            if (cur != null && shown.get(pos) == cur && player.isPlaying()) { hideGuide(); return; }
-            play(new ArrayList<>(shown), pos);
+            Object o = rows.get(pos);
+            if (!(o instanceof Ch)) return;
+            Ch c = (Ch) o;
+            if (c == cur && player.isPlaying()) { hideGuide(); return; }
+            play(c);
             hideGuide();
         });
-        cList.setOnItemLongClickListener((p, v, pos, id) -> { toggleFav(shown.get(pos)); return true; });
+        cList.setOnItemLongClickListener((p, v, pos, id) -> { if (rows.get(pos) instanceof Ch) toggleFav((Ch) rows.get(pos)); return true; });
 
         osd = text(18, Color.WHITE, true);
         osd.setBackground(round(0xE6070A10, 14, ACC));
@@ -279,69 +266,78 @@ public class MainActivity extends Activity {
     }
 
     final class Ad extends BaseAdapter {
-        final boolean chan;
-        Ad(boolean chan) { this.chan = chan; }
-        @Override public int getCount() { return chan ? shown.size() : groups.size(); }
-        @Override public Object getItem(int i) { return chan ? shown.get(i) : groups.get(i); }
+        @Override public int getCount() { return rows.size(); }
+        @Override public Object getItem(int i) { return rows.get(i); }
         @Override public long getItemId(int i) { return i; }
+        @Override public int getViewTypeCount() { return 2; }
+        @Override public int getItemViewType(int i) { return rows.get(i) instanceof Ch ? 0 : 1; }
+        @Override public boolean areAllItemsEnabled() { return false; }
+        @Override public boolean isEnabled(int i) { return rows.get(i) instanceof Ch; }
         @Override public View getView(int i, View v, ViewGroup parent) {
-            TextView t = v instanceof TextView ? (TextView) v : text(chan ? 18 : 17, Color.WHITE, true);
+            Object o = rows.get(i);
+            if (!(o instanceof Ch)) {
+                TextView t = v instanceof TextView ? (TextView) v : text(15, ACC, true);
+                t.setSingleLine(true);
+                t.setEllipsize(TextUtils.TruncateAt.END);
+                t.setPadding(dp(14), dp(i == 0 ? 4 : 16), dp(14), dp(4));
+                t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
+                t.setText((String) o);
+                t.setTextColor(FAV.equals(o) ? FAVC : ACC);
+                t.setBackground(null);
+                return t;
+            }
+            TextView t = v instanceof TextView ? (TextView) v : text(18, Color.WHITE, true);
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
-            t.setPadding(dp(14), dp(11), dp(14), dp(11));
+            t.setPadding(dp(14), dp(10), dp(14), dp(10));
             t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            if (chan) {
-                Ch c = shown.get(i);
-                boolean on = c == cur, fav = favs.contains(c.name);
-                String n = String.format(Locale.US, "%3d", c.num);
-                SpannableString s = new SpannableString((on ? "▶ " : "") + n + "    " + c.name + (fav ? "  ★" : ""));
-                s.setSpan(new ForegroundColorSpan(on ? ACC : 0xFF8A93A8), 0, (on ? 2 : 0) + n.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                if (fav) s.setSpan(new ForegroundColorSpan(FAVC), s.length() - 1, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                t.setText(s);
-                t.setTextDirection(View.TEXT_DIRECTION_LTR);
-                t.setTextColor(on ? ACC : Color.WHITE);
-            } else {
-                String g = groups.get(i);
-                List<Ch> l = list(g);
-                t.setText(g + "  (" + l.size() + ")");
-                t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
-                t.setTextColor(g.equals(shownGroup) ? ACC : Color.WHITE);
-            }
+            Ch c = (Ch) o;
+            boolean on = c == cur, fav = favs.contains(c.name), focus = i == sel && cList.hasFocus();
+            String n = String.format(Locale.US, "%3d", c.num);
+            SpannableString sp2 = new SpannableString((on ? "▶ " : "") + n + "    " + c.name + (fav ? "  ★" : ""));
+            sp2.setSpan(new ForegroundColorSpan(focus ? 0xFFD6E6FF : on ? ACC : 0xFF8A93A8), 0, (on ? 2 : 0) + n.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (fav) sp2.setSpan(new ForegroundColorSpan(FAVC), sp2.length() - 1, sp2.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            t.setText(sp2);
+            t.setTextDirection(View.TEXT_DIRECTION_LTR);
+            t.setTextColor(focus ? Color.WHITE : on ? ACC : Color.WHITE);
+            t.setBackground(focus ? round(0xFF1E5FAF, 10, 0xFFFFFFFF) : on ? round(0x33FFFFFF, 10, 0) : null);
             return t;
         }
     }
 
-    private List<Ch> list(String g) {
-        if (ALL.equals(g)) return all;
-        if (FAV.equals(g)) {
-            List<Ch> l = new ArrayList<>();
-            for (Ch c : all) if (favs.contains(c.name)) l.add(c);
-            return l;
+    private void buildRows() {
+        rows.clear();
+        boolean hasFav = false;
+        for (Ch c : all) if (favs.contains(c.name)) { if (!hasFav) { rows.add(FAV); hasFav = true; } rows.add(c); }
+        String g = null;
+        for (Ch c : all) {
+            if (!c.group.equals(g)) { g = c.group; rows.add(g); }
+            rows.add(c);
         }
-        List<Ch> l = byGroup.get(g);
-        return l == null ? new ArrayList<>() : l;
+        cAd.notifyDataSetChanged();
     }
 
-    private void showGroup(String g, int sel) {
-        shownGroup = g;
-        shown = new ArrayList<>(list(g));
-        groupTitle.setText(g);
-        cAd.notifyDataSetChanged();
-        gAd.notifyDataSetChanged();
-        if (sel >= 0) cList.setSelection(sel);
+    private int rowOf(Ch c) {
+        int fb = -1;
+        for (int i = 0; i < rows.size(); i++) if (rows.get(i) == c) { if (!FAV.equals(rows.get(0)) || i > favCount()) return i; if (fb < 0) fb = i; }
+        return fb;
+    }
+
+    private int favCount() {
+        int n = 0;
+        for (Ch c : all) if (favs.contains(c.name)) n++;
+        return n;
     }
 
     private void showGuide() {
         guide.setVisibility(View.VISIBLE);
         osd.setVisibility(View.GONE);
         status.setVisibility(View.GONE);
-        String g = cur != null && shown.contains(cur) ? shownGroup : (cur != null ? cur.group : shownGroup);
-        if (!groups.contains(g)) g = ALL;
-        int gi = groups.indexOf(g);
-        showGroup(g, Math.max(0, shown.indexOf(cur)));
-        gList.setSelection(Math.max(0, gi));
         cList.requestFocus();
-        cList.setSelection(Math.max(0, shown.indexOf(cur)));
+        int r = cur != null ? rowOf(cur) : 1;
+        if (r < 0) r = 1;
+        cList.setSelectionFromTop(Math.max(0, r), dp(60));
     }
 
     private void hideGuide() {
@@ -356,21 +352,11 @@ public class MainActivity extends Activity {
         if (!favs.remove(c.name)) { favs.add(c.name); toast("انضافت للمفضلة: " + c.name); }
         else toast("انشالت من المفضلة: " + c.name);
         sp.edit().putStringSet("favs", new HashSet<>(favs)).apply();
-        rebuildGroups();
-        if (FAV.equals(shownGroup)) showGroup(FAV, -1); else { cAd.notifyDataSetChanged(); gAd.notifyDataSetChanged(); }
-    }
-
-    private void rebuildGroups() {
-        String keep = shownGroup;
-        groups.clear();
-        boolean hasFav = false;
-        for (Ch c : all) if (favs.contains(c.name)) { hasFav = true; break; }
-        if (hasFav) groups.add(FAV);
-        groups.add(ALL);
-        groups.addAll(byGroup.keySet());
-        if (!groups.contains(keep)) keep = ALL;
-        shownGroup = keep;
-        gAd.notifyDataSetChanged();
+        int top = cList.getFirstVisiblePosition(), before = rows.size();
+        View v0 = cList.getChildAt(0);
+        buildRows();
+        int shift = rows.size() - before;
+        cList.setSelectionFromTop(Math.max(0, top + shift), v0 == null ? 0 : v0.getTop());
     }
 
     private void showStatus(String t) { status.setText(t); status.setVisibility(guide.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); }
@@ -443,12 +429,6 @@ public class MainActivity extends Activity {
         String curUrl = cur != null ? cur.url : null, curName = cur != null ? cur.name : null;
         all.clear();
         all.addAll(p);
-        byGroup.clear();
-        for (Ch c : all) {
-            List<Ch> l = byGroup.get(c.group);
-            if (l == null) byGroup.put(c.group, l = new ArrayList<>());
-            l.add(c);
-        }
         if (cur != null) {
             Ch hit = null;
             for (Ch c : all) if (c.name.equals(curName)) { hit = c; break; }
@@ -456,21 +436,19 @@ public class MainActivity extends Activity {
             if (hit != null) {
                 boolean changed = !hit.url.equals(curUrl);
                 cur = hit;
-                zap = list(cur.group);
                 if (changed) start(cur);
             }
         }
-        rebuildGroups();
-        showGroup(shownGroup, -1);
+        int top = cList.getFirstVisiblePosition();
+        buildRows();
+        if (guide.getVisibility() == View.VISIBLE && top > 0) cList.setSelection(Math.min(top, rows.size() - 1));
         if (live && !first) toast("تحدّثت القنوات: " + all.size() + " قناة" + (all.size() > before ? " (+" + (all.size() - before) + ")" : ""));
         if (!started) {
             started = true;
             String last = sp.getString("last", "");
             int idx = 0;
             for (int i = 0; i < all.size(); i++) if (all.get(i).name.equals(last)) { idx = i; break; }
-            Ch c = all.get(idx);
-            List<Ch> g = list(c.group);
-            play(g, g.indexOf(c));
+            play(all.get(idx));
             if (last.isEmpty()) showGuide(); else hideGuide();
         }
     }
@@ -505,11 +483,9 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private void play(List<Ch> list, int pos) {
-        if (list.isEmpty()) return;
-        pos = ((pos % list.size()) + list.size()) % list.size();
-        zap = list;
-        cur = list.get(pos);
+    private void play(Ch c) {
+        if (c == null) return;
+        cur = c;
         sp.edit().putString("last", cur.name).apply();
         retries = 0;
         mimeTry = 0;
@@ -544,14 +520,12 @@ public class MainActivity extends Activity {
         player.setMediaSource(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)).createMediaSource(b.build()));
         player.prepare();
         player.setPlayWhenReady(true);
-        showStatus("جاري التحميل…");
     }
 
     private void step(int d) {
         if (cur == null) return;
-        int i = zap.indexOf(cur);
-        if (i < 0) { zap = all; i = all.indexOf(cur); }
-        play(zap, i + d);
+        int i = all.indexOf(cur);
+        play(all.get(((i + d) % all.size() + all.size()) % all.size()));
     }
 
     private void digit(int d) {
@@ -573,9 +547,9 @@ public class MainActivity extends Activity {
         if (k == KeyEvent.KEYCODE_CHANNEL_DOWN) { step(-1); return true; }
         boolean g = guide.getVisibility() == View.VISIBLE;
         if (g) {
-            if ((k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_PROG_YELLOW) && cList.hasFocus()) {
+            if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_PROG_YELLOW) {
                 int p = cList.getSelectedItemPosition();
-                if (p >= 0 && p < shown.size()) toggleFav(shown.get(p));
+                if (p >= 0 && p < rows.size() && rows.get(p) instanceof Ch) toggleFav((Ch) rows.get(p));
                 return true;
             }
             return super.dispatchKeyEvent(e);
@@ -607,7 +581,6 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (num.length() > 0) { num.setLength(0); numView.setVisibility(View.GONE); return; }
         if (guide.getVisibility() != View.VISIBLE) { showGuide(); return; }
-        if (gList.hasFocus()) { cList.requestFocus(); return; }
         if (cur != null && player.isPlaying() && System.currentTimeMillis() - backAt > 2500) {
             backAt = System.currentTimeMillis();
             hideGuide();
