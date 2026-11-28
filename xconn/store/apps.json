@@ -33,5 +33,12 @@
   "info": "عروض المصارعة مترجمة",
   "color": "#e11d2e",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/wwe/version.json"
+ },
+ {
+  "name": "XCONN وادي الذئاب",
+  "pkg": "com.xconn.wadi",
+  "info": "وادي الذئاب الكمين، كل الحلقات",
+  "color": "#c8102e",
+  "version": "https://abormze.github.io/MTK-MEDIA/xconn/wadi/version.json"
  }
 ]
