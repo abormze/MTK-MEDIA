@@ -305,7 +305,7 @@
   setInterval(() => { if (view === 'home' && !L.classList.contains('on') && Date.now() - heroT > 6000) { const a = D.activeElement; if (a && a.closest && a.closest('.hero')) return; heroI++; const h = M.querySelector('.hero'); if (h) { const t = D.createElement('div'); t.innerHTML = hero(); h.nextElementSibling && h.nextElementSibling.remove(); h.replaceWith(...t.childNodes); } } }, 6000);
 
   fetch(BASE + 'cat.json?h=' + Math.floor(Date.now() / 36e5)).then((r) => r.json()).then((j) => {
-    if (j && j.series && j.series.length >= cat.series.length * 0.8) { const ch = JSON.stringify(j.series.map((x) => x.id + x.ne)) !== JSON.stringify(cat.series.map((x) => x.id + x.ne)); cat = j; S('sy-cat', j); if (ch && view === 'home' && !(D.activeElement && D.activeElement.closest && D.activeElement.closest('#sy-main'))) render(); }
+    if (j && j.series && j.series.length >= cat.series.length * 0.8) { const ch = JSON.stringify([j.cats, j.series.map((x) => x.id + x.ne + x.cat)]) !== JSON.stringify([cat.cats, cat.series.map((x) => x.id + x.ne + x.cat)]); cat = j; S('sy-cat', j); if (ch && view === 'home' && !(D.activeElement && D.activeElement.closest && D.activeElement.closest('#sy-main'))) render(); }
   }).catch(() => {});
   render();
   if (TV) setTimeout(() => { const f = M.querySelector('.hero .bt.p') || M.querySelector('.f'); if (f) f.focus(); }, 100);
