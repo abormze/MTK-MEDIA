@@ -1,9 +1,58 @@
 [
- {"name": "MTK MEDIA", "pkg": "com.mtk.media", "info": "أفلام ومسلسلات أجنبية", "color": "#e50914", "version": "https://abormze.github.io/MTK-MEDIA/mobile/version.json"},
- {"name": "MTK PRIME", "pkg": "com.mtk.prime", "info": "أفلام ومسلسلات عالمية", "color": "#f5c15c", "version": "https://abormze.github.io/MTK-MEDIA/prime/version.json"},
- {"name": "MTK KIDS", "pkg": "com.mtk.kids", "info": "كرتون وسبيستون للأطفال", "color": "#22c55e", "version": "https://abormze.github.io/MTK-MEDIA/kids/version.json"},
- {"name": "MTK CLASSIC", "pkg": "com.mtk.classic", "info": "مسلسلات وأفلام عربية كلاسيكية", "color": "#de8723", "version": "https://abormze.github.io/MTK-MEDIA/classic/version.json"},
- {"name": "MTK WWE", "pkg": "com.mtk.wwe", "info": "عروض المصارعة مترجمة", "color": "#e11d2e", "version": "https://abormze.github.io/MTK-MEDIA/wwe/version.json"},
- {"name": "MTK وادي الذئاب", "pkg": "com.mtk.wadi", "info": "وادي الذئاب الكمين، كل الحلقات", "color": "#c8102e", "version": "https://abormze.github.io/MTK-MEDIA/wadi/version.json"},
- {"name": "MTK Syria", "pkg": "com.mtk.syria", "info": "مسلسلات سورية كاملة من يوتيوب", "color": "#2bb673", "version": "https://abormze.github.io/MTK-MEDIA/syria/version.json"}
+ {
+  "name": "MTK MEDIA",
+  "pkg": "com.mtk.media",
+  "info": "أفلام ومسلسلات أجنبية",
+  "color": "#e50914",
+  "version": "https://abormze.github.io/MTK-MEDIA/mobile/version.json"
+ },
+ {
+  "name": "MTK PRIME",
+  "pkg": "com.mtk.prime",
+  "info": "أفلام ومسلسلات عالمية",
+  "color": "#f5c15c",
+  "version": "https://abormze.github.io/MTK-MEDIA/prime/version.json"
+ },
+ {
+  "name": "MTK KIDS",
+  "pkg": "com.mtk.kids",
+  "info": "كرتون وسبيستون للأطفال",
+  "color": "#22c55e",
+  "version": "https://abormze.github.io/MTK-MEDIA/kids/version.json"
+ },
+ {
+  "name": "MTK CLASSIC",
+  "pkg": "com.mtk.classic",
+  "info": "مسلسلات وأفلام عربية كلاسيكية",
+  "color": "#de8723",
+  "version": "https://abormze.github.io/MTK-MEDIA/classic/version.json"
+ },
+ {
+  "name": "MTK WWE",
+  "pkg": "com.mtk.wwe",
+  "info": "عروض المصارعة مترجمة",
+  "color": "#e11d2e",
+  "version": "https://abormze.github.io/MTK-MEDIA/wwe/version.json"
+ },
+ {
+  "name": "MTK وادي الذئاب",
+  "pkg": "com.mtk.wadi",
+  "info": "وادي الذئاب الكمين، كل الحلقات",
+  "color": "#c8102e",
+  "version": "https://abormze.github.io/MTK-MEDIA/wadi/version.json"
+ },
+ {
+  "name": "MTK Syria",
+  "pkg": "com.mtk.syria",
+  "info": "مسلسلات سورية كاملة من يوتيوب",
+  "color": "#2bb673",
+  "version": "https://abormze.github.io/MTK-MEDIA/syria/version.json"
+ },
+ {
+  "name": "MTK Turkish",
+  "pkg": "com.mtk.turkish",
+  "info": "مسلسلات تركية مدبلجة للعربية، الحلقات الجديدة بتنزل لحالها",
+  "color": "#e30a17",
+  "version": "https://abormze.github.io/MTK-MEDIA/turkish/version.json"
+ }
 ]

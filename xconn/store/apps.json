@@ -47,5 +47,12 @@
   "info": "مسلسلات سورية كاملة من يوتيوب",
   "color": "#2bb673",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/syria/version.json"
+ },
+ {
+  "name": "XCONN Turkish",
+  "pkg": "com.xconn.turkish",
+  "info": "مسلسلات تركية مدبلجة للعربية، الحلقات الجديدة بتنزل لحالها",
+  "color": "#e30a17",
+  "version": "https://abormze.github.io/MTK-MEDIA/xconn/turkish/version.json"
  }
 ]
