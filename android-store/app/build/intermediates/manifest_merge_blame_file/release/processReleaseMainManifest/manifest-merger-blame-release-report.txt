@@ -1,96 +1,151 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.mtk.store"
-4    android:versionCode="1"
-5    android:versionName="1.0" >
+4    android:versionCode="6"
+5    android:versionName="1.5" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="26"
 9        android:targetSdkVersion="35" />
 10
 11    <uses-permission android:name="android.permission.INTERNET" />
-11-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:3:5-67
-11-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:3:22-64
+11-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:5-67
+11-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:22-64
 12    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-12-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:5-83
-12-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:22-80
-13
-14    <uses-feature
-14-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:5-90
-15        android:name="android.hardware.touchscreen"
-15-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:19-62
-16        android:required="false" />
-16-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:63-87
-17    <uses-feature
-17-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:5-87
-18        android:name="android.software.leanback"
-18-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:19-59
-19        android:required="false" />
-19-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:60-84
-20
-21    <queries>
-21-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:7:5-14:15
-22        <package android:name="com.mtk.media" />
-22-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:9-49
-22-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:18-46
-23        <package android:name="com.mtk.prime" />
-23-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:9-49
-23-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:18-46
-24        <package android:name="com.mtk.kids" />
-24-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:10:9-48
-24-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:10:18-45
-25        <package android:name="com.mtk.arabic" />
-25-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:9-50
-25-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:18-47
-26        <package android:name="com.mtk.classic" />
-26-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:9-51
-26-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:18-48
-27        <package android:name="com.mtk.wwe" />
-27-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:9-47
-27-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:18-44
-28    </queries>
-29
-30    <application
-30-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:15:5-34:19
-31        android:allowBackup="false"
-31-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:21:9-36
-32        android:banner="@drawable/banner"
-32-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:9-42
-33        android:extractNativeLibs="false"
-34        android:icon="@mipmap/ic_launcher"
-34-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:17:9-43
-35        android:label="MTK STORE"
-35-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:16:9-34
-36        android:roundIcon="@mipmap/ic_launcher"
-36-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:18:9-48
-37        android:theme="@style/MtkTheme"
-37-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:22:9-40
-38        android:usesCleartextTraffic="false" >
-38-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:9-45
-39        <activity
-39-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:23:9-33:20
-40            android:name="com.mtk.store.MainActivity"
-40-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:13-41
-41            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode|density"
-41-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:27:13-121
-42            android:exported="true"
-42-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:25:13-36
-43            android:launchMode="singleTask" >
-43-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:26:13-44
-44            <intent-filter>
-44-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:28:13-32:29
-45                <action android:name="android.intent.action.MAIN" />
-45-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:29:17-69
-45-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:29:25-66
-46
-47                <category android:name="android.intent.category.LAUNCHER" />
-47-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:30:17-77
-47-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:30:27-74
-48                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-48-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:31:17-86
-48-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:31:27-83
-49            </intent-filter>
-50        </activity>
-51    </application>
-52
-53</manifest>
+12-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:5-83
+12-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:22-80
+13    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+13-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:5-77
+13-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:22-74
+14    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+14-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:7:5-82
+14-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:7:22-79
+15
+16    <uses-feature
+16-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:5-90
+17        android:name="android.hardware.touchscreen"
+17-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:19-62
+18        android:required="false" />
+18-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:63-87
+19    <uses-feature
+19-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:5-87
+20        android:name="android.software.leanback"
+20-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:19-59
+21        android:required="false" />
+21-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:60-84
+22
+23    <queries>
+23-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:10:5-26:15
+24        <package android:name="com.mtk.media" />
+24-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:9-49
+24-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:18-46
+25        <package android:name="com.mtk.prime" />
+25-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:9-49
+25-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:18-46
+26        <package android:name="com.mtk.kids" />
+26-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:9-48
+26-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:18-45
+27        <package android:name="com.mtk.arabic" />
+27-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:14:9-50
+27-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:14:18-47
+28        <package android:name="com.mtk.classic" />
+28-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:15:9-51
+28-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:15:18-48
+29        <package android:name="com.mtk.wwe" />
+29-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:16:9-47
+29-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:16:18-44
+30        <package android:name="moe.shizuku.privileged.api" />
+30-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:17:9-62
+30-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:17:18-59
+31
+32        <intent>
+32-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:18:9-21:18
+33            <action android:name="android.intent.action.MAIN" />
+33-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:13-65
+33-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:21-62
+34
+35            <category android:name="android.intent.category.LAUNCHER" />
+35-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:13-73
+35-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:23-70
+36        </intent>
+37        <intent>
+37-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:22:9-25:18
+38            <action android:name="android.intent.action.MAIN" />
+38-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:13-65
+38-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:21-62
+39
+40            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+40-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:13-82
+40-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:23-79
+41        </intent>
+42    </queries>
+43
+44    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+44-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:8:5-78
+44-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:8:22-75
+45
+46    <application
+46-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:27:5-54:19
+47        android:allowBackup="false"
+47-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:34:9-36
+48        android:banner="@drawable/banner"
+48-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:32:9-42
+49        android:extractNativeLibs="false"
+50        android:icon="@mipmap/ic_launcher"
+50-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:30:9-43
+51        android:label="MTK STORE"
+51-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:29:9-34
+52        android:roundIcon="@mipmap/ic_launcher"
+52-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:31:9-48
+53        android:theme="@style/MtkTheme"
+53-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:35:9-40
+54        android:usesCleartextTraffic="false" >
+54-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:33:9-45
+55        <activity
+55-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:36:9-46:20
+56            android:name="com.mtk.store.MainActivity"
+56-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:37:13-41
+57            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode|density"
+57-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:40:13-121
+58            android:exported="true"
+58-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:38:13-36
+59            android:launchMode="singleTask" >
+59-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:39:13-44
+60            <intent-filter>
+60-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:41:13-45:29
+61                <action android:name="android.intent.action.MAIN" />
+61-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:13-65
+61-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:21-62
+62
+63                <category android:name="android.intent.category.LAUNCHER" />
+63-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:13-73
+63-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:23-70
+64                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+64-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:13-82
+64-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:23-79
+65            </intent-filter>
+66        </activity>
+67
+68        <provider
+69            android:name="rikka.shizuku.ShizukuProvider"
+69-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:48:13-57
+70            android:authorities="com.mtk.store.shizuku"
+70-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:49:13-59
+71            android:enabled="true"
+71-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:51:13-35
+72            android:exported="true"
+72-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:52:13-36
+73            android:multiprocess="false"
+73-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:50:13-41
+74            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+74-->/home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:53:13-79
+75
+76        <meta-data
+76-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:11:9-13:36
+77            android:name="moe.shizuku.client.V3_SUPPORT"
+77-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:12:13-57
+78            android:value="true" />
+78-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:13:13-33
+79    </application>
+80
+81</manifest>

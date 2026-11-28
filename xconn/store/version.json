@@ -1,6 +1,6 @@
 {
- "versionCode": 5,
- "versionName": "1.4",
- "url": "https://abormze.github.io/MTK-MEDIA/xconn/store/XCONN-STORE.apk",
- "notes": "XCONN STORE 1.4: واجهة كاملة للموبايل، والتثبيت الصامت، وتحديد/حذف التطبيقات"
+  "versionCode": 6,
+  "versionName": "1.5",
+  "url": "https://abormze.github.io/MTK-MEDIA/xconn/store/XCONN-STORE.apk",
+  "notes": "XCONN STORE 1.5: تثبيت وحذف صامت على الموبايل عن طريق Shizuku"
 }

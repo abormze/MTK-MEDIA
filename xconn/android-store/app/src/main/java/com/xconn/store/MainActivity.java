@@ -105,6 +105,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle s) {
         super.onCreate(s);
         phone = getResources().getConfiguration().screenWidthDp < 600;
+        try {
+            rikka.shizuku.Shizuku.addRequestPermissionResultListener((code, res) -> ui.post(() -> {
+                Runnable r = afterPerm; afterPerm = null;
+                if (res == android.content.pm.PackageManager.PERMISSION_GRANTED && r != null) r.run(); else render();
+            }));
+        } catch (Throwable ignored) {}
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -321,7 +327,7 @@ public class MainActivity extends Activity {
             row.addView(x.btn);
             list.addView(row, rp);
         }
-        head.setText(need == 0 ? "كل التطبيقات مثبّتة ومحدّثة." : need + " تطبيق بدهم تثبيت أو تحديث." + (adbOn() ? " التثبيت الصامت شغّال: اكبس «ثبّت الكل» وبيتثبّتو لحالهم." : " أندرويد رح يطلب «تثبيت» لكل واحد، إلا إذا شغّلت «التثبيت الصامت»."));
+        head.setText(need == 0 ? "كل التطبيقات مثبّتة ومحدّثة." : need + " تطبيق بدهم تثبيت أو تحديث." + (silentOk() ? " التثبيت الصامت شغّال: اكبس «ثبّت الكل» وبيتثبّتو لحالهم." : " أندرويد رح يطلب «تثبيت» لكل واحد، إلا إذا شغّلت «التثبيت الصامت»."));
         selAll.setText(chosen.isEmpty() ? "تحديد الكل" : "إلغاء التحديد (" + chosen.size() + ")");
         all.setEnabled(need > 0);
         all.setAlpha(need > 0 ? 1f : .5f);
@@ -332,6 +338,13 @@ public class MainActivity extends Activity {
     }
 
     private void silentHelp() {
+        if (shzReady()) {
+            new AlertDialog.Builder(this).setTitle("التثبيت الصامت")
+                    .setMessage("شغّال ✓ عن طريق Shizuku. اكبس «ثبّت الكل» وكل التطبيقات بتنصّب وبتتحدّث بصمت، والحذف كمان.")
+                    .setPositiveButton("ثبّت الكل", (a, b) -> installAll()).setNegativeButton("إغلاق", null).show();
+            return;
+        }
+        if (!isTv()) { phoneHelp(); return; }
         boolean dev = false;
         try { dev = Settings.Global.getInt(getContentResolver(), Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1; } catch (Exception ignored) {}
         final boolean d = dev;
@@ -354,7 +367,42 @@ public class MainActivity extends Activity {
         return dadb.Dadb.create("127.0.0.1", 5555, dadb.AdbKeyPair.read(pv, pb), 3000, 120000);
     }
 
+    private static final String SHZ = "moe.shizuku.privileged.api";
+    private Runnable afterPerm;
+
+    private boolean isTv() { return getPackageManager().hasSystemFeature("android.software.leanback"); }
+
+    private boolean shzRunning() { try { return rikka.shizuku.Shizuku.pingBinder(); } catch (Throwable e) { return false; } }
+
+    private boolean shzReady() {
+        try { return shzRunning() && rikka.shizuku.Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED; }
+        catch (Throwable e) { return false; }
+    }
+
+    private boolean silentOk() { return shzReady() || (isTv() && adbOn()); }
+
+    private boolean shzAsk(Runnable then) {
+        if (!shzRunning() || shzReady()) return false;
+        try { afterPerm = then; rikka.shizuku.Shizuku.requestPermission(7); return true; } catch (Throwable e) { return false; }
+    }
+
+    private String shz(File in, String... cmd) {
+        try {
+            java.lang.reflect.Method m = rikka.shizuku.Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
+            m.setAccessible(true);
+            Process p = (Process) m.invoke(null, cmd, null, null);
+            try (OutputStream o = p.getOutputStream()) {
+                if (in != null) try (InputStream i = new FileInputStream(in)) { byte[] b = new byte[65536]; int n; while ((n = i.read(b)) > 0) o.write(b, 0, n); }
+            }
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            try (InputStream i = p.getInputStream()) { byte[] b = new byte[4096]; int n; while ((n = i.read(b)) > 0) bo.write(b, 0, n); }
+            p.waitFor();
+            return bo.toString("UTF-8");
+        } catch (Throwable e) { return ""; }
+    }
+
     private boolean silent(File f) {
+        if (shzReady() && shz(f, "pm", "install", "-r", "-i", getPackageName(), "-S", String.valueOf(f.length())).contains("Success")) return true;
         if (Boolean.FALSE.equals(adbOk) || !adbOn()) return false;
         try (dadb.Dadb d = adb()) { d.install(f); adbOk = true; return true; }
         catch (Throwable e) { if (adbOk == null) adbOk = false; return false; }
@@ -362,6 +410,7 @@ public class MainActivity extends Activity {
 
     private void installSel() {
         if (chosen.isEmpty()) { head.setText("حدّد تطبيق أو أكتر بالمربع ☐ يلي جنبو."); return; }
+        if (shzAsk(this::installSel)) return;
         adbOk = null;
         queue.clear();
         for (App x : apps) if (chosen.contains(x.pkg) && x.remote >= 0 && (x.local < 0 || x.remote > x.local)) queue.add(x);
@@ -386,7 +435,16 @@ public class MainActivity extends Activity {
         delQ.addAll(l);
         head.setText("عم احذف " + l.size() + " تطبيق...");
         new Thread(() -> {
-            if (adbOn()) {
+            if (shzReady()) {
+                App x;
+                while ((x = delQ.peek()) != null) {
+                    final App y = x;
+                    ui.post(() -> { if (y.status != null) y.status.setText("عم ينحذف..."); });
+                    if (!shz(null, "pm", "uninstall", x.pkg).contains("Success")) break;
+                    delQ.poll();
+                }
+            }
+            if (!delQ.isEmpty() && adbOn()) {
                 try (dadb.Dadb d = adb()) {
                     App x;
                     while ((x = delQ.peek()) != null) {
@@ -410,7 +468,28 @@ public class MainActivity extends Activity {
         catch (Exception e) { nextDelete(); }
     }
 
+    private void phoneHelp() {
+        boolean has = installed(SHZ) >= 0, run = shzRunning();
+        String msg = !has
+                ? "عالموبايل التثبيت الصامت بيشتغل عن طريق تطبيق Shizuku المجاني:\n1. نزّل Shizuku من Play (الزر تحت).\n2. شغّل الواي فاي، وافتح Shizuku واكبس «إقران» واتبع الخطوات (بتفعّل «خيارات المطوّر» ثم «تصحيح الأخطاء اللاسلكي»).\n3. اكبس «بدء» بـ Shizuku.\n4. ارجع عالمتجر واكبس «ثبّت الكل»، واكبس «سماح» لما يسألك."
+                : !run
+                ? "Shizuku مش شغّال. افتحو واكبس «بدء» (تحت «بدء التشغيل عبر تصحيح الأخطاء اللاسلكي»). إذا أول مرة، اكبس «إقران» قبلها. بعد كل إعادة تشغيل للموبايل لازم تكبس «بدء» مرة."
+                : "Shizuku شغّال. اكبس «سماح» للمتجر، وبعدها كل التثبيت بيصير بصمت.";
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("التثبيت الصامت").setMessage(msg).setNegativeButton("إغلاق", null);
+        if (!has) b.setPositiveButton("تنزيل Shizuku", (x, w) -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + SHZ))); }
+            catch (Exception e) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + SHZ))); } catch (Exception ignored) {} }
+        });
+        else if (!run) b.setPositiveButton("فتح Shizuku", (x, w) -> {
+            Intent i = getPackageManager().getLaunchIntentForPackage(SHZ);
+            if (i != null) startActivity(i);
+        });
+        else b.setPositiveButton("سماح", (x, w) -> shzAsk(this::render));
+        b.show();
+    }
+
     private void installAll() {
+        if (shzAsk(this::installAll)) return;
         adbOk = null;
         queue.clear();
         for (App x : apps) if (x.remote >= 0 && (x.local < 0 || x.remote > x.local)) queue.add(x);

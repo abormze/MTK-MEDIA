@@ -1,111 +1,170 @@
 -- Merging decision tree log ---
+provider#rikka.shizuku.ShizukuProvider
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:47:9-53:82
+	android:enabled
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:51:13-35
+	android:authorities
+		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:49:13-59
+	android:multiprocess
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:50:13-41
+	android:exported
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:52:13-36
+	android:permission
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:53:13-79
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:48:13-57
 manifest
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-35:12
-INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-35:12
-INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-35:12
-INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-35:12
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-55:12
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-55:12
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-55:12
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:1-55:12
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:2:1-16:12
+MERGED from [dev.rikka.shizuku:api:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/4604e682b85eda35549755dd4e525fb0/transformed/api-13.1.5/AndroidManifest.xml:2:1-7:12
+MERGED from [dev.rikka.shizuku:shared:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/b22db72da41e567f61fb65671b7b0963/transformed/shared-13.1.5/AndroidManifest.xml:2:1-7:12
+MERGED from [dev.rikka.shizuku:aidl:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/609b1636e1a0ff2def329388aa5fadd3/transformed/aidl-13.1.5/AndroidManifest.xml:2:1-7:12
 	package
 		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
 	android:versionName
 		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:3:5-51
 	android:versionCode
 		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
 	xmlns:android
 		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:2:11-69
 uses-permission#android.permission.INTERNET
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:3:5-67
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:5-67
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:3:22-64
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:22-64
 uses-permission#android.permission.REQUEST_INSTALL_PACKAGES
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:5-83
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:5-83
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:4:22-80
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:22-80
+uses-permission#android.permission.QUERY_ALL_PACKAGES
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:5-77
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:22-74
+uses-permission#android.permission.REQUEST_DELETE_PACKAGES
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:7:5-82
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:7:22-79
 uses-feature#android.hardware.touchscreen
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:5-90
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:5-90
 	android:required
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:63-87
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:63-87
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:5:19-62
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:19-62
 uses-feature#android.software.leanback
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:5-87
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:5-87
 	android:required
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:60-84
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:60-84
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:6:19-59
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:19-59
 queries
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:7:5-14:15
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:10:5-26:15
 package#com.mtk.media
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:9-49
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:9-49
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:8:18-46
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:18-46
 package#com.mtk.prime
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:9-49
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:9-49
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:9:18-46
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:18-46
 package#com.mtk.kids
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:10:9-48
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:9-48
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:10:18-45
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:18-45
 package#com.mtk.arabic
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:9-50
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:14:9-50
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:11:18-47
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:14:18-47
 package#com.mtk.classic
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:9-51
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:15:9-51
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:12:18-48
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:15:18-48
 package#com.mtk.wwe
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:9-47
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:16:9-47
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:13:18-44
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:16:18-44
+package#moe.shizuku.privileged.api
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:17:9-62
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:17:18-59
+intent#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:18:9-21:18
+action#android.intent.action.MAIN
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:13-65
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:21-62
+category#android.intent.category.LAUNCHER
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:13-73
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:23-70
+intent#action:name:android.intent.action.MAIN+category:name:android.intent.category.LEANBACK_LAUNCHER
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:22:9-25:18
+category#android.intent.category.LEANBACK_LAUNCHER
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:13-82
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:23-79
 application
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:15:5-34:19
-INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:15:5-34:19
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:27:5-54:19
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:27:5-54:19
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:10:5-14:19
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:10:5-14:19
 	android:extractNativeLibs
 		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
 	android:label
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:16:9-34
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:29:9-34
+	tools:ignore
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:28:9-50
 	android:roundIcon
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:18:9-48
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:31:9-48
 	android:icon
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:17:9-43
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:30:9-43
 	android:allowBackup
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:21:9-36
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:34:9-36
 	android:banner
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:19:9-42
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:32:9-42
 	android:theme
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:22:9-40
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:35:9-40
 	android:usesCleartextTraffic
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:20:9-45
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:33:9-45
 activity#com.mtk.store.MainActivity
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:23:9-33:20
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:36:9-46:20
 	android:launchMode
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:26:13-44
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:39:13-44
 	android:exported
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:25:13-36
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:38:13-36
 	android:configChanges
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:27:13-121
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:40:13-121
 	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:24:13-41
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:37:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER+category:name:android.intent.category.LEANBACK_LAUNCHER
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:28:13-32:29
-action#android.intent.action.MAIN
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:29:17-69
-	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:29:25-66
-category#android.intent.category.LAUNCHER
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:30:17-77
-	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:30:27-74
-category#android.intent.category.LEANBACK_LAUNCHER
-ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:31:17-86
-	android:name
-		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:31:27-83
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml:41:13-45:29
 uses-sdk
 INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
 INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:6:5-44
+MERGED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:6:5-44
+MERGED from [dev.rikka.shizuku:api:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/4604e682b85eda35549755dd4e525fb0/transformed/api-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:api:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/4604e682b85eda35549755dd4e525fb0/transformed/api-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:shared:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/b22db72da41e567f61fb65671b7b0963/transformed/shared-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:shared:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/b22db72da41e567f61fb65671b7b0963/transformed/shared-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:aidl:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/609b1636e1a0ff2def329388aa5fadd3/transformed/aidl-13.1.5/AndroidManifest.xml:5:5-44
+MERGED from [dev.rikka.shizuku:aidl:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/609b1636e1a0ff2def329388aa5fadd3/transformed/aidl-13.1.5/AndroidManifest.xml:5:5-44
 	android:targetSdkVersion
 		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
 	android:minSdkVersion
 		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-store/app/src/main/AndroidManifest.xml
+uses-permission#moe.shizuku.manager.permission.API_V23
+ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:8:5-78
+	android:name
+		ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:8:22-75
+meta-data#moe.shizuku.client.V3_SUPPORT
+ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:11:9-13:36
+	android:value
+		ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:13:13-33
+	android:name
+		ADDED from [dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/transforms-4/ac276b67f094e2148cd77889ad9eee72/transformed/provider-13.1.5/AndroidManifest.xml:12:13-57

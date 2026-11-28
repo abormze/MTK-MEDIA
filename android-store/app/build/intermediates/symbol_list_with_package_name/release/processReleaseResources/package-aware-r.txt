@@ -1,0 +1,6 @@
+com.mtk.store
+color bg
+drawable banner
+drawable ic_fg
+mipmap ic_launcher
+style MtkTheme
