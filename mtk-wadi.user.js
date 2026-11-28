@@ -2,7 +2,7 @@
 // @name         MTK WADI
 // @namespace    https://abormze.github.io/MTK-MEDIA
 // @version      1.0.0
-// @description  MTK وادي الذئاب الكمين - كل الحلقات، تابع المشاهدة، قائمتي، الحلقة الجاية، بدون إعلانات
+// @description  MTK وادي الذئاب - الجزء الأول والكمين، كل الحلقات، تابع المشاهدة، قائمتي، الحلقة الجاية، بدون إعلانات
 // @match        https://abormze.github.io/MTK-MEDIA/wadi/*
 // @run-at       document-end
 // @grant        none
@@ -25,6 +25,10 @@
   const dur = (s) => { s = s || 0; const h = (s / 3600) | 0, m = ((s % 3600) / 60) | 0; return h ? h + ' س ' + m + ' د' : m + ' د'; };
   const pct = (e) => { const p = prog[e.n]; const d = (p && p.d) || e.d; return p && d ? Math.min(100, (p.p / d) * 100) : 0; };
   const done = (e) => pct(e) >= 92;
+  const nextE = (e) => { const i = eps.indexOf(e); return i >= 0 ? eps[i + 1] : null; };
+  const num = (e) => e.m || e.n;
+  const lab = (e) => (e.p && e.p !== 'وادي الذئاب الكمين' ? 'ج1 • ' : '') + 'الحلقة ' + num(e);
+  const part = (e) => e.p || 'وادي الذئاب الكمين';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const css = `
@@ -95,20 +99,20 @@
   const inList = (n) => list.indexOf(n) >= 0;
   const toggle = (n) => { list = inList(n) ? list.filter((x) => x !== n) : [n].concat(list); S('wd-l', list); toast(inList(n) ? 'انضافت لقائمتي' : 'انشالت من قائمتي'); };
   const last = () => { let b = null; for (const k in prog) if (!b || prog[k].t > b.t) b = Object.assign({ n: +k }, prog[k]); return b; };
-  const resumeEp = () => { const l = last(); if (!l) return eps[0]; const e = byN(l.n); return e && !done(e) ? e : byN(l.n + 1) || e; };
+  const resumeEp = () => { const l = last(); if (!l) return eps[0]; const e = byN(l.n); return e && !done(e) ? e : nextE(e) || e; };
 
   function play(e) {
     if (!e) return;
     const p = prog[e.n]; const d = (p && p.d) || e.d;
     const st = p && d && p.p < d - 60 ? p.p : 0;
-    cur = e; const nx = byN(e.n + 1);
+    cur = e; const nx = nextE(e);
     if (!prog[e.n]) { prog[e.n] = { p: 0, d: e.d, t: Date.now() }; S('wd-p', prog); }
     else { prog[e.n].t = Date.now(); S('wd-p', prog); }
-    if (A && A.play) { loading(true); A.play(e.id, String(e.n), 'الحلقة ' + e.n, st, nx ? 'الحلقة ' + nx.n : ''); }
+    if (A && A.play) { loading(true); A.play(e.id, String(e.n), part(e) + ' - الحلقة ' + num(e), st, nx ? lab(nx) : ''); }
     else W.open('https://www.youtube.com/watch?v=' + e.id + (st ? '&t=' + st : ''), '_blank');
   }
   W.__mtkSetPos = (k, p, d) => { loading(false); const n = +k; if (!n) return; prog[n] = { p: +p || 0, d: +d || (byN(n) || {}).d || 0, t: Date.now() }; S('wd-p', prog); };
-  W.__mtkNext = () => { const e = cur && byN(cur.n + 1); if (e) play(e); else render(); };
+  W.__mtkNext = () => { const e = cur && nextE(cur); if (e) play(e); else render(); };
   W.__mtkDone = () => { loading(false); const a = D.activeElement; const id = a && a.dataset && a.dataset.n; render(); if (id) { const b = M.querySelector('.cd[data-n="' + id + '"]'); if (b) b.focus(); } };
   W.__mtkErr = (m) => { loading(false); toast('ما اشتغلت الحلقة، جرّب كمان مرة'); if (m) console.log('wadi err', m); };
   W.__mtkBack = () => {
@@ -120,9 +124,9 @@
   const card = (e, o) => {
     o = o || {};
     const p = pct(e);
-    return '<div class="cw"><button class="cd f" data-n="' + e.n + '"><div class="im"><img loading="lazy" src="' + th(e) + '"><span class="n">' + e.n + '</span>'
+    return '<div class="cw"><button class="cd f" data-n="' + e.n + '"><div class="im"><img loading="lazy" src="' + th(e) + '"><span class="n">' + num(e) + '</span>'
       + (done(e) ? '<span class="ok">✓</span>' : '') + (p > 0 && !done(e) ? '<span class="bar"><i style="width:' + p + '%"></i></span>' : '')
-      + '</div><div class="t"><b>الحلقة ' + e.n + '</b><span>' + dur(e.d) + '</span></div></button>'
+      + '</div><div class="t"><b>' + lab(e) + '</b><span>' + dur(e.d) + '</span></div></button>'
       + (o.heart ? '<button class="hrt f' + (inList(e.n) ? ' on' : '') + '" data-h="' + e.n + '">' + (inList(e.n) ? '♥' : '♡') + '</button>' : '') + '</div>';
   };
   const row = (t, arr, o) => arr.length ? '<div class="row"><h3>' + t + '</h3><div class="sc">' + arr.map((e) => card(e, o)).join('') + '</div></div>' : '';
@@ -141,14 +145,14 @@
     const p = prog[e.n], st = p && p.p > 30 && !done(e);
     return '<div class="hero"><img src="' + th(e, 'maxresdefault') + '" onerror="this.onerror=null;this.src=\'' + th(e, 'hqdefault') + '\'"><div class="sh"></div>'
       + '<button class="ar r f" data-hr="-1">‹</button><button class="ar l f" data-hr="1">›</button>'
-      + '<div class="tx"><p>' + h.tag + '</p><h2>الحلقة ' + e.n + '</h2><p>وادي الذئاب الكمين • ' + dur(e.d) + '</p>'
+      + '<div class="tx"><p>' + h.tag + '</p><h2>الحلقة ' + num(e) + '</h2><p>' + part(e) + ' • ' + dur(e.d) + '</p>'
       + '<button class="bt p f" data-n="' + e.n + '">▶ ' + (st ? 'كمّل' : 'شاهد') + '</button>'
       + '<button class="bt f" data-h="' + e.n + '">' + (inList(e.n) ? '♥ بقائمتي' : '♡ قائمتي') + '</button></div></div>'
       + '<div class="dots">' + H.map((_, i) => '<i class="' + (i === heroI ? 'on' : '') + '"></i>').join('') + '</div>';
   }
   function home() {
     const cw = Object.keys(prog).map((k) => ({ n: +k, t: prog[k].t })).sort((a, b) => b.t - a.t).map((x) => byN(x.n)).filter((e) => e && !done(e) && prog[e.n].p > 20).slice(0, 15);
-    const l = last(); const sug = l ? eps.filter((e) => e.n > l.n && !done(e)).slice(0, 12) : eps.slice(0, 12);
+    const l = last(); const sug = l ? eps.slice(Math.max(0, eps.indexOf(byN(l.n)) + 1)).filter((e) => !done(e)).slice(0, 12) : eps.slice(0, 12);
     const top = eps.slice().sort((a, b) => b.v - a.v).slice(0, 10);
     const my = list.map(byN).filter(Boolean);
     return hero() + row('تابع المشاهدة', cw) + row(l ? 'الحلقات الجاية' : 'ابدأ من الأول', sug)
@@ -156,10 +160,13 @@
       + row('قائمتي', my) + row('آخر الحلقات', eps.slice(-12).reverse());
   }
   function epsView() {
-    const P = Math.ceil(eps.length / 30); page = Math.min(page, Math.max(0, P - 1));
+    const pg = []; let g = null;
+    eps.forEach((e) => { if (!g || g.p !== part(e) || g.a.length >= 30) { g = { p: part(e), a: [] }; pg.push(g); } g.a.push(e); });
+    page = Math.min(page, Math.max(0, pg.length - 1));
+    const multi = pg.some((x) => x.p !== pg[0].p);
     let c = '<div class="chips">';
-    for (let i = 0; i < P; i++) { const a = eps[i * 30].n, b = eps[Math.min(eps.length, (i + 1) * 30) - 1].n; c += '<button class="chip f' + (i === page ? ' on' : '') + '" data-pg="' + i + '">' + a + ' - ' + b + '</button>'; }
-    return c + '</div><div class="grid">' + eps.slice(page * 30, page * 30 + 30).map((e) => card(e, { heart: 1 })).join('') + '</div>';
+    pg.forEach((x, i) => { c += '<button class="chip f' + (i === page ? ' on' : '') + '" data-pg="' + i + '">' + (multi ? (x.p === 'وادي الذئاب الكمين' ? 'الكمين ' : 'الجزء 1 ') : '') + num(x.a[0]) + ' - ' + num(x.a[x.a.length - 1]) + '</button>'; });
+    return c + '</div><div class="grid">' + (pg[page] ? pg[page].a : []).map((e) => card(e, { heart: 1 })).join('') + '</div>';
   }
   function listView() {
     const my = list.map(byN).filter(Boolean);
@@ -167,7 +174,7 @@
   }
   function findView() {
     const n = parseInt(String(q).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
-    const r = n ? eps.filter((e) => String(e.n).startsWith(String(n))).slice(0, 30) : [];
+    const r = n ? eps.filter((e) => String(num(e)).startsWith(String(n))).slice(0, 40) : [];
     return '<div class="srch"><input class="f" id="wd-q" type="tel" inputmode="numeric" placeholder="رقم الحلقة (1 - ' + eps.length + ')" value="' + esc(q) + '"></div>'
       + (r.length ? '<div class="grid">' + r.map((e) => card(e, { heart: 1 })).join('') + '</div>' : '<div class="emp">' + (q ? 'ما في حلقة بهالرقم' : 'اكتب رقم الحلقة') + '</div>');
   }
