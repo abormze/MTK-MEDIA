@@ -40,5 +40,12 @@
   "info": "وادي الذئاب الكمين، كل الحلقات",
   "color": "#c8102e",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/wadi/version.json"
+ },
+ {
+  "name": "XCONN Syria",
+  "pkg": "com.xconn.syria",
+  "info": "مسلسلات سورية كاملة من يوتيوب",
+  "color": "#2bb673",
+  "version": "https://abormze.github.io/MTK-MEDIA/xconn/syria/version.json"
  }
 ]
