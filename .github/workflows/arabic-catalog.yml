@@ -1,0 +1,26 @@
+name: ARABIC SERIES catalog
+on:
+  schedule:
+    - cron: '11 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: arabic-catalog
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -U yt-dlp
+      - run: python3 tools/arab_daily.py
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add syria/cat.json syria/s syria/state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "ARABIC SERIES catalog: new dubbed series/episodes"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 10; done

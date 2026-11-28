@@ -13,7 +13,7 @@ TODAY = NOW.strftime('%Y%m%d')
 D30 = (NOW - datetime.timedelta(days=30)).strftime('%Y%m%d')
 D60 = (NOW - datetime.timedelta(days=60)).strftime('%Y%m%d')
 Y = NOW.year
-KIDS = re.compile(r'اطفال|أطفال|طفل|kids|marvel|سبايدر|spider|تعليم|نشيد|اناشيد|cocomelon|ريان|كرتون|cartoon|انمي|anime|disney|ديزني', re.I)
+KIDS = re.compile(r'اطفال|أطفال|طفل|kids|marvel|سبايدر|spider|تعليم|نشيد|اناشيد|cocomelon|ريان|كرتون|cartoon|انمي|anime|disney|ديزني|game|جيم|لعب|تختيم|remake|walkthrough|silent hill|سايلنت|ماينكرافت|minecraft|ببجي|pubg', re.I)
 CAT_LIVE, CAT_NEW, CAT_HIST, CAT_DRAMA = 'يُعرض الآن %d' % Y, 'جديد %d-%d' % (Y - 1, Y), 'تاريخي وعثماني', 'دراما ورومانسية'
 P = ['مسلسل تركي مدبلج', 'دراما تركية مدبلجة', 'مسلسل مدبلج بالعربية', 'arabic dubbed turkish series', 'مسلسلات تركية مدبلجة',
      'مسلسل تركي مدبلج للعربية', 'مسلسل تاريخي تركي مدبلج']
@@ -87,7 +87,7 @@ def evaluate(pl, m):
     if not r or not (r['trk'] or r['cid'] in TRC) or KIDS.search(r['ch']) or sum(1 for e in r['eps'] if KIDS.search(e.get('t', ''))):
         return None
     ds = sorted(e['d'] for e in r['eps'] if e['d'])
-    if not ds or ds[len(ds) // 2] < 1500 or not (C.TR.search(m['t'] + ' ' + r['ch']) or r['cid'] in T.CH or r['cid'] in TRC):
+    if len(ds) < 8 or ds[len(ds) // 2] < 1500 or not (C.TR.search(m['t'] + ' ' + r['ch']) or r['cid'] in T.CH or r['cid'] in TRC):
         return None
     n = C.clean(r['en'] or name)
     if not n or len(C.norm(n).strip()) < 3:

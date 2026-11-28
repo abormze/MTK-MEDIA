@@ -5,7 +5,7 @@ import yt_dlp
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'syria')
-CACHE = os.path.expanduser('~/syria_cache.json')
+CACHE = os.path.expanduser(os.environ.get('SYRIA_CACHE', '~/syria_cache.json'))
 ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
        'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر']
 GOOD_CH = ['سامه', 'sama', 'syria art', 'سوريا الدولية', 'المؤسسة العامة', 'الشرق', 'golden line', 'غولدن', 'ياسر العظمة',
@@ -191,4 +191,5 @@ def main():
     print('found', len(series), 'missing', len(miss), miss)
 
 
-main()
+if __name__ == '__main__':
+    main()

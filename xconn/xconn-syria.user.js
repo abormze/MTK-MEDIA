@@ -2,7 +2,7 @@
 // @name         XCONN SYRIA
 // @namespace    https://abormze.github.io/MTK-MEDIA
 // @version      1.0.0
-// @description  XCONN Syria - مسلسلات سورية كاملة، تابع المشاهدة، قائمتي، الحلقة الجاية، بدون إعلانات
+// @description  XCONN Arabic Series - مسلسلات عربية كاملة: سورية، مصرية، لبنانية، أردنية، فلسطينية، تابع المشاهدة، قائمتي، الحلقة الجاية، بدون إعلانات
 // @match        https://abormze.github.io/MTK-MEDIA/xconn/syria/*
 // @run-at       document-end
 // @grant        none
@@ -84,7 +84,7 @@
   ${TV ? 'body{padding-bottom:0}#sy-nav{position:static;background:none;border:0;gap:6px;margin-right:auto}#sy-nav button{flex:0 0 auto;padding:6px 16px}#sy-nav button i{display:inline;margin-left:6px;font-size:16px}.cd{width:230px}.top .cd{width:300px}.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.hero{max-height:52vh}' : ''}
   `;
   D.head.insertAdjacentHTML('beforeend', '<style>' + css + '</style>');
-  D.body.innerHTML = '<div id="sy-top"><div class="lg"><b>XCONN</b> <span>Syria</span></div></div>'
+  D.body.innerHTML = '<div id="sy-top"><div class="lg"><b>XCONN</b> <span>Arabic Series</span></div></div>'
     + '<div id="sy-main"></div>'
     + '<div id="sy-nav"><button class="f" data-v="home"><i>⌂</i>الرئيسية</button><button class="f" data-v="cats"><i>▦</i>الأقسام</button><button class="f" data-v="list"><i>♥</i>قائمتي</button><button class="f" data-v="find"><i>⌕</i>بحث</button></div>'
     + '<div id="sy-load"><i></i><div>عم نجهّز الحلقة…</div><button class="bt f" id="sy-cancel">إلغاء</button></div><div id="sy-toast"></div>';
@@ -102,6 +102,34 @@
     const net = fetch(BASE + 's/' + id + '.json?h=' + Math.floor(Date.now() / 864e5)).then((r) => r.json()).then((j) => { if (j && j.seasons) { mem[id] = j; S('sy-s-' + id, j); } return j; });
     if (c) { mem[id] = c; net.catch(() => {}); return Promise.resolve(c); }
     return net;
+  }
+
+  const pend = {}, EPN = /(?:الحلق[ةه]?|حلق[ةه]|episode|ep)\s*(?:رقم\s*)?(\d{1,4})/i;
+  W.__mtkList = (pl, arr) => { const f = pend[pl]; delete pend[pl]; if (f) f(arr); };
+  function fresh(id) {
+    const sj = mem[id], x = byId(id);
+    if (!A || !A.list || !sj || !x || (sj.fr && Date.now() - sj.fr < 9e5)) return Promise.resolve(false);
+    const se = sj.seasons[sj.seasons.length - 1];
+    if (!se || !se.pl) return Promise.resolve(false);
+    return new Promise((res) => {
+      const t = setTimeout(() => { delete pend[se.pl]; res(false); }, 25000);
+      pend[se.pl] = (arr) => {
+        clearTimeout(t); sj.fr = Date.now();
+        if (!arr || !arr.length) return res(false);
+        const ids = new Set(), ns = new Set(); sj.seasons.forEach((z) => z.eps.forEach((e) => ids.add(e.id))); se.eps.forEach((e) => ns.add(e.n));
+        let mx = se.eps.reduce((a, e) => Math.max(a, e.n), 0), add = 0;
+        arr.forEach((v) => {
+          if (!v.id || ids.has(v.id) || (v.d && v.d < 300) || /\[(private|deleted)/i.test(v.t || '')) return;
+          const m = EPN.exec(v.t || ''); let n = m ? +m[1] : mx + 1;
+          if (ns.has(n)) return;
+          ns.add(n); ids.add(v.id); mx = Math.max(mx, n); add++;
+          se.eps.push({ n, id: v.id, d: v.d || 0, nw: 1 });
+        });
+        if (add) { se.eps.sort((a, b) => a.n - b.n); x.ne = sj.seasons.reduce((a, b) => a + b.eps.length, 0); }
+        S('sy-s-' + id, sj); res(add > 0);
+      };
+      try { A.list(se.pl); } catch (e) { clearTimeout(t); delete pend[se.pl]; res(false); }
+    });
   }
   const seasonOf = (sj, s) => sj.seasons.find((x) => x.s === s) || sj.seasons[0];
   const nextOf = (sj, s, n) => {
@@ -128,7 +156,7 @@
   }
   function resume(id) {
     loading(true, 'عم نجيب الحلقات…');
-    getSer(id).then((sj) => {
+    getSer(id).then((sj) => fresh(id).then(() => sj)).then((sj) => {
       loading(false);
       const l = last[id]; if (!l) return play(sj, sj.seasons[0].s, sj.seasons[0].eps[0]);
       const se = seasonOf(sj, l.s), e = se.eps.find((x) => x.n === l.n) || se.eps[0];
@@ -171,9 +199,9 @@
   function hero() {
     const H = heroList(); if (!H.length) return '';
     heroI = heroI % H.length; const h = H[heroI], x = h.x, l = last[x.id];
-    return '<div class="hero"><img src="' + th(x.img, 'maxresdefault') + '" onerror="this.onerror=null;this.src=\'' + th(x.img, 'hqdefault') + '\'"><div class="sh"></div>'
+    return '<div class="hero"><img src="' + th(x.img, 'maxresdefault') + '" onload="if(this.naturalWidth<=120&&!this.dataset.f){this.dataset.f=1;this.src=\'' + th(x.img, 'hqdefault') + '\'}" onerror="this.onerror=null;this.src=\'' + th(x.img, 'hqdefault') + '\'"><div class="sh"></div>'
       + '<button class="ar r f" data-hr="-1">‹</button><button class="ar l f" data-hr="1">›</button>'
-      + '<div class="tx"><p>' + h.tag + '</p><h2>' + esc(x.name) + '</h2><p>' + esc(x.cat) + ' • ' + (x.ns > 1 ? x.ns + ' أجزاء • ' : '') + x.ne + ' حلقة</p>'
+      + '<div class="tx"><p>' + h.tag + '</p><h2>' + esc(x.name) + '</h2><p>' + esc(x.cat) + ' • ' + (x.ns > 1 ? x.ns + ' أجزاء • ' : '') + (mem[x.id] ? mem[x.id].seasons.reduce((a, b) => a + b.eps.length, 0) : x.ne) + ' حلقة' + (x.live ? ' • <b style="color:#E9C46A">● حلقات جديدة أول بأول</b>' : '') + '</p>'
       + '<button class="bt p f" data-pl="' + x.id + '">▶ ' + (l ? 'كمّل' : 'شاهد') + '</button>'
       + '<button class="bt f" data-sid="' + x.id + '">الحلقات</button>'
       + '<button class="bt f" data-h="' + x.id + '">' + (inList(x.id) ? '♥ بقائمتي' : '♡ قائمتي') + '</button></div></div>'
@@ -183,6 +211,7 @@
     const top = topList().slice(0, 10);
     return hero() + row('تابع المشاهدة', cwList().slice(0, 20), { cw: 1 })
       + (top.length ? '<div class="row top"><h3>أعلى 10 مسلسلات</h3><div class="sc">' + top.map((x, i) => '<button class="cd f" data-sid="' + x.id + '"><span class="rk">' + (i + 1) + '</span><div class="im"><img loading="lazy" src="' + th(x.img) + '"></div></button>').join('') + '</div></div>' : '')
+      + row('أُضيف حديثاً', cat.series.filter((x) => x.add && x.add >= cat.d30).sort((a, b) => (b.add > a.add ? 1 : -1)).slice(0, 20))
       + row('قائمتي', list.map(byId).filter(Boolean))
       + cat.cats.map((c, i) => row(c, cat.series.filter((x) => x.cat === c).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 20), {}, i)).join('');
   }
@@ -206,17 +235,17 @@
     const x = byId(ser), sj = mem[ser];
     if (!x) return '<div class="emp">المسلسل مش موجود</div>';
     const l = last[x.id];
-    let h = '<div class="sh2"><img src="' + th(x.img, 'hqdefault') + '"><div class="tx"><h2>' + esc(x.name) + '</h2><p>' + esc(x.cat) + ' • ' + (x.ns > 1 ? x.ns + ' أجزاء • ' : '') + x.ne + ' حلقة</p>'
+    let h = '<div class="sh2"><img src="' + th(x.img, 'hqdefault') + '"><div class="tx"><h2>' + esc(x.name) + '</h2><p>' + esc(x.cat) + ' • ' + (x.ns > 1 ? x.ns + ' أجزاء • ' : '') + (mem[x.id] ? mem[x.id].seasons.reduce((a, b) => a + b.eps.length, 0) : x.ne) + ' حلقة' + (x.live ? ' • <b style="color:#E9C46A">● حلقات جديدة أول بأول</b>' : '') + '</p>'
       + '<button class="bt p f" data-pl="' + x.id + '">▶ ' + (l ? 'كمّل ' + (x.ns > 1 ? 'ج' + l.s + ' ' : '') + 'ح' + l.n : 'شاهد من الأول') + '</button>'
       + '<button class="bt f" data-h="' + x.id + '">' + (inList(x.id) ? '♥ بقائمتي' : '♡ قائمتي') + '</button></div></div>';
     if (!sj) return h + '<div class="emp">عم نجيب الحلقات…</div>';
     const se = seasonOf(sj, sea);
-    if (sj.seasons.length > 1) h += '<div class="chips">' + sj.seasons.map((s) => '<button class="chip f' + (s === se ? ' on' : '') + '" data-se="' + s.s + '">الجزء ' + (SN[s.s] || s.s) + '</button>').join('') + '</div>';
+    if (sj.seasons.length > 1) h += '<div class="chips">' + sj.seasons.map((s) => '<button class="chip f' + (s === se ? ' on' : '') + '" data-se="' + s.s + '">الموسم ' + (SN[s.s] || s.s) + '</button>').join('') + '</div>';
     return h + '<div class="grid">' + se.eps.map((e) => {
       const k = key(x.id, se.s, e.n), p = pctK(k, e.d);
       return '<button class="cd f" data-ep="' + se.s + '.' + e.n + '"><div class="im"><img loading="lazy" src="' + th(e.id) + '"><span class="n">' + e.n + '</span>'
         + (p >= 92 ? '<span class="ok">✓</span>' : p > 0 ? '<span class="bar"><i style="width:' + p + '%"></i></span>' : '')
-        + '</div><div class="t"><b>الحلقة ' + e.n + '</b>' + dur(e.d) + '</div></button>';
+        + (e.nw ? '<span class="ok" style="background:#2BB673;left:auto;right:6px;top:34px">جديد</span>' : '') + '</div><div class="t"><b>الحلقة ' + e.n + '</b>' + dur(e.d) + '</div></button>';
     }).join('') + '</div>';
   }
   function render() {
@@ -231,7 +260,8 @@
     const a = D.activeElement;
     back.push({ v: view, ser, sea, y: W.scrollY, sel: a && a.dataset && a.dataset.sid ? '[data-sid="' + a.dataset.sid + '"]' : '' });
     view = 'ser'; ser = id; sea = (last[id] && last[id].s) || 1; render(); W.scrollTo(0, 0); focusFirst('.bt.p');
-    getSer(id).then(() => { if (view === 'ser' && ser === id) { const ae = D.activeElement && D.activeElement.dataset.pl; render(); if (ae) focusFirst('.bt.p'); } }).catch(() => toast('ما قدرت جيب الحلقات، جرّب كمان مرة'));
+    const rr = () => { if (view === 'ser' && ser === id) { const a2 = D.activeElement, ae = a2 && a2.dataset && (a2.dataset.pl ? '.bt.p' : a2.dataset.ep ? '[data-ep="' + a2.dataset.ep + '"]' : a2.dataset.se ? '[data-se="' + a2.dataset.se + '"]' : ''); render(); if (ae) focusFirst(ae); } };
+    getSer(id).then(() => { rr(); return fresh(id); }).then((ch) => { if (ch) { rr(); toast('وصلت حلقات جديدة'); } }).catch(() => toast('ما قدرت جيب الحلقات، جرّب كمان مرة'));
   }
 
   D.addEventListener('click', (ev) => {

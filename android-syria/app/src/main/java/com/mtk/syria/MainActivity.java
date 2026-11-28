@@ -68,6 +68,35 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void list(String pl) {
+            new Thread(() -> {
+                org.json.JSONArray a = new org.json.JSONArray();
+                try {
+                    Yt.init();
+                    String url = "https://www.youtube.com/playlist?list=" + pl;
+                    org.schabi.newpipe.extractor.StreamingService yt = org.schabi.newpipe.extractor.ServiceList.YouTube;
+                    org.schabi.newpipe.extractor.playlist.PlaylistInfo info = org.schabi.newpipe.extractor.playlist.PlaylistInfo.getInfo(yt, url);
+                    java.util.List<org.schabi.newpipe.extractor.stream.StreamInfoItem> items = new java.util.ArrayList<>(info.getRelatedItems());
+                    org.schabi.newpipe.extractor.Page pg = info.getNextPage();
+                    for (int i = 0; i < 40 && org.schabi.newpipe.extractor.Page.isValid(pg); i++) {
+                        org.schabi.newpipe.extractor.ListExtractor.InfoItemsPage<org.schabi.newpipe.extractor.stream.StreamInfoItem> more =
+                                org.schabi.newpipe.extractor.playlist.PlaylistInfo.getMoreItems(yt, url, pg);
+                        items.addAll(more.getItems());
+                        pg = more.getNextPage();
+                    }
+                    for (org.schabi.newpipe.extractor.stream.StreamInfoItem it : items) {
+                        String u = it.getUrl(); int k = u.indexOf("v=");
+                        if (k < 0) continue;
+                        String id = u.substring(k + 2); int amp = id.indexOf('&'); if (amp > 0) id = id.substring(0, amp);
+                        a.put(new org.json.JSONObject().put("id", id).put("t", it.getName()).put("d", Math.max(0, it.getDuration())));
+                    }
+                } catch (Exception e) { android.util.Log.w("MTKSYRIA", "list " + pl, e); }
+                android.util.Log.i("MTKSYRIA", "list " + pl + " " + a.length());
+                js("window.__mtkList&&__mtkList(" + org.json.JSONObject.quote(pl) + "," + a + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
         public void cancel() { seq++; }
 
         @JavascriptInterface

@@ -42,9 +42,9 @@
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/wadi/version.json"
  },
  {
-  "name": "XCONN Syria",
+  "name": "XCONN Arabic Series",
   "pkg": "com.xconn.syria",
-  "info": "مسلسلات سورية كاملة من يوتيوب",
+  "info": "مسلسلات عربية: سورية، مصرية، لبنانية، أردنية، فلسطينية، الحلقات الجديدة بتنزل لحالها",
   "color": "#2bb673",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/syria/version.json"
  },
