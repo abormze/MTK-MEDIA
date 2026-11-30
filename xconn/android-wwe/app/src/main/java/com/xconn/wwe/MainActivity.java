@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
     private static final String CAT = "/category/%D8%B9%D8%B1%D9%88%D8%B6-%D9%85%D8%B5%D8%A7%D8%B1%D8%B9%D8%A9";
-    private static final Pattern SITE = Pattern.compile("(^|\\.)[a-z0-9-]*(shahed|shahid|shed|shahd)4u[a-z0-9-]*\\.[a-z]+$");
+    private static final Pattern SITE = Pattern.compile("(^|\\.)[a-z0-9-]*sh[a-z]{0,6}d4u[a-z0-9-]*\\.[a-z]+$");
     private static boolean isSite(String h) { return h != null && SITE.matcher(h.toLowerCase()).find(); }
     private static final String SCRIPT_URL = "https://abormze.github.io/MTK-MEDIA/xconn/xconn-wwe.user.js";
     private static final Pattern AD_HOSTS = Pattern.compile(
@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     private long lastUpd;
     private String script;
     private static final String HOSTS_URL = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-    private static final Pattern KEEP = Pattern.compile("(^|\\.)([a-z0-9-]*(shahed|shahid|shed|shahd)4u[a-z0-9-]*\\.[a-z]+|fastvid\\.cam|earnvids\\.[a-z]+|pixibay\\.cc|willowgrovelearning\\.store|vinovo\\.[a-z]+|uqload\\.[a-z]+|jsdelivr\\.net|cloudflare\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final Pattern KEEP = Pattern.compile("(^|\\.)([a-z0-9-]*sh[a-z]{0,6}d4u[a-z0-9-]*\\.[a-z]+|fastvid\\.cam|earnvids\\.[a-z]+|pixibay\\.cc|willowgrovelearning\\.store|vinovo\\.[a-z]+|uqload\\.[a-z]+|jsdelivr\\.net|cloudflare\\.com|github\\.io|githubusercontent\\.com)$");
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String nativeUrl;
@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
         Updater.handle(this, i);
     }
 
-    private String site() { return getSharedPreferences("mtk", MODE_PRIVATE).getString("site", "shed4u.day"); }
+    private String site() { return getSharedPreferences("mtk", MODE_PRIVATE).getString("site", "shahheed4u.co"); }
 
     private void immersive(boolean on) {
         View d = getWindow().getDecorView();
