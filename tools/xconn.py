@@ -13,6 +13,7 @@ FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 # key, android dir, MTK page dir, label, accent
 APPS = [('media', 'android', 'mobile', 'MEDIA', '#ffcc00'),
         ('prime', 'android-prime', 'prime', 'PRIME', '#ffb020'),
+        ('plus', 'android-plus', 'plus', '+', '#22a5f0'),
         ('kids', 'android-kids', 'kids', 'KIDS', '#3ddc84'),
         ('classic', 'android-classic', 'classic', 'CLASSIC', '#de8723'),
         ('wwe', 'android-wwe', 'wwe', 'WWE', '#e11d2e'),

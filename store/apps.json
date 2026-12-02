@@ -14,6 +14,13 @@
   "version": "https://abormze.github.io/MTK-MEDIA/prime/version.json"
  },
  {
+  "name": "MTK +",
+  "pkg": "com.mtk.plus",
+  "info": "أفلام ومسلسلات عالمية بترجمة عربي",
+  "color": "#22a5f0",
+  "version": "https://abormze.github.io/MTK-MEDIA/plus/version.json"
+ },
+ {
   "name": "MTK KIDS",
   "pkg": "com.mtk.kids",
   "info": "كرتون وسبيستون للأطفال",
