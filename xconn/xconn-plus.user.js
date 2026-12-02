@@ -283,7 +283,7 @@ html.mtk-on #mtk-pc{display:none}`);
       const onDetail = /^\/(movie|tv)\//.test(location.pathname);
       if (onDetail) {
         const h = D.querySelector('h1'), im = [...D.images].find((i) => /image\.tmdb\.org\/t\/p\/w(342|500|780)\//.test(i.src));
-        return { title: h ? h.textContent.trim() : '', poster: im ? im.src.replace(/\/w\d+\//, '/w342/') : '' };
+        return { title: h ? ((h.firstChild && h.firstChild.nodeType === 3 && h.firstChild.textContent.trim()) || h.textContent.trim()) : '', poster: im ? im.src.replace(/\/w\d+\//, '/w342/') : '' };
       }
       const a = el && el.closest && el.closest('a[href],[role="link"],div');
       const im = a && (a.querySelector('img') || (a.closest('a') && a.closest('a').querySelector('img')));

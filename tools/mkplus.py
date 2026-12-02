@@ -69,6 +69,7 @@ s = sub(s, "    if (D.readyState === 'loading') D.addEventListener('DOMContentLo
     };
     const boot = () => { if (!nf404()) sync(); };
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();""")
+s = sub(s, "return { title: h ? h.textContent.trim() : '',", "return { title: h ? ((h.firstChild && h.firstChild.nodeType === 3 && h.firstChild.textContent.trim()) || h.textContent.trim()) : '',")
 open(os.path.join(R, 'mtk-plus.user.js'), 'w', encoding='utf-8').write(s)
 assert 'vidsrcprime.site/*' not in s and '/watch/' not in s.replace("'/watch/", ''), 'leftover'
 
