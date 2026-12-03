@@ -17,7 +17,7 @@ def status(v):
                                {'Content-Type': 'application/json', 'User-Agent': UA, 'X-YouTube-Client-Name': '28', 'X-YouTube-Client-Version': '1.60.19'})
     for i in range(3):
         try:
-            p = json.load(urllib.request.urlopen(r, timeout=20)).get('playabilityStatus', {})
+            p = json.load(urllib.request.urlopen(r, timeout=10)).get('playabilityStatus', {})
             break
         except Exception:
             time.sleep(2 + i * 3)
@@ -47,14 +47,19 @@ def main():
     todo = todo[:limit]
     print('checking', len(todo), 'of', len(ids), flush=True)
     bot = 0
-    with ThreadPoolExecutor(12) as ex:
-        for n, (v, s) in enumerate(zip(todo, ex.map(status, todo))):
-            if s:
-                chk[v] = [s, TODAY]
-            else:
-                bot += 1
-            if n % 2000 == 0:
-                print(n, 'unknown', bot, flush=True)
+    t0, budget = time.time(), float(os.environ.get('DOC_CHECK_MIN', '50')) * 60
+    with ThreadPoolExecutor(16) as ex:
+        for c in range(0, len(todo), 500):
+            if time.time() - t0 > budget:
+                print('time budget hit at', c, flush=True)
+                todo = todo[:c]
+                break
+            for v, s in zip(todo[c:c + 500], ex.map(status, todo[c:c + 500])):
+                if s:
+                    chk[v] = [s, TODAY]
+                else:
+                    bot += 1
+            print(c + 500, 'unknown', bot, round(time.time() - t0), flush=True)
     if bot > len(todo) * .5 and len(todo) > 50:
         print('mostly blocked/unknown, not pruning', bot)
     drop = {v for v in ids if v in chk and chk[v][0] != 'ok'}
