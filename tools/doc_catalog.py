@@ -21,7 +21,7 @@ CATS = [
     ('التاريخ والحضارات', r'تاريخ|تاريخي|حضار[ةه]|حضارات|إمبراطوري[ةه]|امبراطوري[ةه]|الفراعن[ةه]|فرعون|مصر القديم[ةه]|الرومان|روما|الإغريق|اليونان القديم|المغول|العثماني|عثماني|الأندلس|الاندلس|الصليبي|الخلاف[ةه]|الأمويين|العباسي|الفاطمي|المماليك|صلاح الدين|الملك|ملوك|القديم[ةه]|آثار|اثار|history|ancient|empire|أساطير|اساطير|ألغاز|الغاز|غموض|لغز'),
     ('الجريمة والتحقيقات', r'جريم[ةه]|جرائم|قاتل|قتل|سفاح|تحقيق|تحقيقات|سجن|سجون|عصاب[ةه]|مافيا|مخدرات|كارتل|كوارث جوي[ةه]|تحقيقات الكوارث|air crash|crime|محقق|اغتيال|سرق[ةه]'),
     ('شعوب ورحلات ومدن', r'رحل[ةه]|رحلات|سفر|شعوب|قبائل|قبيل[ةه]|مدن|مدين[ةه]|دول|بلاد|جزير[ةه]|جزر|صحراء|الصحراء|ثقافات|travel|عادات|أغرب|اغرب'),
-    ('الاقتصاد والسياسة', r'اقتصاد|اقتصادي|شرك[ةه]|شركات|مال|أموال|ثرو[ةه]|أغنى|اغنى|بنك|نفط|بترول|سياس[ةه]|سياسي|رئيس|زعيم|انقلاب|ثور[ةه]|القضي[ةه]|economy|business'),
+    ('الاقتصاد والسياسة', r'احتلال|فلسطين|غزة|القدس|إسرائيل|اسرائيل|المقاوم|استعمار|انتخاب|دبلوماس|شاهد على العصر|ما خفي أعظم|سياسي[ةه]?|اقتصاد|اقتصادي|شرك[ةه]|شركات|مال|أموال|ثرو[ةه]|أغنى|اغنى|بنك|نفط|بترول|سياس[ةه]|سياسي|رئيس|زعيم|انقلاب|ثور[ةه]|القضي[ةه]|economy|business'),
     ('المجتمع والإنسان', r'مجتمع|إنسان|انسان|قص[ةه]|حيا[ةه]|عائل[ةه]|أطفال العالم|نساء|فقر|لاجئ|هجر[ةه]|مهاجر|رياض[ةه]|كر[ةه] القدم|طعام|أكل|مطبخ'),
 ]
 OTHER = 'منوعات وثائقية'
@@ -42,6 +42,15 @@ TOPICS = ['حياة برية', 'الحيوانات المفترسة', 'عالم 
 BRANDS = ['ناشيونال جيوغرافيك أبوظبي', 'ناشيونال جيوغرافيك مدبلج', 'ديسكفري مدبلج', 'BBC مترجم', 'BBC عربي وثائقي', 'DW وثائقية', 'الجزيرة الوثائقية', 'وثائقيات الشرق', 'العربية وثائقيات',
           'سكاي نيوز عربية وثائقي', 'History مدبلج', 'نتفليكس مترجم', 'Animal Planet مدبلج', 'قناة المجد الوثائقية', 'وثائقيات مدبلجة', 'وثائقيات مترجمة', 'سلسلة وثائقية مدبلجة', 'سلسلة وثائقية مترجمة',
           'سلسلة وثائقية', 'أفلام وثائقية', 'برنامج وثائقي', 'وثائقي كامل', 'أفضل الوثائقيات', 'documentary arabic', 'arabic documentary dubbed']
+# trusted channels: None = every playlist is documentary, regex = only matching program playlists
+CHANNELS = [
+    ('@aljazeeradocumentary', None), ('@aljazeera360', None), ('@asharqdiscovery', None), ('@asharqdoc', None),
+    ('channel/UCfiwzLy-8yKzIbsmZTzxDgw', r'شاهد على العصر|القصة الكاملة|ملف خاص|المنشقون|صناع الرئيس|الطريق 66|مصر الثورة|ما خفي أعظم|المسافة صفر|الصندوق الأسود|تحت المجهر|تحقيق|وثائقي|التحليل العسكري|محاولة فهم|للقصة بقية|أرشيفهم'),
+    ('@AlMayadeenTV', r'الأسطورة|حكايات البداية|درابين العراق|مدن على المتوسط|الماضي الحاضر|أيام زمان|البحارة|تقليد وعادة|بصمة مفكر|غير مألوف|ما القصة|وثائقي|ولاد البلد|كنت جديرا|الميادين وثائقي|حكاية'),
+]
+NOCH = re.compile(r'مطبخ|شيف|طبخ|دايت|تجميل|هدايا المشاهير|كاش كاب|Test Drive|الناقد|PROMO|الأكثر مشاهدة', re.I)
+BRANDS += ['ما خفي أعظم', 'المسافة صفر الجزيرة', 'الصندوق الأسود الجزيرة', 'الجزيرة تحقيقات', 'تحت المجهر الجزيرة', 'الميادين وثائقي', 'وثائقي سياسي',
+           'أفلام وثائقية سياسية', 'وثائقي فلسطين', 'الشرق ديسكفري', 'Discovery الشرق', 'الشرق الوثائقية', 'الجزيرة 360']
 PLQ = [f'وثائقي {t} {s}'.strip() for t in TOPICS for s in ('مدبلج', 'مترجم', '')] + [f'سلسلة وثائقية {t}' for t in TOPICS] + BRANDS
 VQ = [f'وثائقي {t} {s}'.strip() for t in TOPICS for s in ('مدبلج', 'مترجم')] + BRANDS
 
@@ -50,7 +59,8 @@ def ydl(url, end=None):
     k = url + '|' + str(end)
     if k in cache:
         return cache[k]
-    o = {'extract_flat': True, 'quiet': True, 'no_warnings': True, 'skip_download': True}
+    o = {'extract_flat': True, 'quiet': True, 'no_warnings': True, 'skip_download': True,
+         'extractor_args': {'youtube': {'lang': ['ar']}}, 'http_headers': {'Accept-Language': 'ar'}}
     if end:
         o['playlistend'] = end
     try:
@@ -91,12 +101,12 @@ def clean(t):
     return re.sub(r'\s+', ' ', t).strip(' -|:،.')
 
 
-def good_video(e, mind=480):
+def good_video(e, mind=480, tr=False):
     t = e.get('t') or ''
-    return e.get('id') and t and not re.match(r'\[(Private|Deleted)', t) and e['d'] >= mind and AR.search(t) and not BAD.search(t)
+    return e.get('id') and t and not re.match(r'\[(Private|Deleted)', t) and (e['d'] >= mind or (tr and not e['d'])) and AR.search(t) and not BAD.search(t)
 
 
-def eval_pl(pl, t0, ch0):
+def eval_pl(pl, t0, ch0, tr=False):
     d = ydl('https://www.youtube.com/playlist?list=' + pl)
     ents = d['entries']
     if not ents:
@@ -105,11 +115,11 @@ def eval_pl(pl, t0, ch0):
     ch = d.get('ch') or ch0 or ''
     if BAD.search(t) or not AR.search(t):
         return None
-    good = [e for e in ents if good_video(e)]
+    good = [e for e in ents if good_video(e, tr=tr)]
     if len(good) < 2 or len(good) < len(ents) * .5 or max(.5, len(ents) * .2) <= sum(1 for e in ents if BAD.search(e.get('t') or '')):
         return None
     blob = ' '.join([t] * 5 + [ch] + [e['t'] for e in good[:30]])
-    if not (DOCX.search(t) or DOCX.search(ch) or sum(1 for e in good if DOCX.search(e['t'])) >= len(good) * .3):
+    if not (tr or DOCX.search(t) or DOCX.search(ch) or sum(1 for e in good if DOCX.search(e['t'])) >= len(good) * .3):
         return None
     return {'pl': pl, 't': t, 'ch': ch, 'eps': good[:400], 'cat': classify(blob), 'lg': lang(blob)}
 
@@ -149,10 +159,22 @@ def main():
         for e in r:
             if e.get('id') and e['id'] not in cands and e['id'] not in seen and e['id'] not in known:
                 cands[e['id']] = (e.get('t') or '', e.get('ch') or '')
-    print('playlist candidates', len(cands), file=sys.stderr)
+    trusted = set()
+    for u, rx in CHANNELS:
+        d = ydl('https://www.youtube.com/' + u + '/playlists')
+        for e in d['entries']:
+            t = e.get('t') or ''
+            if e.get('id') and e['id'] not in known and not NOCH.search(t) and not BAD.search(t) and (rx is None or re.search(rx, t)):
+                cands[e['id']] = (t, d.get('ch') or ''); trusted.add(e['id'])
+        if rx is None:
+            for e in ydl('https://www.youtube.com/' + u + '/videos', 300)['entries']:
+                e['ch'] = e.get('ch') or d.get('ch') or ''
+                e['tr'] = 1
+                vr.append([e])
+    print('playlist candidates', len(cands), 'trusted', len(trusted), file=sys.stderr)
     # refresh known playlists + evaluate new ones
     with ThreadPoolExecutor(10) as ex:
-        res = list(ex.map(lambda kv: (kv[0], eval_pl(kv[0], *kv[1])), cands.items()))
+        res = list(ex.map(lambda kv: (kv[0], eval_pl(kv[0], *kv[1], kv[0] in trusted)), cands.items()))
         kres = list(ex.map(lambda pl: (pl, ydl('https://www.youtube.com/playlist?list=' + pl)), [p for p in known if p not in cands]))
     json.dump(cache, open(CACHE, 'w'), ensure_ascii=False)
     newep = 0
@@ -195,7 +217,7 @@ def main():
     films = {}
     for r in vr:
         for e in r:
-            if good_video(e, 1200) and e['id'] not in vids and DOCX.search((e['t'] or '') + ' ' + (e.get('ch') or '')):
+            if good_video(e, 1200, e.get('tr')) and e['id'] not in vids and not NOCH.search(e.get('t') or '') and (e.get('tr') or DOCX.search((e['t'] or '') + ' ' + (e.get('ch') or ''))):
                 films.setdefault(e['id'], e)
     fadd = 0
     for e in sorted(films.values(), key=lambda e: -e['v']):
