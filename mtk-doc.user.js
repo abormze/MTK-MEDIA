@@ -172,7 +172,10 @@
   };
   W.__mtkNext = () => { const nx = cur && nextOf(cur.sj, cur.s, cur.e.n); if (nx) play(cur.sj, nx.s, nx.e); else render(); };
   W.__mtkDone = () => { loading(false); const a = D.activeElement; const sel = a && a.dataset && (a.dataset.ep ? '[data-ep="' + a.dataset.ep + '"]' : a.dataset.sid ? '[data-sid="' + a.dataset.sid + '"]' : ''); render(); if (sel) { const b = M.querySelector(sel); if (b) b.focus(); } };
-  W.__mtkErr = (m) => { loading(false); toast('ما اشتغلت الحلقة، جرّب كمان مرة'); if (m) console.log('doc err', m); };
+  W.__mtkErr = (m) => { loading(false); if (m) console.log('doc err', m);
+    const nx = cur && nextOf(cur.sj, cur.s, cur.e.n);
+    if (/\bage\b|age.restricted|unavailable|not available|blocked|private|removed|terminated|copyright|unplayable/i.test(m || '') && nx && (W.__dcSkip = (W.__dcSkip || 0) + 1) <= 5) { toast('هالفيديو محجوب من يوتيوب، عم شغّل يلي بعدو'); setTimeout(() => play(cur.sj, nx.s, nx.e), 1200); return; }
+    W.__dcSkip = 0; toast(/\bage\b|age.restricted|unavailable|not available|blocked|private|removed|terminated|copyright|unplayable/i.test(m || '') ? 'هالفيديو محجوب من يوتيوب، جرّب غيرو' : 'ما اشتغلت الحلقة، جرّب كمان مرة'); };
   W.__mtkBack = () => {
     if (L.classList.contains('on')) { A && A.cancel && A.cancel(); loading(false); return true; }
     if (back.length) { const b = back.pop(); view = b.v; ser = b.ser; sea = b.sea; render(); W.scrollTo(0, b.y || 0); focusFirst(b.sel); return true; }
