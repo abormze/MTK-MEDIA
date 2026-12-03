@@ -56,6 +56,13 @@
   "version": "https://abormze.github.io/MTK-MEDIA/syria/version.json"
  },
  {
+  "name": "MTK وثائقي",
+  "pkg": "com.mtk.doc",
+  "info": "وثائقيات مدبلجة ومترجمة: حياة برية، تاريخ، فضاء، علوم، حروب، والجديد بينزل لحالو",
+  "color": "#2a9df4",
+  "version": "https://abormze.github.io/MTK-MEDIA/doc/version.json"
+ },
+ {
   "name": "MTK Turkish",
   "pkg": "com.mtk.turkish",
   "info": "مسلسلات تركية مدبلجة للعربية، الحلقات الجديدة بتنزل لحالها",

@@ -26,7 +26,7 @@ CATS = [
 ]
 OTHER = 'منوعات وثائقية'
 DOCX = re.compile(r'وثائق|documentar|docu|ناشيونال|national geographic|nat ?geo|discovery|ديسكفري|bbc|\bdw\b|dw عربي|history|هيستوري|الجزيرة الوثائقي|أنيمال بلانيت|animal planet|سلسل[ةه] علمي', re.I)
-BAD = re.compile(r'كرتون|انمي|أنمي|اطفال|أطفال|للأطفال|kids|cartoon|أغني[ةه]|اغني[ةه]|اناشيد|أناشيد|نشيد|قرآن|قران|تلاو[ةه]|سور[ةه] |رقي[ةه]|خطب[ةه]|درس|دروس|محاضر[ةه]|مسلسل(?!.*وثائق)|ملخص|ردة فعل|react|لعب[ةه]|تختيم|gameplay|minecraft|ماينكرافت|shorts|#short|بث مباشر|live|مباشر|تيك توك|tiktok|بودكاست|podcast|مقلب|مقالب|توقعات|أبراج|ابراج|طبخ|وصف[ةه]|asmr|تعلم|كورس|course|شرح|برج|فيلم هندي|فيلم تركي|مترجم كامل HD', re.I)
+BAD = re.compile(r'ببجي|korg|ستايلات|pubg|فري فاير|free ?fire|ماينكرافت|minecraft|فورتنايت|fortnite|بلايستيشن|gameplay|تختيم|العاب|ألعاب|لعبة|ريأكشن|reaction|اورج|أورج|كيبورد|keyboard|عزف|كرتون|انمي|أنمي|اطفال|أطفال|للأطفال|kids|cartoon|أغني[ةه]|اغني[ةه]|اناشيد|أناشيد|نشيد|قرآن|قران|تلاو[ةه]|سور[ةه] |رقي[ةه]|خطب[ةه]|درس|دروس|محاضر[ةه]|مسلسل(?!.*وثائق)|ملخص|ردة فعل|react|لعب[ةه]|تختيم|gameplay|minecraft|ماينكرافت|shorts|#short|بث مباشر|live|مباشر|تيك توك|tiktok|بودكاست|podcast|مقلب|مقالب|توقعات|أبراج|ابراج|طبخ|وصف[ةه]|asmr|تعلم|كورس|course|شرح|برج|فيلم هندي|فيلم تركي|مترجم كامل HD', re.I)
 DUB = re.compile(r'مدبلج|دبلج|بالعربي|باللغ[ةه] العربي[ةه]|بالعربية|عربي HD', re.I)
 SUB = re.compile(r'مترجم|ترجم[ةه]|subtitle|sub ', re.I)
 AR = re.compile('[\u0600-\u06FF]')
@@ -106,7 +106,7 @@ def eval_pl(pl, t0, ch0):
     if BAD.search(t) or not AR.search(t):
         return None
     good = [e for e in ents if good_video(e)]
-    if len(good) < 2 or len(good) < len(ents) * .5:
+    if len(good) < 2 or len(good) < len(ents) * .5 or max(.5, len(ents) * .2) <= sum(1 for e in ents if BAD.search(e.get('t') or '')):
         return None
     blob = ' '.join([t] * 5 + [ch] + [e['t'] for e in good[:30]])
     if not (DOCX.search(t) or DOCX.search(ch) or sum(1 for e in good if DOCX.search(e['t'])) >= len(good) * .3):
@@ -213,6 +213,11 @@ def main():
         ser[i]['ne'] = len(se['eps']); ser[i]['v'] += e['v']
     for i in list(ser):
         if ser[i]['ne'] < 2:
+            del ser[i]; del sj[i]
+    for i in [i for i, x in ser.items() if not x.get('col')]:
+        eps = sj[i]['seasons'][0]['eps']
+        if BAD.search(ser[i]['name']) or max(.5, len(eps) * .2) <= sum(1 for e in eps if BAD.search(e.get('t', ''))):
+            seen.update(se['pl'] for se in sj[i]['seasons'] if se.get('pl'))
             del ser[i]; del sj[i]
     for i, x in ser.items():
         if not x.get('col'):

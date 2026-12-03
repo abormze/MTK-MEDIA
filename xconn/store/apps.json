@@ -56,6 +56,13 @@
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/syria/version.json"
  },
  {
+  "name": "XCONN وثائقي",
+  "pkg": "com.xconn.doc",
+  "info": "وثائقيات مدبلجة ومترجمة: حياة برية، تاريخ، فضاء، علوم، حروب، والجديد بينزل لحالو",
+  "color": "#2a9df4",
+  "version": "https://abormze.github.io/MTK-MEDIA/xconn/doc/version.json"
+ },
+ {
   "name": "XCONN Turkish",
   "pkg": "com.xconn.turkish",
   "info": "مسلسلات تركية مدبلجة للعربية، الحلقات الجديدة بتنزل لحالها",

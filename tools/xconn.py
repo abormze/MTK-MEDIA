@@ -20,7 +20,8 @@ APPS = [('media', 'android', 'mobile', 'MEDIA', '#ffcc00'),
         ('wadi', 'android-wadi', 'wadi', 'WADI', '#c8102e'),
         ('syria', 'android-syria', 'syria', 'SYRIA', '#2bb673'),
         ('turkish', 'android-turkish', 'turkish', 'TURKISH', '#e30a17'),
-        ('islamic', 'android-islamic', 'islamic', 'ISLAMIC', '#1b8a5a')]
+        ('islamic', 'android-islamic', 'islamic', 'ISLAMIC', '#1b8a5a'),
+        ('doc', 'android-doc', 'doc', 'DOC', '#2a9df4')]
 ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))
 BRAND = re.compile(r'(?<!function )\bMTK\b(?![-(.])')
 

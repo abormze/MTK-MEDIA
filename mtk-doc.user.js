@@ -88,9 +88,9 @@
   D.body.innerHTML = '<div id="sy-top"><div class="lg"><b>MTK</b> <span>وثائقي</span></div></div>'
     + '<div id="sy-main"></div>'
     + '<div id="sy-nav"><button class="f" data-v="home"><i>⌂</i>الرئيسية</button><button class="f" data-v="cats"><i>▦</i>الأقسام</button><button class="f" data-v="list"><i>♥</i>قائمتي</button><button class="f" data-v="find"><i>⌕</i>بحث</button></div>'
-    + '<div id="dc-load"><i></i><div>عم نجهّز الحلقة…</div><button class="bt f" id="sy-cancel">إلغاء</button></div><div id="sy-toast"></div>';
+    + '<div id="sy-load"><i></i><div>عم نجهّز الحلقة…</div><button class="bt f" id="sy-cancel">إلغاء</button></div><div id="sy-toast"></div>';
   if (TV) D.getElementById('sy-top').appendChild(D.getElementById('sy-nav'));
-  const M = D.getElementById('sy-main'), L = D.getElementById('dc-load');
+  const M = D.getElementById('sy-main'), L = D.getElementById('sy-load');
   let view = 'home', back = [], heroI = 0, heroT = 0, cur = null, q = '', cg = J('dc-cg', 0), ser = null, sea = 1;
 
   const toast = (t) => { const x = D.getElementById('sy-toast'); x.textContent = t; x.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (x.style.display = 'none'), 3500); };
