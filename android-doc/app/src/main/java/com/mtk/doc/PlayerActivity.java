@@ -11,6 +11,7 @@ import android.widget.Toast;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.exoplayer.source.SingleSampleMediaSource;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.datasource.DefaultHttpDataSource;
@@ -108,8 +109,8 @@ public class PlayerActivity extends Activity {
                 .setSeekForwardIncrementMs(10000)
                 .build();
         player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                .setPreferredTextLanguage("ar")
-                .setSelectUndeterminedTextLanguage(true)
+                .setPreferredTextLanguage(null)
+                .setSelectUndeterminedTextLanguage(false)
                 .build());
 
         MediaSource ms;
@@ -118,6 +119,20 @@ public class PlayerActivity extends Activity {
             String aurl = getIntent().getStringExtra("aurl");
             ms = aurl == null ? v : new MergingMediaSource(true, v, source(src, getIntent().getStringExtra("aman"), aurl, "a"));
         } catch (Exception e) { failed = true; finish(); return; }
+        java.util.ArrayList<String> subs = getIntent().getStringArrayListExtra("subs");
+        if (subs != null && !subs.isEmpty()) {
+            java.util.ArrayList<MediaSource> all = new java.util.ArrayList<>();
+            all.add(ms);
+            SingleSampleMediaSource.Factory sf = new SingleSampleMediaSource.Factory(src).setTreatLoadErrorsAsEndOfStream(true);
+            for (String x : subs) {
+                String[] p = x.split("\t");
+                if (p.length < 3) continue;
+                all.add(sf.createMediaSource(new MediaItem.SubtitleConfiguration.Builder(Uri.parse(p[0]))
+                        .setMimeType(MimeTypes.TEXT_VTT).setLanguage("ar").setLabel(p[1]).setId(p[1])
+                        .setSelectionFlags("1".equals(p[2]) ? C.SELECTION_FLAG_DEFAULT : 0).build(), C.TIME_UNSET));
+            }
+            ms = new MergingMediaSource(true, all.toArray(new MediaSource[0]));
+        }
 
         view = new PlayerView(this);
         view.setKeepScreenOn(true);

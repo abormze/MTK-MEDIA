@@ -62,7 +62,8 @@ public class MainActivity extends Activity {
                             .putExtra("vman", res.vman).putExtra("aman", res.aman)
                             .putExtra("hdr", hdr).putExtra("ua", Yt.UA)
                             .putExtra("key", key).putExtra("title", title)
-                            .putExtra("start", start).putExtra("next", next), 7);
+                            .putExtra("start", start).putExtra("next", next)
+                            .putStringArrayListExtra("subs", res.subs), 7);
                 });
             }).start();
         }
