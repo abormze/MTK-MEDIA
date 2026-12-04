@@ -1,0 +1,1 @@
+{"name": "MTK STORE", "short_name": "MTK STORE", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0b1026", "theme_color": "#0b1026", "lang": "ar", "dir": "rtl", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

@@ -1,0 +1,1 @@
+{"name": "MTK وثائقي", "short_name": "MTK وثائقي", "start_url": "app.html", "scope": "./", "display": "standalone", "background_color": "#0B0B0A", "theme_color": "#0B0B0A", "lang": "ar", "dir": "rtl", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

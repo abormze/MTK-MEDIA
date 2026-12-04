@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         XCONN WWE
 // @namespace    https://abormze.github.io/MTK-MEDIA
-// @version      1.0.9
+// @version      1.0.10
 // @description  XCONN WWE - عروض المصارعة بدون إعلانات، مشاهدة الآن بأول سيرفر، ملفات وPIN، تابع المشاهدة، قائمتي
 // @match        *://shahed4u.here/*
 // @match        *://*.shahed4u.here/*
@@ -9,6 +9,8 @@
 // @match        *://*.shed4u.day/*
 // @match        *://shahheed4u.co/*
 // @match        *://*.shahheed4u.co/*
+// @match        *://shahied-4u.net/*
+// @match        *://*.shahied-4u.net/*
 // @run-at       document-start
 // @grant        none
 // @downloadURL  https://abormze.github.io/MTK-MEDIA/xconn/xconn-wwe.user.js

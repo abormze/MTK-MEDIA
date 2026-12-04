@@ -1,0 +1,50 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MTK TV"><meta name="theme-color" content="#0B0B0A">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<title>MTK TV</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0B0B0A;color:#fff;font:15px system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 12px 30px}
+h1{margin:14px 4px;font-size:24px}h1 b{color:#e50914}
+#q{width:100%;padding:12px 14px;border-radius:12px;border:0;background:#1c1c1c;color:#fff;font-size:16px;margin-bottom:12px}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:#181818;border:0;border-radius:12px;color:#fff;padding:18px 10px;font:600 15px system-ui;text-align:center;min-height:70px}
+.c.on{outline:2px solid #e50914}
+#pv{position:fixed;inset:0;background:#000;z-index:9;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#bar{display:flex;gap:8px;align-items:center;padding:8px 10px}
+#bar button{background:#222;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:600 15px system-ui}
+#nm{flex:1;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+video{flex:1;width:100%;background:#000}
+#st{position:absolute;top:50%;left:0;right:0;text-align:center;color:#ccc}
+</style></head><body>
+<h1><b>MTK</b> TV</h1>
+<input id="q" placeholder="دوّر على قناة..." type="search">
+<div id="g">جاري التحميل...</div>
+<div id="pv"><div id="bar"><button id="x">✕</button><div id="nm"></div><button id="pr">▶</button><button id="nx">◀</button></div><video id="v" controls playsinline autoplay></video><div id="st"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+(function(){
+var PL='https://pastebin.com/raw/H9bMsVb5',D=document,g=D.getElementById('g'),v=D.getElementById('v'),pv=D.getElementById('pv'),st=D.getElementById('st'),ch=[],cur=-1,hls=null,list=[];
+function parse(t){var o=[],n='';t.split(/\r?\n/).forEach(function(l){l=l.trim();if(l.indexOf('#EXTINF')===0){n=l.slice(l.indexOf(',')+1).trim();}else if(l&&l[0]!=='#'){if(/^https:/.test(l)&&n&&!/^\|+|^[-=_*#|\s]+$/.test(n)&&!/\|{3,}/.test(n))o.push({n:n,u:l});n='';}});return o;}
+function render(){var q=D.getElementById('q').value.trim().toLowerCase();list=ch.filter(function(c){return !q||c.n.toLowerCase().indexOf(q)>=0;});
+g.innerHTML='';list.forEach(function(c){var b=D.createElement('button');b.className='c'+(ch[cur]===c?' on':'');b.textContent=c.n;b.onclick=function(){play(ch.indexOf(c));};g.appendChild(b);});if(!list.length)g.textContent='ما في قنوات';}
+function stop(){if(hls){hls.destroy();hls=null;}v.removeAttribute('src');v.load();}
+function play(i){if(i<0)i=ch.length-1;if(i>=ch.length)i=0;cur=i;var c=ch[i];localStorage.setItem('tv-last',c.u);D.getElementById('nm').textContent=c.n;st.textContent='جاري التشغيل...';pv.style.display='flex';stop();
+if(!history.state||!history.state.tv)history.pushState({tv:1},'');
+if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=c.u;}else if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(c.u);hls.attachMedia(v);hls.on(Hls.Events.ERROR,function(e,d){if(d.fatal)st.textContent='القناة ما اشتغلت، جرّب غيرها';});}else v.src=c.u;
+var p=v.play();if(p&&p.catch)p.catch(function(){st.textContent='اكبس ▶ للتشغيل';});}
+function close(pop){stop();pv.style.display='none';render();if(!pop&&history.state&&history.state.tv)history.back();}
+v.addEventListener('playing',function(){st.textContent='';});
+v.addEventListener('error',function(){st.textContent='القناة ما اشتغلت، جرّب غيرها';});
+D.getElementById('x').onclick=function(){close();};
+D.getElementById('nx').onclick=function(){play(cur+1);};
+D.getElementById('pr').onclick=function(){play(cur-1);};
+addEventListener('popstate',function(){if(pv.style.display==='flex')close(true);});
+D.getElementById('q').oninput=render;
+var c0=localStorage.getItem('tv-pl');if(c0){ch=parse(c0);render();}
+fetch(PL+'?h='+Math.floor(Date.now()/36e5)).then(function(r){return r.text();}).then(function(t){if(t.indexOf('#EXTM3U')<0)return;localStorage.setItem('tv-pl',t);ch=parse(t);render();}).catch(function(){if(!ch.length)g.textContent='ما قدرت جيب القنوات، تأكد من النت';});
+})();
+</script></body></html>
