@@ -1,6 +1,12 @@
 /* MTK web bridge: lets the YouTube-based MTK apps run in Safari / any browser (iPhone PWA). */
 (function () {
   if (window.MTKApp) return;
+  try {
+    var ns = location.pathname.replace(/[^\/]*$/, '') + '|', SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem;
+    SP.getItem = function (k) { return g0.call(this, ns + k); };
+    SP.setItem = function (k, v) { return s0.call(this, ns + k, v); };
+    SP.removeItem = function (k) { return r0.call(this, ns + k); };
+  } catch (e) {}
   var W = window, D = document, ov = null, pl = null, cur = null, tmr = 0, q = [];
   function api(cb) {
     if (W.YT && W.YT.Player) return cb();
