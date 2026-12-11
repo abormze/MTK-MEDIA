@@ -38,7 +38,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://hdfrenchstream.com/movies-hd/";
+    private static final String HOME = "https://streamtruefrench.com/movies-hd/";
     private static final String SCRIPT_URL = "https://abormze.github.io/MTK-MEDIA/mtk-plus.user.js";
     private static final Pattern AD_HOSTS = Pattern.compile(
             "(magsrv|bancadeltempoidea|adexchangerapid|usrpubtrk|ouijarapper|^a2?\\.cineflix\\.st$|ijarwjciakkmj|nxsha\\.app|cloudflareinsights|offerlink|dlftv|madurird|acscdn|aclib|cchud|d23uh58cc2jksn|adcash|doubleclick|googlesyndication|googleadservices|googletagservices|adservice|adnxs|popads|popcash|propellerads|"
@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
     private boolean docStart;
     private String script;
     private static final String HOSTS_URL = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-    private static final Pattern KEEP = Pattern.compile("(^|\\.)(hdfrenchstream\\.com|vidsrcprime\\.site|cinesrc\\.st|bright67\\.online|themoviedb\\.org|tmdb\\.org|theintrodb\\.org|tailwindcss\\.com|unpkg\\.com|googleapis\\.com|gstatic\\.com|googleusercontent\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final Pattern KEEP = Pattern.compile("(^|\\.)(hdfrenchstream\\.com|streamtruefrench\\.com|frenchstream[a-z0-9-]*\\.[a-z.]+|vidsrcprime\\.site|cinesrc\\.st|bright67\\.online|themoviedb\\.org|tmdb\\.org|theintrodb\\.org|tailwindcss\\.com|unpkg\\.com|googleapis\\.com|gstatic\\.com|googleusercontent\\.com|github\\.io|githubusercontent\\.com)$");
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String subUrl;
@@ -234,7 +234,7 @@ public class MainActivity extends Activity {
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
                 if (!scheme.startsWith("http")) return true;
-                return !(host.contains("hdfrenchstream") || host.contains("abormze.github.io"));
+                return !(host.contains("french") || host.contains("abormze.github.io"));
             }
 
             @Override

@@ -5,6 +5,8 @@
 // @description  MTK + for hdfrenchstream: no ads, direct fullscreen player, Arabic subtitles, TV remote support
 // @match        *://hdfrenchstream.com/*
 // @match        *://*.hdfrenchstream.com/*
+// @match        *://streamtruefrench.com/*
+// @match        *://*.streamtruefrench.com/*
 // @match        *://cinesrc.st/*
 // @match        *://*.cinesrc.st/*
 // @run-at       document-start
@@ -15,7 +17,7 @@
 (function MTKPLUS() {
   'use strict';
   const W = window, D = document, H = location.hostname;
-  const IS_SITE = /hdfrenchstream/i.test(H), IS_PLAYER = /cinesrc/i.test(H);
+  const IS_SITE = /french/i.test(H), IS_PLAYER = /cinesrc/i.test(H);
   if (!IS_SITE && !IS_PLAYER) return;
   if (IS_SITE && W.top === W && location.pathname === '/') { location.replace('/movies-hd/'); return; }
   const SUB = 'Arabic';
@@ -145,7 +147,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[t
       });
     };
     const MY = 'https://abormze.github.io/MTK-MEDIA';
-    const rb = (v) => v.replace(/(?:https?:\/\/)?(?:www\.)?hdfrenchstream\.com/gi, MY).replace(/HD ?FRENCH ?STREAM|FRENCH ?STREAM/gi, 'MTK +');
+    const rb = (v) => v.replace(/(?:https?:\/\/)?(?:www\.)?(?:hdfrenchstream|streamtruefrench)\.com/gi, MY).replace(/HD ?FRENCH ?STREAM|FRENCH ?STREAM/gi, 'MTK +');
     const BR = /french ?stream/i;
     const txt = (t) => { if (BR.test(t.nodeValue)) t.nodeValue = rb(t.nodeValue); };
     try {
