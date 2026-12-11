@@ -410,7 +410,7 @@ function MTKARABIC() {
   }
   const header = h('header', { id: 'mtk-head' }, backBtn,
     h('a', { class: 'logo', href: '/main31', 'data-spa': '' }, h('b', null, 'MTK'), ' ARABIC'),
-    h('div', { class: 'hside' }, profBtn, h('button', { class: 'hbtn', 'aria-label': 'بحث', onclick: () => go('/mtk/search', false) }, icon('search'))));
+    h('div', { class: 'hside' }, h('button', { class: 'hbtn', 'aria-label': 'بحث', onclick: () => go('/mtk/search', false) }, icon('search'))));
   const NAV = [['home', 'الرئيسية', '/main31'], ['film', 'أفلام عربية', '/mtk/am'], ['tv', 'مسلسلات عربية', '/mtk/as'], ['star', 'مسلسلات تركية', '/mtk/ts'], ['heart', 'قائمتي', '/mtk/list']];
   const nav = h('nav', { id: 'mtk-nav' }, NAV.map(([ic, t, u]) => h('a', { href: u, 'data-spa': '', 'data-p': u }, icon(ic), h('span', null, t))));
   const sheet = h('div', { id: 'mtk-sheet', onclick: (e) => { if (e.target === sheet) closeSheet(); } });
@@ -1108,7 +1108,7 @@ function MTKARABIC() {
     if (!D.body || !main.isConnected) return setTimeout(boot, 10);
     paintProf();
     route();
-    gate(() => { if (!localStorage.getItem('mtk-picked') || (pins()[pid()] && !sessionStorage.getItem('mtk-unl'))) openProfiles(true); });
+    gate(() => {});
   };
   boot();
 

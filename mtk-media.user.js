@@ -372,7 +372,7 @@ function MTK() {
     const header = h('header', { id: 'mtk-head' },
       backBtn,
       h('a', { class: 'logo', href: '/mobile', 'data-spa': '' }, h('b', null, 'MTK'), ' MEDIA'),
-      h('div', { class: 'hside' }, profBtn, h('button', { class: 'hbtn', 'aria-label': 'بحث', onclick: openSearch }, icon('search')))
+      h('div', { class: 'hside' }, h('button', { class: 'hbtn', 'aria-label': 'بحث', onclick: openSearch }, icon('search')))
     );
     const tabs = [
       ['home', 'الرئيسية', '/mobile'],
@@ -681,7 +681,7 @@ function MTK() {
       sheet.append(h('div', { class: 'panel' },
         h('div', { class: 'phead' }, h('b', null, 'الأقسام'), h('button', { class: 'hbtn', onclick: closeSheet }, icon('close'))),
         h('div', { class: 'mgroup' }, h('h4', null, 'الملف: ' + prof().n), h('div', { class: 'chips' },
-          h('button', { class: 'chip', onclick: openProfiles }, 'تغيير الملف'), h('a', { class: 'chip', href: '/mtk-list', 'data-spa': '' }, 'قائمتي'))),
+          h('a', { class: 'chip', href: '/mtk-list', 'data-spa': '' }, 'قائمتي'))),
         (kids() ? MENU.filter(([g]) => g === 'أنمي') : MENU).map(([g, items]) => h('div', { class: 'mgroup' }, h('h4', null, g),
           h('div', { class: 'chips' }, items.map(([l, u]) => h('a', { class: 'chip', href: u, 'data-spa': '' }, l))))),
         h('div', { class: 'mgroup' }, h('h4', null, 'أنواع الأفلام'), h('div', { class: 'chips' }, genreChips('m'))),
@@ -717,7 +717,7 @@ function MTK() {
 
     go(location.href, false);
     paintProf();
-    gate(() => { if (!localStorage.getItem('mtk-picked') || (pins()[pid()] && !sessionStorage.getItem('mtk-unl'))) openProfiles(true); });
+    gate(() => {});
 
     /* ---------- router ---------- */
     function fetchUrlFor(u) {

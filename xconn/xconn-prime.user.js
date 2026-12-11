@@ -266,7 +266,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[t
 .mtk-av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:900}
 #mtk-pc{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;background:rgba(20,20,28,.85);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 12px 4px 5px;font:700 13px system-ui,sans-serif;cursor:pointer}
 html.mtk-on #mtk-pc{display:none}`);
-    const bootProf = () => { chip(); gate(() => { if (!localStorage.getItem('mtk-picked') || (pins()[pid()] && sessionStorage.getItem('mtk-unl') !== pid())) profiles(true); }); };
+    const bootProf = () => {};
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', bootProf); else bootProf();
     setInterval(chip, 2000);
 

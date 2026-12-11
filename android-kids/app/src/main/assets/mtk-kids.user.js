@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MTK KIDS
 // @namespace    https://abormze.github.io/MTK-MEDIA
-// @version      1.3.3
+// @version      1.3.4
 // @description  MTK KIDS - كرتون بدون إعلانات، تشغيل مباشر، ملفات شخصية، تابع المشاهدة
 // @author       MTK
 // @match        *://cartoony.net/*
@@ -9,7 +9,7 @@
 // @match        *://carateen.tv/*
 // @match        *://*.carateen.tv/*
 // @run-at       document-start
-// @grant        none
+// @grant        GM.xmlHttpRequest
 // @downloadURL  https://abormze.github.io/MTK-MEDIA/mtk-kids.user.js
 // @updateURL    https://abormze.github.io/MTK-MEDIA/mtk-kids.user.js
 // ==/UserScript==
@@ -45,6 +45,12 @@ function MTKKIDS() {
   let netId = 0;
   const netCb = {};
   window.__mtkNet = (id, t) => { const f = netCb[id]; delete netCb[id]; if (f) f(t); };
+  if (!window.MTKNet && typeof GM !== 'undefined' && GM.xmlHttpRequest) {
+    const gx = (id, url, body, hd, fin) => { let h = {}; try { h = JSON.parse(hd || '{}'); } catch (e) {} delete h['user-agent'];
+      GM.xmlHttpRequest({ method: body ? 'POST' : 'GET', url, data: body || undefined, headers: h,
+        onload: (r) => window.__mtkNet(id, fin ? (r.finalUrl || url) : (r.responseText || '')), onerror: () => window.__mtkNet(id, ''), ontimeout: () => window.__mtkNet(id, '') }); };
+    window.MTKNet = { req: (id, url, body, hd) => gx(id, url, body, hd), fin: (id, url, hd) => gx(id, url, '', hd, 1) };
+  }
   async function api(path, body) {
     if (window.MTKNet) {
       const h = Object.assign({ referer: location.href, 'user-agent': navigator.userAgent }, HDR, body ? { 'content-type': 'application/json', origin: location.origin } : {});
@@ -415,7 +421,7 @@ function MTKKIDS() {
   }
   const header = h('header', { id: 'mtk-head' }, backBtn,
     h('a', { class: 'logo', href: '/', 'data-spa': '' }, h('b', null, 'MTK'), ' KIDS'),
-    h('div', { class: 'hside' }, profBtn, h('button', { class: 'hbtn', 'aria-label': 'بحث', onclick: () => go('/mtk/search', false) }, icon('search'))));
+    h('div', { class: 'hside' }, h('button', { class: 'hbtn', 'aria-label': 'بحث', onclick: () => go('/mtk/search', false) }, icon('search'))));
   const NAV = [['home', 'الرئيسية', '/'], ['tv', 'مسلسلات', '/mtk/series'], ['film', 'أفلام', '/mtk/movies'], ['rocket', 'سبيستون', '/mtk/sp'], ['heart', 'قائمتي', '/mtk/list']];
   const nav = h('nav', { id: 'mtk-nav' }, NAV.map(([ic, t, u]) => h('a', { href: u, 'data-spa': '', 'data-p': u }, icon(ic), h('span', null, t))));
   const sheet = h('div', { id: 'mtk-sheet', onclick: (e) => { if (e.target === sheet) closeSheet(); } });
@@ -1044,7 +1050,7 @@ function MTKKIDS() {
     if (!D.body || !main.isConnected) return setTimeout(boot, 10);
     paintProf();
     route();
-    gate(() => { if (!localStorage.getItem('mtk-picked') || (pins()[pid()] && !sessionStorage.getItem('mtk-unl'))) openProfiles(true); });
+    gate(() => {});
   };
   boot();
 

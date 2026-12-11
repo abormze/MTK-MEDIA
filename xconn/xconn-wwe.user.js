@@ -193,7 +193,7 @@ html.mtk-on #mtk-nav,html.mtk-full #mtk-nav{display:none!important}
 .mtk-fbox select:focus{box-shadow:0 0 0 3px #e11d2e!important;outline:none}
 .mtk-fclose{height:54px;border:0;border-radius:14px;background:#e11d2e;color:#fff;font:800 18px system-ui,sans-serif}
 @media(max-width:768px){.container{max-width:100%!important;padding-left:8px!important;padding-right:8px!important}.mtk-hi h1{font-size:26px}}`);
-  const bootProf = () => { chip(); gate(() => { if (!localStorage.getItem('mtk-picked') || (pins()[pid()] && sessionStorage.getItem('mtk-unl') !== pid())) profiles(true); }); };
+  const bootProf = () => {};
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', bootProf); else bootProf();
   setInterval(chip, 2000);
 
