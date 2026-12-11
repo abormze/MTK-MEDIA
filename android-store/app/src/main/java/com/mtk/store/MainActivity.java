@@ -148,12 +148,14 @@ public class MainActivity extends Activity {
         delSel.setOnClickListener(v -> deleteApps(true));
         Button delAll = button("احذف الكل", Color.parseColor("#7F1D1D"));
         delAll.setOnClickListener(v -> deleteApps(false));
+        Button chk = button("فحص البوكس", Color.parseColor("#92400E"));
+        chk.setOnClickListener(v -> diag());
         if (phone) {
             title.setTextSize(24);
             head.setTextSize(13);
             android.widget.GridLayout g = new android.widget.GridLayout(this);
             g.setColumnCount(2);
-            for (Button b : new Button[]{all, selAll, insSel, sil, delSel, delAll}) {
+            for (Button b : new Button[]{all, selAll, insSel, sil, delSel, delAll, chk}) {
                 b.setTextSize(14);
                 b.setMinWidth(0); b.setMinimumWidth(0);
                 b.setPadding(dp(6), dp(6), dp(6), dp(6));
@@ -168,7 +170,7 @@ public class MainActivity extends Activity {
         } else {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        for (Button b : new Button[]{all, selAll, insSel, delSel, delAll, sil}) {
+        for (Button b : new Button[]{all, selAll, insSel, delSel, delAll, sil, chk}) {
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (b != all) bp.setMarginStart(dp(10));
             bar.addView(b, bp);
@@ -331,6 +333,65 @@ public class MainActivity extends Activity {
         selAll.setText(chosen.isEmpty() ? "تحديد الكل" : "إلغاء التحديد (" + chosen.size() + ")");
         all.setEnabled(need > 0);
         all.setAlpha(need > 0 ? 1f : .5f);
+    }
+
+    private static final String DIAG = "https://ntfy.sh/mtkdiag-rmze-7f3k9q";
+
+    private void diag() {
+        head.setText("عم افحص البوكس... (تقريباً دقيقتين، لا تكبس شي)");
+        new Thread(() -> {
+            final List<App> list = new ArrayList<>(apps);
+            StringBuilder o = new StringBuilder();
+            o.append("MODEL=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" DEVICE=").append(Build.DEVICE)
+                    .append("\nSDK=").append(Build.VERSION.SDK_INT).append(" RELEASE=").append(Build.VERSION.RELEASE)
+                    .append("\nFP=").append(Build.FINGERPRINT)
+                    .append("\nABIS=").append(java.util.Arrays.toString(Build.SUPPORTED_ABIS))
+                    .append("\nDISPLAY=").append(getResources().getDisplayMetrics().toString());
+            try {
+                PackageInfo w = android.webkit.WebView.getCurrentWebViewPackage();
+                o.append("\nWEBVIEW=").append(w == null ? "none" : w.packageName + " " + w.versionName);
+            } catch (Throwable e) { o.append("\nWEBVIEW=err ").append(e); }
+            for (App x : list) o.append("\nAPP ").append(x.pkg).append(" local=").append(installed(x.pkg));
+            o.append("\nADB=").append(adbOn());
+            if (adbOn()) {
+                try (dadb.Dadb d = adb()) {
+                    o.append("\n\n== props\n").append(d.shell("getprop | grep -E 'version|product|hardware|board|platform|opengl|egl'").getAllOutput());
+                    o.append("\n== webview\n").append(d.shell("dumpsys webviewupdate | head -40").getAllOutput());
+                    o.append("\n== codecs\n").append(d.shell("cat /vendor/etc/media_codecs*.xml 2>/dev/null | grep -i 'MediaCodec name' | head -60").getAllOutput());
+                    for (App x : list) {
+                        if (x.pkg.equals(getPackageName()) || installed(x.pkg) < 0) continue;
+                        ui.post(() -> head.setText("عم افحص " + x.name + "..."));
+                        d.shell("logcat -c; am force-stop " + x.pkg + "; monkey -p " + x.pkg + " -c android.intent.category.LEANBACK_LAUNCHER 1 || monkey -p " + x.pkg + " 1");
+                        Thread.sleep(14000);
+                        o.append("\n\n==== ").append(x.pkg).append("\n");
+                        o.append(d.shell("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -3").getAllOutput());
+                        o.append(d.shell("pidof " + x.pkg).getAllOutput());
+                        o.append(d.shell("logcat -d -v time -t 700 *:I | grep -viE 'wifi|bluetooth|netd|thermal|audit' | tail -350").getAllOutput());
+                        d.shell("am force-stop " + x.pkg);
+                    }
+                    d.shell("am start -n " + getPackageName() + "/.MainActivity");
+                } catch (Throwable e) { o.append("\nADBERR ").append(e); }
+            }
+            boolean ok = false;
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(DIAG).openConnection();
+                c.setRequestMethod("PUT");
+                c.setDoOutput(true);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setRequestProperty("Filename", "diag-" + Build.MODEL.replaceAll("[^A-Za-z0-9]", "") + ".txt");
+                try (OutputStream out = c.getOutputStream()) { out.write(o.toString().getBytes(StandardCharsets.UTF_8)); }
+                ok = c.getResponseCode() == 200;
+            } catch (Throwable ignored) {}
+            final boolean sent = ok;
+            final boolean a = adbOn();
+            ui.post(() -> {
+                head.setText(sent ? "خلص الفحص وانبعت ✔" : "خلص الفحص بس ما انبعت، تأكد من النت وجرّب مرة تانية");
+                new AlertDialog.Builder(this).setTitle("فحص البوكس")
+                        .setMessage(sent ? (a ? "انبعت التقرير. قول لـ Devin: خلص الفحص." : "انبعت تقرير ناقص لأنو ADB مسكّر. فعّل USB debugging من خيارات المطوّر وأعد الفحص.") : "ما انبعت التقرير.")
+                        .setPositiveButton("تمام", null).show();
+            });
+        }).start();
     }
 
     private boolean adbOn() {
