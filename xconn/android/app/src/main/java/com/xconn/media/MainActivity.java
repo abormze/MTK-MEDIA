@@ -369,13 +369,13 @@ public class MainActivity extends Activity {
     private boolean curOn, curManual, curTip;
     private float cx, cy;
     private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
-    private static final String CHL_JS = "!!(window._cf_chl_opt||document.querySelector('#challenge-form,#challenge-stage,.cf-turnstile,iframe[src*=\"challenges.cloudflare.com\"]'))";
+    private static final String CHL_JS = "(function(){if(!(window._cf_chl_opt||document.querySelector('#challenge-form,#challenge-stage,.cf-turnstile,iframe[src*=\"challenges.cloudflare.com\"]')))return '';if(!document.getElementById('mtk-chl')){var s=document.createElement('style');s.id='mtk-chl';s.textContent='html,body{background:#fff!important;color-scheme:light!important}h1,h2,p,span{color:#313131!important}';(document.head||document.documentElement).appendChild(s);}var i=document.querySelector('input[name=\"cf-turnstile-response\"]'),w=i&&(i.closest('[style*=\"grid\"]')||i.parentElement),r=w&&w.getBoundingClientRect();return r&&r.height>20?((r.left+22)/innerWidth)+','+((r.top+r.height/2)/innerHeight):'1';})()";
 
     private final Runnable chk = new Runnable() {
         @Override
         public void run() {
             if (isFinishing()) return;
-            web.evaluateJavascript(CHL_JS, v -> { if (!curManual) showCursor("true".equals(v)); });
+            web.evaluateJavascript(CHL_JS, v -> { String p = v == null ? "" : v.replace("\"", ""); if (!curManual) { showCursor(!p.isEmpty() && !"null".equals(p)); placeCursor(p); } });
             ui.postDelayed(this, 1500);
         }
     };
@@ -398,6 +398,19 @@ public class MainActivity extends Activity {
         cursor.setVisibility(View.GONE);
         root.addView(cursor, new FrameLayout.LayoutParams((int) (32 * d), (int) (34 * d)));
         ui.postDelayed(chk, 2000);
+    }
+
+    private boolean curPlaced;
+
+    private void placeCursor(String p) {
+        if (!curOn) { curPlaced = false; return; }
+        if (curPlaced || p.indexOf(',') < 0) return;
+        try {
+            String[] xy = p.split(",");
+            cx = Float.parseFloat(xy[0]) * root.getWidth(); cy = Float.parseFloat(xy[1]) * root.getHeight();
+            curPlaced = true;
+            moveCursor(0, 0);
+        } catch (Exception ignored) {}
     }
 
     private void showCursor(boolean on) {

@@ -1,6 +1,6 @@
 {
- "versionCode": 13,
- "versionName": "1.12",
+ "versionCode": 14,
+ "versionName": "1.13",
  "url": "https://abormze.github.io/MTK-MEDIA/xconn/media/XCONN-MEDIA.apk",
- "notes": "زر «تخطّي المقدمة» بيطلع بس بالحلقات، وبيختفي لحالو بعد ثواني"
+ "notes": "إصلاح الشاشة السودا: صفحة التحقق صارت بتبيّن، والمؤشر بيوقف على المربع، اكبس OK"
 }
