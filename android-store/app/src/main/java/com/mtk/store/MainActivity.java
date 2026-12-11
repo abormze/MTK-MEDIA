@@ -353,6 +353,29 @@ public class MainActivity extends Activity {
             } catch (Throwable e) { o.append("\nWEBVIEW=err ").append(e); }
             for (App x : list) o.append("\nAPP ").append(x.pkg).append(" local=").append(installed(x.pkg));
             o.append("\nADB=").append(adbOn());
+            String js = "";
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL("https://abormze.github.io/MTK-MEDIA/mtk-syria.user.js?t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                try (InputStream in = c.getInputStream()) { byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) bo.write(b, 0, n); }
+                js = bo.toString("UTF-8");
+            } catch (Throwable e) { o.append("\nJSERR ").append(e); }
+            String simple = "<html><body style='margin:0;background:#c00'><h1 style='color:#fff;font-size:80px'>MTK TEST</h1><div style='background:#0c0;height:200px'></div><script>document.write('<h2 style=color:yellow>JS OK</h2>')</script></body></html>";
+            String shell = "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"background:#0B0B0A;margin:0\"><script>window.__CAT=null;</script><script>" + js + "</script></body></html>";
+            List<byte[]> shots = new ArrayList<>();
+            webTest(o, "A-simple-hw", simple, false, shots);
+            webTest(o, "B-syria-hw", shell, false, shots);
+            webTest(o, "C-syria-sw", shell, true, shots);
+            try {
+                Process pr = Runtime.getRuntime().exec(new String[]{"logcat", "-d", "-v", "time", "-t", "800"});
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                try (InputStream in = pr.getInputStream()) { byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) bo.write(b, 0, n); }
+                o.append("\n\n== own logcat\n").append(bo.toString("UTF-8"));
+            } catch (Throwable e) { o.append("\nLOGERR ").append(e); }
+            for (int i = 0; i < shots.size(); i++) put("shot" + i + ".jpg", shots.get(i));
+            put("web-" + Build.MODEL.replaceAll("[^A-Za-z0-9]", "") + ".txt", o.toString().getBytes(StandardCharsets.UTF_8));
             if (adbOn()) {
                 try (dadb.Dadb d = adb()) {
                     o.append("\n\n== props\n").append(d.shell("getprop | grep -E 'version|product|hardware|board|platform|opengl|egl'").getAllOutput());
@@ -392,6 +415,85 @@ public class MainActivity extends Activity {
                         .setPositiveButton("تمام", null).show();
             });
         }).start();
+    }
+
+    private void put(String name, byte[] data) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(DIAG).openConnection();
+            c.setRequestMethod("PUT");
+            c.setDoOutput(true);
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestProperty("Filename", name);
+            try (OutputStream out = c.getOutputStream()) { out.write(data); }
+            c.getResponseCode();
+        } catch (Throwable ignored) {}
+    }
+
+    private void webTest(StringBuilder o, String tag, String html, boolean sw, List<byte[]> shots) {
+        final android.webkit.WebView[] w = new android.webkit.WebView[1];
+        final StringBuffer log = new StringBuffer();
+        ui.post(() -> {
+            head.setText("عم افحص الشاشة " + tag + "...");
+            try {
+                android.webkit.WebView v = new android.webkit.WebView(this);
+                w[0] = v;
+                if (sw) v.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                android.webkit.WebSettings st = v.getSettings();
+                st.setJavaScriptEnabled(true);
+                st.setDomStorageEnabled(true);
+                st.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+                v.setBackgroundColor(Color.BLUE);
+                v.setWebChromeClient(new android.webkit.WebChromeClient() {
+                    @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                        if (log.length() < 20000) log.append("\nCONSOLE ").append(m.messageLevel()).append(' ').append(m.message()).append(" @").append(m.lineNumber());
+                        return true;
+                    }
+                });
+                v.setWebViewClient(new android.webkit.WebViewClient() {
+                    @Override public void onPageFinished(android.webkit.WebView x, String u) { log.append("\nFINISHED ").append(u.length() > 60 ? u.substring(0, 60) : u); }
+                    @Override public void onReceivedError(android.webkit.WebView x, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) { log.append("\nNETERR ").append(e.getErrorCode()).append(' ').append(e.getDescription()).append(' ').append(r.getUrl()); }
+                    @Override public boolean onRenderProcessGone(android.webkit.WebView x, android.webkit.RenderProcessGoneDetail d) { log.append("\nRENDER_GONE crash=").append(d.didCrash()); return true; }
+                });
+                ((ViewGroup) findViewById(android.R.id.content)).addView(v, new ViewGroup.LayoutParams(-1, -1));
+                v.loadDataWithBaseURL("https://abormze.github.io/MTK-MEDIA/syria/", html, "text/html", "utf-8", null);
+            } catch (Throwable e) { log.append("\nWVERR ").append(android.util.Log.getStackTraceString(e)); }
+        });
+        try { Thread.sleep(14000); } catch (InterruptedException ignored) {}
+        final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> {
+            try {
+                View root = getWindow().getDecorView();
+                android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(Math.max(1, root.getWidth()), Math.max(1, root.getHeight()), android.graphics.Bitmap.Config.ARGB_8888);
+                android.view.PixelCopy.request(getWindow(), bm, r -> {
+                    try {
+                        int dark = 0, total = 0;
+                        java.util.Map<Integer, Integer> hist = new java.util.HashMap<>();
+                        for (int y = 0; y < bm.getHeight(); y += 8) for (int x = 0; x < bm.getWidth(); x += 8) {
+                            int p = bm.getPixel(x, y);
+                            total++;
+                            if (Color.red(p) + Color.green(p) + Color.blue(p) < 45) dark++;
+                            int k = p & 0xFFE0E0E0;
+                            hist.put(k, hist.getOrDefault(k, 0) + 1);
+                        }
+                        log.append("\nPIXELCOPY result=").append(r).append(" dark=").append(dark).append('/').append(total).append(" colors=").append(hist.size());
+                        android.graphics.Bitmap sm = android.graphics.Bitmap.createScaledBitmap(bm, 640, Math.max(1, bm.getHeight() * 640 / Math.max(1, bm.getWidth())), true);
+                        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                        sm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 70, bo);
+                        shots.add(bo.toByteArray());
+                    } catch (Throwable e) { log.append("\nPCERR ").append(e); }
+                    l.countDown();
+                }, ui);
+            } catch (Throwable e) { log.append("\nPCERR ").append(e); l.countDown(); }
+        });
+        try { l.await(10, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+        final java.util.concurrent.CountDownLatch l2 = new java.util.concurrent.CountDownLatch(1);
+        ui.post(() -> {
+            try { if (w[0] != null) { ((ViewGroup) w[0].getParent()).removeView(w[0]); w[0].destroy(); } } catch (Throwable ignored) {}
+            l2.countDown();
+        });
+        try { l2.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+        o.append("\n\n== WEBTEST ").append(tag).append(log);
     }
 
     private boolean adbOn() {
