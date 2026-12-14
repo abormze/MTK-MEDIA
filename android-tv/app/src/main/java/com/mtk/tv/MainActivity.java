@@ -268,14 +268,13 @@ public class MainActivity extends Activity {
     private void initVlc() {
         if (libVlc != null && vlcPlayer != null) return;
         ArrayList<String> opts = new ArrayList<>();
-        opts.add("--network-caching=2500");
-        opts.add("--live-caching=2500");
-        opts.add("--clock-jitter=0");
-        opts.add("--clock-synchro=0");
-        opts.add("--drop-late-frames");
-        opts.add("--skip-frames");
+        opts.add("--network-caching=6000");
+        opts.add("--live-caching=6000");
         opts.add("--http-reconnect");
-        opts.add("--avcodec-hw=any");
+        opts.add("--avcodec-hw=none");
+        opts.add("--avcodec-threads=4");
+        opts.add("--avcodec-fast");
+        opts.add("--avcodec-skiploopfilter=2");
         opts.add("--no-stats");
         libVlc = new LibVLC(this, opts);
         vlcPlayer = new MediaPlayer(libVlc);
@@ -336,9 +335,10 @@ public class MainActivity extends Activity {
         initVlc();
         try { vlcPlayer.stop(); } catch (Exception ignored) {}
         Media m = new Media(libVlc, Uri.parse(c.url));
-        m.setHWDecoderEnabled(true, false);
-        m.addOption(":network-caching=2500");
-        m.addOption(":live-caching=2500");
+        m.setHWDecoderEnabled(false, false);
+        m.addOption(":codec=avcodec,all");
+        m.addOption(":network-caching=6000");
+        m.addOption(":live-caching=6000");
         m.addOption(":http-user-agent=" + (c.ua != null ? c.ua : UA));
         if (c.ref != null) m.addOption(":http-referrer=" + c.ref);
         vlcPlayer.setMedia(m);
@@ -437,7 +437,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 1.7");
+        SpannableString s = new SpannableString("MTK TV 1.8");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);

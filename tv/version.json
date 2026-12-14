@@ -1,6 +1,6 @@
 {
- "versionCode": 8,
- "versionName": "1.7",
+ "versionCode": 9,
+ "versionName": "1.8",
  "url": "https://abormze.github.io/MTK-MEDIA/tv/MTK-TV.apk",
- "notes": "MTK TV 1.7: إضافة محرك LibVLC تلقائي لقنوات البث الفضائي/MP2 والإطارات التالفة (إصلاح LBC والجديد نهائياً بدون decoding_failed وبصوت كامل)"
+ "notes": "MTK TV 1.8: رفع بافر LibVLC إلى 6 ثواني (مناسب لمقاطع 6s بحجم 4MB) وإزالة إسقاط الإطارات لإيقاف الـ freeze الصغير"
 }
