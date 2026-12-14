@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
     static final String FAV = "★ المفضلة";
     static final long REFRESH_MS = 5 * 60000L;
 
-    static final class Ch { String name, url, group, ua, ref; int num; }
+    static final class Ch { String name, url, group, ua, ref, catchup, catchupSrc; int num, catchupDays; }
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private SharedPreferences sp;
@@ -111,7 +111,13 @@ public class MainActivity extends Activity {
     private MediaPlayer vlcPlayer;
     private boolean useVlc;
     private final Set<String> vlcChs = new HashSet<>();
-    private LinearLayout guide;
+    private LinearLayout guide, tsBar;
+    private TextView tsTitle, tsBadge;
+    private final List<TextView> tsBtns = new ArrayList<>();
+    private int tsSel = 1;
+    private boolean inCatchup;
+    private long catchupOffsetMin;
+    private final Runnable hideTs = () -> { if (tsBar != null) tsBar.setVisibility(View.GONE); };
     private ListView cList;
     private TextView clock, nowTv, osd, status, numView;
     private final List<Ch> all = new ArrayList<>();
@@ -222,6 +228,7 @@ public class MainActivity extends Activity {
         player = new ExoPlayer.Builder(this, rf)
                 .setLoadControl(new DefaultLoadControl.Builder()
                         .setBufferDurationsMs(12000, 35000, 1500, 3000)
+                        .setBackBuffer(15 * 60 * 1000, true)
                         .setPrioritizeTimeOverSizeThresholds(true)
                         .build())
                 .build();
@@ -489,7 +496,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 2.3");
+        SpannableString s = new SpannableString("MTK TV 2.4");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
@@ -510,7 +517,7 @@ public class MainActivity extends Activity {
         cList = list();
         body.addView(cList, new LinearLayout.LayoutParams((int) (w * .44f), -1));
         TextView help = text(13, 0xFF8A93A8, false);
-        help.setText("OK تشغيل  •  ▲▼ قناة قناة  •  ◀▶ قفز 6 قنوات  •  ☰ مفضلة  •  أرقام للانتقال");
+        help.setText("OK تشغيل  •  ▲▼ قناة قناة  •  ◀▶ قفز 6 قنوات  •  ☰ مفضلة  •  ◀ أثناء المشاهدة: Catch-up / Timeshift");
         help.setGravity(Gravity.BOTTOM | Gravity.START);
         help.setPadding(dp(24), 0, dp(10), dp(4));
         body.addView(help, new LinearLayout.LayoutParams(0, -1, 1));
@@ -552,6 +559,8 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         nl.setMargins(dp(30), dp(30), dp(30), dp(30));
         root.addView(numView, nl);
+
+        buildTimeshiftBar(root);
         setContentView(root);
     }
 
@@ -656,7 +665,11 @@ public class MainActivity extends Activity {
     static List<Ch> parse(String s) {
         List<Ch> out = new ArrayList<>();
         Pattern gt = Pattern.compile("group-title=\"([^\"]*)\"");
-        String group = "عام", name = null, gAttr = null, ua = null, ref = null;
+        Pattern cuP = Pattern.compile("catchup=\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
+        Pattern cuSrcP = Pattern.compile("catchup-source=\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
+        Pattern cuDaysP = Pattern.compile("(?:catchup-days|tvg-rec|timeshift)=\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
+        String group = "عام", name = null, gAttr = null, ua = null, ref = null, cu = null, cuSrc = null;
+        int cuDays = 0;
         boolean header = false;
         s = s.replaceAll("(?<=\\S)[ \\t]*#EXTINF", "\n#EXTINF");
         for (String line : s.split("\\r?\\n")) {
@@ -673,6 +686,13 @@ public class MainActivity extends Activity {
                 name = comma >= 0 ? line.substring(comma + 1).trim() : "";
                 Matcher m = gt.matcher(line);
                 gAttr = m.find() ? m.group(1).trim() : null;
+                Matcher mCu = cuP.matcher(line);
+                cu = mCu.find() ? mCu.group(1).trim().toLowerCase(Locale.US) : null;
+                Matcher mSrc = cuSrcP.matcher(line);
+                cuSrc = mSrc.find() ? mSrc.group(1).trim() : null;
+                Matcher mDays = cuDaysP.matcher(line);
+                cuDays = 0;
+                if (mDays.find()) { try { cuDays = Integer.parseInt(mDays.group(1).trim()); } catch (Exception ignored) {} }
                 header = name.matches("^\\|{2,}.*") || name.matches(".*\\|{3,}$");
                 if (header) {
                     String g = name.replaceAll("\\|", " ").replaceAll("\\s+", " ").trim();
@@ -702,9 +722,12 @@ public class MainActivity extends Activity {
                 c.group = gAttr != null && !gAttr.isEmpty() ? gAttr : group;
                 c.ua = ua;
                 c.ref = ref;
+                c.catchup = cu;
+                c.catchupSrc = cuSrc;
+                c.catchupDays = cuDays;
                 c.num = out.size() + 1;
                 out.add(c);
-                name = null; ua = ref = null; gAttr = null;
+                name = null; ua = ref = null; gAttr = null; cu = cuSrc = null; cuDays = 0;
             }
         }
         return out;
@@ -781,6 +804,9 @@ public class MainActivity extends Activity {
         if (c == null) return;
         saveAudioPos();
         cur = c;
+        inCatchup = false;
+        catchupOffsetMin = 0;
+        if (tsBar != null) tsBar.setVisibility(View.GONE);
         sp.edit().putString("last", cur.name).apply();
         retries = 0;
         mimeTry = 0;
@@ -1026,6 +1052,13 @@ public class MainActivity extends Activity {
         if (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9) { digit(k - KeyEvent.KEYCODE_NUMPAD_0); return true; }
         if (k == KeyEvent.KEYCODE_CHANNEL_UP) { step(1); return true; }
         if (k == KeyEvent.KEYCODE_CHANNEL_DOWN) { step(-1); return true; }
+        if (tsBar != null && tsBar.getVisibility() == View.VISIBLE) {
+            if (k == KeyEvent.KEYCODE_DPAD_LEFT) { moveTsSel(-1); return true; }
+            if (k == KeyEvent.KEYCODE_DPAD_RIGHT) { moveTsSel(1); return true; }
+            if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) { runTsAction(tsSel); return true; }
+            if (k == KeyEvent.KEYCODE_BACK) { hideTsBar(); return true; }
+            if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) { hideTsBar(); return true; }
+        }
         boolean g = guide.getVisibility() == View.VISIBLE;
         if (g) {
             if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_LEFT) {
@@ -1042,9 +1075,20 @@ public class MainActivity extends Activity {
         switch (k) {
             case KeyEvent.KEYCODE_DPAD_UP: step(-1); return true;
             case KeyEvent.KEYCODE_DPAD_DOWN: step(1); return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+            case KeyEvent.KEYCODE_PROG_BLUE:
+            case KeyEvent.KEYCODE_PROG_GREEN:
+                showTsBar(); return true;
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+                togglePause(); showTsBar(); return true;
+            case KeyEvent.KEYCODE_MEDIA_REWIND:
+                seekRelative(-30000L); showTsBar(); return true;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+                seekRelative(30000L); showTsBar(); return true;
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
             case KeyEvent.KEYCODE_GUIDE:
                 showGuide(); return true;
@@ -1068,6 +1112,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (tsBar != null && tsBar.getVisibility() == View.VISIBLE) { hideTsBar(); return; }
         if (num.length() > 0) { num.setLength(0); numView.setVisibility(View.GONE); return; }
         if (guide.getVisibility() != View.VISIBLE) { showGuide(); return; }
         if (cur != null && isPlayingAny() && System.currentTimeMillis() - backAt > 2500) {
@@ -1079,6 +1124,245 @@ public class MainActivity extends Activity {
         if (System.currentTimeMillis() - backAt < 2500) { finish(); return; }
         backAt = System.currentTimeMillis();
         toast("اكبس رجوع كمان مرة للخروج");
+    }
+
+    private void buildTimeshiftBar(FrameLayout root) {
+        tsBar = new LinearLayout(this);
+        tsBar.setOrientation(LinearLayout.VERTICAL);
+        tsBar.setBackground(round(0xEE090E18, 16, ACC));
+        tsBar.setPadding(dp(20), dp(14), dp(20), dp(14));
+        tsBar.setVisibility(View.GONE);
+
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        tsTitle = text(17, Color.WHITE, true);
+        tsTitle.setSingleLine(true);
+        tsTitle.setEllipsize(TextUtils.TruncateAt.END);
+        top.addView(tsTitle, new LinearLayout.LayoutParams(0, -2, 1));
+        tsBadge = text(13, Color.WHITE, true);
+        tsBadge.setPadding(dp(10), dp(3), dp(10), dp(3));
+        top.addView(tsBadge);
+        tsBar.addView(top, new LinearLayout.LayoutParams(-1, -2));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(10), 0, 0);
+        String[] labels = {"⏪ -30ث", "⏯ إيقاف/تشغيل", "⏩ +30ث", "-15د", "-30د", "-1س", "-2س", "-3س", "-6س", "أمس", "🔴 LIVE"};
+        tsBtns.clear();
+        for (int i = 0; i < labels.length; i++) {
+            final int idx = i;
+            TextView b = text(14, Color.WHITE, true);
+            b.setText(labels[i]);
+            b.setPadding(dp(12), dp(8), dp(12), dp(8));
+            b.setOnClickListener(v -> { tsSel = idx; updateTsFocus(); runTsAction(idx); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.setMargins(dp(4), 0, dp(4), 0);
+            row.addView(b, lp);
+            tsBtns.add(b);
+        }
+        tsBar.addView(row, new LinearLayout.LayoutParams(-2, -2));
+
+        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        bl.bottomMargin = dp(28);
+        root.addView(tsBar, bl);
+    }
+
+    private void showTsBar() {
+        if (cur == null || tsBar == null) return;
+        osd.setVisibility(View.GONE);
+        boolean paused = player != null && !useVlc && !player.getPlayWhenReady();
+        boolean hasCu = hasCatchup(cur);
+        String info = cur.num + "  " + cur.name + (hasCu ? "  •  Catch-up " + Math.max(cur.catchupDays, 1) + "d" : "  •  Timeshift محلي");
+        tsTitle.setText(info);
+        if (inCatchup) {
+            tsBadge.setText("CATCH-UP -" + formatOffset(catchupOffsetMin));
+            tsBadge.setBackground(round(0xFF1E9BFF, 8, 0));
+        } else if (paused) {
+            tsBadge.setText("⏸ متوقف مؤقتاً");
+            tsBadge.setBackground(round(0xFFE6A100, 8, 0));
+        } else {
+            tsBadge.setText("● LIVE");
+            tsBadge.setBackground(round(0xFFD93025, 8, 0));
+        }
+        tsBar.setVisibility(View.VISIBLE);
+        updateTsFocus();
+        ui.removeCallbacks(hideTs);
+        ui.postDelayed(hideTs, 9000);
+    }
+
+    private void hideTsBar() {
+        ui.removeCallbacks(hideTs);
+        if (tsBar != null) tsBar.setVisibility(View.GONE);
+    }
+
+    private void moveTsSel(int d) {
+        if (tsBtns.isEmpty()) return;
+        tsSel = (tsSel + d + tsBtns.size()) % tsBtns.size();
+        updateTsFocus();
+        ui.removeCallbacks(hideTs);
+        ui.postDelayed(hideTs, 9000);
+    }
+
+    private void updateTsFocus() {
+        for (int i = 0; i < tsBtns.size(); i++) {
+            TextView b = tsBtns.get(i);
+            b.setBackground(round(i == tsSel ? ACC : 0xFF1A2233, 10, i == tsSel ? Color.WHITE : 0));
+        }
+    }
+
+    private static boolean hasCatchup(Ch c) {
+        return c != null && ((c.catchup != null && !c.catchup.isEmpty()) || (c.catchupSrc != null && !c.catchupSrc.isEmpty()) || c.catchupDays > 0);
+    }
+
+    private static String formatOffset(long min) {
+        if (min >= 1440) return (min / 1440) + " يوم";
+        if (min >= 60) return (min / 60) + "س" + (min % 60 > 0 ? " " + (min % 60) + "د" : "");
+        return min + "د";
+    }
+
+    private void togglePause() {
+        if (useVlc && vlcPlayer != null) {
+            if (vlcPlayer.isPlaying()) vlcPlayer.pause(); else vlcPlayer.play();
+            return;
+        }
+        if (player == null) return;
+        boolean play = !player.getPlayWhenReady();
+        player.setPlayWhenReady(play);
+        toast(play ? "▶ متابعة التشغيل" : "⏸ إيقاف مؤقت");
+    }
+
+    private void seekRelative(long deltaMs) {
+        if (useVlc && vlcPlayer != null) {
+            long t = Math.max(0L, vlcPlayer.getTime() + deltaMs);
+            vlcPlayer.setTime(t);
+            return;
+        }
+        if (player == null) return;
+        long pos = player.getCurrentPosition();
+        long target = Math.max(0L, pos + deltaMs);
+        long dur = player.getDuration();
+        if (dur > 0 && target > dur) target = dur;
+        player.seekTo(target);
+        toast((deltaMs < 0 ? "⏪ رجوع " : "⏩ تقديم ") + Math.abs(deltaMs / 1000) + " ثانية");
+    }
+
+    private void runTsAction(int idx) {
+        ui.removeCallbacks(hideTs);
+        ui.postDelayed(hideTs, 9000);
+        switch (idx) {
+            case 0: seekRelative(-30000L); showTsBar(); break;
+            case 1: togglePause(); showTsBar(); break;
+            case 2: seekRelative(30000L); showTsBar(); break;
+            case 3: jumpCatchupMinutes(15); break;
+            case 4: jumpCatchupMinutes(30); break;
+            case 5: jumpCatchupMinutes(60); break;
+            case 6: jumpCatchupMinutes(120); break;
+            case 7: jumpCatchupMinutes(180); break;
+            case 8: jumpCatchupMinutes(360); break;
+            case 9: jumpCatchupMinutes(1440); break;
+            case 10:
+                inCatchup = false;
+                catchupOffsetMin = 0;
+                if (cur != null) {
+                    if (player != null && !useVlc && !audioMode && !hasCatchup(cur)) {
+                        player.seekToDefaultPosition();
+                        player.setPlayWhenReady(true);
+                    } else {
+                        start(cur);
+                    }
+                }
+                toast("🔴 عودة للبث المباشر");
+                hideTsBar();
+                break;
+        }
+    }
+
+    private void jumpCatchupMinutes(long minutes) {
+        if (cur == null) return;
+        if (!hasCatchup(cur)) {
+            if (player != null && !useVlc) {
+                long pos = player.getCurrentPosition();
+                long target = Math.max(0L, pos - minutes * 60000L);
+                if (pos > 3000L) {
+                    player.seekTo(target);
+                    toast("⏪ ترجيع محلي داخل البافر (القناة بدون أرشيف Catch-up في المصدر)");
+                    showTsBar();
+                    return;
+                }
+            }
+            toast("هذه القناة بدون أرشيف Catch-up في المصدر — متاح Pause والترجيع المحلي فقط");
+            return;
+        }
+        long nowSec = System.currentTimeMillis() / 1000L;
+        long startSec = nowSec - minutes * 60L;
+        long durSec = Math.max(3600L, minutes * 60L);
+        String cuUrl = buildCatchupUrl(cur, startSec, durSec);
+        if (cuUrl == null || cuUrl.isEmpty()) {
+            toast("تعذّر بناء رابط Catch-up لهذه القناة");
+            return;
+        }
+        inCatchup = true;
+        catchupOffsetMin = minutes;
+        Ch tmp = new Ch();
+        tmp.name = cur.name;
+        tmp.url = cuUrl;
+        tmp.group = cur.group;
+        tmp.ua = cur.ua;
+        tmp.ref = cur.ref;
+        tmp.num = cur.num;
+        tmp.catchup = cur.catchup;
+        tmp.catchupSrc = cur.catchupSrc;
+        tmp.catchupDays = cur.catchupDays;
+        toast("🕒 Catch-up: قبل " + formatOffset(minutes));
+        start(tmp);
+        showTsBar();
+    }
+
+    private static String applyCatchupVars(String tpl, long startSec, long durSec) {
+        long endSec = startSec + durSec;
+        long nowSec = System.currentTimeMillis() / 1000L;
+        long offset = Math.max(0L, nowSec - startSec);
+        Date d = new Date(startSec * 1000L);
+        String Y = new SimpleDateFormat("yyyy", Locale.US).format(d);
+        String m = new SimpleDateFormat("MM", Locale.US).format(d);
+        String day = new SimpleDateFormat("dd", Locale.US).format(d);
+        String H = new SimpleDateFormat("HH", Locale.US).format(d);
+        String M = new SimpleDateFormat("mm", Locale.US).format(d);
+        String S = new SimpleDateFormat("ss", Locale.US).format(d);
+        return tpl
+                .replace("${start}", String.valueOf(startSec))
+                .replace("${timestamp}", String.valueOf(startSec))
+                .replace("${end}", String.valueOf(endSec))
+                .replace("${duration}", String.valueOf(durSec))
+                .replace("${offset}", String.valueOf(offset))
+                .replace("${Y}", Y).replace("${m}", m).replace("${d}", day)
+                .replace("${H}", H).replace("${M}", M).replace("${S}", S)
+                .replace("{utc}", String.valueOf(startSec))
+                .replace("{lutc}", String.valueOf(nowSec))
+                .replace("{duration}", String.valueOf(durSec));
+    }
+
+    private static String buildCatchupUrl(Ch c, long startSec, long durSec) {
+        String type = c.catchup != null ? c.catchup : "default";
+        if (c.catchupSrc != null && !c.catchupSrc.isEmpty()) {
+            String resolved = applyCatchupVars(c.catchupSrc, startSec, durSec);
+            if ("append".equals(type)) return c.url + resolved;
+            return resolved;
+        }
+        if ("flussonic".equals(type) || "fs".equals(type) || c.url.contains("/mono.m3u8") || c.url.contains("/index.m3u8")) {
+            return c.url.replaceAll("/[^/]+\\.m3u8(\\?.*)?$", "/timeshift_abs-" + startSec + ".m3u8$1");
+        }
+        if ("xc".equals(type) || c.url.contains("/live/")) {
+            Matcher xm = Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\\d+)(?:\\.(\\w+))?").matcher(c.url);
+            if (xm.find()) {
+                String dt = new SimpleDateFormat("yyyy-MM-dd:HH-mm", Locale.US).format(new Date(startSec * 1000L));
+                String ext = xm.group(5) != null ? xm.group(5) : "ts";
+                return xm.group(1) + "/timeshift/" + xm.group(2) + "/" + xm.group(3) + "/" + Math.max(60L, durSec / 60L) + "/" + dt + "/" + xm.group(4) + "." + ext;
+            }
+        }
+        String sep = c.url.contains("?") ? "&" : "?";
+        return c.url + sep + "utc=" + startSec + "&lutc=" + (System.currentTimeMillis() / 1000L);
     }
 
     @Override
