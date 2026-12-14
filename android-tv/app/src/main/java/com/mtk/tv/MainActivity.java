@@ -28,12 +28,14 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -45,6 +47,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.SecureRandom;
+import java.security.cert.X509Certificate;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -82,7 +90,7 @@ public class MainActivity extends Activity {
     private Ch cur;
     private int retries, mimeTry, resize;
     private boolean started, rendered;
-    private long backAt;
+    private long backAt, updCheckAt;
     private final StringBuilder num = new StringBuilder();
     private Ad cAd;
     private int sel = -1;
@@ -112,23 +120,48 @@ public class MainActivity extends Activity {
     private final Runnable stallWatch = () -> {
         if (cur == null || player == null) return;
         retries++;
-        showStatus("عم نعيد الاتصال…");
+        showStatus("عم نعيد الاتصال… (بطء تحميل)");
         resetPlayer();
         start(cur);
     };
     private final Runnable blackWatch = () -> {
         if (cur == null || player == null || rendered) return;
-        if (player.getPlaybackState() == Player.STATE_READY) {
+        if (player.getPlaybackState() == Player.STATE_READY && player.getCurrentTracks().containsType(C.TRACK_TYPE_VIDEO)) {
             retries++;
             resetPlayer();
             start(cur);
         }
     };
 
+    private static void trustAllSSL() {
+        try {
+            TrustManager[] tm = new TrustManager[]{new X509TrustManager() {
+                @Override public void checkClientTrusted(X509Certificate[] c, String a) {}
+                @Override public void checkServerTrusted(X509Certificate[] c, String a) {}
+                @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+            }};
+            SSLContext sc = SSLContext.getInstance("TLS");
+            sc.init(null, tm, new SecureRandom());
+            HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
+            HttpsURLConnection.setDefaultHostnameVerifier((h, s) -> true);
+        } catch (Exception ignored) {}
+    }
+
+    private static String errTag(PlaybackException e) {
+        Throwable c = e.getCause();
+        while (c != null) {
+            if (c instanceof HttpDataSource.InvalidResponseCodeException) {
+                return "HTTP " + ((HttpDataSource.InvalidResponseCodeException) c).responseCode;
+            }
+            c = c.getCause();
+        }
+        return e.getErrorCodeName().replace("ERROR_CODE_", "").toLowerCase(Locale.US);
+    }
+
     private void initPlayer() {
         player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
                 .setLoadControl(new DefaultLoadControl.Builder()
-                        .setBufferDurationsMs(10000, 30000, 1500, 3000)
+                        .setBufferDurationsMs(12000, 35000, 1500, 3000)
                         .setPrioritizeTimeOverSizeThresholds(true)
                         .build())
                 .build();
@@ -147,14 +180,14 @@ public class MainActivity extends Activity {
                     status.setVisibility(View.GONE);
                     if (!rendered) {
                         ui.removeCallbacks(blackWatch);
-                        ui.postDelayed(blackWatch, 5000);
+                        ui.postDelayed(blackWatch, 10000);
                     }
                 } else if (st == Player.STATE_BUFFERING && cur != null) {
-                    ui.postDelayed(stallWatch, 12000);
+                    ui.postDelayed(stallWatch, 25000);
                 } else if (st == Player.STATE_ENDED && cur != null) {
                     ui.removeCallbacks(blackWatch);
                     retries++;
-                    showStatus("عم نعيد الاتصال…");
+                    showStatus("عم نعيد الاتصال… (انتهى البث)");
                     ui.removeCallbacks(retry);
                     ui.postDelayed(retry, retries > 3 ? 10000 : 1500);
                 }
@@ -168,12 +201,15 @@ public class MainActivity extends Activity {
                 }
                 boolean decErr = e.errorCode >= PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
                         && e.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
+                boolean parseErr = e.errorCode >= PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
+                        && e.errorCode <= PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED;
                 if (decErr) resetPlayer();
-                if (mimeTry < 2 && retries == 0) { mimeTry++; start(cur); return; }
+                if (parseErr && mimeTry < 2 && retries == 0) { mimeTry++; start(cur); return; }
                 retries++;
                 mimeTry = 0;
                 if (retries >= 2 && !decErr) resetPlayer();
-                showStatus(retries > 3 ? "القناة مش شغّالة هلق، عم نرجع نجرّب…" : "عم نعيد الاتصال…");
+                String tag = errTag(e);
+                showStatus((retries > 3 ? "القناة مش شغّالة هلق، عم نرجع نجرّب…" : "عم نعيد الاتصال…") + " (" + tag + ")");
                 ui.removeCallbacks(retry);
                 ui.postDelayed(retry, retries > 3 ? 15000 : 2500);
             }
@@ -195,6 +231,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        trustAllSSL();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive();
         sp = getSharedPreferences("tv", MODE_PRIVATE);
@@ -205,6 +242,7 @@ public class MainActivity extends Activity {
         if (cached != null) apply(cached, false);
         ui.post(clockTick);
         ui.post(refreshTick);
+        updCheckAt = System.currentTimeMillis();
         Updater.check(this, VERSION_URL);
     }
 
@@ -249,10 +287,7 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setBackgroundColor(Color.BLACK);
-        pv = new PlayerView(this);
-        pv.setUseController(false);
-        pv.setKeepScreenOn(true);
-        pv.setShutterBackgroundColor(Color.BLACK);
+        pv = (PlayerView) getLayoutInflater().inflate(R.layout.player_view, root, false);
         pv.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
         root.addView(pv, new FrameLayout.LayoutParams(-1, -1));
 
@@ -263,8 +298,9 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV");
+        SpannableString s = new SpannableString("MTK TV 1.4");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
         logo.setTextDirection(View.TEXT_DIRECTION_LTR);
         head.addView(logo);
@@ -598,13 +634,9 @@ public class MainActivity extends Activity {
         MediaItem.Builder b = new MediaItem.Builder().setUri(c.url);
         String lu = c.url.toLowerCase(Locale.US);
         boolean hls = lu.contains(".m3u8") || lu.contains("m3u8");
-        boolean dash = lu.contains(".mpd");
         if (mimeTry == 1) b.setMimeType(hls ? MimeTypes.VIDEO_MP2T : MimeTypes.APPLICATION_M3U8);
         else if (mimeTry == 2) b.setMimeType(null);
         else if (hls) b.setMimeType(MimeTypes.APPLICATION_M3U8);
-        if (hls || dash) {
-            b.setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(4000).build());
-        }
         player.stop();
         player.clearMediaItems();
         player.setMediaSource(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)).createMediaSource(b.build()));
@@ -709,6 +741,10 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         if (cur != null && player != null && player.getPlaybackState() == Player.STATE_IDLE) start(cur);
+        if (System.currentTimeMillis() - updCheckAt > 10 * 60000L) {
+            updCheckAt = System.currentTimeMillis();
+            Updater.check(this, VERSION_URL);
+        }
     }
 
     @Override
