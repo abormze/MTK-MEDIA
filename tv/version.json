@@ -1,6 +1,6 @@
 {
- "versionCode": 9,
- "versionName": "1.8",
+ "versionCode": 10,
+ "versionName": "1.9",
  "url": "https://abormze.github.io/MTK-MEDIA/tv/MTK-TV.apk",
- "notes": "MTK TV 1.8: رفع بافر LibVLC إلى 6 ثواني (مناسب لمقاطع 6s بحجم 4MB) وإزالة إسقاط الإطارات لإيقاف الـ freeze الصغير"
+ "notes": "MTK TV 1.9: تشغيل متواصل لا نهائي لقنوات الصوت (القرآن الكريم والدروس) بدون توقف بعد أول سورة + عرض خلفية صورة الشيخ/القرآن واسم السورة أو الدرس تلقائياً"
 }

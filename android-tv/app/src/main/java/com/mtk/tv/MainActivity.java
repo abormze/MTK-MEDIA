@@ -3,6 +3,8 @@ package com.mtk.tv;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -24,6 +26,7 @@ import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -91,6 +94,11 @@ public class MainActivity extends Activity {
     private ExoPlayer player;
     private PlayerView pv;
     private VLCVideoLayout vlcView;
+    private LinearLayout audioCard;
+    private ImageView audioImg;
+    private TextView audioTitle, audioSub;
+    private boolean audioMode;
+    private int audioGen;
     private LibVLC libVlc;
     private MediaPlayer vlcPlayer;
     private boolean useVlc;
@@ -216,6 +224,10 @@ public class MainActivity extends Activity {
                 ui.removeCallbacks(blackWatch);
             }
 
+            @Override public void onMediaItemTransition(MediaItem item, int reason) {
+                if (audioMode && item != null) updateAudioMeta(item);
+            }
+
             @Override public void onPlaybackStateChanged(int st) {
                 ui.removeCallbacks(stallWatch);
                 if (st == Player.STATE_READY) {
@@ -247,6 +259,12 @@ public class MainActivity extends Activity {
                         && e.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
                 boolean parseErr = e.errorCode >= PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
                         && e.errorCode <= PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED;
+                if (audioMode && player != null && player.hasNextMediaItem()) {
+                    player.seekToNextMediaItem();
+                    player.prepare();
+                    player.setPlayWhenReady(true);
+                    return;
+                }
                 if (decErr && cur != null) {
                     vlcChs.add(cur.name);
                     retries = 0;
@@ -430,6 +448,28 @@ public class MainActivity extends Activity {
         vlcView.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
         root.addView(vlcView, new FrameLayout.LayoutParams(-1, -1));
 
+        audioCard = new LinearLayout(this);
+        audioCard.setOrientation(LinearLayout.VERTICAL);
+        audioCard.setGravity(Gravity.CENTER);
+        audioCard.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF0A1628, 0xFF050911}));
+        audioCard.setPadding(dp(40), dp(30), dp(40), dp(30));
+        audioCard.setVisibility(View.GONE);
+        audioCard.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
+        audioImg = new ImageView(this);
+        audioImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        audioImg.setBackground(round(0xFF142238, 18, ACC));
+        audioImg.setPadding(dp(4), dp(4), dp(4), dp(4));
+        audioCard.addView(audioImg, new LinearLayout.LayoutParams(dp(260), dp(260)));
+        audioTitle = text(28, Color.WHITE, true);
+        audioTitle.setGravity(Gravity.CENTER);
+        audioTitle.setPadding(dp(20), dp(22), dp(20), dp(6));
+        audioCard.addView(audioTitle, new LinearLayout.LayoutParams(-1, -2));
+        audioSub = text(18, 0xFFB8C2D9, false);
+        audioSub.setGravity(Gravity.CENTER);
+        audioSub.setPadding(dp(20), dp(4), dp(20), dp(0));
+        audioCard.addView(audioSub, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(audioCard, new FrameLayout.LayoutParams(-1, -1));
+
         guide = new LinearLayout(this);
         guide.setOrientation(LinearLayout.VERTICAL);
         guide.setBackground(new GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT, new int[]{0xF7070A10, 0xF0070A10, 0x99070A10}));
@@ -437,7 +477,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 1.8");
+        SpannableString s = new SpannableString("MTK TV 1.9");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
@@ -755,8 +795,117 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void updateAudioMeta(MediaItem item) {
+        if (item == null || item.localConfiguration == null) return;
+        Object tag = item.localConfiguration.tag;
+        String lbl = tag instanceof String ? (String) tag : (cur != null ? cur.name : "");
+        String[] parts = lbl.split(" — ", 2);
+        audioTitle.setText(parts[0].isEmpty() && cur != null ? cur.name : parts[0]);
+        int idx = player != null ? player.getCurrentMediaItemIndex() + 1 : 1;
+        int tot = player != null ? player.getMediaItemCount() : 1;
+        String sub = parts.length > 1 ? parts[1] + "  •  " + idx + " / " + tot : (cur != null ? cur.name + "  •  " + idx + " / " + tot : "");
+        audioSub.setText(sub);
+    }
+
+    private void loadCover(String imgUrl, int gen) {
+        if (imgUrl == null || imgUrl.isEmpty()) return;
+        new Thread(() -> {
+            try {
+                HttpURLConnection hc = (HttpURLConnection) new URL(imgUrl).openConnection();
+                hc.setConnectTimeout(10000);
+                hc.setReadTimeout(12000);
+                hc.setRequestProperty("User-Agent", UA);
+                try (InputStream in = hc.getInputStream()) {
+                    Bitmap bm = BitmapFactory.decodeStream(in);
+                    if (bm != null) {
+                        runOnUiThread(() -> {
+                            if (gen == audioGen && audioMode && audioImg != null) audioImg.setImageBitmap(bm);
+                        });
+                    }
+                }
+            } catch (Exception ignored) {}
+        }).start();
+    }
+
+    private void startAudioPlaylist(Ch c) {
+        stopVlc();
+        ui.removeCallbacks(zapGo);
+        ui.removeCallbacks(retry);
+        ui.removeCallbacks(stallWatch);
+        ui.removeCallbacks(blackWatch);
+        audioMode = true;
+        final int gen = ++audioGen;
+        if (audioCard != null) {
+            audioImg.setImageDrawable(null);
+            audioTitle.setText(c.name);
+            audioSub.setText("جاري تحميل القائمة…");
+            audioCard.setVisibility(View.VISIBLE);
+        }
+        if (player == null) initPlayer();
+        player.stop();
+        player.clearMediaItems();
+        new Thread(() -> {
+            try {
+                HttpURLConnection hc = (HttpURLConnection) new URL(c.url).openConnection();
+                hc.setConnectTimeout(12000);
+                hc.setReadTimeout(20000);
+                hc.setRequestProperty("User-Agent", c.ua != null ? c.ua : UA);
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                try (InputStream in = hc.getInputStream()) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                }
+                String body = bo.toString("UTF-8");
+                String cover = null;
+                List<MediaItem> items = new ArrayList<>();
+                String lbl = c.name;
+                for (String rawLine : body.split("\\r?\\n")) {
+                    String line = rawLine.trim();
+                    if (line.startsWith("#EXT-X-COVER:")) {
+                        cover = line.substring("#EXT-X-COVER:".length()).trim();
+                    } else if (line.startsWith("#EXTINF:")) {
+                        int cm = line.indexOf(',');
+                        if (cm >= 0 && cm + 1 < line.length()) lbl = line.substring(cm + 1).trim();
+                    } else if (line.startsWith("http://") || line.startsWith("https://")) {
+                        items.add(new MediaItem.Builder().setUri(line).setTag(lbl).build());
+                    }
+                }
+                final String finalCover = cover;
+                runOnUiThread(() -> {
+                    if (gen != audioGen || cur != c) return;
+                    if (items.isEmpty()) {
+                        showStatus("القائمة فاضية");
+                        return;
+                    }
+                    if (finalCover != null) loadCover(finalCover, gen);
+                    player.setRepeatMode(Player.REPEAT_MODE_ALL);
+                    player.setMediaItems(items);
+                    player.prepare();
+                    player.setPlayWhenReady(true);
+                    updateAudioMeta(items.get(0));
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (gen != audioGen || cur != c) return;
+                    showStatus("عم نعيد الاتصال…");
+                    ui.postDelayed(retry, 3000);
+                });
+            }
+        }).start();
+    }
+
     private void start(Ch c) {
         if (c == null) return;
+        String lu0 = c.url.toLowerCase(Locale.US);
+        if (lu0.contains("/quran/") || lu0.contains("/dorous/") || lu0.endsWith("quran.m3u8") || lu0.endsWith("dorous.m3u8")) {
+            startAudioPlaylist(c);
+            return;
+        }
+        audioMode = false;
+        audioGen++;
+        if (audioCard != null) audioCard.setVisibility(View.GONE);
+        if (player != null) player.setRepeatMode(Player.REPEAT_MODE_OFF);
         if (vlcChs.contains(c.name) || c.url.contains("185.9.2.18")) {
             startVlc(c);
             return;
