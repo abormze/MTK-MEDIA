@@ -98,7 +98,15 @@ public class MainActivity extends Activity {
     private ImageView audioImg;
     private TextView audioTitle, audioSub;
     private boolean audioMode;
+    private String audioKey;
     private int audioGen;
+    private final Runnable audioSaveTick = new Runnable() {
+        @Override public void run() {
+            if (!audioMode || player == null) return;
+            saveAudioPos();
+            ui.postDelayed(this, 5000);
+        }
+    };
     private LibVLC libVlc;
     private MediaPlayer vlcPlayer;
     private boolean useVlc;
@@ -225,7 +233,10 @@ public class MainActivity extends Activity {
             }
 
             @Override public void onMediaItemTransition(MediaItem item, int reason) {
-                if (audioMode && item != null) updateAudioMeta(item);
+                if (audioMode && item != null) {
+                    updateAudioMeta(item);
+                    saveAudioPos();
+                }
             }
 
             @Override public void onPlaybackStateChanged(int st) {
@@ -477,7 +488,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 1.9");
+        SpannableString s = new SpannableString("MTK TV 2.0");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
@@ -767,6 +778,7 @@ public class MainActivity extends Activity {
 
     private void play(Ch c, boolean debounce) {
         if (c == null) return;
+        saveAudioPos();
         cur = c;
         sp.edit().putString("last", cur.name).apply();
         retries = 0;
@@ -827,13 +839,26 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private void saveAudioPos() {
+        if (!audioMode || audioKey == null || player == null) return;
+        try {
+            int idx = player.getCurrentMediaItemIndex();
+            long pos = Math.max(0L, player.getCurrentPosition());
+            if (idx >= 0) {
+                sp.edit().putInt("ai_" + audioKey, idx).putLong("ap_" + audioKey, pos).apply();
+            }
+        } catch (Exception ignored) {}
+    }
+
     private void startAudioPlaylist(Ch c) {
         stopVlc();
         ui.removeCallbacks(zapGo);
         ui.removeCallbacks(retry);
         ui.removeCallbacks(stallWatch);
         ui.removeCallbacks(blackWatch);
+        ui.removeCallbacks(audioSaveTick);
         audioMode = true;
+        audioKey = Integer.toHexString(c.url.hashCode());
         final int gen = ++audioGen;
         if (audioCard != null) {
             audioImg.setImageDrawable(null);
@@ -879,11 +904,17 @@ public class MainActivity extends Activity {
                         return;
                     }
                     if (finalCover != null) loadCover(finalCover, gen);
+                    int savedIdx = sp.getInt("ai_" + audioKey, 0);
+                    long savedPos = sp.getLong("ap_" + audioKey, 0L);
+                    if (savedIdx < 0 || savedIdx >= items.size()) { savedIdx = 0; savedPos = 0L; }
+                    if (savedPos < 0L) savedPos = 0L;
                     player.setRepeatMode(Player.REPEAT_MODE_ALL);
-                    player.setMediaItems(items);
+                    player.setMediaItems(items, savedIdx, savedPos);
                     player.prepare();
                     player.setPlayWhenReady(true);
-                    updateAudioMeta(items.get(0));
+                    updateAudioMeta(items.get(savedIdx));
+                    ui.removeCallbacks(audioSaveTick);
+                    ui.postDelayed(audioSaveTick, 5000);
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
@@ -903,7 +934,9 @@ public class MainActivity extends Activity {
             return;
         }
         audioMode = false;
+        audioKey = null;
         audioGen++;
+        ui.removeCallbacks(audioSaveTick);
         if (audioCard != null) audioCard.setVisibility(View.GONE);
         if (player != null) player.setRepeatMode(Player.REPEAT_MODE_OFF);
         if (vlcChs.contains(c.name) || c.url.contains("185.9.2.18")) {
@@ -1056,11 +1089,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        saveAudioPos();
         super.onStop();
         ui.removeCallbacks(zapGo);
         ui.removeCallbacks(retry);
         ui.removeCallbacks(stallWatch);
         ui.removeCallbacks(blackWatch);
+        ui.removeCallbacks(audioSaveTick);
         if (player != null) player.stop();
         if (vlcPlayer != null) { try { vlcPlayer.stop(); } catch (Exception ignored) {} }
     }
