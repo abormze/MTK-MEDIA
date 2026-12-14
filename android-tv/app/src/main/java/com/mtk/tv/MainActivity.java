@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
     private LinearLayout audioCard;
     private ImageView audioImg;
     private TextView audioTitle, audioSub;
-    private boolean audioMode;
+    private boolean audioMode, vodLoadCtrl;
     private String audioKey;
     private int audioGen;
     private final Runnable audioSaveTick = new Runnable() {
@@ -200,6 +200,11 @@ public class MainActivity extends Activity {
     }
 
     private void initPlayer() {
+        initPlayer(false);
+    }
+
+    private void initPlayer(boolean vodBuffer) {
+        vodLoadCtrl = vodBuffer;
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this) {
             @Override
             protected void buildAudioRenderers(
@@ -225,12 +230,19 @@ public class MainActivity extends Activity {
         }
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                 .setEnableDecoderFallback(true);
-        player = new ExoPlayer.Builder(this, rf)
-                .setLoadControl(new DefaultLoadControl.Builder()
+        DefaultLoadControl lc = vodBuffer
+                ? new DefaultLoadControl.Builder()
+                        .setBufferDurationsMs(45000, 120000, 6000, 12000)
+                        .setBackBuffer(10 * 60 * 1000, true)
+                        .setPrioritizeTimeOverSizeThresholds(true)
+                        .build()
+                : new DefaultLoadControl.Builder()
                         .setBufferDurationsMs(12000, 35000, 1500, 3000)
                         .setBackBuffer(15 * 60 * 1000, true)
                         .setPrioritizeTimeOverSizeThresholds(true)
-                        .build())
+                        .build();
+        player = new ExoPlayer.Builder(this, rf)
+                .setLoadControl(lc)
                 .build();
         pv.setPlayer(player);
         player.addListener(new Player.Listener() {
@@ -257,7 +269,7 @@ public class MainActivity extends Activity {
                         ui.postDelayed(blackWatch, 10000);
                     }
                 } else if (st == Player.STATE_BUFFERING && cur != null) {
-                    ui.postDelayed(stallWatch, 25000);
+                    ui.postDelayed(stallWatch, audioMode ? 60000 : 25000);
                 } else if (st == Player.STATE_ENDED && cur != null) {
                     ui.removeCallbacks(blackWatch);
                     retries++;
@@ -388,6 +400,10 @@ public class MainActivity extends Activity {
     }
 
     private void resetPlayer() {
+        resetPlayer(vodLoadCtrl);
+    }
+
+    private void resetPlayer(boolean vodBuffer) {
         ui.removeCallbacks(stallWatch);
         ui.removeCallbacks(blackWatch);
         if (pv != null) pv.setPlayer(null);
@@ -396,7 +412,7 @@ public class MainActivity extends Activity {
             try { player.release(); } catch (Exception ignored) {}
             player = null;
         }
-        initPlayer();
+        initPlayer(vodBuffer);
     }
 
     @Override
@@ -496,7 +512,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 2.4");
+        SpannableString s = new SpannableString("MTK TV 2.5");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
@@ -905,7 +921,7 @@ public class MainActivity extends Activity {
                 audioCard.setVisibility(View.GONE);
             }
         }
-        if (player == null) initPlayer();
+        if (player == null || !vodLoadCtrl) resetPlayer(true);
         player.stop();
         player.clearMediaItems();
         new Thread(() -> {
@@ -947,8 +963,16 @@ public class MainActivity extends Activity {
                     long savedPos = sp.getLong("ap_" + audioKey, 0L);
                     if (savedIdx < 0 || savedIdx >= items.size()) { savedIdx = 0; savedPos = 0L; }
                     if (savedPos < 0L) savedPos = 0L;
+                    DefaultHttpDataSource.Factory vodHttp = new DefaultHttpDataSource.Factory()
+                            .setUserAgent(c.ua != null ? c.ua : UA)
+                            .setAllowCrossProtocolRedirects(true)
+                            .setConnectTimeoutMs(25000)
+                            .setReadTimeoutMs(45000);
+                    DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(new DefaultDataSource.Factory(MainActivity.this, vodHttp));
+                    List<androidx.media3.exoplayer.source.MediaSource> srcs = new ArrayList<>(items.size());
+                    for (MediaItem it : items) srcs.add(msf.createMediaSource(it));
                     player.setRepeatMode(Player.REPEAT_MODE_ALL);
-                    player.setMediaItems(items, savedIdx, savedPos);
+                    player.setMediaSources(srcs, savedIdx, savedPos);
                     player.prepare();
                     player.setPlayWhenReady(true);
                     updateAudioMeta(items.get(savedIdx));
@@ -992,7 +1016,7 @@ public class MainActivity extends Activity {
         ui.removeCallbacks(stallWatch);
         ui.removeCallbacks(blackWatch);
         rendered = false;
-        if (player == null) initPlayer();
+        if (player == null || vodLoadCtrl) resetPlayer(false);
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setUserAgent(c.ua != null ? c.ua : UA)
                 .setAllowCrossProtocolRedirects(true)

@@ -1,6 +1,6 @@
 {
- "versionCode": 15,
- "versionName": "2.4",
+ "versionCode": 16,
+ "versionName": "2.5",
  "url": "https://abormze.github.io/MTK-MEDIA/tv/MTK-TV.apk",
- "notes": "MTK TV 2.4: إضافة شريط Catch-up وTimeshift بالريموت (زر ◀ أو Play/Pause أو Rewind) مع بافر ترجيع 15 دقيقة ودعم كامل لوسوم Catch-up في M3U (Flussonic / Xtream / Shift / Append)"
+ "notes": "MTK TV 2.5: رفع البافر (45–120 ثانية) ومهلة الاتصال لقنوات Archive.org (/channels/) لتقليل التقطيع، مع إبقاء فتح قنوات البث المباشر سريعاً"
 }
