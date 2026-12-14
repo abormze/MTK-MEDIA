@@ -1,6 +1,6 @@
 {
- "versionCode": 5,
- "versionName": "1.4",
+ "versionCode": 6,
+ "versionName": "1.5",
  "url": "https://abormze.github.io/MTK-MEDIA/tv/MTK-TV.apk",
- "notes": "MTK TV 1.4: إصلاح التقطيع والشاشة السوداء على قنوات HLS وقنوات إسرائيل، TextureView بدل SurfaceView، وإصلاح شهادات SSL"
+ "notes": "MTK TV 1.5: إضافة فك تشفير FFmpeg للصوت (إصلاح decoding_failed على LBC والجديد وقنوات MP2/AC3) + رجوع تلقائي للـ software video عند فشل الـ decoder"
 }

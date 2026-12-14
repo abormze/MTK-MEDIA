@@ -39,6 +39,8 @@ import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
@@ -89,7 +91,7 @@ public class MainActivity extends Activity {
     private String raw;
     private Ch cur;
     private int retries, mimeTry, resize;
-    private boolean started, rendered;
+    private boolean started, rendered, swVideo;
     private long backAt, updCheckAt;
     private final StringBuilder num = new StringBuilder();
     private Ad cAd;
@@ -159,7 +161,18 @@ public class MainActivity extends Activity {
     }
 
     private void initPlayer() {
-        player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
+        DefaultRenderersFactory rf = new DefaultRenderersFactory(this)
+                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+                .setEnableDecoderFallback(true);
+        if (swVideo) {
+            rf.setMediaCodecSelector((mimeType, reqSec, reqTun) -> {
+                List<MediaCodecInfo> list = new ArrayList<>(
+                        MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, reqSec, reqTun));
+                list.sort((a, b) -> Boolean.compare(a.hardwareAccelerated, b.hardwareAccelerated));
+                return list;
+            });
+        }
+        player = new ExoPlayer.Builder(this, rf)
                 .setLoadControl(new DefaultLoadControl.Builder()
                         .setBufferDurationsMs(12000, 35000, 1500, 3000)
                         .setPrioritizeTimeOverSizeThresholds(true)
@@ -203,7 +216,12 @@ public class MainActivity extends Activity {
                         && e.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
                 boolean parseErr = e.errorCode >= PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
                         && e.errorCode <= PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED;
-                if (decErr) resetPlayer();
+                if (decErr) {
+                    boolean trySw = !swVideo;
+                    swVideo = true;
+                    resetPlayer();
+                    if (trySw) { retries++; start(cur); return; }
+                }
                 if (parseErr && mimeTry < 2 && retries == 0) { mimeTry++; start(cur); return; }
                 retries++;
                 mimeTry = 0;
@@ -298,7 +316,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 1.4");
+        SpannableString s = new SpannableString("MTK TV 1.5");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
@@ -592,6 +610,7 @@ public class MainActivity extends Activity {
         sp.edit().putString("last", cur.name).apply();
         retries = 0;
         mimeTry = 0;
+        if (swVideo) { swVideo = false; resetPlayer(); }
         ui.removeCallbacks(zapGo);
         ui.removeCallbacks(retry);
         ui.removeCallbacks(stallWatch);
