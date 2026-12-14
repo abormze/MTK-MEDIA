@@ -1,6 +1,6 @@
 {
- "versionCode": 13,
- "versionName": "2.2",
+ "versionCode": 14,
+ "versionName": "2.3",
  "url": "https://abormze.github.io/MTK-MEDIA/tv/MTK-TV.apk",
- "notes": "MTK TV 2.2: دعم التشغيل المتواصل وحفظ موضع الحلقة/الفيلم لقنوات الفيديو الجديدة (/channels/) بجانب القنوات الإسلامية"
+ "notes": "MTK TV 2.3: تشغيل تلقائي بملء الشاشة 16:9 (RESIZE_MODE_FILL) لكل القنوات والكرتون والأفلام الكلاسيكية بدون حواف سوداء"
 }

@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
     private Set<String> favs = new HashSet<>();
     private String raw;
     private Ch cur;
-    private int retries, mimeTry, resize;
+    private int retries, mimeTry, resize = 1;
     private boolean started, rendered;
     private long backAt, updCheckAt;
     private final StringBuilder num = new StringBuilder();
@@ -452,6 +452,7 @@ public class MainActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setBackgroundColor(Color.BLACK);
         pv = (PlayerView) getLayoutInflater().inflate(R.layout.player_view, root, false);
+        pv.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
         pv.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
         root.addView(pv, new FrameLayout.LayoutParams(-1, -1));
         vlcView = new VLCVideoLayout(this);
@@ -488,7 +489,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 2.2");
+        SpannableString s = new SpannableString("MTK TV 2.3");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
