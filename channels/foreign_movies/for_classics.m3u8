@@ -1,52 +1,33 @@
 #EXTM3U
-#EXT-X-VERSION:3
-#EXT-X-TARGETDURATION:6295
-#EXT-X-PLAYLIST-TYPE:VOD
 #EXTINF:4646.4,Charlie Chaplin Festival - Charlie Chaplin Film Festival — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4646.4,Charlie Chaplin Festival - charlie_chaplin_film_fest_512kb — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4356.1,The Fast And The Furious - The Fast And The Furious — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/TheFastandtheFuriousJohnIreland1954goofyrip/TheFastandtheFuriousJohnIreland1954goofyrip.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4356.1,The Fast And The Furious - TheFastandtheFuriousJohnIreland1954goofyrip_512kb — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/TheFastandtheFuriousJohnIreland1954goofyrip/TheFastandtheFuriousJohnIreland1954goofyrip_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5504.6,His Girl Friday - His Girl Friday — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/his_girl_friday/his_girl_friday.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5504.5,His Girl Friday - his_girl_friday_512kb — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4775.1,Voyage to the Planet of Prehistoric Women - Voyage to the Planet of Prehistoric Women — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/VoyagetothePlanetofPrehistoricWomen/VoyagetothePlanetofPrehistoricWomen.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4775.0,Voyage to the Planet of Prehistoric Women - VoyagetothePlanetofPrehistoricWomen_512kb — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/VoyagetothePlanetofPrehistoricWomen/VoyagetothePlanetofPrehistoricWomen_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4483.2,House on Haunted Hill - house_on_haunted_hill — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4483.2,House on Haunted Hill - house_on_haunted_hill_512kb — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6294.7,Jungle Book - Jungle_Book — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/JungleBook/Jungle_Book.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6294.6,Jungle Book - Jungle_Book_512kb — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/JungleBook/Jungle_Book_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4097.7,Reefer Madness - reefer_madness1938 — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/reefer_madness1938/reefer_madness1938.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4097.7,Reefer Madness - reefer_madness1938_512kb — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/reefer_madness1938/reefer_madness1938_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4891.2,Sita Sings the Blues - 1080p HD — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_1080p.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4909.9,Sita Sings the Blues - 1080p HD compressed — أفلام أجنبية - Hollywood Classics
 https://archive.org/download/Sita_Sings_the_Blues/SSTB_1080_FINAL_2009_02.mp4
-#EXT-X-ENDLIST

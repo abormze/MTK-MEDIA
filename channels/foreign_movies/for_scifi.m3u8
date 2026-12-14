@@ -1,49 +1,31 @@
 #EXTM3U
-#EXT-X-VERSION:3
-#EXT-X-TARGETDURATION:11129
-#EXT-X-PLAYLIST-TYPE:VOD
 #EXTINF:4785.4,In The Year 2889 - In The Year 2889 — أفلام أجنبية - Sci-Fi
 https://archive.org/download/In_The_Year_2889/In_The_Year_2889_1967.avi.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4785.4,In The Year 2889 - In_The_Year_2889_1967.avi_512kb — أفلام أجنبية - Sci-Fi
 https://archive.org/download/In_The_Year_2889/In_The_Year_2889_1967.avi_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:11129.0,Shocker Internet Drive In Week 3 - Frankenste - shockerWeek3 — أفلام أجنبية - Sci-Fi
 https://archive.org/download/ShockerInternetDriveInWeek3-FrankensteinDoubleFeature/shockerWeek3.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:11128.9,Shocker Internet Drive In Week 3 - Frankenste - shockerWeek3_512kb — أفلام أجنبية - Sci-Fi
 https://archive.org/download/ShockerInternetDriveInWeek3-FrankensteinDoubleFeature/shockerWeek3_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4292.9,The Invisible Man (1933) — أفلام أجنبية - Sci-Fi
 https://archive.org/download/the-invisible-man-1933_202105/The%20Invisible%20Man%20%281933%29.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:3877.3,Man with Two Lives - ManwithTwoLives — أفلام أجنبية - Sci-Fi
 https://archive.org/download/ManwithTwoLives/ManwithTwoLives.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:3877.2,Man with Two Lives - ManwithTwoLives_512kb — أفلام أجنبية - Sci-Fi
 https://archive.org/download/ManwithTwoLives/ManwithTwoLives_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:9201.0,Violence Jack ALL OVA'S 1986-1990 — أفلام أجنبية - Sci-Fi
 https://archive.org/download/ova-1986-1990/%E3%80%8E%E3%83%90%E3%82%A4%E3%82%AA%E3%83%AC%E3%83%B3%E3%82%B9%E3%82%B8%E3%83%A3%E3%83%83%E3%82%AF%E3%80%8FOVA%201986%E5%B9%B4%EF%BD%9E1990%E5%B9%B4.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5273.4,Purple Death From Outer Space - Purpledeathfromouterspace.mpeg — أفلام أجنبية - Sci-Fi
 https://archive.org/download/PurpleDeathFromOuterSpace/Purpledeathfromouterspace.mpeg.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5273.4,Purple Death From Outer Space - Purpledeathfromouterspace.mpeg_512kb — أفلام أجنبية - Sci-Fi
 https://archive.org/download/PurpleDeathFromOuterSpace/Purpledeathfromouterspace.mpeg_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:9901.2,VIOLENCE JACK ALL OVAs(1986-1990) WIDESCREEN — أفلام أجنبية - Sci-Fi
 https://archive.org/download/violence-jack-all-ovas/VIOLENCE%20JACK%20ALL%20OVAs.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4224.8,House Of Frankenstein 1944 — أفلام أجنبية - Sci-Fi
 https://archive.org/download/house-of-frankenstein-1944_202106/House%20of%20Frankenstein%20-%201944.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4715.8,The Deadly Mantis — أفلام أجنبية - Sci-Fi
 https://archive.org/download/the-deadly-mantis/The%20Deadly%20Mantis.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4020.0,House of Dracula - 1945 — أفلام أجنبية - Sci-Fi
 https://archive.org/download/house-of-dracula/House%20of%20Dracula.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4706.4,The Creature Walks Among Us — أفلام أجنبية - Sci-Fi
 https://archive.org/download/the-creature-walks-among-us/The%20Creature%20Walks%20Among%20Us.mp4
-#EXT-X-ENDLIST

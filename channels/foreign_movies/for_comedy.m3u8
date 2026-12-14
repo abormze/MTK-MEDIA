@@ -1,52 +1,33 @@
 #EXTM3U
-#EXT-X-VERSION:3
-#EXT-X-TARGETDURATION:8520
-#EXT-X-PLAYLIST-TYPE:VOD
 #EXTINF:4646.4,Charlie Chaplin Festival - Charlie Chaplin Film Festival — أفلام أجنبية - Comedy
 https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4646.4,Charlie Chaplin Festival - charlie_chaplin_film_fest_512kb — أفلام أجنبية - Comedy
 https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5504.6,His Girl Friday - His Girl Friday — أفلام أجنبية - Comedy
 https://archive.org/download/his_girl_friday/his_girl_friday.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5504.5,His Girl Friday - his_girl_friday_512kb — أفلام أجنبية - Comedy
 https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:8519.3,Utopia - Utopia — أفلام أجنبية - Comedy
 https://archive.org/download/utopia/Utopia.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:8519.3,Utopia - Utopia_512kb — أفلام أجنبية - Comedy
 https://archive.org/download/utopia/Utopia_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:7607.2,McLintock! - McLintock — أفلام أجنبية - Comedy
 https://archive.org/download/mclintok_widescreen/McLintock.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:7607.2,McLintock! - McLintock_512kb — أفلام أجنبية - Comedy
 https://archive.org/download/mclintok_widescreen/McLintock_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:7595.3,Mclintock - Mclintock — أفلام أجنبية - Comedy
 https://archive.org/download/Mclintock.avi/Mclintock.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:7595.2,Mclintock - Mclintock_512kb — أفلام أجنبية - Comedy
 https://archive.org/download/Mclintock.avi/Mclintock_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5212.5,My Favorite Brunette - My Favorite Brunette — أفلام أجنبية - Comedy
 https://archive.org/download/my_favorite_brunette/my_favorite_brunette.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5212.5,My Favorite Brunette - my_favorite_brunette_512kb — أفلام أجنبية - Comedy
 https://archive.org/download/my_favorite_brunette/my_favorite_brunette_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5497.4,Royal Wedding - Royal Wedding — أفلام أجنبية - Comedy
 https://archive.org/download/royal_wedding/royal_wedding.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5497.4,Royal Wedding - Royal Wedding — أفلام أجنبية - Comedy
 https://archive.org/download/royal_wedding/royal_wedding_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5783.6,As You Like It - AsYouLikeIt — أفلام أجنبية - Comedy
 https://archive.org/download/AsYouLikeIt1936/AsYouLikeIt.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5783.6,As You Like It - AsYouLikeIt_512kb — أفلام أجنبية - Comedy
 https://archive.org/download/AsYouLikeIt1936/AsYouLikeIt_512kb.mp4
-#EXT-X-ENDLIST

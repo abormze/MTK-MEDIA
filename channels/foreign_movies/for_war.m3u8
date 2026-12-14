@@ -1,52 +1,33 @@
 #EXTM3U
-#EXT-X-VERSION:3
-#EXT-X-TARGETDURATION:6579
-#EXT-X-PLAYLIST-TYPE:VOD
 #EXTINF:3556.0,Nazi Concentration Camps - Nazi Concentration Camps — أفلام أجنبية - War & History
 https://archive.org/download/nazi_concentration_camps/nazi_concentration_camps.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:3556.1,Nazi Concentration Camps - nazi_concentration_camps_512kb — أفلام أجنبية - War & History
 https://archive.org/download/nazi_concentration_camps/nazi_concentration_camps_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4381.4,Bronenosets Potyomkin (Battleship Potemkin) — أفلام أجنبية - War & History
 https://archive.org/download/BattleshipPotemkin/Battleship_Potemkin_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6575.8,Santa Fe Trail - Santa_Fe_Trail — أفلام أجنبية - War & History
 https://archive.org/download/Santa_Fe_Trail_movie/Santa_Fe_Trail.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6578.4,Santa Fe Trail - Santa_Fe_Trail_512kb — أفلام أجنبية - War & History
 https://archive.org/download/Santa_Fe_Trail_movie/Santa_Fe_Trail_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5614.0,Blood on the Sun - BloodontheSun — أفلام أجنبية - War & History
 https://archive.org/download/BloodontheSun/BloodontheSun.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5613.9,Blood on the Sun - BloodontheSun_512kb — أفلام أجنبية - War & History
 https://archive.org/download/BloodontheSun/BloodontheSun_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4729.2,Beau Ideal - BeauIdeal — أفلام أجنبية - War & History
 https://archive.org/download/BeauIdeal/BeauIdeal.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4729.2,Beau Ideal - BeauIdeal_512kb — أفلام أجنبية - War & History
 https://archive.org/download/BeauIdeal/BeauIdeal_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5431.6,At War with the Army - AtWarWithTheArmy — أفلام أجنبية - War & History
 https://archive.org/download/AtWarWithTheArmy/AtWarWithTheArmy.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5431.4,At War with the Army - AtWarWithTheArmy_512kb — أفلام أجنبية - War & History
 https://archive.org/download/AtWarWithTheArmy/AtWarWithTheArmy_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4723.9,The General (complete & clearer) (1926) - The_General — أفلام أجنبية - War & History
 https://archive.org/download/The_General_Buster_Keaton/The_General.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4723.8,The General (complete & clearer) (1926) - The_General_512kb — أفلام أجنبية - War & History
 https://archive.org/download/The_General_Buster_Keaton/The_General_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4039.2,The General — أفلام أجنبية - War & History
 https://archive.org/download/TheGeneral/The_General_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4411.8,Rifle Marksmanship with the M1 Rifle - Rifle Marksmanship with the M1 Rifle Part 1 — أفلام أجنبية - War & History
 https://archive.org/download/Rifle_Marksmanship_with_M1_Rifle_Part_1/Rifle_Marksmanship_with_M1_Rifle_part_1.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:3593.2,Rifle Marksmanship with the M1 Rifle - Rifle Marksmanship with the M1 Rifle Part 2 — أفلام أجنبية - War & History
 https://archive.org/download/Rifle_Marksmanship_with_M1_Rifle_Part_1/Rifle_Marksmanship_with_M1_Rifle_part_2.mp4
-#EXT-X-ENDLIST

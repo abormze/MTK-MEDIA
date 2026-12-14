@@ -1,52 +1,33 @@
 #EXTM3U
-#EXT-X-VERSION:3
-#EXT-X-TARGETDURATION:6774
-#EXT-X-PLAYLIST-TYPE:VOD
 #EXTINF:4483.2,House on Haunted Hill - house_on_haunted_hill — أفلام أجنبية - Drama
 https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4483.2,House on Haunted Hill - house_on_haunted_hill_512kb — أفلام أجنبية - Drama
 https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4533.5,Suddenly - suddenly — أفلام أجنبية - Drama
 https://archive.org/download/suddenly/suddenly.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4533.5,Suddenly - suddenly_512kb — أفلام أجنبية - Drama
 https://archive.org/download/suddenly/suddenly_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5472.9,The Stranger - The_Stranger — أفلام أجنبية - Drama
 https://archive.org/download/TheStranger_0/The_Stranger.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5472.9,The Stranger - The_Stranger_512kb — أفلام أجنبية - Drama
 https://archive.org/download/TheStranger_0/The_Stranger_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6388.9,The Phantom of the Opera — أفلام أجنبية - Drama
 https://archive.org/download/ThePhantomoftheOpera/Phantom_of_the_Opera_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5922.3,20,000 Leagues Under the Sea — أفلام أجنبية - Drama
 https://archive.org/download/20000LeaguesUndertheSea/20000_Leagues_Under_the_Sea_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6086.5,Scarlet Street - Scarlet_Street — أفلام أجنبية - Drama
 https://archive.org/download/ScarletStreet/Scarlet_Street.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6086.5,Scarlet Street - Scarlet_Street_512kb — أفلام أجنبية - Drama
 https://archive.org/download/ScarletStreet/Scarlet_Street_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5783.6,As You Like It - AsYouLikeIt — أفلام أجنبية - Drama
 https://archive.org/download/AsYouLikeIt1936/AsYouLikeIt.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5783.6,As You Like It - AsYouLikeIt_512kb — أفلام أجنبية - Drama
 https://archive.org/download/AsYouLikeIt1936/AsYouLikeIt_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6773.2,Cyrano De Bergerac - Cyrano_De_Bergerac — أفلام أجنبية - Drama
 https://archive.org/download/Cyrano_DeBergerac/Cyrano_De_Bergerac.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:6772.0,Cyrano De Bergerac - Cyrano_De_Bergerac_512kb — أفلام أجنبية - Drama
 https://archive.org/download/Cyrano_DeBergerac/Cyrano_De_Bergerac_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4919.0,Shame - Shame — أفلام أجنبية - Drama
 https://archive.org/download/shame_/Shame.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:4919.0,Shame - Shame_512kb — أفلام أجنبية - Drama
 https://archive.org/download/shame_/Shame_512kb.mp4
-#EXT-X-ENDLIST

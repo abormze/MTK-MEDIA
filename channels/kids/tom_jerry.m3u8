@@ -1,118 +1,77 @@
 #EXTM3U
-#EXT-X-VERSION:3
-#EXT-X-TARGETDURATION:8257
-#EXT-X-PLAYLIST-TYPE:VOD
 #EXTINF:310.4,Tom_and_Jerry_Jolly_Fish_1932_512kb — أطفال - توم وجيري كلاسيك
 https://archive.org/download/Jolly_Fish_1932/Tom_and_Jerry_Jolly_Fish_1932_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:503.0,Wot A Night — أطفال - توم وجيري كلاسيك
 https://archive.org/download/TomAndJerryWotANight/WotANight.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:503.0,Wot A Night — أطفال - توم وجيري كلاسيك
 https://archive.org/download/TomAndJerryWotANight/WotANight_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:340.1,Tom_and_Jerry_Barnyard_Bunk_1932_512kb — أطفال - توم وجيري كلاسيك
 https://archive.org/download/Barnyard_Bunk_1932/Tom_and_Jerry_Barnyard_Bunk_1932_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:62.1,Tom and Jerry Top video Collection — أطفال - توم وجيري كلاسيك
 https://archive.org/download/TomAndJerryTopVideoCollection/TomAndJerryTopVideoCollection.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:436.5,TomJerry_Piano_Tooners_512kb — أطفال - توم وجيري كلاسيك
 https://archive.org/download/cco_TomandJerryPianoTooners/TomJerry_Piano_Tooners_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:402.5,Tom_and_Jerry_The_Tuba_Tooter_1932_512kb — أطفال - توم وجيري كلاسيك
 https://archive.org/download/The_Tuba_Tooter_1932/Tom_and_Jerry_The_Tuba_Tooter_1932_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:5009.7,Tom and Jerry - The Movie [1992] — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-the-movie-1992_202206/Tom%20and%20Jerry%20-%20The%20Movie%20%5B1992%5D.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:358.7,Tom_and_Jerry_Redskin_Blues_1932_512kb — أطفال - توم وجيري كلاسيك
 https://archive.org/download/Redskin_Blues_1932/Tom_and_Jerry_Redskin_Blues_1932_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:408.9,Tom And Jerry — أطفال - توم وجيري كلاسيك
 https://archive.org/download/TomAndJerry_201609/Tom%20And%20Jerry.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:113.5,MagicMummyTomJerry_512kb — أطفال - توم وجيري كلاسيك
 https://archive.org/download/Tom_and_Jerry_Sing__in_1932_Cartoon/MagicMummyTomJerry_512kb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:395.1,Tom And Jerry Joint Wipers — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Joint%20Wipers.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:410.8,Tom And Jerry Pencil Mania — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Pencil%20Mania.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:438.7,Tom And Jerry Piano Tooners — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Piano%20Tooners.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:418.3,Tom And Jerry Plane Dumb — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Plane%20Dumb.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:372.1,Tom And Jerry Pots and Pans — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Pots%20and%20Pans.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:427.7,Tom And Jerry Rabid Hunters — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Rabid%20Hunters.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:360.1,Tom And Jerry Redskin Blues — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Redskin%20Blues.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:409.4,Tom And Jerry Tight Rope Tricks — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20And%20Jerry%20Tight%20Rope%20Tricks.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:422.8,Tom and Jerry  Rocketeers — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20%20Rocketeers.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:366.4,Tom and Jerry A Spanish Twist — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20A%20Spanish%20Twist.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:423.2,Tom and Jerry A Swiss Trick — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20A%20Swiss%20Trick.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:348.4,Tom and Jerry Barnyard Bunk — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Barnyard%20Bunk.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:8256.9,Tom and Jerry Cartoon Compilation — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Cartoon%20Compilation.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:424.1,Tom and Jerry Doughnuts — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Doughnuts.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:420.2,Tom and Jerry Happy Hoboes — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Happy%20Hoboes.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:415.4,Tom and Jerry Hook and Ladder Hokum — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Hook%20and%20Ladder%20Hokum.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:263.7,Tom and Jerry In The Bag — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20In%20The%20Bag.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:351.3,Tom and Jerry In the Park — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20In%20the%20Park.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:310.5,Tom and Jerry Jolly Fish — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Jolly%20Fish.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:426.0,Tom and Jerry Jungle Jam — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Jungle%20Jam.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:406.0,Tom and Jerry Magic Mummy — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Magic%20Mummy.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:422.8,Tom and Jerry Polar Pals — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Polar%20Pals.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:454.3,Tom and Jerry Puzzled Pals — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Puzzled%20Pals.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:397.9,Tom and Jerry The Phantom Rocket — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20The%20Phantom%20Rocket.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:405.9,Tom and Jerry The Tuba Tooter — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20The%20Tuba%20Tooter.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:374.2,Tom and Jerry Trouble — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Trouble.mp4
-#EXT-X-DISCONTINUITY
 #EXTINF:503.0,Tom and Jerry Wot A Night — أطفال - توم وجيري كلاسيك
 https://archive.org/download/tom-and-jerry-cartoon-compilation/Tom%20and%20Jerry%20Wot%20A%20Night.mp4
-#EXT-X-ENDLIST
