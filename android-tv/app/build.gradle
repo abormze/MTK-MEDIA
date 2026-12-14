@@ -7,8 +7,8 @@ android {
         applicationId 'com.mtk.tv'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
     signingConfigs {
         release {
@@ -41,4 +41,5 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer-dash:1.5.0'
     implementation 'androidx.media3:media3-ui:1.5.0'
     implementation 'org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1'
+    implementation 'javazoom:jlayer:1.0.1'
 }
