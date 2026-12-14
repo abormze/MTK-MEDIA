@@ -1,6 +1,6 @@
 {
- "versionCode": 7,
- "versionName": "1.6",
+ "versionCode": 8,
+ "versionName": "1.7",
  "url": "https://abormze.github.io/MTK-MEDIA/tv/MTK-TV.apk",
- "notes": "MTK TV 1.6: إضافة فك تشفير صوت MP2 (إصلاح انقطاع الصوت في LBC والجديد) وإبقاء الفيديو على الهاردوير لمنع التجمّد"
+ "notes": "MTK TV 1.7: إضافة محرك LibVLC تلقائي لقنوات البث الفضائي/MP2 والإطارات التالفة (إصلاح LBC والجديد نهائياً بدون decoding_failed وبصوت كامل)"
 }

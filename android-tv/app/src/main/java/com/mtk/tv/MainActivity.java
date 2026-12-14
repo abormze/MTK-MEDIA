@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,6 +48,11 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
+import org.videolan.libvlc.LibVLC;
+import org.videolan.libvlc.Media;
+import org.videolan.libvlc.MediaPlayer;
+import org.videolan.libvlc.util.VLCVideoLayout;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -84,6 +90,11 @@ public class MainActivity extends Activity {
     private SharedPreferences sp;
     private ExoPlayer player;
     private PlayerView pv;
+    private VLCVideoLayout vlcView;
+    private LibVLC libVlc;
+    private MediaPlayer vlcPlayer;
+    private boolean useVlc;
+    private final Set<String> vlcChs = new HashSet<>();
     private LinearLayout guide;
     private ListView cList;
     private TextView clock, nowTv, osd, status, numView;
@@ -122,11 +133,15 @@ public class MainActivity extends Activity {
     private final Runnable zapGo = () -> { if (cur != null) start(cur); };
     private final Runnable retry = () -> { if (cur != null) start(cur); };
     private final Runnable stallWatch = () -> {
-        if (cur == null || player == null) return;
+        if (cur == null) return;
         retries++;
         showStatus("عم نعيد الاتصال… (بطء تحميل)");
-        resetPlayer();
-        start(cur);
+        if (useVlc) {
+            startVlc(cur);
+        } else {
+            resetPlayer();
+            start(cur);
+        }
     };
     private final Runnable blackWatch = () -> {
         if (cur == null || player == null || rendered) return;
@@ -232,7 +247,12 @@ public class MainActivity extends Activity {
                         && e.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
                 boolean parseErr = e.errorCode >= PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
                         && e.errorCode <= PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED;
-                if (decErr) resetPlayer();
+                if (decErr && cur != null) {
+                    vlcChs.add(cur.name);
+                    retries = 0;
+                    startVlc(cur);
+                    return;
+                }
                 if (parseErr && mimeTry < 2 && retries == 0) { mimeTry++; start(cur); return; }
                 retries++;
                 mimeTry = 0;
@@ -243,6 +263,92 @@ public class MainActivity extends Activity {
                 ui.postDelayed(retry, retries > 3 ? 15000 : 2500);
             }
         });
+    }
+
+    private void initVlc() {
+        if (libVlc != null && vlcPlayer != null) return;
+        ArrayList<String> opts = new ArrayList<>();
+        opts.add("--network-caching=2500");
+        opts.add("--live-caching=2500");
+        opts.add("--clock-jitter=0");
+        opts.add("--clock-synchro=0");
+        opts.add("--drop-late-frames");
+        opts.add("--skip-frames");
+        opts.add("--http-reconnect");
+        opts.add("--avcodec-hw=any");
+        opts.add("--no-stats");
+        libVlc = new LibVLC(this, opts);
+        vlcPlayer = new MediaPlayer(libVlc);
+        vlcPlayer.attachViews(vlcView, null, false, false);
+        vlcPlayer.setEventListener(ev -> ui.post(() -> {
+            if (!useVlc || cur == null) return;
+            switch (ev.type) {
+                case MediaPlayer.Event.Playing:
+                    ui.removeCallbacks(stallWatch);
+                    retries = 0;
+                    rendered = true;
+                    status.setText("");
+                    status.setVisibility(View.GONE);
+                    break;
+                case MediaPlayer.Event.Buffering:
+                    if (ev.getBuffering() >= 99f) {
+                        ui.removeCallbacks(stallWatch);
+                        status.setVisibility(View.GONE);
+                    } else {
+                        ui.removeCallbacks(stallWatch);
+                        ui.postDelayed(stallWatch, 25000);
+                    }
+                    break;
+                case MediaPlayer.Event.EndReached:
+                case MediaPlayer.Event.EncounteredError:
+                    ui.removeCallbacks(stallWatch);
+                    retries++;
+                    showStatus(retries > 3 ? "القناة مش شغّالة هلق، عم نرجع نجرّب…" : "عم نعيد الاتصال…");
+                    ui.removeCallbacks(retry);
+                    ui.postDelayed(retry, retries > 3 ? 12000 : 2500);
+                    break;
+            }
+        }));
+    }
+
+    private void stopVlc() {
+        useVlc = false;
+        if (vlcPlayer != null) {
+            try { vlcPlayer.stop(); } catch (Exception ignored) {}
+        }
+        if (vlcView != null) vlcView.setVisibility(View.GONE);
+        if (pv != null) pv.setVisibility(View.VISIBLE);
+    }
+
+    private void startVlc(Ch c) {
+        if (c == null) return;
+        ui.removeCallbacks(zapGo);
+        ui.removeCallbacks(retry);
+        ui.removeCallbacks(stallWatch);
+        ui.removeCallbacks(blackWatch);
+        if (player != null) {
+            try { player.stop(); player.clearMediaItems(); } catch (Exception ignored) {}
+        }
+        if (pv != null) pv.setVisibility(View.GONE);
+        if (vlcView != null) vlcView.setVisibility(View.VISIBLE);
+        useVlc = true;
+        rendered = false;
+        initVlc();
+        try { vlcPlayer.stop(); } catch (Exception ignored) {}
+        Media m = new Media(libVlc, Uri.parse(c.url));
+        m.setHWDecoderEnabled(true, false);
+        m.addOption(":network-caching=2500");
+        m.addOption(":live-caching=2500");
+        m.addOption(":http-user-agent=" + (c.ua != null ? c.ua : UA));
+        if (c.ref != null) m.addOption(":http-referrer=" + c.ref);
+        vlcPlayer.setMedia(m);
+        m.release();
+        vlcPlayer.play();
+        ui.postDelayed(stallWatch, 25000);
+    }
+
+    private boolean isPlayingAny() {
+        return useVlc ? (vlcPlayer != null && vlcPlayer.isPlaying()) : (player != null && player.isPlaying());
     }
 
     private void resetPlayer() {
@@ -319,6 +425,10 @@ public class MainActivity extends Activity {
         pv = (PlayerView) getLayoutInflater().inflate(R.layout.player_view, root, false);
         pv.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
         root.addView(pv, new FrameLayout.LayoutParams(-1, -1));
+        vlcView = new VLCVideoLayout(this);
+        vlcView.setVisibility(View.GONE);
+        vlcView.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
+        root.addView(vlcView, new FrameLayout.LayoutParams(-1, -1));
 
         guide = new LinearLayout(this);
         guide.setOrientation(LinearLayout.VERTICAL);
@@ -327,7 +437,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 1.6");
+        SpannableString s = new SpannableString("MTK TV 1.7");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
@@ -365,7 +475,7 @@ public class MainActivity extends Activity {
             Object o = rows.get(pos);
             if (!(o instanceof Ch)) return;
             Ch c = (Ch) o;
-            if (c == cur && player.isPlaying()) { hideGuide(); return; }
+            if (c == cur && isPlayingAny()) { hideGuide(); return; }
             play(c);
             hideGuide();
         });
@@ -632,6 +742,9 @@ public class MainActivity extends Activity {
         ui.postDelayed(hideOsd, 4000);
         cAd.notifyDataSetChanged();
         if (debounce) {
+            if (useVlc && vlcPlayer != null) {
+                try { vlcPlayer.stop(); } catch (Exception ignored) {}
+            }
             if (player != null) {
                 player.stop();
                 player.clearMediaItems();
@@ -644,6 +757,11 @@ public class MainActivity extends Activity {
 
     private void start(Ch c) {
         if (c == null) return;
+        if (vlcChs.contains(c.name) || c.url.contains("185.9.2.18")) {
+            startVlc(c);
+            return;
+        }
+        stopVlc();
         ui.removeCallbacks(zapGo);
         ui.removeCallbacks(retry);
         ui.removeCallbacks(stallWatch);
@@ -739,6 +857,10 @@ public class MainActivity extends Activity {
                 resize = (resize + 1) % 3;
                 int[] modes = {AspectRatioFrameLayout.RESIZE_MODE_FIT, AspectRatioFrameLayout.RESIZE_MODE_FILL, AspectRatioFrameLayout.RESIZE_MODE_ZOOM};
                 pv.setResizeMode(modes[resize]);
+                if (vlcPlayer != null) {
+                    MediaPlayer.ScaleType[] vModes = {MediaPlayer.ScaleType.SURFACE_BEST_FIT, MediaPlayer.ScaleType.SURFACE_FILL, MediaPlayer.ScaleType.SURFACE_FIT_SCREEN};
+                    vlcPlayer.setVideoScale(vModes[resize]);
+                }
                 toast(new String[]{"حجم أصلي", "ملء الشاشة", "تكبير"}[resize]);
                 return true;
             default: return super.dispatchKeyEvent(e);
@@ -749,7 +871,7 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (num.length() > 0) { num.setLength(0); numView.setVisibility(View.GONE); return; }
         if (guide.getVisibility() != View.VISIBLE) { showGuide(); return; }
-        if (cur != null && player.isPlaying() && System.currentTimeMillis() - backAt > 2500) {
+        if (cur != null && isPlayingAny() && System.currentTimeMillis() - backAt > 2500) {
             backAt = System.currentTimeMillis();
             hideGuide();
             toast("اكبس رجوع مرتين ورا بعض للخروج");
@@ -769,7 +891,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (cur != null && player != null && player.getPlaybackState() == Player.STATE_IDLE) start(cur);
+        if (cur != null && !isPlayingAny()) start(cur);
         if (System.currentTimeMillis() - updCheckAt > 10 * 60000L) {
             updCheckAt = System.currentTimeMillis();
             Updater.check(this, VERSION_URL);
@@ -791,12 +913,21 @@ public class MainActivity extends Activity {
         ui.removeCallbacks(stallWatch);
         ui.removeCallbacks(blackWatch);
         if (player != null) player.stop();
+        if (vlcPlayer != null) { try { vlcPlayer.stop(); } catch (Exception ignored) {} }
     }
 
     @Override
     protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);
         if (player != null) { player.release(); player = null; }
+        if (vlcPlayer != null) {
+            try { vlcPlayer.stop(); vlcPlayer.detachViews(); vlcPlayer.release(); } catch (Exception ignored) {}
+            vlcPlayer = null;
+        }
+        if (libVlc != null) {
+            try { libVlc.release(); } catch (Exception ignored) {}
+            libVlc = null;
+        }
         super.onDestroy();
     }
 }
