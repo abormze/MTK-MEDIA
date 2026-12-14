@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
     private String raw;
     private Ch cur;
     private int retries, mimeTry, resize;
-    private boolean started;
+    private boolean started, rendered;
     private long backAt;
     private final StringBuilder num = new StringBuilder();
     private Ad cAd;
@@ -107,7 +107,90 @@ public class MainActivity extends Activity {
         for (Ch c : all) if (c.num == n) { play(c); return; }
         toast("ما في قناة رقم " + n);
     };
+    private final Runnable zapGo = () -> { if (cur != null) start(cur); };
     private final Runnable retry = () -> { if (cur != null) start(cur); };
+    private final Runnable stallWatch = () -> {
+        if (cur == null || player == null) return;
+        retries++;
+        showStatus("عم نعيد الاتصال…");
+        resetPlayer();
+        start(cur);
+    };
+    private final Runnable blackWatch = () -> {
+        if (cur == null || player == null || rendered) return;
+        if (player.getPlaybackState() == Player.STATE_READY) {
+            retries++;
+            resetPlayer();
+            start(cur);
+        }
+    };
+
+    private void initPlayer() {
+        player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
+                .setLoadControl(new DefaultLoadControl.Builder()
+                        .setBufferDurationsMs(10000, 30000, 1500, 3000)
+                        .setPrioritizeTimeOverSizeThresholds(true)
+                        .build())
+                .build();
+        pv.setPlayer(player);
+        player.addListener(new Player.Listener() {
+            @Override public void onRenderedFirstFrame() {
+                rendered = true;
+                ui.removeCallbacks(blackWatch);
+            }
+
+            @Override public void onPlaybackStateChanged(int st) {
+                ui.removeCallbacks(stallWatch);
+                if (st == Player.STATE_READY) {
+                    retries = 0;
+                    status.setText("");
+                    status.setVisibility(View.GONE);
+                    if (!rendered) {
+                        ui.removeCallbacks(blackWatch);
+                        ui.postDelayed(blackWatch, 5000);
+                    }
+                } else if (st == Player.STATE_BUFFERING && cur != null) {
+                    ui.postDelayed(stallWatch, 12000);
+                } else if (st == Player.STATE_ENDED && cur != null) {
+                    ui.removeCallbacks(blackWatch);
+                    retries++;
+                    showStatus("عم نعيد الاتصال…");
+                    ui.removeCallbacks(retry);
+                    ui.postDelayed(retry, retries > 3 ? 10000 : 1500);
+                }
+            }
+
+            @Override public void onPlayerError(PlaybackException e) {
+                ui.removeCallbacks(stallWatch);
+                ui.removeCallbacks(blackWatch);
+                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    player.seekToDefaultPosition(); player.prepare(); return;
+                }
+                boolean decErr = e.errorCode >= PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
+                        && e.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
+                if (decErr) resetPlayer();
+                if (mimeTry < 2 && retries == 0) { mimeTry++; start(cur); return; }
+                retries++;
+                mimeTry = 0;
+                if (retries >= 2 && !decErr) resetPlayer();
+                showStatus(retries > 3 ? "القناة مش شغّالة هلق، عم نرجع نجرّب…" : "عم نعيد الاتصال…");
+                ui.removeCallbacks(retry);
+                ui.postDelayed(retry, retries > 3 ? 15000 : 2500);
+            }
+        });
+    }
+
+    private void resetPlayer() {
+        ui.removeCallbacks(stallWatch);
+        ui.removeCallbacks(blackWatch);
+        if (pv != null) pv.setPlayer(null);
+        if (player != null) {
+            try { player.stop(); } catch (Exception ignored) {}
+            try { player.release(); } catch (Exception ignored) {}
+            player = null;
+        }
+        initPlayer();
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -117,27 +200,7 @@ public class MainActivity extends Activity {
         sp = getSharedPreferences("tv", MODE_PRIVATE);
         favs = new HashSet<>(sp.getStringSet("favs", new HashSet<>()));
         build();
-        player = new ExoPlayer.Builder(this, new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
-                .setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(3000, 30000, 300, 1000).setPrioritizeTimeOverSizeThresholds(true).build())
-                .build();
-        pv.setPlayer(player);
-        player.addListener(new Player.Listener() {
-            @Override public void onPlaybackStateChanged(int st) {
-                if (st == Player.STATE_READY) { retries = 0; status.setText(""); status.setVisibility(View.GONE); }
-            }
-
-            @Override public void onPlayerError(PlaybackException e) {
-                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
-                    player.seekToDefaultPosition(); player.prepare(); return;
-                }
-                if (mimeTry < 2 && retries == 0) { mimeTry++; start(cur); return; }
-                retries++;
-                mimeTry = 0;
-                showStatus(retries > 3 ? "القناة مش شغّالة هلق، عم نرجع نجرّب…" : "عم نعيد الاتصال…");
-                ui.removeCallbacks(retry);
-                ui.postDelayed(retry, retries > 3 ? 20000 : 3000);
-            }
-        });
+        initPlayer();
         String cached = sp.getString("pl", null);
         if (cached != null) apply(cached, false);
         ui.post(clockTick);
@@ -484,22 +547,44 @@ public class MainActivity extends Activity {
     }
 
     private void play(Ch c) {
+        play(c, false);
+    }
+
+    private void play(Ch c, boolean debounce) {
         if (c == null) return;
         cur = c;
         sp.edit().putString("last", cur.name).apply();
         retries = 0;
         mimeTry = 0;
-        start(cur);
+        ui.removeCallbacks(zapGo);
+        ui.removeCallbacks(retry);
+        ui.removeCallbacks(stallWatch);
+        ui.removeCallbacks(blackWatch);
         nowTv.setText("يعرض الآن:  " + cur.num + "  " + cur.name);
         osd.setText(cur.num + "    " + cur.name + "    •    " + cur.group);
         osd.setVisibility(guide.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
         ui.removeCallbacks(hideOsd);
         ui.postDelayed(hideOsd, 4000);
         cAd.notifyDataSetChanged();
+        if (debounce) {
+            if (player != null) {
+                player.stop();
+                player.clearMediaItems();
+            }
+            ui.postDelayed(zapGo, 380);
+        } else {
+            start(cur);
+        }
     }
 
     private void start(Ch c) {
+        if (c == null) return;
+        ui.removeCallbacks(zapGo);
         ui.removeCallbacks(retry);
+        ui.removeCallbacks(stallWatch);
+        ui.removeCallbacks(blackWatch);
+        rendered = false;
+        if (player == null) initPlayer();
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setUserAgent(c.ua != null ? c.ua : UA)
                 .setAllowCrossProtocolRedirects(true)
@@ -513,10 +598,13 @@ public class MainActivity extends Activity {
         MediaItem.Builder b = new MediaItem.Builder().setUri(c.url);
         String lu = c.url.toLowerCase(Locale.US);
         boolean hls = lu.contains(".m3u8") || lu.contains("m3u8");
+        boolean dash = lu.contains(".mpd");
         if (mimeTry == 1) b.setMimeType(hls ? MimeTypes.VIDEO_MP2T : MimeTypes.APPLICATION_M3U8);
         else if (mimeTry == 2) b.setMimeType(null);
         else if (hls) b.setMimeType(MimeTypes.APPLICATION_M3U8);
-        b.setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(8000).build());
+        if (hls || dash) {
+            b.setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(4000).build());
+        }
         player.stop();
         player.clearMediaItems();
         player.setMediaSource(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)).createMediaSource(b.build()));
@@ -525,9 +613,9 @@ public class MainActivity extends Activity {
     }
 
     private void step(int d) {
-        if (cur == null) return;
+        if (cur == null || all.isEmpty()) return;
         int i = all.indexOf(cur);
-        play(all.get(((i + d) % all.size() + all.size()) % all.size()));
+        play(all.get(((i + d) % all.size() + all.size()) % all.size()), true);
     }
 
     private void jump(int d) {
@@ -633,6 +721,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        ui.removeCallbacks(zapGo);
+        ui.removeCallbacks(retry);
+        ui.removeCallbacks(stallWatch);
+        ui.removeCallbacks(blackWatch);
         if (player != null) player.stop();
     }
 
