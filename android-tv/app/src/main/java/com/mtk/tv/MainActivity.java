@@ -488,7 +488,7 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("MTK TV 2.1");
+        SpannableString s = new SpannableString("MTK TV 2.2");
         s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
@@ -812,11 +812,19 @@ public class MainActivity extends Activity {
         Object tag = item.localConfiguration.tag;
         String lbl = tag instanceof String ? (String) tag : (cur != null ? cur.name : "");
         String[] parts = lbl.split(" — ", 2);
-        audioTitle.setText(parts[0].isEmpty() && cur != null ? cur.name : parts[0]);
+        String t0 = parts[0].isEmpty() && cur != null ? cur.name : parts[0];
         int idx = player != null ? player.getCurrentMediaItemIndex() + 1 : 1;
         int tot = player != null ? player.getMediaItemCount() : 1;
-        String sub = parts.length > 1 ? parts[1] + "  •  " + idx + " / " + tot : (cur != null ? cur.name + "  •  " + idx + " / " + tot : "");
-        audioSub.setText(sub);
+        if (audioCard != null && audioCard.getVisibility() == View.VISIBLE) {
+            audioTitle.setText(t0);
+            String sub = parts.length > 1 ? parts[1] + "  •  " + idx + " / " + tot : (cur != null ? cur.name + "  •  " + idx + " / " + tot : "");
+            audioSub.setText(sub);
+        } else if (osd != null && cur != null) {
+            osd.setText(cur.num + "  " + cur.name + "  •  " + t0 + " (" + idx + "/" + tot + ")");
+            osd.setVisibility(guide.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            ui.removeCallbacks(hideOsd);
+            ui.postDelayed(hideOsd, 4500);
+        }
     }
 
     private void loadCover(String imgUrl, int gen) {
@@ -850,7 +858,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
-    private void startAudioPlaylist(Ch c) {
+    private void startAudioPlaylist(Ch c, boolean showCard) {
         stopVlc();
         ui.removeCallbacks(zapGo);
         ui.removeCallbacks(retry);
@@ -861,10 +869,14 @@ public class MainActivity extends Activity {
         audioKey = Integer.toHexString(c.url.hashCode());
         final int gen = ++audioGen;
         if (audioCard != null) {
-            audioImg.setImageDrawable(null);
-            audioTitle.setText(c.name);
-            audioSub.setText("جاري تحميل القائمة…");
-            audioCard.setVisibility(View.VISIBLE);
+            if (showCard) {
+                audioImg.setImageDrawable(null);
+                audioTitle.setText(c.name);
+                audioSub.setText("جاري تحميل القائمة…");
+                audioCard.setVisibility(View.VISIBLE);
+            } else {
+                audioCard.setVisibility(View.GONE);
+            }
         }
         if (player == null) initPlayer();
         player.stop();
@@ -903,7 +915,7 @@ public class MainActivity extends Activity {
                         showStatus("القائمة فاضية");
                         return;
                     }
-                    if (finalCover != null) loadCover(finalCover, gen);
+                    if (showCard && finalCover != null) loadCover(finalCover, gen);
                     int savedIdx = sp.getInt("ai_" + audioKey, 0);
                     long savedPos = sp.getLong("ap_" + audioKey, 0L);
                     if (savedIdx < 0 || savedIdx >= items.size()) { savedIdx = 0; savedPos = 0L; }
@@ -930,7 +942,11 @@ public class MainActivity extends Activity {
         if (c == null) return;
         String lu0 = c.url.toLowerCase(Locale.US);
         if (lu0.contains("/quran/") || lu0.contains("/dorous/") || lu0.endsWith("quran.m3u8") || lu0.endsWith("dorous.m3u8")) {
-            startAudioPlaylist(c);
+            startAudioPlaylist(c, true);
+            return;
+        }
+        if (lu0.contains("/channels/")) {
+            startAudioPlaylist(c, false);
             return;
         }
         audioMode = false;

@@ -1,6 +1,6 @@
 {
- "versionCode": 12,
- "versionName": "2.1",
+ "versionCode": 13,
+ "versionName": "2.2",
  "url": "https://abormze.github.io/MTK-MEDIA/tv/MTK-TV.apk",
- "notes": "MTK TV 2.1: إصلاح تزامن الصوت والصورة (A/V sync) في قنوات AAC مثل الجزيرة 2 عبر إعادة فك الصوت الافتراضي للنظام (EXTENSION_RENDERER_MODE_ON)"
+ "notes": "MTK TV 2.2: دعم التشغيل المتواصل وحفظ موضع الحلقة/الفيلم لقنوات الفيديو الجديدة (/channels/) بجانب القنوات الإسلامية"
 }
