@@ -1747,9 +1747,6 @@ public class MainActivity extends Activity {
         AlertDialog.Builder b = new AlertDialog.Builder(this)
             .setTitle("🔑 تفعيل TV GREEN — Active Code")
             .setCancelable(!required)
-            .setMessage(panelClient.isActivated()
-                ? ("الكود الحالي: " + panelClient.getCode() + "\nينتهي: " + panelClient.getExpires())
-                : "أدخل كود التفعيل الخاص بلوحة MTK Panel لفتح التطبيق والباقات المشفّرة (Zero-M3U):")
             .setView(inp)
             .setPositiveButton("تفعيل الكود", (d, w) -> {
                 String code = inp.getText().toString().trim();
