@@ -827,8 +827,6 @@ public class MainActivity extends Activity {
     private void apply(String text, boolean live) {
         List<Ch> p = parse(text);
         if (p.isEmpty()) return;
-        boolean first = raw == null;
-        int before = all.size();
         raw = text;
         String curUrl = cur != null ? cur.url : null, curName = cur != null ? cur.name : null;
         all.clear();
@@ -847,7 +845,6 @@ public class MainActivity extends Activity {
         int top = cList.getFirstVisiblePosition();
         buildRows();
         if (guide.getVisibility() == View.VISIBLE && top > 0) cList.setSelection(Math.min(top, rows.size() - 1));
-        if (live && !first) toast("تحدّثت القنوات: " + all.size() + " قناة" + (all.size() > before ? " (+" + (all.size() - before) + ")" : ""));
         if (!started) {
             started = true;
             String last = sp.getString("last", "");
