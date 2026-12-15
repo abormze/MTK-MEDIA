@@ -1,6 +1,11 @@
 package com.mtk.tvgreen;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.widget.EditText;
+import androidx.media3.common.Tracks;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -80,7 +85,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    static final String PANEL_PL_URL = "https://edge1.hadeerregim.click/api/v1/green/playlist";
     static final String PL_URL = "https://pastebin.com/raw/H9bMsVb5";
     static final String VERSION_URL = "https://abormze.github.io/MTK-MEDIA/tvgreen/version.json";
     static final String UA = "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
@@ -88,11 +92,35 @@ public class MainActivity extends Activity {
     static final String FAV = "★ المفضلة";
     static final long REFRESH_MS = 5 * 60000L;
 
-    static final class Ch { String name, url, group, ua, ref, catchup, catchupSrc; int num, catchupDays; }
+    static final class Ch { String name, url, group, ua, ref, catchup, catchupSrc, opaqueId, kind; int num, catchupDays; boolean locked; }
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private SharedPreferences sp;
     private ExoPlayer player;
+    private DefaultTrackSelector trackSelector;
+    private MtkPanelClient panelClient;
+    private TextView fpOverlay, renewalTv;
+    private int lastFpId = -1, maxVideoHeight = Integer.MAX_VALUE;
+    private boolean sportsLowLatency = false;
+    private long playStartMs = 0L;
+    private final List<Ch> recentChs = new ArrayList<>();
+    private final List<Ch> panelChs = new ArrayList<>();
+    private final Runnable hideFp = () -> { if (fpOverlay != null) fpOverlay.setVisibility(View.GONE); };
+    private final Runnable heartbeatTick = new Runnable() {
+        @Override public void run() {
+            if (panelClient != null && panelClient.isActivated()) {
+                final String op = (cur != null && cur.opaqueId != null) ? cur.opaqueId : "";
+                new Thread(() -> {
+                    MtkPanelClient.FingerprintMsg fp = panelClient.sendHeartbeat(op);
+                    if (fp != null && fp.id != lastFpId) {
+                        lastFpId = fp.id;
+                        runOnUiThread(() -> showFingerprint(fp));
+                    }
+                }).start();
+            }
+            ui.postDelayed(this, 20000);
+        }
+    };
     private PlayerView pv;
     private VLCVideoLayout vlcView;
     private LinearLayout audioCard;
@@ -231,18 +259,31 @@ public class MainActivity extends Activity {
         }
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                 .setEnableDecoderFallback(true);
+        trackSelector = new DefaultTrackSelector(this);
+        DefaultTrackSelector.Parameters.Builder tpb = trackSelector.buildUponParameters()
+                .setForceHighestSupportedBitrate(false);
+        if (maxVideoHeight < Integer.MAX_VALUE) {
+            tpb.setMaxVideoSize(Integer.MAX_VALUE, maxVideoHeight);
+        }
+        trackSelector.setParameters(tpb.build());
         DefaultLoadControl lc = vodBuffer
                 ? new DefaultLoadControl.Builder()
                         .setBufferDurationsMs(45000, 120000, 6000, 12000)
                         .setBackBuffer(10 * 60 * 1000, true)
                         .setPrioritizeTimeOverSizeThresholds(true)
                         .build()
-                : new DefaultLoadControl.Builder()
-                        .setBufferDurationsMs(12000, 35000, 1500, 3000)
-                        .setBackBuffer(15 * 60 * 1000, true)
-                        .setPrioritizeTimeOverSizeThresholds(true)
-                        .build();
+                : (sportsLowLatency
+                        ? new DefaultLoadControl.Builder()
+                                .setBufferDurationsMs(2000, 6000, 600, 1200)
+                                .setPrioritizeTimeOverSizeThresholds(true)
+                                .build()
+                        : new DefaultLoadControl.Builder()
+                                .setBufferDurationsMs(12000, 35000, 1500, 3000)
+                                .setBackBuffer(15 * 60 * 1000, true)
+                                .setPrioritizeTimeOverSizeThresholds(true)
+                                .build());
         player = new ExoPlayer.Builder(this, rf)
+                .setTrackSelector(trackSelector)
                 .setLoadControl(lc)
                 .build();
         pv.setPlayer(player);
@@ -250,6 +291,11 @@ public class MainActivity extends Activity {
             @Override public void onRenderedFirstFrame() {
                 rendered = true;
                 ui.removeCallbacks(blackWatch);
+                if (panelClient != null && cur != null && cur.opaqueId != null && playStartMs > 0) {
+                    int ms = (int) Math.min(30000, System.currentTimeMillis() - playStartMs);
+                    panelClient.sendQoe(cur.opaqueId, ms, retries, 0);
+                    playStartMs = 0;
+                }
             }
 
             @Override public void onMediaItemTransition(MediaItem item, int reason) {
@@ -419,17 +465,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        trustAllSSL();
+        // Standard TLS verification enabled (Let's Encrypt TLS 1.3 on Edge LB)
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         immersive();
         sp = getSharedPreferences("tv", MODE_PRIVATE);
         favs = new HashSet<>(sp.getStringSet("favs", new HashSet<>()));
+        panelClient = new MtkPanelClient(this);
+        sportsLowLatency = sp.getBoolean("sports_ll", false);
         build();
         initPlayer();
+        if (panelClient.isProxyDetected()) toast("⚠️ تحذير: تم رصد Proxy على الجهاز");
         String cached = sp.getString("pl", null);
         if (cached != null) apply(cached, false);
         ui.post(clockTick);
         ui.post(refreshTick);
+        ui.postDelayed(heartbeatTick, 5000);
+        if (!panelClient.isActivated()) {
+            ui.postDelayed(() -> showActivationDialog(false), 600);
+        }
         updCheckAt = System.currentTimeMillis();
         Updater.check(this, VERSION_URL);
     }
@@ -513,9 +566,9 @@ public class MainActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("TV GREEN 2.5");
-        s.setSpan(new ForegroundColorSpan(ACC), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 7, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        SpannableString s = new SpannableString("TV GREEN 2.0");
+        s.setSpan(new ForegroundColorSpan(ACC), 3, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 9, 12, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         logo.setText(s);
         logo.setTextDirection(View.TEXT_DIRECTION_LTR);
         head.addView(logo);
@@ -524,9 +577,23 @@ public class MainActivity extends Activity {
         nowTv.setEllipsize(TextUtils.TruncateAt.END);
         nowTv.setPadding(dp(24), 0, dp(24), 0);
         head.addView(nowTv, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView proBtn = text(14, Color.WHITE, true);
+        proBtn.setText("⚙ القائمة · ABR · الكود");
+        proBtn.setBackground(round(0xFF065F46, 10, ACC));
+        proBtn.setPadding(dp(14), dp(7), dp(14), dp(7));
+        proBtn.setFocusable(true);
+        proBtn.setOnClickListener(v -> showProMenu());
+        LinearLayout.LayoutParams pbl = new LinearLayout.LayoutParams(-2, -2);
+        pbl.setMargins(dp(12), 0, dp(12), 0);
+        head.addView(proBtn, pbl);
         clock = text(22, Color.WHITE, true);
         head.addView(clock);
         guide.addView(head, new LinearLayout.LayoutParams(-1, -2));
+        renewalTv = text(14, 0xFFD1FAE5, true);
+        renewalTv.setBackground(round(0xCC065F46, 8, ACC));
+        renewalTv.setPadding(dp(12), dp(6), dp(12), dp(6));
+        renewalTv.setVisibility(View.GONE);
+        guide.addView(renewalTv, new LinearLayout.LayoutParams(-1, -2));
 
         int w = getResources().getDisplayMetrics().widthPixels;
         LinearLayout body = new LinearLayout(this);
@@ -577,6 +644,11 @@ public class MainActivity extends Activity {
         nl.setMargins(dp(30), dp(30), dp(30), dp(30));
         root.addView(numView, nl);
 
+        fpOverlay = text(26, 0xCCFFFFFF, true);
+        fpOverlay.setBackground(round(0x88000000, 10, ACC));
+        fpOverlay.setPadding(dp(18), dp(8), dp(18), dp(8));
+        fpOverlay.setVisibility(View.GONE);
+        root.addView(fpOverlay, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
         buildTimeshiftBar(root);
         setContentView(root);
     }
@@ -758,6 +830,7 @@ public class MainActivity extends Activity {
         raw = text;
         String curUrl = cur != null ? cur.url : null, curName = cur != null ? cur.name : null;
         all.clear();
+        for (Ch pc : panelChs) { pc.num = all.size() + 1; all.add(pc); }
         all.addAll(p);
         if (cur != null) {
             Ch hit = null;
@@ -807,25 +880,36 @@ public class MainActivity extends Activity {
     private void fetch() {
         new Thread(() -> {
             try {
-                String panelM3u = downloadUrl(PANEL_PL_URL);
+                String maint = panelClient != null ? panelClient.refreshManifest() : "";
+                if (!maint.isEmpty()) {
+                    runOnUiThread(() -> toast("🛠️ " + maint));
+                }
+                MtkPanelClient.CatalogResult cat = (panelClient != null && panelClient.isActivated())
+                        ? panelClient.fetchCatalog() : new MtkPanelClient.CatalogResult();
+                List<Ch> pList = new ArrayList<>();
+                for (MtkPanelClient.PanelItem it : cat.items) {
+                    Ch c = new Ch();
+                    c.name = it.name;
+                    c.group = it.group;
+                    c.opaqueId = it.opaqueId;
+                    c.kind = it.kind;
+                    c.url = "mtk-ticket://" + it.opaqueId;
+                    c.catchupDays = it.catchupDays;
+                    c.locked = it.locked;
+                    pList.add(c);
+                }
                 String pasteM3u = downloadUrl(PL_URL);
-                StringBuilder merged = new StringBuilder("#EXTM3U\n");
-                if (panelM3u.contains("#EXTINF")) {
-                    merged.append(panelM3u.replaceFirst("^#EXTM3U\\s*", "")).append("\n");
-                }
-                if (pasteM3u.contains("#EXTINF")) {
-                    merged.append(pasteM3u.replaceFirst("^#EXTM3U\\s*", "")).append("\n");
-                }
-                String t = merged.toString();
-                if (!t.contains("#EXTINF")) {
-                    runOnUiThread(() -> { if (raw == null) showStatus("ما في اتصال، عم نرجع نجرّب…"); });
-                    return;
-                }
-                android.util.Log.i("TVGREEN", "merged playlist " + t.length());
+                final String finalM3u = pasteM3u.contains("#EXTINF") ? pasteM3u : "#EXTM3U\n";
+                final String ren = cat.renewalBanner;
                 runOnUiThread(() -> {
-                    if (t.equals(raw)) return;
-                    sp.edit().putString("pl", t).apply();
-                    apply(t, true);
+                    panelChs.clear();
+                    panelChs.addAll(pList);
+                    if (renewalTv != null) {
+                        if (ren != null && !ren.isEmpty()) { renewalTv.setText(ren); renewalTv.setVisibility(View.VISIBLE); }
+                        else renewalTv.setVisibility(View.GONE);
+                    }
+                    sp.edit().putString("pl", finalM3u).apply();
+                    apply(finalM3u, true);
                 });
             } catch (Exception ignored) {
                 runOnUiThread(() -> { if (raw == null) showStatus("ما في اتصال، عم نرجع نجرّب…"); });
@@ -839,8 +923,30 @@ public class MainActivity extends Activity {
 
     private void play(Ch c, boolean debounce) {
         if (c == null) return;
+        String pin = sp.getString("parental_pin", "").trim();
+        if (c.locked && !pin.isEmpty()) {
+            final EditText inp = new EditText(this);
+            inp.setHint("أدخل رقم PIN لفتح القناة المحمية");
+            new AlertDialog.Builder(this)
+                .setTitle("🔒 قناة محمية — Parental PIN")
+                .setView(inp)
+                .setPositiveButton("فتح", (d, w) -> {
+                    if (pin.equals(inp.getText().toString().trim())) {
+                        c.locked = false;
+                        play(c, debounce);
+                    } else {
+                        toast("❌ رقم PIN غير صحيح");
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+            return;
+        }
         saveAudioPos();
         cur = c;
+        recentChs.remove(c);
+        recentChs.add(0, c);
+        while (recentChs.size() > 5) recentChs.remove(recentChs.size() - 1);
         inCatchup = false;
         catchupOffsetMin = 0;
         if (tsBar != null) tsBar.setVisibility(View.GONE);
@@ -1012,6 +1118,30 @@ public class MainActivity extends Activity {
 
     private void start(Ch c) {
         if (c == null) return;
+        playStartMs = System.currentTimeMillis();
+        if (c.opaqueId != null && !c.opaqueId.isEmpty() && c.url.startsWith("mtk-ticket://")) {
+            showStatus("🔐 جاري إصدار تذكرة البث المشفّرة…");
+            new Thread(() -> {
+                String playUrl = panelClient.requestTicketUrl(c.opaqueId, c.kind);
+                runOnUiThread(() -> {
+                    if (cur != c) return;
+                    if (playUrl == null || playUrl.isEmpty()) {
+                        showStatus("⚠️ فشل تذكرة البث — تحقق من الكود أو الاتصال");
+                        return;
+                    }
+                    Ch resolved = new Ch();
+                    resolved.name = c.name; resolved.group = c.group; resolved.num = c.num;
+                    resolved.opaqueId = c.opaqueId; resolved.kind = c.kind;
+                    resolved.url = playUrl;
+                    startResolved(resolved);
+                });
+            }).start();
+            return;
+        }
+        startResolved(c);
+    }
+
+    private void startResolved(Ch c) {
         String lu0 = c.url.toLowerCase(Locale.US);
         if (lu0.contains("/quran/") || lu0.contains("/dorous/") || lu0.endsWith("quran.m3u8") || lu0.endsWith("dorous.m3u8")) {
             startAudioPlaylist(c, true);
@@ -1097,6 +1227,7 @@ public class MainActivity extends Activity {
         if (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9) { digit(k - KeyEvent.KEYCODE_NUMPAD_0); return true; }
         if (k == KeyEvent.KEYCODE_CHANNEL_UP) { step(1); return true; }
         if (k == KeyEvent.KEYCODE_CHANNEL_DOWN) { step(-1); return true; }
+        if (k == KeyEvent.KEYCODE_INFO || k == KeyEvent.KEYCODE_SETTINGS) { showProMenu(); return true; }
         if (tsBar != null && tsBar.getVisibility() == View.VISIBLE) {
             if (k == KeyEvent.KEYCODE_DPAD_LEFT) { moveTsSel(-1); return true; }
             if (k == KeyEvent.KEYCODE_DPAD_RIGHT) { moveTsSel(1); return true; }
@@ -1444,6 +1575,200 @@ public class MainActivity extends Activity {
         ui.removeCallbacks(audioSaveTick);
         if (player != null) player.stop();
         if (vlcPlayer != null) { try { vlcPlayer.stop(); } catch (Exception ignored) {} }
+    }
+
+
+    private void showFingerprint(MtkPanelClient.FingerprintMsg fp) {
+        if (fpOverlay == null || fp == null) return;
+        fpOverlay.setText(fp.text);
+        fpOverlay.setTextSize(Math.max(14, Math.min(48, fp.size)));
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) fpOverlay.getLayoutParams();
+        int g = Gravity.TOP | Gravity.END;
+        String pos = fp.pos != null ? fp.pos : "random";
+        if ("random".equals(pos)) {
+            int[] gs = {Gravity.TOP|Gravity.START, Gravity.TOP|Gravity.END, Gravity.BOTTOM|Gravity.START, Gravity.BOTTOM|Gravity.END, Gravity.CENTER};
+            g = gs[(int)(Math.random() * gs.length)];
+        } else if ("top_left".equals(pos)) g = Gravity.TOP | Gravity.START;
+        else if ("top_right".equals(pos)) g = Gravity.TOP | Gravity.END;
+        else if ("bottom_left".equals(pos)) g = Gravity.BOTTOM | Gravity.START;
+        else if ("bottom_right".equals(pos)) g = Gravity.BOTTOM | Gravity.END;
+        else if ("center".equals(pos)) g = Gravity.CENTER;
+        lp.gravity = g;
+        lp.setMargins(dp(36), dp(36), dp(36), dp(36));
+        fpOverlay.setLayoutParams(lp);
+        fpOverlay.setVisibility(View.VISIBLE);
+        ui.removeCallbacks(hideFp);
+        ui.postDelayed(hideFp, Math.max(5, fp.duration) * 1000L);
+    }
+
+    private void showProMenu() {
+        String codeBadge = panelClient.isActivated() ? ("مفعّل: " + panelClient.getCode()) : "غير مفعّل";
+        String abrBadge = maxVideoHeight == Integer.MAX_VALUE ? "Auto ABR" : (maxVideoHeight + "p");
+        String spBadge = sportsLowLatency ? "مفعّل ⚡" : "عادي";
+        String[] items = {
+            "🎯 الجودة و Auto-Bitrate (" + abrBadge + ")",
+            "🔊 تبديل الصوت / المعلّق والترجمة",
+            "⚡ وضع الرياضة Zero-Delay (" + spBadge + ")",
+            "↩️ آخر 5 قنوات (Quick Recall)",
+            "🔍 بحث ذكي في القنوات",
+            "🔒 قفل الوالدين (Parental PIN)",
+            "🔑 كود التفعيل Active Code (" + codeBadge + ")"
+        };
+        new AlertDialog.Builder(this)
+            .setTitle("TV GREEN 2.0 — القائمة الاحترافية")
+            .setItems(items, (d, which) -> {
+                if (which == 0) showQualityDialog();
+                else if (which == 1) showAudioSubDialog();
+                else if (which == 2) {
+                    sportsLowLatency = !sportsLowLatency;
+                    sp.edit().putBoolean("sports_ll", sportsLowLatency).apply();
+                    resetPlayer(false);
+                    if (cur != null) start(cur);
+                    toast(sportsLowLatency ? "⚡ تم تفعيل وضع الرياضة Zero-Delay" : "تم العودة للوضع العادي");
+                } else if (which == 3) showQuickRecall();
+                else if (which == 4) showSmartSearch();
+                else if (which == 5) showParentalPinDialog();
+                else if (which == 6) showActivationDialog(false);
+            })
+            .show();
+    }
+
+    private void showQualityDialog() {
+        final String[] labels = {"Auto Bitrate (ABR — تلقائي ذكي)", "1080p Full HD", "720p HD", "480p SD", "360p (إنترنت ضعيف)"};
+        final int[] heights = {Integer.MAX_VALUE, 1080, 720, 480, 360};
+        new AlertDialog.Builder(this)
+            .setTitle("🎯 Auto-Bitrate / اختيار الجودة")
+            .setItems(labels, (d, w) -> {
+                maxVideoHeight = heights[w];
+                if (trackSelector != null) {
+                    DefaultTrackSelector.Parameters.Builder b = trackSelector.buildUponParameters();
+                    if (maxVideoHeight == Integer.MAX_VALUE) b.clearVideoSizeConstraints();
+                    else b.setMaxVideoSize(Integer.MAX_VALUE, maxVideoHeight);
+                    trackSelector.setParameters(b.build());
+                }
+                toast("🎯 الجودة: " + labels[w]);
+            })
+            .show();
+    }
+
+    private void showAudioSubDialog() {
+        if (player == null) { toast("شغّل قناة أولاً"); return; }
+        Tracks tracks = player.getCurrentTracks();
+        final List<String> names = new ArrayList<>();
+        final List<Tracks.Group> groups = new ArrayList<>();
+        final List<Integer> idxs = new ArrayList<>();
+        for (Tracks.Group g : tracks.getGroups()) {
+            if (g.getType() == C.TRACK_TYPE_AUDIO || g.getType() == C.TRACK_TYPE_TEXT) {
+                for (int i = 0; i < g.length; i++) {
+                    String lang = g.getTrackFormat(i).language;
+                    String lbl = g.getTrackFormat(i).label;
+                    String prefix = g.getType() == C.TRACK_TYPE_AUDIO ? "🔊 صوت: " : "💬 ترجمة: ";
+                    names.add(prefix + (lbl != null ? lbl : (lang != null ? lang : ("Track " + (i + 1)))) + (g.isTrackSelected(i) ? " ✓" : ""));
+                    groups.add(g);
+                    idxs.add(i);
+                }
+            }
+        }
+        if (names.isEmpty()) { toast("لا توجد مسارات صوت/ترجمة إضافية لهذه القناة"); return; }
+        new AlertDialog.Builder(this)
+            .setTitle("🔊 الصوت / المعلّق والترجمة")
+            .setItems(names.toArray(new String[0]), (d, w) -> {
+                Tracks.Group g = groups.get(w);
+                if (trackSelector != null) {
+                    trackSelector.setParameters(trackSelector.buildUponParameters()
+                        .setOverrideForType(new TrackSelectionOverride(g.getMediaTrackGroup(), idxs.get(w)))
+                        .build());
+                }
+                toast("تم التبديل: " + names.get(w));
+            })
+            .show();
+    }
+
+    private void showQuickRecall() {
+        if (recentChs.isEmpty()) { toast("لا توجد قنوات سابقة بعد"); return; }
+        String[] names = new String[recentChs.size()];
+        for (int i = 0; i < recentChs.size(); i++) names[i] = recentChs.get(i).num + "  •  " + recentChs.get(i).name;
+        new AlertDialog.Builder(this)
+            .setTitle("↩️ آخر 5 قنوات (Quick Recall)")
+            .setItems(names, (d, w) -> { play(recentChs.get(w)); hideGuide(); })
+            .show();
+    }
+
+    private void showSmartSearch() {
+        final EditText inp = new EditText(this);
+        inp.setHint("اكتب اسم القناة (مثلاً: BEIN أو SPORT)...");
+        new AlertDialog.Builder(this)
+            .setTitle("🔍 بحث ذكي في القنوات")
+            .setView(inp)
+            .setPositiveButton("بحث", (d, w) -> {
+                String q = inp.getText().toString().trim().toLowerCase(Locale.US);
+                if (q.isEmpty()) return;
+                final List<Ch> hits = new ArrayList<>();
+                for (Ch c : all) if (c.name.toLowerCase(Locale.US).contains(q)) hits.add(c);
+                if (hits.isEmpty()) { toast("ما في نتائج لـ " + q); return; }
+                String[] names = new String[hits.size()];
+                for (int i = 0; i < hits.size(); i++) names[i] = hits.get(i).num + "  •  " + hits.get(i).name;
+                new AlertDialog.Builder(this)
+                    .setTitle("نتائج البحث (" + hits.size() + ")")
+                    .setItems(names, (d2, i2) -> { play(hits.get(i2)); hideGuide(); })
+                    .show();
+            })
+            .setNegativeButton("إلغاء", null)
+            .show();
+    }
+
+    private void showParentalPinDialog() {
+        final EditText inp = new EditText(this);
+        inp.setHint("أدخل رقم PIN من 4 أرقام (فارغ لإلغاء القفل)");
+        inp.setText(sp.getString("parental_pin", ""));
+        new AlertDialog.Builder(this)
+            .setTitle("🔒 قفل الوالدين (Parental PIN)")
+            .setView(inp)
+            .setPositiveButton("حفظ", (d, w) -> {
+                sp.edit().putString("parental_pin", inp.getText().toString().trim()).apply();
+                toast("🔒 تم حفظ إعداد قفل الوالدين");
+            })
+            .setNegativeButton("إلغاء", null)
+            .show();
+    }
+
+    private void showActivationDialog(boolean required) {
+        final EditText inp = new EditText(this);
+        inp.setHint("أدخل كود التفعيل (Active Code) مثل 5555555555");
+        inp.setText(panelClient.getCode());
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+            .setTitle("🔑 تفعيل TV GREEN — Active Code")
+            .setMessage(panelClient.isActivated()
+                ? ("الكود الحالي: " + panelClient.getCode() + "\nينتهي: " + panelClient.getExpires())
+                : "أدخل كود التفعيل الخاص بلوحة MTK Panel لفتح الباقات المشفّرة (Zero-M3U):")
+            .setView(inp)
+            .setPositiveButton("تفعيل الكود", (d, w) -> {
+                String code = inp.getText().toString().trim();
+                if (code.isEmpty()) { toast("أدخل الكود أولاً"); return; }
+                showStatus("🔐 جاري تفعيل الكود…");
+                new Thread(() -> {
+                    String err = panelClient.activate(code);
+                    runOnUiThread(() -> {
+                        if (err != null) {
+                            showStatus("❌ فشل التفعيل: " + err);
+                            toast("❌ " + err);
+                        } else {
+                            toast("✅ تم تفعيل الكود بنجاح — جاري تحميل قنوات اللوحة");
+                            fetch();
+                        }
+                    });
+                }).start();
+            });
+        if (!required) b.setNegativeButton("متابعة بدون كود", null);
+        if (panelClient.isActivated()) {
+            b.setNeutralButton("تسجيل خروج", (d, w) -> {
+                panelClient.clearActivation();
+                panelChs.clear();
+                toast("تم مسح الكود");
+                fetch();
+            });
+        }
+        b.show();
     }
 
     @Override

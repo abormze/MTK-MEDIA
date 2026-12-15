@@ -1,6 +1,6 @@
 {
- "versionCode": 1,
- "versionName": "1.0",
+ "versionCode": 2,
+ "versionName": "2.0",
  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 1.0: تطبيق القنوات المباشرة بالثيم الأخضر — مربوط بلوحة MTK Panel الجديدة (edge1) وقائمة Pastebin معاً، مع دعم ExoPlayer + VLC + MP2"
+ "notes": "TV GREEN 2.0: تفعيل Active Code (Zero-M3U) + كتالوج مشفّر AES-256-GCM + تذاكر بث لمرة واحدة + Auto-Bitrate واختيار الجودة + Heartbeat وFingerprint حي + وضع الرياضة Zero-Delay + تبديل الصوت/الترجمة + آخر 5 قنوات + بحث ذكي + Parental PIN"
 }
