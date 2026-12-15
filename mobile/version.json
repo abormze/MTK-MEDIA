@@ -1,6 +1,6 @@
 {
- "versionCode": 19,
- "versionName": "2.0.2",
+ "versionCode": 20,
+ "versionName": "2.0.3",
  "url": "https://abormze.github.io/MTK-MEDIA/mobile/MTK-MEDIA.apk",
- "notes": "MTK MEDIA 2.0.2: فتح الأفلام مباشرة بملء الشاشة الكاملة مع التشغيل التلقائي (Auto-Play) وتفعيل الترجمة العربية (CC) تلقائياً"
+ "notes": "MTK MEDIA 2.0.3: تشغيل الأفلام عبر المشغّل الأصلي فائق السرعة (ExoPlayer) بشاشة سينمائية كاملة بدون أي ثقل أو زر رجوع ثابت مع ترجمة عربية تلقائية (.vtt)"
 }

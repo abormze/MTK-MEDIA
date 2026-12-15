@@ -63,39 +63,24 @@ public class MainActivity extends Activity {
             + "function injectCss(){if(document.getElementById('mtk-iw-css'))return;var h=document.head||document.documentElement;if(!h)return;"
             + "var st=document.createElement('style');st.id='mtk-iw-css';"
             + "st.textContent='iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],iframe[src*=\"adsterra\"]{display:none!important;height:0!important}"
-            + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #a855f7!important;outline-offset:2px!important;border-radius:8px!important}"
-            + "html.mtk-iw-fs,html.mtk-iw-fs body{overflow:hidden!important;background:#000!important}"
-            + "html.mtk-iw-fs [data-media-player],html.mtk-iw-fs media-player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;z-index:2147483640!important;background:#000!important;border-radius:0!important;margin:0!important}"
-            + "html.mtk-iw-fs video{width:100%!important;height:100%!important;object-fit:contain!important}"
-            + "#mtk-iw-back{position:fixed;top:14px;left:14px;z-index:2147483647;background:rgba(10,10,16,.65);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:7px 14px;font:700 13px sans-serif;cursor:pointer;backdrop-filter:blur(6px)}';"
+            + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #a855f7!important;outline-offset:2px!important;border-radius:8px!important}';"
             + "h.appendChild(st);}"
-            + "var lastPath='',didPlay='',didCc='',isFs=false;"
-            + "function setFs(on){if(isFs===on)return;isFs=on;"
-            + "if(document.documentElement)document.documentElement.classList.toggle('mtk-iw-fs',on);"
-            + "try{if(window.MTKBridge)window.MTKBridge.fs(on);}catch(e){}"
-            + "var b=document.getElementById('mtk-iw-back');"
-            + "if(on&&!b&&document.body){b=document.createElement('button');b.id='mtk-iw-back';b.textContent='✕ رجوع';"
-            + "b.onclick=function(){setFs(false);history.back();};document.body.appendChild(b);}"
-            + "else if(!on&&b){b.remove();}}"
-            + "window.__mtkBack=function(){if(isFs){setFs(false);history.back();return true;}return false;};"
+            + "var launchedPath='';"
             + "function handlePlayer(){var p=location.pathname||'';"
             + "var mm=p.match(/^\\/(ar|en)\\/movie\\/([^\\/?#]+)/);"
             + "if(mm){location.replace('/'+mm[1]+'/view/'+mm[2]);return;}"
-            + "var onView=/\\/view\\//.test(p);"
-            + "if(p!==lastPath){lastPath=p;didPlay='';didCc='';}"
-            + "setFs(onView);"
-            + "if(!onView)return;"
+            + "if(!/\\/view\\//.test(p)){launchedPath='';return;}"
+            + "if(launchedPath===p)return;"
             + "var v=document.querySelector('video');"
-            + "if(v&&didPlay!==p){v.muted=false;v.autoplay=true;"
-            + "var tryPlay=function(){if(v.paused)v.play().catch(function(){});};"
-            + "tryPlay();v.addEventListener('canplay',tryPlay,{once:true});v.addEventListener('loadeddata',tryPlay,{once:true});"
-            + "if(!v.paused)didPlay=p;}"
-            + "var cb=document.querySelector('.vds-caption-button');"
-            + "if(cb&&didCc!==p){if(cb.getAttribute('aria-pressed')==='true'){didCc=p;}"
-            + "else if(cb.getAttribute('aria-pressed')==='false'){"
-            + "try{cb.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'touch'}));"
-            + "cb.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerType:'touch'}));cb.click();}catch(e){cb.click();}"
-            + "if(cb.getAttribute('aria-pressed')==='true')didCc=p;}}}"
+            + "if(!v)return;"
+            + "var src=v.currentSrc||v.src||(v.querySelector('source')&&v.querySelector('source').src)||'';"
+            + "if(!src||!/^https?:/i.test(src))return;"
+            + "var tracks=Array.prototype.slice.call(v.querySelectorAll('track'));"
+            + "var arTrack=tracks.find(function(t){return /^ar/i.test(t.srclang||'')||/عرب|arab/i.test(t.label||'');})||tracks[0];"
+            + "var sub=arTrack&&arTrack.src?arTrack.src:'';"
+            + "launchedPath=p;"
+            + "try{v.pause();v.removeAttribute('src');v.load();}catch(e){}"
+            + "if(window.MTKBridge&&window.MTKBridge.play){window.MTKBridge.play(src,sub,location.href);}}"
             + "function clean(){try{injectCss();handlePlayer();"
             + "document.querySelectorAll('iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],a[href*=\"a-ads\"]').forEach(function(el){"
             + "var w=el.closest('div.flex.justify-center')||el.parentElement;if(w&&w.textContent.trim().length<40)w.remove();else el.remove();});"
@@ -109,7 +94,7 @@ public class MainActivity extends Activity {
             + "}catch(e){}}"
             + "function start(){clean();if(document.documentElement)new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});}"
             + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();"
-            + "setInterval(clean,600);})();";
+            + "setInterval(clean,500);})();";
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String nativeUrl;
@@ -257,6 +242,27 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     immersive(on);
                     if (!tv) setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                });
+            }
+            @android.webkit.JavascriptInterface
+            public void play(String videoUrl, String subUrl, String referer) {
+                if (videoUrl == null || videoUrl.isEmpty()) return;
+                long now = System.currentTimeMillis();
+                if (now - nativeAt < 4000 && videoUrl.equals(nativeUrl)) return;
+                nativeUrl = videoUrl;
+                nativeAt = now;
+                HashMap<String, String> hdr = new HashMap<>();
+                if (referer != null && !referer.isEmpty()) hdr.put("Referer", referer);
+                hdr.put("Origin", "https://iwaatch.com");
+                String ck = CookieManager.getInstance().getCookie(videoUrl);
+                if (ck != null && !ck.isEmpty()) hdr.put("Cookie", ck);
+                runOnUiThread(() -> {
+                    startActivityForResult(new android.content.Intent(MainActivity.this, PlayerActivity.class)
+                            .putExtra("url", videoUrl)
+                            .putExtra("sub", subUrl != null ? subUrl : "")
+                            .putExtra("hdr", hdr)
+                            .putExtra("ua", web.getSettings().getUserAgentString()), 7);
+                    if (web.canGoBack()) web.goBack();
                 });
             }
         }, "MTKBridge");
