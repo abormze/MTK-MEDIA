@@ -1,5 +1,12 @@
 [
  {
+  "name": "TV GREEN",
+  "pkg": "com.mtk.tvgreen",
+  "info": "قنوات البث المباشر — مربوط بلوحة MTK Panel الجديدة + قائمة VIP",
+  "color": "#10b981",
+  "version": "https://abormze.github.io/MTK-MEDIA/tvgreen/version.json"
+ },
+ {
   "name": "MTK MEDIA",
   "pkg": "com.mtk.media",
   "info": "أفلام ومسلسلات أجنبية",
