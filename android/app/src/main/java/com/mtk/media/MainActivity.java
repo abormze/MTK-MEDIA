@@ -39,7 +39,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://www.fasel-hd.co/mobile";
+    private static final String HOME = "https://iwaatch.com/ar";
     private static final String SCRIPT_URL = "https://abormze.github.io/MTK-MEDIA/mtk-media.user.js";
     private static final Pattern AD_HOSTS = Pattern.compile(
             "(madurird|acscdn|aclib|cchud|d23uh58cc2jksn|adcash|doubleclick|googlesyndication|googleadservices|googletagservices|adservice|adnxs|popads|popcash|propellerads|"
@@ -57,7 +57,26 @@ public class MainActivity extends Activity {
     private long lastUpd;
     private String script;
     private static final String HOSTS_URL = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-    private static final Pattern KEEP = Pattern.compile("(^|\\.)(fasel[^.]*\\.[a-z.]+|faselhdcdn\\.com|scdns\\.io|wp\\.com|jwplayer\\.com|jwpcdn\\.com|cloudflare\\.com|cloudflareinsights\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final Pattern KEEP = Pattern.compile("(^|\\.)(iwaatch\\.com|fasel[^.]*\\.[a-z.]+|faselhdcdn\\.com|scdns\\.io|wp\\.com|jwplayer\\.com|jwpcdn\\.com|cloudflare\\.com|cloudflareinsights\\.com|fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final String IWAATCH_JS = "(function(){if(window.__mtkIw)return;window.__mtkIw=true;"
+            + "try{window.open=function(){return null};}catch(e){}"
+            + "var st=document.createElement('style');st.id='mtk-iw-css';"
+            + "st.textContent='iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],iframe[src*=\"adsterra\"]{display:none!important;height:0!important}"
+            + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #a855f7!important;outline-offset:2px!important;border-radius:8px!important}';"
+            + "(document.head||document.documentElement).appendChild(st);"
+            + "function clean(){try{"
+            + "document.querySelectorAll('iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],a[href*=\"a-ads\"]').forEach(function(el){"
+            + "var w=el.closest('div.flex.justify-center')||el.parentElement;if(w&&w.textContent.trim().length<40)w.remove();else el.remove();});"
+            + "document.querySelectorAll('img[src*=\"iWaatch\"],img[alt*=\"iWaatch\" i],img[alt*=\"iwaatch\" i]').forEach(function(img){"
+            + "if(img.dataset.mtkBr)return;img.dataset.mtkBr='1';"
+            + "var b=document.createElement('span');b.textContent='MTK MEDIA';"
+            + "b.style.cssText='font-weight:900;font-size:19px;letter-spacing:.6px;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:2px 6px;white-space:nowrap';"
+            + "img.replaceWith(b);});"
+            + "if(document.title&&/iwaatch/i.test(document.title))document.title=document.title.replace(/iwaatch/ig,'MTK MEDIA');"
+            + "}catch(e){}}"
+            + "document.addEventListener('DOMContentLoaded',clean);"
+            + "new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});"
+            + "setInterval(clean,1500);clean();})();";
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String nativeUrl;
@@ -206,7 +225,7 @@ public class MainActivity extends Activity {
         loadAdHosts();
         script = loadScript();
         docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
-        if (docStart) WebViewCompat.addDocumentStartJavaScript(web, script, Collections.singleton("*"));
+        if (docStart) WebViewCompat.addDocumentStartJavaScript(web, IWAATCH_JS, Collections.singleton("*"));
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -230,16 +249,17 @@ public class MainActivity extends Activity {
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
                 if (!scheme.startsWith("http")) return true;
-                return !(host.contains("fasel") || host.contains("cloudflare") || host.contains("abormze.github.io"));
+                return !(host.contains("iwaatch") || host.contains("fasel") || host.contains("cloudflare") || host.contains("abormze.github.io"));
             }
 
             @Override
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
-                if (!docStart && url != null && !url.contains("cloudflare.com") && !url.contains("__cf_chl_")) v.evaluateJavascript(script, null);
+                if (!docStart && url != null && url.contains("iwaatch")) v.evaluateJavascript(IWAATCH_JS, null);
             }
 
             @Override
             public void onPageFinished(WebView v, String url) {
+                if (url != null && url.contains("iwaatch")) v.evaluateJavascript(IWAATCH_JS, null);
                 CookieManager.getInstance().flush();
             }
         });

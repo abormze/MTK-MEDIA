@@ -1,6 +1,6 @@
 {
- "versionCode": 16,
- "versionName": "1.15",
+ "versionCode": 17,
+ "versionName": "2.0",
  "url": "https://abormze.github.io/MTK-MEDIA/mobile/MTK-MEDIA.apk",
- "notes": "إصلاح نهائي لتكرار Cloudflare: إزالة X-Requested-With وتوحيد Client Hints وعدم مقاطعة إعادة التوجيه أثناء التحقق"
+ "notes": "MTK MEDIA 2.0: انتقال كامل لمنصة iwaatch العربية السريعة بدون أي صفحة Cloudflare وبدون إعلانات وبجودة 1080p فورية"
 }
