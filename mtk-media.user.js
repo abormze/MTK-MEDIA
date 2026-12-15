@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MTK MEDIA
 // @namespace    https://abormze.github.io/MTK-MEDIA
-// @version      1.12.4
+// @version      1.12.5
 // @description  MTK MEDIA - واجهة موبايل بدون إعلانات لموقع فاصل، تشغيل مباشر من السيرفر الأول
 // @author       MTK
 // @match        *://fasel-hd.co/*
@@ -19,17 +19,20 @@ function MTK() {
   const D = document;
   const NATIVE_KEY = 'mtk_native';
   if (/(^|\.)cloudflare\.com$|(^|\.)cloudflareinsights\.com$/i.test(location.hostname)) return;
-  if (/^\/cdn-cgi\//.test(location.pathname) || /[?&]__cf_chl_/.test(location.search)) return;
+  if (/^\/cdn-cgi\//.test(location.pathname)) return;
+  const hasChlParam = /[?&]__cf_chl_/.test(location.search);
   if (W.top === W.self) {
     const until = Number(sessionStorage.getItem(NATIVE_KEY) || 0);
-    if (until > Date.now()) {
-      D.addEventListener('DOMContentLoaded', () => {
+    if (hasChlParam || until > Date.now()) {
+      const checkDone = () => {
         const isCf = !!(W._cf_chl_opt || D.querySelector('#challenge-form,#challenge-stage,.cf-turnstile,iframe[src*="challenges.cloudflare.com"]') || /Just a moment|لحظة واحدة/i.test(D.title));
         if (!isCf) {
           sessionStorage.removeItem(NATIVE_KEY);
-          location.reload();
+          location.replace(location.origin + location.pathname);
         }
-      }, { once: true });
+      };
+      if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', checkDone, { once: true });
+      else checkDone();
       return;
     }
   }
