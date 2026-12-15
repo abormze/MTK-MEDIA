@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
     private DefaultTrackSelector trackSelector;
     private MtkPanelClient panelClient;
     private TextView fpOverlay, renewalTv;
-    private int lastFpId = -1, maxVideoHeight = Integer.MAX_VALUE;
+    private int lastFpId = -1;
     private boolean sportsLowLatency = false;
     private long playStartMs = 0L;
     private final List<Ch> recentChs = new ArrayList<>();
@@ -265,12 +265,6 @@ public class MainActivity extends Activity {
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                 .setEnableDecoderFallback(true);
         trackSelector = new DefaultTrackSelector(this);
-        DefaultTrackSelector.Parameters.Builder tpb = trackSelector.buildUponParameters()
-                .setForceHighestSupportedBitrate(false);
-        if (maxVideoHeight < Integer.MAX_VALUE) {
-            tpb.setMaxVideoSize(Integer.MAX_VALUE, maxVideoHeight);
-        }
-        trackSelector.setParameters(tpb.build());
         DefaultLoadControl lc = vodBuffer
                 ? new DefaultLoadControl.Builder()
                         .setBufferDurationsMs(45000, 120000, 6000, 12000)
@@ -586,7 +580,7 @@ public class MainActivity extends Activity {
         nowTv.setPadding(dp(24), 0, dp(24), 0);
         head.addView(nowTv, new LinearLayout.LayoutParams(0, -2, 1));
         TextView proBtn = text(14, Color.WHITE, true);
-        proBtn.setText("⚙ القائمة · ABR · الكود");
+        proBtn.setText("⚙ القائمة · الكود");
         proBtn.setBackground(round(0xFF065F46, 10, ACC));
         proBtn.setPadding(dp(14), dp(7), dp(14), dp(7));
         proBtn.setFocusable(true);
@@ -1641,10 +1635,8 @@ public class MainActivity extends Activity {
 
     private void showProMenu() {
         String codeBadge = panelClient.isActivated() ? ("مفعّل: " + panelClient.getCode()) : "غير مفعّل";
-        String abrBadge = maxVideoHeight == Integer.MAX_VALUE ? "Auto ABR" : (maxVideoHeight + "p");
         String spBadge = sportsLowLatency ? "مفعّل ⚡" : "عادي";
         String[] items = {
-            "🎯 الجودة و Auto-Bitrate (" + abrBadge + ")",
             "🔊 تبديل الصوت / المعلّق والترجمة",
             "⚡ وضع الرياضة Zero-Delay (" + spBadge + ")",
             "↩️ آخر 5 قنوات (Quick Recall)",
@@ -1653,38 +1645,19 @@ public class MainActivity extends Activity {
             "🔑 كود التفعيل Active Code (" + codeBadge + ")"
         };
         new AlertDialog.Builder(this)
-            .setTitle("TV GREEN 2.0 — القائمة الاحترافية")
+            .setTitle("TV GREEN — القائمة الاحترافية")
             .setItems(items, (d, which) -> {
-                if (which == 0) showQualityDialog();
-                else if (which == 1) showAudioSubDialog();
-                else if (which == 2) {
+                if (which == 0) showAudioSubDialog();
+                else if (which == 1) {
                     sportsLowLatency = !sportsLowLatency;
                     sp.edit().putBoolean("sports_ll", sportsLowLatency).apply();
                     resetPlayer(false);
                     if (cur != null) start(cur);
                     toast(sportsLowLatency ? "⚡ تم تفعيل وضع الرياضة Zero-Delay" : "تم العودة للوضع العادي");
-                } else if (which == 3) showQuickRecall();
-                else if (which == 4) showSmartSearch();
-                else if (which == 5) showParentalPinDialog();
-                else if (which == 6) showActivationDialog(false);
-            })
-            .show();
-    }
-
-    private void showQualityDialog() {
-        final String[] labels = {"Auto Bitrate (ABR — تلقائي ذكي)", "1080p Full HD", "720p HD", "480p SD", "360p (إنترنت ضعيف)"};
-        final int[] heights = {Integer.MAX_VALUE, 1080, 720, 480, 360};
-        new AlertDialog.Builder(this)
-            .setTitle("🎯 Auto-Bitrate / اختيار الجودة")
-            .setItems(labels, (d, w) -> {
-                maxVideoHeight = heights[w];
-                if (trackSelector != null) {
-                    DefaultTrackSelector.Parameters.Builder b = trackSelector.buildUponParameters();
-                    if (maxVideoHeight == Integer.MAX_VALUE) b.clearVideoSizeConstraints();
-                    else b.setMaxVideoSize(Integer.MAX_VALUE, maxVideoHeight);
-                    trackSelector.setParameters(b.build());
-                }
-                toast("🎯 الجودة: " + labels[w]);
+                } else if (which == 2) showQuickRecall();
+                else if (which == 3) showSmartSearch();
+                else if (which == 4) showParentalPinDialog();
+                else if (which == 5) showActivationDialog(false);
             })
             .show();
     }

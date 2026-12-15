@@ -1,6 +1,6 @@
 {
- "versionCode": 5,
- "versionName": "2.3",
+ "versionCode": 6,
+ "versionName": "2.4",
  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 2.3: تبديل قنوات صامت وسلس بدون رسائل تقنية + حماية Anti-MITM + حجب فوري لبرامج الـ Sniffing/Proxy"
+ "notes": "TV GREEN 2.4: إزالة خيار Auto-Bitrate نهائياً مع الإبقاء على كل المزايا الأمنية والتشغيل الصامت"
 }
