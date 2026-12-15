@@ -1,6 +1,6 @@
 {
- "versionCode": 4,
- "versionName": "2.2",
+ "versionCode": 5,
+ "versionName": "2.3",
  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 2.2: حماية Anti-MITM (رفض شهادات الفحص) + حجب فوري للتشغيل عند رصد Proxy أو Sniffer أو VPN التقاط حزم"
+ "notes": "TV GREEN 2.3: تبديل قنوات صامت وسلس بدون رسائل تقنية + حماية Anti-MITM + حجب فوري لبرامج الـ Sniffing/Proxy"
 }

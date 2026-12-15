@@ -1157,13 +1157,14 @@ public class MainActivity extends Activity {
         if (c == null) return;
         playStartMs = System.currentTimeMillis();
         if (c.opaqueId != null && !c.opaqueId.isEmpty() && c.url.startsWith("mtk-ticket://")) {
-            showStatus("🔐 جاري إصدار تذكرة البث المشفّرة…");
             new Thread(() -> {
                 String playUrl = panelClient.requestTicketUrl(c.opaqueId, c.kind);
                 runOnUiThread(() -> {
                     if (cur != c) return;
                     if (playUrl == null || playUrl.isEmpty()) {
-                        showStatus("⚠️ فشل تذكرة البث — تحقق من الكود أو الاتصال");
+                        showStatus("تعذّر تشغيل القناة — عم نعيد المحاولة…");
+                        ui.removeCallbacks(retry);
+                        ui.postDelayed(retry, 3000);
                         return;
                     }
                     Ch resolved = new Ch();
