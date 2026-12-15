@@ -475,13 +475,15 @@ public class MainActivity extends Activity {
         build();
         initPlayer();
         if (panelClient.isProxyDetected()) toast("⚠️ تحذير: تم رصد Proxy على الجهاز");
-        String cached = sp.getString("pl", null);
-        if (cached != null) apply(cached, false);
         ui.post(clockTick);
-        ui.post(refreshTick);
         ui.postDelayed(heartbeatTick, 5000);
-        if (!panelClient.isActivated()) {
-            ui.postDelayed(() -> showActivationDialog(false), 600);
+        if (panelClient.isActivated()) {
+            String cached = sp.getString("pl", null);
+            if (cached != null) apply(cached, false);
+            ui.post(refreshTick);
+        } else {
+            showStatus("🔑 يرجى إدخال كود التفعيل للمتابعة");
+            ui.postDelayed(() -> showActivationDialog(true), 300);
         }
         updCheckAt = System.currentTimeMillis();
         Updater.check(this, VERSION_URL);
@@ -878,6 +880,7 @@ public class MainActivity extends Activity {
     }
 
     private void fetch() {
+        if (panelClient == null || !panelClient.isActivated()) return;
         new Thread(() -> {
             try {
                 String maint = panelClient != null ? panelClient.refreshManifest() : "";
@@ -1734,17 +1737,22 @@ public class MainActivity extends Activity {
 
     private void showActivationDialog(boolean required) {
         final EditText inp = new EditText(this);
-        inp.setHint("أدخل كود التفعيل (Active Code) مثل 5555555555");
+        inp.setHint("أدخل كود التفعيل (Active Code)");
         inp.setText(panelClient.getCode());
         AlertDialog.Builder b = new AlertDialog.Builder(this)
             .setTitle("🔑 تفعيل TV GREEN — Active Code")
+            .setCancelable(!required)
             .setMessage(panelClient.isActivated()
                 ? ("الكود الحالي: " + panelClient.getCode() + "\nينتهي: " + panelClient.getExpires())
-                : "أدخل كود التفعيل الخاص بلوحة MTK Panel لفتح الباقات المشفّرة (Zero-M3U):")
+                : "أدخل كود التفعيل الخاص بلوحة MTK Panel لفتح التطبيق والباقات المشفّرة (Zero-M3U):")
             .setView(inp)
             .setPositiveButton("تفعيل الكود", (d, w) -> {
                 String code = inp.getText().toString().trim();
-                if (code.isEmpty()) { toast("أدخل الكود أولاً"); return; }
+                if (code.isEmpty()) {
+                    toast("أدخل الكود أولاً");
+                    if (required) showActivationDialog(true);
+                    return;
+                }
                 showStatus("🔐 جاري تفعيل الكود…");
                 new Thread(() -> {
                     String err = panelClient.activate(code);
@@ -1752,20 +1760,28 @@ public class MainActivity extends Activity {
                         if (err != null) {
                             showStatus("❌ فشل التفعيل: " + err);
                             toast("❌ " + err);
+                            if (required) showActivationDialog(true);
                         } else {
-                            toast("✅ تم تفعيل الكود بنجاح — جاري تحميل قنوات اللوحة");
-                            fetch();
+                            toast("✅ تم تفعيل الكود بنجاح — جاري تحميل القنوات");
+                            ui.removeCallbacks(refreshTick);
+                            ui.post(refreshTick);
                         }
                     });
                 }).start();
             });
-        if (!required) b.setNegativeButton("متابعة بدون كود", null);
+        if (!required) b.setNegativeButton("إغلاق", null);
         if (panelClient.isActivated()) {
             b.setNeutralButton("تسجيل خروج", (d, w) -> {
                 panelClient.clearActivation();
                 panelChs.clear();
+                all.clear();
+                raw = null;
+                cur = null;
+                sp.edit().remove("pl").apply();
+                if (player != null) player.stop();
+                stopVlc();
                 toast("تم مسح الكود");
-                fetch();
+                showActivationDialog(true);
             });
         }
         b.show();
