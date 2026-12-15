@@ -1,6 +1,6 @@
 {
- "versionCode": 10,
- "versionName": "2.8",
+ "versionCode": 11,
+ "versionName": "2.9",
  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 2.8: الربط بدومين greentv.uk مع توجيه ديناميكي تلقائي لأي تغيير دومين مستقبلاً بدون تحديث التطبيق"
+ "notes": "TV GREEN 2.9: تفعيل فوري للتطبيق عبر مسح رمز QR بالموبايل تلقائياً خلال ثانيتين"
 }

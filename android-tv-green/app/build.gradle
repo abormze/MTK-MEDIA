@@ -7,8 +7,8 @@ android {
         applicationId 'com.mtk.tvgreen'
         minSdk 26
         targetSdk 35
-        versionCode 10
-        versionName '2.8'
+        versionCode 11
+        versionName '2.9'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
     }
     signingConfigs {
@@ -44,4 +44,5 @@ dependencies {
     implementation 'org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1'
     implementation 'javazoom:jlayer:1.0.1'
     implementation 'org.videolan.android:libvlc-all:3.6.1'
+    implementation 'com.google.zxing:core:3.5.3'
 }

@@ -1740,40 +1740,80 @@ public class MainActivity extends Activity {
             .show();
     }
 
+    private android.graphics.Bitmap makeQrBitmap(String content, int sizePx) {
+        try {
+            com.google.zxing.common.BitMatrix m = new com.google.zxing.qrcode.QRCodeWriter()
+                .encode(content, com.google.zxing.BarcodeFormat.QR_CODE, sizePx, sizePx);
+            int w = m.getWidth(), h = m.getHeight();
+            int[] pixels = new int[w * h];
+            for (int y = 0; y < h; y++) {
+                int off = y * w;
+                for (int x = 0; x < w; x++) {
+                    pixels[off + x] = m.get(x, y) ? 0xFF000000 : 0xFFFFFFFF;
+                }
+            }
+            android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            bmp.setPixels(pixels, 0, w, 0, 0, w, h);
+            return bmp;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private void showActivationDialog(boolean required) {
+        final LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setPadding(dp(18), dp(12), dp(18), dp(8));
+
+        final TextView qrTitle = text(14, 0xFF4ADE80, true);
+        qrTitle.setText("📱 امسح رمز QR بالموبايل للتفعيل الفوري");
+        qrTitle.setGravity(Gravity.CENTER);
+        root.addView(qrTitle);
+
+        final ImageView qrImg = new ImageView(this);
+        qrImg.setBackgroundColor(0xFFFFFFFF);
+        qrImg.setPadding(dp(8), dp(8), dp(8), dp(8));
+        LinearLayout.LayoutParams qLp = new LinearLayout.LayoutParams(dp(190), dp(190));
+        qLp.topMargin = dp(8);
+        qLp.bottomMargin = dp(6);
+        root.addView(qrImg, qLp);
+
+        final TextView qrInfo = text(12, 0xFFCBD5E1, false);
+        qrInfo.setText("جاري تجهيز رمز QR...");
+        qrInfo.setGravity(Gravity.CENTER);
+        root.addView(qrInfo);
+
         final EditText inp = new EditText(this);
-        inp.setHint("أدخل كود التفعيل (Active Code)");
+        inp.setHint("أو أدخل كود التفعيل يدوياً (Active Code)");
         inp.setText(panelClient.getCode());
+        LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        eLp.topMargin = dp(10);
+        root.addView(inp, eLp);
+
+        final boolean[] polling = { true };
+        final AlertDialog[] dlgRef = { null };
+
+        final Runnable doActivate = () -> {};
         AlertDialog.Builder b = new AlertDialog.Builder(this)
-            .setTitle("🔑 تفعيل TV GREEN — Active Code")
+            .setTitle("🔑 تفعيل TV GREEN — QR أو Active Code")
             .setCancelable(!required)
-            .setView(inp)
+            .setView(root)
             .setPositiveButton("تفعيل الكود", (d, w) -> {
+                polling[0] = false;
                 String code = inp.getText().toString().trim();
                 if (code.isEmpty()) {
-                    toast("أدخل الكود أولاً");
+                    toast("أدخل الكود أولاً أو امسح رمز QR");
                     if (required) showActivationDialog(true);
                     return;
                 }
-                showStatus("🔐 جاري تفعيل الكود…");
-                new Thread(() -> {
-                    String err = panelClient.activate(code);
-                    runOnUiThread(() -> {
-                        if (err != null) {
-                            showStatus("❌ فشل التفعيل: " + err);
-                            toast("❌ " + err);
-                            if (required) showActivationDialog(true);
-                        } else {
-                            toast("✅ تم تفعيل الكود بنجاح — جاري تحميل القنوات");
-                            ui.removeCallbacks(refreshTick);
-                            ui.post(refreshTick);
-                        }
-                    });
-                }).start();
+                activateWithCode(code, required);
             });
-        if (!required) b.setNegativeButton("إغلاق", null);
+        if (!required) b.setNegativeButton("إغلاق", (d, w) -> polling[0] = false);
         if (panelClient.isActivated()) {
             b.setNeutralButton("تسجيل خروج", (d, w) -> {
+                polling[0] = false;
                 panelClient.clearActivation();
                 panelChs.clear();
                 all.clear();
@@ -1786,7 +1826,57 @@ public class MainActivity extends Activity {
                 showActivationDialog(true);
             });
         }
-        b.show();
+        AlertDialog dlg = b.create();
+        dlgRef[0] = dlg;
+        dlg.setOnDismissListener(d -> polling[0] = false);
+        dlg.show();
+
+        // Start QR Pairing session + poll every 2 seconds for instant activation
+        new Thread(() -> {
+            MtkPanelClient.QrSession qs = panelClient.startQrPairing();
+            if (qs == null) {
+                runOnUiThread(() -> qrInfo.setText("تعذّر تحميل QR — يمكنك إدخال الكود يدوياً أدناه"));
+                return;
+            }
+            android.graphics.Bitmap bmp = makeQrBitmap(qs.qrUrl, 420);
+            runOnUiThread(() -> {
+                if (bmp != null) qrImg.setImageBitmap(bmp);
+                qrInfo.setText("رمز الاقتران: " + qs.pairToken + "  •  بانتظار المسح...");
+            });
+            long deadline = System.currentTimeMillis() + 580_000L;
+            while (polling[0] && System.currentTimeMillis() < deadline && !isFinishing()) {
+                try { Thread.sleep(2000); } catch (InterruptedException ignored) { break; }
+                if (!polling[0]) break;
+                String scannedCode = panelClient.pollQrPairing(qs.pairToken);
+                if (scannedCode != null && !scannedCode.isEmpty()) {
+                    polling[0] = false;
+                    runOnUiThread(() -> {
+                        if (dlgRef[0] != null && dlgRef[0].isShowing()) dlgRef[0].dismiss();
+                        toast("📱 تم استلام التفعيل عبر QR — جاري التشغيل...");
+                        activateWithCode(scannedCode, required);
+                    });
+                    break;
+                }
+            }
+        }).start();
+    }
+
+    private void activateWithCode(String code, boolean required) {
+        showStatus("🔐 جاري تفعيل الكود…");
+        new Thread(() -> {
+            String err = panelClient.activate(code);
+            runOnUiThread(() -> {
+                if (err != null) {
+                    showStatus("❌ فشل التفعيل: " + err);
+                    toast("❌ " + err);
+                    if (required) showActivationDialog(true);
+                } else {
+                    toast("✅ تم تفعيل TV GREEN بنجاح — جاري تحميل القنوات");
+                    ui.removeCallbacks(refreshTick);
+                    ui.post(refreshTick);
+                }
+            });
+        }).start();
     }
 
     @Override

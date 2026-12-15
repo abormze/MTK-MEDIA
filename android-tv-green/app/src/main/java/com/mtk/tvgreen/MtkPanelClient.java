@@ -177,6 +177,49 @@ public class MtkPanelClient {
         return "";
     }
 
+    public static final class QrSession {
+        public String pairToken = "";
+        public String qrUrl = "";
+    }
+
+    /** Starts a 10-minute QR pairing session for instant TV activation by phone scan. */
+    public QrSession startQrPairing() {
+        if (isProxyDetected()) return null;
+        try {
+            refreshManifest();
+            JSONObject body = new JSONObject();
+            body.put("mac", mac);
+            body.put("hwid", hwid);
+            body.put("model", Build.MANUFACTURER + " " + Build.MODEL);
+            HttpResp r = httpPost(activeEdge + "/api/v1/qr/start", body.toString());
+            if (r.code != 200) return null;
+            JSONObject j = new JSONObject(r.body);
+            QrSession s = new QrSession();
+            s.pairToken = j.optString("pair_token", "");
+            s.qrUrl = j.optString("qr_url", "");
+            return s.pairToken.isEmpty() ? null : s;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Polls QR pairing status. Returns the Active Code string once confirmed, or null while pending. */
+    public String pollQrPairing(String pairToken) {
+        if (pairToken == null || pairToken.isEmpty() || isProxyDetected()) return null;
+        try {
+            String resp = httpGet(activeEdge + "/api/v1/qr/status?p=" + pairToken);
+            if (resp.isEmpty()) return null;
+            JSONObject j = new JSONObject(resp);
+            if ("activated".equals(j.optString("status"))) {
+                String code = j.optString("code", "").trim();
+                return code.isEmpty() ? null : code;
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Activates device via Active-Code-Only (Single / Unified / Trial). Returns null on success or error message. */
     public String activate(String code) {
         if (isProxyDetected()) return "يرجى إغلاق برامج الفحص (Sniffer / Proxy / VPN) أولاً";
