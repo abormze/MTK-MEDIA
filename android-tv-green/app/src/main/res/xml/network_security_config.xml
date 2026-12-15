@@ -6,7 +6,7 @@
         </trust-anchors>
     </base-config>
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">hadeerregim.click</domain>
+        <domain includeSubdomains="true">greentv.uk</domain>
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

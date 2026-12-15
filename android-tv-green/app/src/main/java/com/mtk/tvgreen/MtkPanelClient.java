@@ -37,7 +37,8 @@ import javax.crypto.spec.SecretKeySpec;
  * - 20s Heartbeat + Live Fingerprint OSD + QoE Telemetry
  */
 public class MtkPanelClient {
-    public static final String DEFAULT_EDGE = "https://edge1.hadeerregim.click";
+    public static final String DEFAULT_EDGE = "https://edge1.greentv.uk";
+    public static final String BOOTSTRAP_URL = "https://abormze.github.io/MTK-MEDIA/tvgreen/manifest.json";
     public static final String PINNED_MANIFEST_PUB = "mntxNNlCJOHmvCsD2Jx7seRKT6v89Id9I108jRPHYbo=";
     private static final String UA = "MTK-TV-GREEN/2.0 (Android; Zero-M3U)";
 
@@ -118,10 +119,27 @@ public class MtkPanelClient {
         return false;
     }
 
-    /** Fetches Signed Manifest and picks fastest healthy Edge LB/Relay. */
+    /** Fetches Signed Manifest (with remote bootstrap fallback) and picks fastest healthy Edge LB/Relay. */
     public String refreshManifest() {
         if (isProxyDetected()) return "";
         try {
+            // Remote bootstrap: allows changing domains in future without updating the APK
+            try {
+                String boot = httpGet(BOOTSTRAP_URL + "?t=" + (System.currentTimeMillis() / 60000));
+                if (!boot.isEmpty()) {
+                    JSONArray bEdges = new JSONObject(boot).optJSONArray("edges");
+                    if (bEdges != null && bEdges.length() > 0) {
+                        String first = bEdges.optString(0, "").trim();
+                        if (first.startsWith("http")) {
+                            String testMan = httpGet(first + "/api/v1/manifest");
+                            if (!testMan.isEmpty()) {
+                                activeEdge = first;
+                                sp.edit().putString("edge_base", activeEdge).apply();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
             String resp = httpGet(activeEdge + "/api/v1/manifest");
             if (resp.isEmpty() && !activeEdge.equals(DEFAULT_EDGE)) {
                 resp = httpGet(DEFAULT_EDGE + "/api/v1/manifest");
