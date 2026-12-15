@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
     private long lastUpd;
     private String script;
     private static final String HOSTS_URL = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-    private static final Pattern KEEP = Pattern.compile("(^|\\.)(fasel[^.]*\\.[a-z.]+|faselhdcdn\\.com|scdns\\.io|wp\\.com|jwplayer\\.com|jwpcdn\\.com|cloudflare\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final Pattern KEEP = Pattern.compile("(^|\\.)(fasel[^.]*\\.[a-z.]+|faselhdcdn\\.com|scdns\\.io|wp\\.com|jwplayer\\.com|jwpcdn\\.com|cloudflare\\.com|cloudflareinsights\\.com|github\\.io|githubusercontent\\.com)$");
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String nativeUrl;
@@ -194,6 +194,8 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        String ua = s.getUserAgentString();
+        if (ua != null) s.setUserAgentString(ua.replace("; wv)", ")").replace("Version/4.0 ", ""));
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
@@ -232,7 +234,12 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
-                if (!docStart) v.evaluateJavascript(script, null);
+                if (!docStart && url != null && !url.contains("cloudflare.com") && !url.contains("__cf_chl_")) v.evaluateJavascript(script, null);
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                CookieManager.getInstance().flush();
             }
         });
 

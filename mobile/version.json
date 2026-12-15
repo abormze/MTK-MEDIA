@@ -1,6 +1,6 @@
 {
- "versionCode": 14,
- "versionName": "1.13",
+ "versionCode": 15,
+ "versionName": "1.14",
  "url": "https://abormze.github.io/MTK-MEDIA/mobile/MTK-MEDIA.apk",
- "notes": "إصلاح الشاشة السودا: صفحة التحقق صارت بتبيّن، والمؤشر بيوقف على المربع، اكبس OK"
+ "notes": "إصلاح تكرار صفحة Cloudflare: منع تعديل دوال المتصفح داخل صفحة التحقق وإزالة وسم WebView وحفظ الكوكيز فوراً"
 }

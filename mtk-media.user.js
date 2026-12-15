@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MTK MEDIA
 // @namespace    https://abormze.github.io/MTK-MEDIA
-// @version      1.12.2
+// @version      1.12.3
 // @description  MTK MEDIA - واجهة موبايل بدون إعلانات لموقع فاصل، تشغيل مباشر من السيرفر الأول
 // @author       MTK
 // @match        *://fasel-hd.co/*
@@ -18,6 +18,12 @@ function MTK() {
   const W = window;
   const D = document;
   const NATIVE_KEY = 'mtk_native';
+  if (/(^|\.)cloudflare\.com$|(^|\.)cloudflareinsights\.com$/i.test(location.hostname)) return;
+  if (/^\/cdn-cgi\//.test(location.pathname) || /[?&]__cf_chl_/.test(location.search)) return;
+  if (W.top === W.self && sessionStorage.getItem(NATIVE_KEY) === location.href) {
+    sessionStorage.removeItem(NATIVE_KEY);
+    return;
+  }
   if (W.__mtkOn) return;
   W.__mtkOn = true;
   if (D.documentElement) D.documentElement.setAttribute('data-mtk', '1');
