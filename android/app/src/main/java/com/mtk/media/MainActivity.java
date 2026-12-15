@@ -60,23 +60,25 @@ public class MainActivity extends Activity {
     private static final Pattern KEEP = Pattern.compile("(^|\\.)(iwaatch\\.com|fasel[^.]*\\.[a-z.]+|faselhdcdn\\.com|scdns\\.io|wp\\.com|jwplayer\\.com|jwpcdn\\.com|cloudflare\\.com|cloudflareinsights\\.com|fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|github\\.io|githubusercontent\\.com)$");
     private static final String IWAATCH_JS = "(function(){if(window.__mtkIw)return;window.__mtkIw=true;"
             + "try{window.open=function(){return null};}catch(e){}"
+            + "function injectCss(){if(document.getElementById('mtk-iw-css'))return;var h=document.head||document.documentElement;if(!h)return;"
             + "var st=document.createElement('style');st.id='mtk-iw-css';"
             + "st.textContent='iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],iframe[src*=\"adsterra\"]{display:none!important;height:0!important}"
             + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #a855f7!important;outline-offset:2px!important;border-radius:8px!important}';"
-            + "(document.head||document.documentElement).appendChild(st);"
-            + "function clean(){try{"
+            + "h.appendChild(st);}"
+            + "function clean(){try{injectCss();"
             + "document.querySelectorAll('iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],a[href*=\"a-ads\"]').forEach(function(el){"
             + "var w=el.closest('div.flex.justify-center')||el.parentElement;if(w&&w.textContent.trim().length<40)w.remove();else el.remove();});"
             + "document.querySelectorAll('img[src*=\"iWaatch\"],img[alt*=\"iWaatch\" i],img[alt*=\"iwaatch\" i]').forEach(function(img){"
             + "if(img.dataset.mtkBr)return;img.dataset.mtkBr='1';"
-            + "var b=document.createElement('span');b.textContent='MTK MEDIA';"
+            + "var p=img.parentElement;if(p&&p.querySelector('.mtk-br')){img.remove();return;}"
+            + "var b=document.createElement('span');b.className='mtk-br';b.textContent='MTK MEDIA';"
             + "b.style.cssText='font-weight:900;font-size:19px;letter-spacing:.6px;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:2px 6px;white-space:nowrap';"
             + "img.replaceWith(b);});"
             + "if(document.title&&/iwaatch/i.test(document.title))document.title=document.title.replace(/iwaatch/ig,'MTK MEDIA');"
             + "}catch(e){}}"
-            + "document.addEventListener('DOMContentLoaded',clean);"
-            + "new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});"
-            + "setInterval(clean,1500);clean();})();";
+            + "function start(){clean();if(document.documentElement)new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});}"
+            + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();"
+            + "setInterval(clean,1200);})();";
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String nativeUrl;
