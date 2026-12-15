@@ -833,7 +833,7 @@ public class MainActivity extends Activity {
         String curUrl = cur != null ? cur.url : null, curName = cur != null ? cur.name : null;
         all.clear();
         for (Ch pc : panelChs) { pc.num = all.size() + 1; all.add(pc); }
-        all.addAll(p);
+        for (Ch c : p) { c.num = all.size() + 1; all.add(c); }
         if (cur != null) {
             Ch hit = null;
             for (Ch c : all) if (c.name.equals(curName)) { hit = c; break; }

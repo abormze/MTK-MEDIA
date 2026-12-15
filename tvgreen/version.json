@@ -1,6 +1,6 @@
 {
- "versionCode": 6,
- "versionName": "2.4",
+ "versionCode": 7,
+ "versionName": "2.5",
  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 2.4: إزالة خيار Auto-Bitrate نهائياً مع الإبقاء على كل المزايا الأمنية والتشغيل الصامت"
+ "notes": "TV GREEN 2.5: ترقيم تسلسلي متصل وتلقائي لكل القنوات بدون إعادة الترقيم عند Pastebin"
 }
