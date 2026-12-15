@@ -194,8 +194,9 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        String ua = s.getUserAgentString();
-        if (ua != null) s.setUserAgentString(ua.replace("; wv)", ")").replace("Version/4.0 ", ""));
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+            androidx.webkit.WebSettingsCompat.setRequestedWithHeaderOriginAllowList(s, Collections.emptySet());
+        }
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
@@ -448,16 +449,26 @@ public class MainActivity extends Activity {
     private void tapCursor() {
         final long t = android.os.SystemClock.uptimeMillis();
         final float x = cx, y = cy;
-        android.view.MotionEvent dn = android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0);
-        dn.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        android.view.MotionEvent.PointerProperties[] pp = { new android.view.MotionEvent.PointerProperties() };
+        pp[0].id = 0;
+        pp[0].toolType = android.view.MotionEvent.TOOL_TYPE_FINGER;
+        android.view.MotionEvent.PointerCoords[] pc = { new android.view.MotionEvent.PointerCoords() };
+        pc[0].x = x; pc[0].y = y; pc[0].pressure = 0.8f; pc[0].size = 0.12f;
+        android.view.MotionEvent dn = android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, 1, pp, pc, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
         web.dispatchTouchEvent(dn);
         dn.recycle();
         ui.postDelayed(() -> {
-            android.view.MotionEvent up = android.view.MotionEvent.obtain(t, android.os.SystemClock.uptimeMillis(), android.view.MotionEvent.ACTION_UP, x, y, 0);
-            up.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            pc[0].x = x + 1f; pc[0].y = y + 1f; pc[0].pressure = 0.85f;
+            android.view.MotionEvent mv = android.view.MotionEvent.obtain(t, android.os.SystemClock.uptimeMillis(), android.view.MotionEvent.ACTION_MOVE, 1, pp, pc, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
+            web.dispatchTouchEvent(mv);
+            mv.recycle();
+        }, 40);
+        ui.postDelayed(() -> {
+            pc[0].x = x; pc[0].y = y; pc[0].pressure = 0f;
+            android.view.MotionEvent up = android.view.MotionEvent.obtain(t, android.os.SystemClock.uptimeMillis(), android.view.MotionEvent.ACTION_UP, 1, pp, pc, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
             web.dispatchTouchEvent(up);
             up.recycle();
-        }, 90);
+        }, 110);
     }
 
     @Override

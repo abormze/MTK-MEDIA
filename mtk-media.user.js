@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MTK MEDIA
 // @namespace    https://abormze.github.io/MTK-MEDIA
-// @version      1.12.3
+// @version      1.12.4
 // @description  MTK MEDIA - واجهة موبايل بدون إعلانات لموقع فاصل، تشغيل مباشر من السيرفر الأول
 // @author       MTK
 // @match        *://fasel-hd.co/*
@@ -20,9 +20,18 @@ function MTK() {
   const NATIVE_KEY = 'mtk_native';
   if (/(^|\.)cloudflare\.com$|(^|\.)cloudflareinsights\.com$/i.test(location.hostname)) return;
   if (/^\/cdn-cgi\//.test(location.pathname) || /[?&]__cf_chl_/.test(location.search)) return;
-  if (W.top === W.self && sessionStorage.getItem(NATIVE_KEY) === location.href) {
-    sessionStorage.removeItem(NATIVE_KEY);
-    return;
+  if (W.top === W.self) {
+    const until = Number(sessionStorage.getItem(NATIVE_KEY) || 0);
+    if (until > Date.now()) {
+      D.addEventListener('DOMContentLoaded', () => {
+        const isCf = !!(W._cf_chl_opt || D.querySelector('#challenge-form,#challenge-stage,.cf-turnstile,iframe[src*="challenges.cloudflare.com"]') || /Just a moment|لحظة واحدة/i.test(D.title));
+        if (!isCf) {
+          sessionStorage.removeItem(NATIVE_KEY);
+          location.reload();
+        }
+      }, { once: true });
+      return;
+    }
   }
   if (W.__mtkOn) return;
   W.__mtkOn = true;
@@ -790,7 +799,7 @@ function MTK() {
         closeFS();
         if (e.cf) {
           const cu = p === '/mtk-genre' ? (genreUrls(new URL(target).searchParams.get('t'), new URL(target).searchParams.get('n') || '')[0] || ORIGIN + '/main') : fu;
-          sessionStorage.setItem(NATIVE_KEY, cu);
+          sessionStorage.setItem(NATIVE_KEY, String(Date.now() + 25000));
           location.replace(cu);
           return;
         }

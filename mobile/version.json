@@ -1,6 +1,6 @@
 {
- "versionCode": 15,
- "versionName": "1.14",
+ "versionCode": 16,
+ "versionName": "1.15",
  "url": "https://abormze.github.io/MTK-MEDIA/mobile/MTK-MEDIA.apk",
- "notes": "إصلاح تكرار صفحة Cloudflare: منع تعديل دوال المتصفح داخل صفحة التحقق وإزالة وسم WebView وحفظ الكوكيز فوراً"
+ "notes": "إصلاح نهائي لتكرار Cloudflare: إزالة X-Requested-With وتوحيد Client Hints وعدم مقاطعة إعادة التوجيه أثناء التحقق"
 }
