@@ -39,7 +39,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://www.fasel-hd.co/mobile";
+    private static final String HOME = "https://iwaatch.com/ar";
     private static final String SCRIPT_URL = "https://abormze.github.io/MTK-MEDIA/xconn/xconn-media.user.js";
     private static final Pattern AD_HOSTS = Pattern.compile(
             "(madurird|acscdn|aclib|cchud|d23uh58cc2jksn|adcash|doubleclick|googlesyndication|googleadservices|googletagservices|adservice|adnxs|popads|popcash|propellerads|"
@@ -57,7 +57,48 @@ public class MainActivity extends Activity {
     private long lastUpd;
     private String script;
     private static final String HOSTS_URL = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-    private static final Pattern KEEP = Pattern.compile("(^|\\.)(fasel[^.]*\\.[a-z.]+|faselhdcdn\\.com|scdns\\.io|wp\\.com|jwplayer\\.com|jwpcdn\\.com|cloudflare\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final Pattern KEEP = Pattern.compile("(^|\\.)(iwaatch\\.com|fasel[^.]*\\.[a-z.]+|faselhdcdn\\.com|scdns\\.io|wp\\.com|jwplayer\\.com|jwpcdn\\.com|cloudflare\\.com|cloudflareinsights\\.com|fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final String IWAATCH_JS = "(function(){if(window.__mtkIw)return;window.__mtkIw=true;"
+            + "try{window.open=function(){return null};}catch(e){}"
+            + "function injectCss(){if(document.getElementById('mtk-iw-css'))return;var h=document.head||document.documentElement;if(!h)return;"
+            + "var st=document.createElement('style');st.id='mtk-iw-css';"
+            + "st.textContent='iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],iframe[src*=\"adsterra\"]{display:none!important;height:0!important}"
+            + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #a855f7!important;outline-offset:2px!important;border-radius:8px!important}';"
+            + "h.appendChild(st);}"
+            + "var launchedPath='',subWait=0;"
+            + "function handlePlayer(){var p=location.pathname||'';"
+            + "var mm=p.match(/^\\/(ar|en)\\/movie\\/([^\\/?#]+)/);"
+            + "if(mm){location.replace('/'+mm[1]+'/view/'+mm[2]);return;}"
+            + "if(!/\\/view\\//.test(p)){launchedPath='';subWait=0;return;}"
+            + "if(launchedPath===p)return;"
+            + "var v=document.querySelector('video');"
+            + "if(!v)return;"
+            + "var src=v.currentSrc||v.src||(v.querySelector('source')&&v.querySelector('source').src)||'';"
+            + "if(!src||!/^https?:/i.test(src))return;"
+            + "var tracks=Array.prototype.slice.call(v.querySelectorAll('track'));"
+            + "var arTrack=tracks.find(function(t){return /^ar/i.test(t.srclang||'')||/عرب|arab/i.test(t.label||'');})||tracks[0];"
+            + "var sub=arTrack&&(arTrack.getAttribute('src')||arTrack.src)||'';"
+            + "if(!sub){var hm=document.documentElement.innerHTML.match(/https?:[^\"'\\s<>\\\\]+\\.vtt[^\"'\\s<>\\\\]*/ig)||[];"
+            + "var arH=hm.find(function(u){return /_ar\\.vtt|ar\\.vtt/i.test(u);})||hm[0]||'';"
+            + "sub=arH.replace(/&amp;/g,'&');}"
+            + "if(!sub&&subWait++<8)return;"
+            + "launchedPath=p;subWait=0;"
+            + "try{v.pause();v.removeAttribute('src');v.load();}catch(e){}"
+            + "if(window.MTKBridge&&window.MTKBridge.play){window.MTKBridge.play(src,sub,location.href);}}"
+            + "function clean(){try{injectCss();handlePlayer();"
+            + "document.querySelectorAll('iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],a[href*=\"a-ads\"]').forEach(function(el){"
+            + "var w=el.closest('div.flex.justify-center')||el.parentElement;if(w&&w.textContent.trim().length<40)w.remove();else el.remove();});"
+            + "document.querySelectorAll('img[src*=\"iWaatch\"],img[alt*=\"iWaatch\" i],img[alt*=\"iwaatch\" i]').forEach(function(img){"
+            + "if(img.dataset.mtkBr)return;img.dataset.mtkBr='1';"
+            + "var p=img.parentElement;if(p&&p.querySelector('.mtk-br')){img.remove();return;}"
+            + "var b=document.createElement('span');b.className='mtk-br';b.textContent='XCONN MEDIA';"
+            + "b.style.cssText='font-weight:900;font-size:19px;letter-spacing:.6px;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:2px 6px;white-space:nowrap';"
+            + "img.replaceWith(b);});"
+            + "if(document.title&&/iwaatch/i.test(document.title))document.title=document.title.replace(/iwaatch/ig,'XCONN MEDIA');"
+            + "}catch(e){}}"
+            + "function start(){clean();if(document.documentElement)new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});}"
+            + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();"
+            + "setInterval(clean,500);})();";
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String nativeUrl;
@@ -194,8 +235,41 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+            androidx.webkit.WebSettingsCompat.setRequestedWithHeaderOriginAllowList(s, Collections.emptySet());
+        }
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        web.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface
+            public void fs(boolean on) {
+                runOnUiThread(() -> {
+                    immersive(on);
+                    if (!tv) setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                });
+            }
+            @android.webkit.JavascriptInterface
+            public void play(String videoUrl, String subUrl, String referer) {
+                if (videoUrl == null || videoUrl.isEmpty()) return;
+                long now = System.currentTimeMillis();
+                if (now - nativeAt < 4000 && videoUrl.equals(nativeUrl)) return;
+                nativeUrl = videoUrl;
+                nativeAt = now;
+                HashMap<String, String> hdr = new HashMap<>();
+                if (referer != null && !referer.isEmpty()) hdr.put("Referer", referer);
+                hdr.put("Origin", "https://iwaatch.com");
+                String ck = CookieManager.getInstance().getCookie(videoUrl);
+                if (ck != null && !ck.isEmpty()) hdr.put("Cookie", ck);
+                runOnUiThread(() -> {
+                    startActivityForResult(new android.content.Intent(MainActivity.this, PlayerActivity.class)
+                            .putExtra("url", videoUrl)
+                            .putExtra("sub", subUrl != null ? subUrl : "")
+                            .putExtra("hdr", hdr)
+                            .putExtra("ua", web.getSettings().getUserAgentString()), 7);
+                    if (web.canGoBack()) web.goBack();
+                });
+            }
+        }, "MTKBridge");
 
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         tv = isTv();
@@ -203,7 +277,7 @@ public class MainActivity extends Activity {
         loadAdHosts();
         script = loadScript();
         docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
-        if (docStart) WebViewCompat.addDocumentStartJavaScript(web, script, Collections.singleton("*"));
+        if (docStart) WebViewCompat.addDocumentStartJavaScript(web, IWAATCH_JS, Collections.singleton("*"));
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -227,12 +301,18 @@ public class MainActivity extends Activity {
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
                 if (!scheme.startsWith("http")) return true;
-                return !(host.contains("fasel") || host.contains("cloudflare") || host.contains("abormze.github.io"));
+                return !(host.contains("iwaatch") || host.contains("fasel") || host.contains("cloudflare") || host.contains("abormze.github.io"));
             }
 
             @Override
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
-                if (!docStart) v.evaluateJavascript(script, null);
+                if (!docStart && url != null && url.contains("iwaatch")) v.evaluateJavascript(IWAATCH_JS, null);
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                if (url != null && url.contains("iwaatch")) v.evaluateJavascript(IWAATCH_JS, null);
+                CookieManager.getInstance().flush();
             }
         });
 
@@ -304,11 +384,11 @@ public class MainActivity extends Activity {
         }
     }
 
-    private File cacheFile() { return new File(getFilesDir(), "xconn-media.user.js"); }
+    private File cacheFile() { return new File(getFilesDir(), "mtk-media.user.js"); }
 
     private String loadScript() {
         try {
-            String asset = readAll(getAssets().open("xconn-media.user.js"));
+            String asset = readAll(getAssets().open("mtk-media.user.js"));
             File f = cacheFile();
             if (f.exists() && f.length() > 1000) {
                 String cached = readAll(new java.io.FileInputStream(f));
@@ -441,16 +521,26 @@ public class MainActivity extends Activity {
     private void tapCursor() {
         final long t = android.os.SystemClock.uptimeMillis();
         final float x = cx, y = cy;
-        android.view.MotionEvent dn = android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0);
-        dn.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+        android.view.MotionEvent.PointerProperties[] pp = { new android.view.MotionEvent.PointerProperties() };
+        pp[0].id = 0;
+        pp[0].toolType = android.view.MotionEvent.TOOL_TYPE_FINGER;
+        android.view.MotionEvent.PointerCoords[] pc = { new android.view.MotionEvent.PointerCoords() };
+        pc[0].x = x; pc[0].y = y; pc[0].pressure = 0.8f; pc[0].size = 0.12f;
+        android.view.MotionEvent dn = android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, 1, pp, pc, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
         web.dispatchTouchEvent(dn);
         dn.recycle();
         ui.postDelayed(() -> {
-            android.view.MotionEvent up = android.view.MotionEvent.obtain(t, android.os.SystemClock.uptimeMillis(), android.view.MotionEvent.ACTION_UP, x, y, 0);
-            up.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);
+            pc[0].x = x + 1f; pc[0].y = y + 1f; pc[0].pressure = 0.85f;
+            android.view.MotionEvent mv = android.view.MotionEvent.obtain(t, android.os.SystemClock.uptimeMillis(), android.view.MotionEvent.ACTION_MOVE, 1, pp, pc, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
+            web.dispatchTouchEvent(mv);
+            mv.recycle();
+        }, 40);
+        ui.postDelayed(() -> {
+            pc[0].x = x; pc[0].y = y; pc[0].pressure = 0f;
+            android.view.MotionEvent up = android.view.MotionEvent.obtain(t, android.os.SystemClock.uptimeMillis(), android.view.MotionEvent.ACTION_UP, 1, pp, pc, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0);
             web.dispatchTouchEvent(up);
             up.recycle();
-        }, 90);
+        }, 110);
     }
 
     @Override

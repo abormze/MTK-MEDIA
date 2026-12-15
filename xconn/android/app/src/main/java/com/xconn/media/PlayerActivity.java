@@ -97,8 +97,15 @@ public class PlayerActivity extends Activity {
         if (ua != null) http.setUserAgent(ua);
 
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
+        androidx.media3.exoplayer.DefaultLoadControl lc = new androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setBufferDurationsMs(8000, 30000, 1500, 3000)
+                .setBackBuffer(0, false)
+                .setTargetBufferBytes(24 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(false)
+                .build();
         player = new ExoPlayer.Builder(this, rf)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
+                .setLoadControl(lc)
                 .setSeekBackIncrementMs(10000)
                 .setSeekForwardIncrementMs(10000)
                 .build();
@@ -107,11 +114,13 @@ public class PlayerActivity extends Activity {
                 .setSelectUndeterminedTextLanguage(true)
                 .build());
 
-        MediaItem.Builder mb = new MediaItem.Builder().setUri(url).setMimeType(MimeTypes.APPLICATION_M3U8);
-        if (sub != null) {
+        MediaItem.Builder mb = new MediaItem.Builder().setUri(url);
+        if (url.toLowerCase().contains(".m3u8")) mb.setMimeType(MimeTypes.APPLICATION_M3U8);
+        if (sub != null && !sub.isEmpty()) {
+            String subMime = sub.toLowerCase().contains(".vtt") ? MimeTypes.TEXT_VTT : MimeTypes.APPLICATION_SUBRIP;
             mb.setSubtitleConfigurations(Collections.singletonList(
                     new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub))
-                            .setMimeType(MimeTypes.APPLICATION_SUBRIP)
+                            .setMimeType(subMime)
                             .setLanguage("ar")
                             .setLabel("العربية")
                             .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
