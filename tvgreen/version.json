@@ -1,6 +1,6 @@
 {
- "versionCode": 3,
- "versionName": "2.1",
+ "versionCode": 4,
+ "versionName": "2.2",
  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 2.1: قفل إلزامي كامل قبل التفعيل (لا تحميل أو تشغيل لأي قناة بدون Active Code صحيح) + إزالة النص المثالي من خانة الكود"
+ "notes": "TV GREEN 2.2: حماية Anti-MITM (رفض شهادات الفحص) + حجب فوري للتشغيل عند رصد Proxy أو Sniffer أو VPN التقاط حزم"
 }

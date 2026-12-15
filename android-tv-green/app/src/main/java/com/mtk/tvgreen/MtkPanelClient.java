@@ -2,6 +2,9 @@ package com.mtk.tvgreen;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.provider.Settings;
 import android.util.Base64;
@@ -13,9 +16,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.NetworkInterface;
+import java.net.Proxy;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.crypto.Cipher;
@@ -35,6 +41,7 @@ public class MtkPanelClient {
     public static final String PINNED_MANIFEST_PUB = "mntxNNlCJOHmvCsD2Jx7seRKT6v89Id9I108jRPHYbo=";
     private static final String UA = "MTK-TV-GREEN/2.0 (Android; Zero-M3U)";
 
+    private final Context appCtx;
     private final SharedPreferences sp;
     private final String hwid;
     private final String mac;
@@ -58,6 +65,7 @@ public class MtkPanelClient {
     }
 
     public MtkPanelClient(Context ctx) {
+        this.appCtx = ctx.getApplicationContext();
         this.sp = ctx.getSharedPreferences("mtk_green_auth", Context.MODE_PRIVATE);
         String aid = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.ANDROID_ID);
         if (aid == null || aid.isEmpty()) aid = "TVG-" + Build.BOARD + "-" + Build.MODEL;
@@ -85,11 +93,34 @@ public class MtkPanelClient {
 
     public boolean isProxyDetected() {
         String ph = System.getProperty("http.proxyHost");
-        return ph != null && !ph.trim().isEmpty();
+        if (ph != null && !ph.trim().isEmpty()) return true;
+        String sph = System.getProperty("https.proxyHost");
+        if (sph != null && !sph.trim().isEmpty()) return true;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) appCtx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                if (cm.getDefaultProxy() != null) return true;
+                Network net = cm.getActiveNetwork();
+                if (net != null) {
+                    NetworkCapabilities nc = cm.getNetworkCapabilities(net);
+                    if (nc != null && nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return true;
+                }
+            }
+        } catch (Exception ignored) {}
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (ni.isUp()) {
+                    String n = ni.getName().toLowerCase();
+                    if (n.startsWith("tun") || n.startsWith("ppp") || n.startsWith("pptp")) return true;
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
     }
 
     /** Fetches Signed Manifest and picks fastest healthy Edge LB/Relay. */
     public String refreshManifest() {
+        if (isProxyDetected()) return "";
         try {
             String resp = httpGet(activeEdge + "/api/v1/manifest");
             if (resp.isEmpty() && !activeEdge.equals(DEFAULT_EDGE)) {
@@ -130,6 +161,7 @@ public class MtkPanelClient {
 
     /** Activates device via Active-Code-Only (Single / Unified / Trial). Returns null on success or error message. */
     public String activate(String code) {
+        if (isProxyDetected()) return "يرجى إغلاق برامج الفحص (Sniffer / Proxy / VPN) أولاً";
         try {
             refreshManifest();
             JSONObject body = new JSONObject();
@@ -163,7 +195,7 @@ public class MtkPanelClient {
     /** Fetches and decrypts AES-256-GCM Zero-URL Catalog from MTK Panel. */
     public CatalogResult fetchCatalog() {
         CatalogResult out = new CatalogResult();
-        if (!isActivated()) return out;
+        if (!isActivated() || isProxyDetected()) return out;
         try {
             String resp = httpGet(activeEdge + "/api/v1/catalog?device_id=" + getDeviceId());
             if (resp.isEmpty()) return out;
@@ -277,7 +309,7 @@ public class MtkPanelClient {
 
     /** Requests a 15s One-Time Playback Ticket (AES-256-GCM encrypted) for an opaque_id. */
     public String requestTicketUrl(String opaqueId, String kind) {
-        if (!isActivated() || opaqueId == null || opaqueId.isEmpty()) return "";
+        if (!isActivated() || isProxyDetected() || opaqueId == null || opaqueId.isEmpty()) return "";
         try {
             JSONObject body = new JSONObject();
             body.put("device_id", getDeviceId());
@@ -347,7 +379,7 @@ public class MtkPanelClient {
 
     private static String httpGet(String urlStr) {
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
+            HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection(Proxy.NO_PROXY);
             c.setConnectTimeout(7000);
             c.setReadTimeout(12000);
             c.setUseCaches(false);
@@ -360,7 +392,7 @@ public class MtkPanelClient {
     }
 
     private static HttpResp httpPost(String urlStr, String jsonBody) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection();
+        HttpURLConnection c = (HttpURLConnection) new URL(urlStr).openConnection(Proxy.NO_PROXY);
         c.setRequestMethod("POST");
         c.setConnectTimeout(8000);
         c.setReadTimeout(15000);

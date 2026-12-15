@@ -108,6 +108,11 @@ public class MainActivity extends Activity {
     private final Runnable hideFp = () -> { if (fpOverlay != null) fpOverlay.setVisibility(View.GONE); };
     private final Runnable heartbeatTick = new Runnable() {
         @Override public void run() {
+            if (panelClient != null && panelClient.isProxyDetected()) {
+                enforceAntiSniff();
+                ui.postDelayed(this, 10000);
+                return;
+            }
             if (panelClient != null && panelClient.isActivated()) {
                 final String op = (cur != null && cur.opaqueId != null) ? cur.opaqueId : "";
                 new Thread(() -> {
@@ -474,10 +479,11 @@ public class MainActivity extends Activity {
         sportsLowLatency = sp.getBoolean("sports_ll", false);
         build();
         initPlayer();
-        if (panelClient.isProxyDetected()) toast("⚠️ تحذير: تم رصد Proxy على الجهاز");
         ui.post(clockTick);
         ui.postDelayed(heartbeatTick, 5000);
-        if (panelClient.isActivated()) {
+        if (panelClient.isProxyDetected()) {
+            enforceAntiSniff();
+        } else if (panelClient.isActivated()) {
             String cached = sp.getString("pl", null);
             if (cached != null) apply(cached, false);
             ui.post(refreshTick);
@@ -879,8 +885,35 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean sniffDialogOpen = false;
+    private void enforceAntiSniff() {
+        if (player != null) player.stop();
+        stopVlc();
+        showStatus("🛡️ تم إيقاف التطبيق — يرجى إغلاق برامج الفحص (Sniffer / Proxy / VPN)");
+        if (sniffDialogOpen) return;
+        sniffDialogOpen = true;
+        new AlertDialog.Builder(this)
+            .setTitle("🛡️ حماية TV GREEN")
+            .setMessage("تم رصد برنامج فحص شبكة (Sniffer / Proxy / VPN) على الجهاز.\nيرجى إغلاقه تماماً ثم الضغط على إعادة الفحص للمتابعة.")
+            .setCancelable(false)
+            .setPositiveButton("إعادة الفحص", (d, w) -> {
+                sniffDialogOpen = false;
+                if (panelClient.isProxyDetected()) {
+                    enforceAntiSniff();
+                } else if (panelClient.isActivated()) {
+                    ui.removeCallbacks(refreshTick);
+                    ui.post(refreshTick);
+                } else {
+                    showActivationDialog(true);
+                }
+            })
+            .setNegativeButton("خروج", (d, w) -> finish())
+            .show();
+    }
+
     private void fetch() {
         if (panelClient == null || !panelClient.isActivated()) return;
+        if (panelClient.isProxyDetected()) { runOnUiThread(this::enforceAntiSniff); return; }
         new Thread(() -> {
             try {
                 String maint = panelClient != null ? panelClient.refreshManifest() : "";
@@ -926,6 +959,7 @@ public class MainActivity extends Activity {
 
     private void play(Ch c, boolean debounce) {
         if (c == null) return;
+        if (panelClient != null && panelClient.isProxyDetected()) { enforceAntiSniff(); return; }
         String pin = sp.getString("parental_pin", "").trim();
         if (c.locked && !pin.isEmpty()) {
             final EditText inp = new EditText(this);
