@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "2.3",
+  "versionCode": 6,
+  "versionName": "2.4",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v2.3 — تشغيل 100% داخل ExoPlayer بدون إعلانات أو مواقع خارجية + وضع أفقي 1:1 مع Riva + شريط التقديم والترجمة العربية"
+  "notes": "TVonair 3+ v2.4 — تفعيل الترجمة العربية التلقائية في أحدث الأفلام (WebVTT/SRT) بخط واضح + إصلاح تشغيل أفلام IMDb Top 250"
 }
