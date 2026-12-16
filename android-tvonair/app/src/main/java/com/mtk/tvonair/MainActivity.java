@@ -605,14 +605,7 @@ public class MainActivity extends Activity {
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this)
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
                 .setEnableDecoderFallback(true);
-        DefaultLoadControl lc = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(12000, 45000, 1000, 2500)
-                .setPrioritizeTimeOverSizeThresholds(true)
-                .setBackBuffer(5000, true)
-                .build();
-        player = new ExoPlayer.Builder(this, rf)
-                .setLoadControl(lc)
-                .build();
+        player = new ExoPlayer.Builder(this, rf).build();
         playerView.setPlayer(player);
         applyAspectMode();
 
@@ -1635,6 +1628,7 @@ public class MainActivity extends Activity {
             videoLayer.setVisibility(View.GONE);
         } else {
             positionPreview(lastPx, lastPy, lastPw, lastPh);
+            evalJs("if(window.tvFocusCurLive) tvFocusCurLive();");
         }
     }
 

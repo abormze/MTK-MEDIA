@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "3.4",
+  "versionCode": 17,
+  "versionName": "3.5",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v3.4 — إصلاح التحكم بالريموت داخل نافذة الحلقات (وادي الذئاب، عربي، تركي، أطفال، أجنبي) + حل التقطيع والبفر وإطار تركيز واحد"
+  "notes": "TVonair 3+ v3.5 — إزالة تخصيص الـ Buffer ليشتغل البث بطبيعته بدون تقطيع + تثبيت تركيز الريموت في قائمة القنوات بعد الرجوع من الشاشة الكاملة بدون قفز"
 }

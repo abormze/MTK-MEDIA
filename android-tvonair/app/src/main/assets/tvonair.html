@@ -514,7 +514,9 @@ function onNowPlaying(id, title, status, isFav){
   document.getElementById('stageNum').textContent = cur ? ('CH ' + String(cur.num).padStart(3, '0')) : 'CH --';
   document.getElementById('stageGroup').textContent = cur ? cur.group : '';
   document.getElementById('stageStatus').textContent = status || 'LIVE';
-  renderLiveList();
+  document.querySelectorAll('#liveList .ch-row.on').forEach(x => x.classList.remove('on'));
+  const row = document.querySelector('#liveList .ch-row[data-id="' + id + '"]');
+  if(row) row.classList.add('on');
 }
 function onStatus(status){ document.getElementById('stageStatus').textContent = status; }
 function onFavs(jsonStr){
@@ -870,6 +872,12 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
   }
 
   window.tvSetFocus = setFocus;
+  window.tvFocusCurLive = function(){
+    if(S && S.tab === "live"){
+      const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0];
+      if(ch) setFocus(ch);
+    }
+  };
 
   window.tvNav = function(dir){
     const ep = document.getElementById("epModal");
