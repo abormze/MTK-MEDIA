@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "4.3",
+  "versionCode": 26,
+  "versionName": "4.4",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v4.3 — إرجاع أحدث أفلام 2026 (MovizTime + iWaatch) أولاً + شعارات قنوات Sport 1–4 وSport 5 + استعادة قنوات اللوحة"
+  "notes": "TVonair 3+ v4.4 — إصلاح تشغيل جميع حلقات مسلسلات تركية (قصة عشق 3iskk.xyz) + دعم سيرفرات POST وmiravd/mwdy/ukrcdn تلقائياً"
 }

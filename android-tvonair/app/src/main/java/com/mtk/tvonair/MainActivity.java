@@ -372,9 +372,14 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
                 if (!req.isForMainFrame()) return false;
+                if ("3isk".equals(pendingVodSource)) {
+                    return host.contains("doubleclick") || host.contains("googlesyndication") || host.contains("popads")
+                            || host.contains("adsterra") || host.contains("exoclick") || host.contains("propellerads");
+                }
                 return !(host.contains("vidhls") || host.contains("iwaatch") || host.contains("shoofmax")
                         || host.contains("dimakids") || host.contains("moviztime") || host.contains("fasel")
-                        || host.contains("arabic-toons") || host.contains("hamml") || host.contains("imovietime"));
+                        || host.contains("arabic-toons") || host.contains("hamml") || host.contains("imovietime")
+                        || host.contains("3isk") || host.contains("miravd") || host.contains("mwdy") || host.contains("ukrcdn"));
             }
 
             @Override
@@ -1579,59 +1584,107 @@ public class MainActivity extends Activity {
         if (pageUrl.contains("3iskk.xyz")) {
             bg.execute(() -> {
                 try {
-                    String eh = httpGet(pageUrl);
-                    Matcher mw = Pattern.compile("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>\\s*<i[^>]*></i>\\s*<span>مشاهدة الحلقة</span>").matcher(eh);
-                    if (!mw.find()) {
-                        ui.post(() -> evalJs("showToast('الحلقة غير متوفرة حالياً')"));
-                        return;
+                    String ph = "";
+                    String pRef = pageUrl;
+                    for (int attempt = 0; attempt < 2; attempt++) {
+                        String eh = httpGet(pageUrl);
+                        String wh = "";
+                        String wref = pageUrl;
+                        Matcher mw = Pattern.compile("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>\\s*<i[^>]*></i>\\s*<span>مشاهدة الحلقة</span>").matcher(eh);
+                        if (mw.find()) {
+                            wref = mw.group(1).replace("&amp;", "&");
+                            wh = httpGetWithRef(wref, pageUrl);
+                        } else {
+                            Matcher mf = Pattern.compile("<form[^>]+method=[\"']post[\"'][^>]+action=[\"']([^\"']+)[\"'][^>]*>([\\s\\S]*?)</form>", Pattern.CASE_INSENSITIVE).matcher(eh);
+                            if (mf.find()) {
+                                wref = mf.group(1).replace("&amp;", "&");
+                                Matcher mNews = Pattern.compile("name=[\"']news[\"'][^>]+value=[\"']([^\"']+)[\"']").matcher(mf.group(2));
+                                if (mNews.find()) {
+                                    String body1 = "news=" + java.net.URLEncoder.encode(mNews.group(1), "UTF-8") + "&u=&submit=submit";
+                                    wh = httpPostForm(wref, pageUrl, body1);
+                                }
+                            }
+                        }
+                        if (wh.isEmpty()) continue;
+                        ph = wh;
+                        pRef = wref;
+                        Matcher mUrl = Pattern.compile("var\\s+myUrl\\s*=\\s*[\"']([^\"']+)[\"']").matcher(wh);
+                        Matcher mVal = Pattern.compile("myInput\\.value\\s*=\\s*[\"']([^\"']+)[\"']").matcher(wh);
+                        if (mUrl.find() && mVal.find()) {
+                            String postUrl = mUrl.group(1);
+                            String body2 = "news=" + java.net.URLEncoder.encode(mVal.group(1), "UTF-8") + "&u=&submit=submit";
+                            ph = httpPostForm(postUrl, wref, body2);
+                            pRef = postUrl;
+                        }
+                        if (ph.contains("<iframe")) break;
                     }
-                    String wurl = mw.group(1).replace("&amp;", "&");
-                    String wh = httpGetWithRef(wurl, pageUrl);
-                    String ph = wh;
-                    String pRef = wurl;
-                    Matcher mUrl = Pattern.compile("var\\s+myUrl\\s*=\\s*\"([^\"]+)\"").matcher(wh);
-                    Matcher mVal = Pattern.compile("myInput\\.value\\s*=\\s*\"([^\"]+)\"").matcher(wh);
-                    if (mUrl.find() && mVal.find()) {
-                        String postUrl = mUrl.group(1);
-                        String body = "news=" + java.net.URLEncoder.encode(mVal.group(1), "UTF-8") + "&u=&submit=submit";
-                        ph = httpPostForm(postUrl, wurl, body);
-                        pRef = postUrl;
-                    }
+                    List<String> embeds = new ArrayList<>();
                     Matcher mIfr = Pattern.compile("<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']").matcher(ph);
-                    String embedUrl = mIfr.find() ? mIfr.group(1) : "";
-                    if (embedUrl.contains("3iskk.xyz/embed")) {
-                        String embHtml = httpGetWithRef(embedUrl, pRef);
-                        Matcher mIn = Pattern.compile("<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']").matcher(embHtml);
-                        if (mIn.find()) embedUrl = mIn.group(1);
+                    String baseEmb = mIfr.find() ? mIfr.group(1) : "";
+                    if (baseEmb.contains("3iskk.xyz/embed/")) {
+                        Matcher mBase = Pattern.compile("(https?://3iskk\\.xyz/embed/)(\\d+)(/[^\"']+)").matcher(baseEmb);
+                        if (mBase.find()) {
+                            String pref = mBase.group(1), suff = mBase.group(3);
+                            for (int n = 1; n <= 3; n++) {
+                                String embHtml = httpGetWithRef(pref + n + suff, pRef);
+                                Matcher mIn = Pattern.compile("<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']").matcher(embHtml);
+                                if (mIn.find()) {
+                                    String u = mIn.group(1);
+                                    if (!embeds.contains(u)) embeds.add(u);
+                                }
+                            }
+                        } else {
+                            String embHtml = httpGetWithRef(baseEmb, pRef);
+                            Matcher mIn = Pattern.compile("<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']").matcher(embHtml);
+                            if (mIn.find()) embeds.add(mIn.group(1));
+                        }
+                    } else if (!baseEmb.isEmpty()) {
+                        embeds.add(baseEmb);
                     }
-                    if (embedUrl.contains("ukrcdn")) {
-                        String uh = httpGetWithRef(embedUrl, "https://3iskk.xyz/").replace("\\/", "/");
-                        Matcher mApi = Pattern.compile("https?://[^\"'\\s<>]+/api/videos/[^\"'\\s<>]+/playback[^\"'\\s<>]*").matcher(uh);
-                        if (mApi.find()) {
-                            String pj = httpGetWithRef(mApi.group(), embedUrl);
-                            String m3u8 = new JSONObject(pj).optString("url", "");
-                            if (!m3u8.isEmpty()) {
-                                Map<String, String> hdrs = new HashMap<>();
-                                hdrs.put("Referer", "https://ukrcdn.club/");
-                                ui.post(() -> {
-                                    evalJs("showToast('')");
-                                    currentChannel = null;
-                                    if (fsTitle != null) fsTitle.setText(title);
-                                    enterFullscreen();
-                                    startExoUrl(m3u8, WEB_UA, hdrs, "");
-                                });
-                                return;
+                    // Prioritize direct ukrcdn native HLS if available
+                    for (String em : embeds) {
+                        if (em.contains("ukrcdn")) {
+                            String uh = httpGetWithRef(em, "https://3iskk.xyz/").replace("\\/", "/");
+                            Matcher mApi = Pattern.compile("https?://[^\"'\\s<>]+/api/videos/[^\"'\\s<>]+/playback[^\"'\\s<>]*").matcher(uh);
+                            if (mApi.find()) {
+                                String pj = httpGetWithRef(mApi.group(), em);
+                                String m3u8 = new JSONObject(pj).optString("url", "");
+                                if (!m3u8.isEmpty()) {
+                                    Map<String, String> hdrs = new HashMap<>();
+                                    hdrs.put("Referer", "https://ukrcdn.club/");
+                                    ui.post(() -> {
+                                        evalJs("showToast('')");
+                                        currentChannel = null;
+                                        if (fsTitle != null) fsTitle.setText(title);
+                                        enterFullscreen();
+                                        startExoUrl(m3u8, WEB_UA, hdrs, "");
+                                    });
+                                    return;
+                                }
                             }
                         }
                     }
-                    if (!embedUrl.isEmpty()) {
-                        final String fEmb = embedUrl;
+                    if (!embeds.isEmpty()) {
+                        final String firstEmb = embeds.get(0);
+                        final String secondEmb = embeds.size() > 1 ? embeds.get(1) : "";
                         ui.post(() -> {
                             if (player != null) player.pause();
+                            pendingVodSource = "3isk";
+                            pendingVodTitle = title;
+                            pendingSubUrl = "";
                             vodResolving = true;
                             Map<String, String> h = new HashMap<>();
                             h.put("Referer", "https://3iskk.xyz/");
-                            vodResolver.loadUrl(fEmb, h);
+                            vodResolver.loadUrl(firstEmb, h);
+                            if (!secondEmb.isEmpty()) {
+                                ui.postDelayed(() -> {
+                                    if (vodResolving && "3isk".equals(pendingVodSource) && title.equals(pendingVodTitle)) {
+                                        Map<String, String> h2 = new HashMap<>();
+                                        h2.put("Referer", "https://3iskk.xyz/");
+                                        vodResolver.loadUrl(secondEmb, h2);
+                                    }
+                                }, 9000);
+                            }
                         });
                     } else {
                         ui.post(() -> evalJs("showToast('تعذر جلب رابط التشغيل لهذه الحلقة')"));
