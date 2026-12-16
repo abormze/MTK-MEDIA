@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "2.4",
+  "versionCode": 7,
+  "versionName": "2.5",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v2.4 — تفعيل الترجمة العربية التلقائية في أحدث الأفلام (WebVTT/SRT) بخط واضح + إصلاح تشغيل أفلام IMDb Top 250"
+  "notes": "TVonair 3+ v2.5 — إصلاح مطابقة بوسترات الأفلام 100% + إزالة قسم IMDb المتوقف وإضافة أفلام أكشن وأفلام 2024 الشغالة بالكامل + ترجمة عربية تلقائية"
 }

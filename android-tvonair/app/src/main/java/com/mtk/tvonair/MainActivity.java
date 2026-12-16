@@ -684,10 +684,11 @@ public class MainActivity extends Activity {
 
             // iWaatch Movies (real 16:9 backdrops + 2:3 covers!)
             fetchIwaatchMovies(movies);
-            // MovizTime 2026 / 2025 / Top 250 Movies + Foreign Series
+            // MovizTime 2026 / 2025 / 2024 / Action Movies + Foreign Series (all verified working vidhls)
             fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie", movies);
             fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie", movies);
-            fetchMovizTime("https://moviztime.boats/category/imdb-top-250/", "IMDb Top 250", "movie", movies);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie", movies);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie", movies);
             fetchMovizTime("https://moviztime.boats/series/", "مسلسلات أجنبية", "series", series);
 
             // Classic Arabic Movies (ShoofMax)
@@ -726,7 +727,7 @@ public class MainActivity extends Activity {
             String u = "https://iwaatch.com" + mb.group();
             if (!bgs.contains(u)) bgs.add(u);
         }
-        Matcher mc = Pattern.compile("href=\"(/ar/movie/([^\"]+))\"[^>]*>.*?(?:data-src|src)=\"(/images/movie/cover/[^\"]+)\"", Pattern.DOTALL).matcher(html);
+        Matcher mc = Pattern.compile("<a[^>]+href=\"(/ar/movie/([^\"]+))\"[^>]*>(?:(?!</a>).)*?(?:data-src|src)=\"(/images/movie/cover/[^\"]+)\"", Pattern.DOTALL).matcher(html);
         Set<String> seen = new HashSet<>();
         int idx = 0;
         while (mc.find() && idx < 40) {
