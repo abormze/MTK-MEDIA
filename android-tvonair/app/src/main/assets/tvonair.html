@@ -246,6 +246,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
+      <button class="nav-item" data-tab="islamic" onclick="switchTab('islamic')">Islamic</button>
       <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
       <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
     </div>
@@ -356,6 +357,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
     <div class="vgrid" id="gridSeries"></div>
   </div>
 
+  <!-- ISLAMIC -->
+  <div id="view-islamic" class="view">
+    <div class="sec-title">Islamic</div>
+    <div class="sec-sub">القرآن الكريم • تلاوات خاشعة • تفسير • محاضرات ودروس • سيرة وأذكار</div>
+    <div class="pills" id="islPills"></div>
+    <input id="islSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search Islamic content..." oninput="renderIslamicGrid()"/>
+    <div class="vgrid" id="gridIslamic"></div>
+  </div>
+
   <!-- FAVORITE -->
   <div id="view-fav" class="view">
     <div class="sec-title">Favorite</div>
@@ -410,7 +420,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 <div id="toast"></div>
 
 <script>
-let S = {live:[], movies:[], series:[], favs:[], recents:[], curId:'', tab:'home', cat:'All', movCat:'All', serCat:'All', heroIdx:0, info:{}};
+let S = {live:[], movies:[], series:[], islamic:[], favs:[], recents:[], curId:'', tab:'home', cat:'All', movCat:'All', serCat:'All', islCat:'All', heroIdx:0, info:{}};
 
 function showToast(msg){
   const t = document.getElementById('toast');
@@ -564,6 +574,7 @@ function switchTab(tab){
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.getElementById('view-' + tab).classList.add('on');
   document.body.classList.toggle('opaque-bg', tab !== 'live');
+  if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
   syncPreviewHole();
 }
 
@@ -656,7 +667,7 @@ function liveCardHtml(c){
 
 function openLive(id){ switchTab('live'); Native.playItem(id, true); }
 function clickVod(id){
-  const item = S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+  const item = S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
   if(item) openAny(item);
 }
 
@@ -955,6 +966,77 @@ function renderSeriesGrid(){
     : '<div class="empty">Loading series...</div>';
 }
 
+let islLoading = false;
+function loadIslamicCatalog(){
+  if(islLoading || S.islamic.length) return;
+  islLoading = true;
+  fetch('https://abormze.github.io/MTK-MEDIA/islamic/cat.json')
+    .then(r => r.json())
+    .then(d => {
+      const list = (d && d.series) ? d.series : [];
+      S.islamic = list.map(x => ({
+        id: 'isl_' + x.id,
+        name: x.name || '',
+        group: x.cat || 'إسلاميات',
+        kind: 'series',
+        pageUrl: 'gh:islamic:' + x.id,
+        poster: x.img ? ('https://i.ytimg.com/vi/' + x.img + '/hqdefault.jpg') : '',
+        badge: x.ne ? (x.ne + ' ' + (x.u || 'حلقة')) : 'ISLAMIC'
+      }));
+      S.islCats = (d && d.cats) ? d.cats : [];
+      renderIslamicPills();
+      renderIslamicGrid();
+      renderFavs();
+    })
+    .catch(() => {
+      const g = document.getElementById('gridIslamic');
+      if(g && !S.islamic.length) g.innerHTML = '<div class="empty">تعذر تحميل المحتوى الإسلامي — حاول مجدداً</div>';
+    })
+    .finally(() => { islLoading = false; });
+}
+
+function renderIslamicPills(){
+  const counts = {};
+  const cats = ['All'];
+  (S.islCats || []).forEach(c => { if(c && !cats.includes(c)) cats.push(c); });
+  S.islamic.forEach(s => {
+    if(s.group){
+      if(!cats.includes(s.group)) cats.push(s.group);
+      counts[s.group] = (counts[s.group]||0) + 1;
+    }
+  });
+  if(!cats.includes(S.islCat)) S.islCat = 'All';
+  document.getElementById('islPills').innerHTML = cats.map(c => {
+    const cnt = c==='All' ? S.islamic.length : (counts[c]||0);
+    return `<div class="pill${c===S.islCat?' on':''}" tabindex="0" onclick="pickIslCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickIslCat(c){ S.islCat = c; S.islLimit = 60; renderIslamicPills(); renderIslamicGrid(); }
+function appendMoreIslamic(){
+  const list = S.islFiltered || [];
+  const cur = S.islRendered || 0;
+  if(cur >= list.length) return false;
+  const next = list.slice(cur, cur + 60);
+  const grid = document.getElementById('gridIslamic');
+  if(!grid || !next.length) return false;
+  grid.insertAdjacentHTML('beforeend', next.map(s => vodCardHtml(s, 'ISLAMIC')).join(''));
+  S.islRendered = cur + next.length;
+  S.islLimit = S.islRendered;
+  return true;
+}
+function renderIslamicGrid(){
+  const q = (document.getElementById('islSearch').value || '').trim().toLowerCase();
+  const list = S.islamic.filter(s => (S.islCat==='All' || s.group===S.islCat) && (!q || s.name.toLowerCase().includes(q)));
+  S.islFiltered = list;
+  const lim = S.islLimit || 60;
+  const shown = list.slice(0, lim);
+  S.islRendered = shown.length;
+  document.getElementById('gridIslamic').innerHTML = shown.length
+    ? shown.map(s => vodCardHtml(s, 'ISLAMIC')).join('')
+    : '<div class="empty">Loading Islamic library...</div>';
+}
+setTimeout(loadIslamicCatalog, 800);
+
 (function bindInfiniteScroll(){
   const vm = document.getElementById('view-movies');
   if(vm){
@@ -968,10 +1050,16 @@ function renderSeriesGrid(){
       if(vs.scrollTop + vs.clientHeight >= vs.scrollHeight - 700) appendMoreSeries();
     }, {passive:true});
   }
+  const vi = document.getElementById('view-islamic');
+  if(vi){
+    vi.addEventListener('scroll', function(){
+      if(vi.scrollTop + vi.clientHeight >= vi.scrollHeight - 700) appendMoreIslamic();
+    }, {passive:true});
+  }
 })();
 
 function renderFavs(){
-  const all = [...S.movies, ...S.series, ...S.live];
+  const all = [...S.movies, ...S.series, ...S.islamic, ...S.live];
   const list = all.filter(x => S.favs.includes(x.name));
   document.getElementById('gridFav').innerHTML = list.length
     ? list.map(x => x.poster ? vodCardHtml(x, '★ FAV') : liveCardHtml(x)).join('')
@@ -1001,11 +1089,12 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     try { el.scrollIntoView({block:"nearest", inline:"nearest"}); } catch(e){}
     if(el.classList.contains("vposter")){
       const g = el.parentElement;
-      if(g && (g.id === "gridMovies" || g.id === "gridSeries")){
+      if(g && (g.id === "gridMovies" || g.id === "gridSeries" || g.id === "gridIslamic")){
         const idx = Array.prototype.indexOf.call(g.children, el);
         if(idx >= g.children.length - 12){
           if(g.id === "gridMovies") appendMoreMovies();
-          else appendMoreSeries();
+          else if(g.id === "gridSeries") appendMoreSeries();
+          else appendMoreIslamic();
         }
       }
     }
