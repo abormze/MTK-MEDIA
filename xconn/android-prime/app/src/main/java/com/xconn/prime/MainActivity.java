@@ -38,10 +38,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://www.vidsrcprime.site/";
+    private static final String HOME = "https://moviztime.boats/";
     private static final String SCRIPT_URL = "https://abormze.github.io/MTK-MEDIA/xconn/xconn-prime.user.js";
     private static final Pattern AD_HOSTS = Pattern.compile(
-            "(magsrv|bancadeltempoidea|adexchangerapid|usrpubtrk|ouijarapper|^a2?\\.cineflix\\.st$|ijarwjciakkmj|nxsha\\.app|cloudflareinsights|madurird|acscdn|aclib|cchud|d23uh58cc2jksn|adcash|doubleclick|googlesyndication|googleadservices|googletagservices|adservice|adnxs|popads|popcash|propellerads|"
+            "(agl006|magsrv|bancadeltempoidea|adexchangerapid|usrpubtrk|ouijarapper|^a2?\\.cineflix\\.st$|ijarwjciakkmj|nxsha\\.app|cloudflareinsights|madurird|acscdn|aclib|cchud|d23uh58cc2jksn|adcash|doubleclick|googlesyndication|googleadservices|googletagservices|adservice|adnxs|popads|popcash|propellerads|"
             + "adsterra|exoclick|juicyads|hilltopads|onclicka|onclickads|monetag|a-ads|adcash|clickadu|trafficjunky|mgid|"
             + "taboola|outbrain|revcontent|admaven|ad-maven|richpush|pushhouse|realsrv|profitabledisplay|highperformanceformat|"
             + "effectivegatecpm|displayvertising|toprevenuegate|adskeeper|zeydoo|galaksion|popunder|pushame|onesignal|"
@@ -55,7 +55,28 @@ public class MainActivity extends Activity {
     private boolean docStart;
     private String script;
     private static final String HOSTS_URL = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-    private static final Pattern KEEP = Pattern.compile("(^|\\.)(vidsrcprime\\.site|cinesrc\\.st|bright67\\.online|themoviedb\\.org|tmdb\\.org|theintrodb\\.org|tailwindcss\\.com|unpkg\\.com|googleapis\\.com|gstatic\\.com|googleusercontent\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final Pattern KEEP = Pattern.compile("(^|\\.)(moviztime\\.[a-z]+|vidhls\\.com|vidsrcprime\\.site|cinesrc\\.st|bright67\\.online|themoviedb\\.org|tmdb\\.org|theintrodb\\.org|tailwindcss\\.com|unpkg\\.com|googleapis\\.com|gstatic\\.com|googleusercontent\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final String MOVIZ_JS = "(function(){if(window.__mtkMv)return;window.__mtkMv=true;"
+            + "try{window.open=function(){return null};}catch(e){}"
+            + "function injectCss(){if(document.getElementById('mtk-mv-css'))return;var h=document.head||document.documentElement;if(!h)return;"
+            + "var st=document.createElement('style');st.id='mtk-mv-css';"
+            + "st.textContent='.player-overroll,iframe[src*=\"agl006\"],iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],ins.adsbygoogle,a[href*=\"t.me\"],a[href*=\"x.com\"],a[href*=\"twitter.com\"],a[href*=\"login\"],a[href*=\"register\"],a[href*=\"profile\"],a[href*=\"account\"],.login,.user-menu,.profile,.social,.social-links{display:none!important;height:0!important}"
+            + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #eab308!important;outline-offset:2px!important;border-radius:8px!important}';"
+            + "h.appendChild(st);}"
+            + "function clean(){try{injectCss();"
+            + "document.querySelectorAll('.player-overroll,iframe[src*=\"agl006\"],iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],ins.adsbygoogle,a[href*=\"t.me\"],a[href*=\"x.com\"],a[href*=\"twitter.com\"]').forEach(function(e){e.remove();});"
+            + "document.querySelectorAll('a,button').forEach(function(el){var t=(el.textContent||'').trim();if(/^(تسجيل الدخول|دخول|حساب جديد|تسجيل|بروفايل|حسابي|الملف الشخصي|Login|Sign in|Register)$/i.test(t))el.style.display='none';});"
+            + "document.querySelectorAll('img[src*=\"IMG_1144\"],img[alt*=\"وقت الافلام\"],img[alt*=\"وقت الأفلام\"]').forEach(function(img){"
+            + "if(img.dataset.mtkBr)return;img.dataset.mtkBr='1';"
+            + "var p=img.parentElement;if(p&&p.querySelector('.mtk-br')){img.remove();return;}"
+            + "var b=document.createElement('span');b.className='mtk-br';b.textContent='XCONN PRIME';"
+            + "b.style.cssText='font-weight:900;font-size:20px;letter-spacing:.7px;background:linear-gradient(135deg,#facc15,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:2px 8px;white-space:nowrap';"
+            + "img.replaceWith(b);});"
+            + "if(document.title&&/وقت ال[اأ]فلام/.test(document.title))document.title=document.title.replace(/وقت ال[اأ]فلام/g,'XCONN PRIME');"
+            + "}catch(e){}}"
+            + "function start(){clean();if(document.documentElement)new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});}"
+            + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();"
+            + "setInterval(clean,700);})();";
     private volatile Set<String> adHosts = new HashSet<>();
     private boolean tv;
     private volatile String subUrl;
@@ -207,9 +228,8 @@ public class MainActivity extends Activity {
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         tv = isTv();
         loadAdHosts();
-        script = loadScript();
         docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
-        if (docStart) WebViewCompat.addDocumentStartJavaScript(web, script, Collections.singleton("*"));
+        if (docStart) WebViewCompat.addDocumentStartJavaScript(web, MOVIZ_JS, Collections.singleton("*"));
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -234,12 +254,12 @@ public class MainActivity extends Activity {
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
                 if (!scheme.startsWith("http")) return true;
-                return !(host.contains("vidsrcprime") || host.contains("abormze.github.io"));
+                return !(host.contains("moviztime") || host.contains("vidhls") || host.contains("abormze.github.io"));
             }
 
             @Override
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
-                if (!docStart) v.evaluateJavascript(script, null);
+                if (!docStart) v.evaluateJavascript(MOVIZ_JS, null);
             }
         });
 
@@ -355,12 +375,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    private File cacheFile() { return new File(getFilesDir(), "xconn-prime.user.js"); }
+    private File cacheFile() { return new File(getFilesDir(), "mtk-prime.user.js"); }
 
     private String loadScript() {
         try {
             File f = cacheFile();
-            InputStream in = f.exists() && f.length() > 1000 ? new java.io.FileInputStream(f) : getAssets().open("xconn-prime.user.js");
+            InputStream in = f.exists() && f.length() > 1000 ? new java.io.FileInputStream(f) : getAssets().open("mtk-prime.user.js");
             return readAll(in);
         } catch (Exception e) {
             return "";
