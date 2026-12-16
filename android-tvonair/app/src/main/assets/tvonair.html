@@ -109,36 +109,43 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .lcard:hover{border-color:var(--red)}
 .lcard-num{position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;color:rgba(255,255,255,.45)}
 
-/* LIVE TV 3-COLUMN */
-.live-shell{display:flex;width:100%;height:100%;min-height:0}
-.live-cats{width:215px;flex-shrink:0;background:#0D0E13;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;padding:12px 10px;gap:4px}
-.cat-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent}
-.cat-row.on{background:rgba(255,30,45,.16);color:#fff;border-color:rgba(255,30,45,.55)}
-.cat-cnt{font-size:11px;color:rgba(255,255,255,.45)}
-.live-list-col{width:320px;flex-shrink:0;background:#0A0B0E;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.search-wrap{padding:10px 12px;border-bottom:1px solid var(--line)}
-.search-inp{width:100%;height:38px;border-radius:9px;border:1px solid var(--line);background:#14161F;color:#fff;padding:0 12px;font-size:13px;outline:none;font-family:'Outfit','Tajawal',sans-serif}
+/* LIVE TV 3-COLUMN (RIVA 1:1) */
+.live-shell{display:flex;width:100%;height:100%;min-height:0;padding:12px 14px;gap:12px;background:transparent}
+.live-card{background:#0D0E13;border:1px solid rgba(255,255,255,.10);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.live-cats-card{width:235px;flex-shrink:0}
+.live-list-card{width:305px;flex-shrink:0}
+.lc-hd{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lc-title{font-size:12px;font-weight:800;letter-spacing:.7px;color:#fff;display:flex;align-items:center;gap:7px;text-transform:uppercase}
+.dot-red{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+.dot-green{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
+.lc-badge{background:rgba(255,255,255,.08);color:#d1d5db;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.search-wrap{padding:4px 12px 10px}
+.search-inp{width:100%;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.10);background:#12131B;color:#fff;padding:0 12px;font-size:12.5px;outline:none;font-family:'Outfit','Tajawal',sans-serif}
 .search-inp:focus{border-color:var(--red)}
-.ch-scroll{flex:1;overflow-y:auto;padding:8px 10px 20px;display:flex;flex-direction:column;gap:5px}
-.ch-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:10px;background:#12131A;border:1px solid transparent;cursor:pointer}
+.lc-scroll{flex:1;overflow-y:auto;padding:2px 8px 14px;display:flex;flex-direction:column;gap:4px}
+.cat-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;color:#cbd5e1;font-size:13px;font-weight:600;cursor:pointer;border-left:3px solid transparent;transition:.12s}
+.cat-row.on{background:#24262F;color:#fff;border-left-color:var(--red)}
+.cat-idx{min-width:20px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.40);text-align:center}
+.cat-row.on .cat-idx{color:var(--red)}
+.cat-lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-arr{color:rgba(255,255,255,.45);font-size:13px}
+.ch-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;background:transparent;border:1px solid transparent;cursor:pointer}
 .ch-row.on{background:rgba(255,30,45,.16);border-color:var(--red)}
-.ch-num{min-width:34px;height:26px;border-radius:6px;background:rgba(255,255,255,.07);color:#d1d5db;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.ch-row.on .ch-num{background:var(--red);color:#fff}
+.ch-num{min-width:30px;font-size:12px;font-weight:700;color:rgba(255,255,255,.45)}
+.ch-row.on .ch-num{color:var(--red)}
 .ch-info{flex:1;min-width:0}
-.ch-name{font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch-grp{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch-star{color:#fbbf24;font-size:14px}
+.ch-name{font-size:13.5px;font-weight:700;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-row.on .ch-name{color:#fff}
+.ch-star{color:rgba(255,255,255,.35);font-size:15px;padding:2px 4px;cursor:pointer}
+.ch-star.on{color:#fbbf24}
 
-.live-stage{flex:1;min-width:0;display:flex;flex-direction:column;background:transparent}
+.live-stage{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;background:transparent}
 .preview-hole{flex:1;min-height:190px;background:transparent;cursor:pointer}
-.stage-bar{flex-shrink:0;background:#0E1016;border-top:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.stage-meta{min-width:0;flex:1}
-.stage-title{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage-status{font-size:12px;color:#fca5a5;margin-top:2px;display:flex;align-items:center;gap:6px}
-.live-dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
-.stage-acts{display:flex;gap:8px;flex-shrink:0}
-.act-btn{background:#1B1D27;color:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Outfit','Tajawal',sans-serif}
-.act-btn.red{background:var(--red);border-color:var(--red)}
+.float-info{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(360px,92%);background:rgba(13,14,19,.88);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 16px;backdrop-filter:blur(10px);cursor:pointer}
+.fi-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#cbd5e1;margin-bottom:4px}
+.fi-pill{background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.5px}
+.fi-title{font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-sub{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* CATEGORY PILLS + GRID */
 .pills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
@@ -263,22 +270,22 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
   <!-- LIVE -->
   <div id="view-live" class="view">
     <div class="live-shell">
-      <div class="live-cats" id="liveCats"></div>
-      <div class="live-list-col">
-        <div class="search-wrap"><input id="liveSearch" class="search-inp" placeholder="Search channels..." oninput="renderLiveList()"/></div>
-        <div class="ch-scroll" id="liveList"></div>
+      <div class="live-card live-cats-card">
+        <div class="lc-hd"><div class="lc-title"><span class="dot-red"></span>CATEGORIES</div></div>
+        <div class="search-wrap"><input id="catSearch" class="search-inp" placeholder="Search categories..." oninput="renderLiveCats()"/></div>
+        <div class="lc-scroll" id="liveCats"></div>
+      </div>
+      <div class="live-card live-list-card">
+        <div class="lc-hd"><div class="lc-title"><span class="dot-green"></span>LIVE CHANNELS</div><div class="lc-badge" id="liveCount">0 Streams</div></div>
+        <div class="search-wrap"><input id="liveSearch" class="search-inp" placeholder="Filter channels..." oninput="renderLiveList()"/></div>
+        <div class="lc-scroll" id="liveList"></div>
       </div>
       <div class="live-stage">
         <div class="preview-hole" id="previewHole" onclick="Native.enterFullscreen()"></div>
-        <div class="stage-bar">
-          <div class="stage-meta">
-            <div class="stage-title" id="stageTitle">Select a channel</div>
-            <div class="stage-status"><span class="live-dot"></span><span id="stageStatus">Ready</span></div>
-          </div>
-          <div class="stage-acts">
-            <button class="act-btn" id="stageFavBtn" onclick="toggleCurFav()">☆ Favorite</button>
-            <button class="act-btn red" onclick="Native.enterFullscreen()">⛶ Fullscreen</button>
-          </div>
+        <div class="float-info" onclick="Native.enterFullscreen()">
+          <div class="fi-top"><span class="fi-pill">• LIVE</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
+          <div class="fi-title" id="stageTitle">Select a channel</div>
+          <div class="fi-sub" id="stageGroup">Tap any channel to watch</div>
         </div>
       </div>
     </div>
@@ -287,7 +294,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
   <!-- MOVIES -->
   <div id="view-movies" class="view">
     <div class="sec-title">Movies</div>
-    <div class="sec-sub">Categorized HD cinema from iWaatch &amp; MovizTime</div>
+    <div class="sec-sub">HD Movies • Arabic &amp; Foreign Cinema</div>
     <div class="pills" id="movPills"></div>
     <input id="movSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search movies..." oninput="renderMoviesGrid()"/>
     <div class="vgrid" id="gridMovies"></div>
@@ -325,7 +332,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
       </div>
       <div class="set-card">
         <div class="set-lbl">Catalog &amp; App</div>
-        <div class="set-val">TVonair 3+ v2.0</div>
+        <div class="set-val">TVonair 3+ v2.1</div>
         <button class="set-btn" onclick="Native.refreshCatalog()">Refresh Channels &amp; VOD</button>
         <button class="set-btn" onclick="Native.checkUpdate()">Check for Updates</button>
         <button class="set-btn danger" onclick="Native.logout()">Logout / Switch Code</button>
@@ -455,34 +462,23 @@ function closeEpModal(){ document.getElementById('epModal').style.display = 'non
 
 function playVodUrl(title, pageUrl){
   closeEpModal();
-  if(pageUrl && pageUrl.startsWith('yt:')){
-    const vid = pageUrl.slice(3);
-    document.getElementById('ytTitle').textContent = title || 'TVonair 3+';
-    document.getElementById('ytFrame').src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&rel=0&modestbranding=1';
-    document.getElementById('ytModal').style.display = 'flex';
-    return;
-  }
   showToast('Opening player...');
   Native.playVod(title, pageUrl);
-}
-function closeYtModal(){
-  document.getElementById('ytFrame').src = 'about:blank';
-  document.getElementById('ytModal').style.display = 'none';
 }
 
 function onNowPlaying(id, title, status, isFav){
   S.curId = id;
-  document.getElementById('stageTitle').textContent = title || 'Select a channel';
+  const cur = S.live.find(c => c.id === id);
+  document.getElementById('stageTitle').textContent = cur ? cur.name : (title || 'Select a channel');
+  document.getElementById('stageNum').textContent = cur ? ('CH ' + String(cur.num).padStart(3, '0')) : 'CH --';
+  document.getElementById('stageGroup').textContent = cur ? cur.group : '';
   document.getElementById('stageStatus').textContent = status || 'LIVE';
-  document.getElementById('stageFavBtn').textContent = isFav ? '★ Saved' : '☆ Favorite';
   renderLiveList();
 }
 function onStatus(status){ document.getElementById('stageStatus').textContent = status; }
 function onFavs(jsonStr){
   S.favs = JSON.parse(jsonStr) || [];
   renderFavs(); renderLiveList(); renderHero();
-  const cur = S.live.find(x => x.id === S.curId);
-  if(cur) document.getElementById('stageFavBtn').textContent = S.favs.includes(cur.name) ? '★ Saved' : '☆ Favorite';
 }
 function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspect: ' + lbl; }
 
@@ -601,13 +597,16 @@ function renderHome(){
 }
 
 function renderLiveCats(){
-  const counts = {'All': S.live.length};
-  S.live.forEach(c => { counts[c.group] = (counts[c.group] || 0) + 1; });
-  const keys = Object.keys(counts);
-  if(!counts[S.cat]) S.cat = 'All';
-  document.getElementById('liveCats').innerHTML = keys.map(k =>
+  const cq = ((document.getElementById('catSearch')||{}).value || '').trim().toLowerCase();
+  const keys = ['★ Favorites', 'Recently viewed', 'All'];
+  S.live.forEach(c => { if(c.group && !keys.includes(c.group)) keys.push(c.group); });
+  if(!keys.includes(S.cat)) S.cat = 'All';
+  const filtered = keys.filter(k => !cq || k.toLowerCase().includes(cq));
+  document.getElementById('liveCats').innerHTML = filtered.map((k, i) =>
     `<div class="cat-row${k===S.cat?' on':''}" onclick="pickCat('${escAttr(k)}')">
-      <span>${esc(k)}</span><span class="cat-cnt">${counts[k]}</span>
+      <span class="cat-idx">${i+1}</span>
+      <span class="cat-lbl">${esc(k)}</span>
+      ${k===S.cat ? '<span class="cat-arr">›</span>' : ''}
     </div>`
   ).join('');
 }
@@ -615,14 +614,21 @@ function pickCat(k){ S.cat = k; renderLiveCats(); renderLiveList(); }
 
 function renderLiveList(){
   const q = (document.getElementById('liveSearch').value || '').trim().toLowerCase();
-  const items = S.live.filter(c => (S.cat==='All' || c.group===S.cat) && (!q || c.name.toLowerCase().includes(q)));
+  let items = S.live;
+  if(S.cat === '★ Favorites') items = S.live.filter(c => S.favs.includes(c.name));
+  else if(S.cat === 'Recently viewed') items = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);
+  else if(S.cat !== 'All') items = S.live.filter(c => c.group === S.cat);
+  if(q) items = items.filter(c => c.name.toLowerCase().includes(q));
+  const cnt = document.getElementById('liveCount');
+  if(cnt) cnt.textContent = items.length + ' Streams';
   document.getElementById('liveList').innerHTML = items.map(c => {
     const on = c.id === S.curId;
     const fav = S.favs.includes(c.name);
+    const numStr = String(c.num).padStart(3, '0');
     return `<div class="ch-row${on?' on':''}" onclick="clickLive('${escAttr(c.id)}')">
-      <div class="ch-num">${c.num}</div>
-      <div class="ch-info"><div class="ch-name">${esc(c.name)}</div><div class="ch-grp">${esc(c.group)}</div></div>
-      ${fav ? '<div class="ch-star">★</div>' : ''}
+      <div class="ch-num">${numStr}</div>
+      <div class="ch-info"><div class="ch-name">${esc(c.name)}</div></div>
+      <div class="ch-star${fav?' on':''}" onclick="event.stopPropagation();Native.toggleFav('${escAttr(c.name)}')">${fav?'★':'☆'}</div>
     </div>`;
   }).join('');
 }

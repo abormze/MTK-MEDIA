@@ -29,11 +29,14 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.OptIn;
+import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
@@ -106,23 +109,67 @@ public class MainActivity extends Activity {
     private int retryCount = 0;
     private volatile boolean vodResolving = false;
     private volatile String pendingVodTitle = "";
+    private volatile String pendingSubUrl = "";
+    private boolean subsEnabled = true;
 
     private FrameLayout root;
     private FrameLayout videoLayer;
     private PlayerView playerView;
     private ExoPlayer player;
     private WebView webView;
+    private LinearLayout vodWebLayer;
+    private TextView vodWebTitle;
     private WebView vodResolver;
     private LinearLayout fsHud;
     private TextView fsTitle;
     private TextView fsStatus;
     private Button fsFavBtn;
     private Button fsAspectBtn;
+    private Button fsPlayBtn;
+    private SeekBar fsSeek;
+    private TextView fsPosTxt;
+    private TextView fsDurTxt;
+    private LinearLayout fsSeekRow;
+    private boolean userSeeking = false;
     private TextView fpView;
 
     private int lastPx, lastPy, lastPw, lastPh;
 
-    private final Runnable hideHudTask = () -> { if (fsHud != null) fsHud.setVisibility(View.GONE); };
+    private final Runnable hideHudTask = () -> { if (fsHud != null && !userSeeking) fsHud.setVisibility(View.GONE); };
+
+    private final Runnable seekTick = new Runnable() {
+        @Override public void run() {
+            if (isFullscreen && player != null && fsSeek != null) {
+                long dur = player.getDuration();
+                long pos = player.getCurrentPosition();
+                boolean seekable = dur > 0 && !player.isCurrentMediaItemLive();
+                if (fsSeekRow != null) fsSeekRow.setVisibility(seekable ? View.VISIBLE : View.GONE);
+                if (seekable && !userSeeking) {
+                    fsSeek.setMax((int) Math.min(dur, Integer.MAX_VALUE));
+                    fsSeek.setProgress((int) Math.min(pos, Integer.MAX_VALUE));
+                    if (fsPosTxt != null) fsPosTxt.setText(fmtTime(pos));
+                    if (fsDurTxt != null) fsDurTxt.setText(fmtTime(dur));
+                }
+                if (fsPlayBtn != null) fsPlayBtn.setText(player.isPlaying() ? "⏸" : "▶");
+            }
+            ui.postDelayed(this, 800);
+        }
+    };
+
+    private String fmtTime(long ms) {
+        long s = Math.max(0, ms / 1000);
+        long h = s / 3600, m = (s % 3600) / 60, sec = s % 60;
+        return h > 0 ? String.format("%d:%02d:%02d", h, m, sec) : String.format("%02d:%02d", m, sec);
+    }
+
+    private void seekBy(long deltaMs) {
+        if (player == null) return;
+        long dur = player.getDuration();
+        if (dur <= 0) return;
+        long target = Math.max(0, Math.min(dur, player.getCurrentPosition() + deltaMs));
+        player.seekTo(target);
+        showFsHudBrief();
+    }
 
     private final Runnable hbTask = new Runnable() {
         @Override public void run() {
@@ -185,51 +232,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.addView(videoLayer, new FrameLayout.LayoutParams(0, 0));
 
-        // 2) Hidden VOD Stream Resolver WebView (intercepts iWaatch / MovizTime / Classic / Kids HLS/MP4)
-        vodResolver = new WebView(this);
-        vodResolver.setVisibility(View.INVISIBLE);
-        WebSettings rws = vodResolver.getSettings();
-        rws.setJavaScriptEnabled(true);
-        rws.setDomStorageEnabled(true);
-        rws.setMediaPlaybackRequiresUserGesture(false);
-        rws.setUserAgentString(WEB_UA);
-        CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(vodResolver, true);
-        vodResolver.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                String u = req.getUrl().toString();
-                String low = u.toLowerCase();
-                if (vodResolving && (low.contains(".m3u8") || low.contains("master.txt") || low.contains(".mp4"))) {
-                    if (!low.contains("ads") && !low.contains("doubleclick")) {
-                        vodResolving = false;
-                        Map<String, String> hdrs = new HashMap<>();
-                        Map<String, String> orig = req.getRequestHeaders();
-                        if (orig != null) {
-                            for (Map.Entry<String, String> e : orig.entrySet()) {
-                                if (!"Origin".equalsIgnoreCase(e.getKey())) hdrs.put(e.getKey(), e.getValue());
-                            }
-                        }
-                        hdrs.put("Accept", "*/*");
-                        String ck = CookieManager.getInstance().getCookie(u);
-                        if (ck != null && !ck.isEmpty()) hdrs.put("Cookie", ck);
-                        ui.post(() -> {
-                            vodResolver.stopLoading();
-                            vodResolver.loadUrl("about:blank");
-                            evalJs("showToast('')");
-                            if (fsTitle != null) fsTitle.setText(pendingVodTitle);
-                            enterFullscreen();
-                            startExoUrl(u, WEB_UA, hdrs);
-                        });
-                        return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
-                    }
-                }
-                return null;
-            }
-        });
-        root.addView(vodResolver, new FrameLayout.LayoutParams(2, 2));
-
-        // 3) Transparent Hardware-Accelerated Riva/Netflix WebView
+        // 2) Transparent Hardware-Accelerated Riva/Netflix WebView
         webView = new WebView(this);
         webView.setBackgroundColor(Color.TRANSPARENT);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -247,6 +250,114 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(webView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // 3) Fullscreen Ad-Blocked VOD Web/Extractor Layer (auto-hands off HLS/MP4 to Native ExoPlayer!)
+        vodWebLayer = new LinearLayout(this);
+        vodWebLayer.setOrientation(LinearLayout.VERTICAL);
+        vodWebLayer.setBackgroundColor(Color.BLACK);
+        vodWebLayer.setVisibility(View.GONE);
+
+        LinearLayout vodBar = new LinearLayout(this);
+        vodBar.setOrientation(LinearLayout.HORIZONTAL);
+        vodBar.setGravity(Gravity.CENTER_VERTICAL);
+        vodBar.setBackgroundColor(0xFF0A0B0E);
+        vodBar.setPadding(dp(12), dp(8), dp(12), dp(8));
+
+        Button vodBack = new Button(this);
+        vodBack.setText("← Back");
+        vodBack.setAllCaps(false);
+        vodBack.setTextColor(Color.WHITE);
+        vodBack.setTextSize(13);
+        vodBack.setTypeface(Typeface.DEFAULT_BOLD);
+        vodBack.setBackground(box(0xFFFF1E2D, 0, 8));
+        vodBack.setPadding(dp(14), dp(4), dp(14), dp(4));
+        vodBack.setOnClickListener(v -> closeVodWeb());
+        vodBar.addView(vodBack);
+
+        vodWebTitle = new TextView(this);
+        vodWebTitle.setTextColor(Color.WHITE);
+        vodWebTitle.setTextSize(15);
+        vodWebTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        vodWebTitle.setSingleLine(true);
+        vodWebTitle.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams vtp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        vtp.setMarginStart(dp(12));
+        vodBar.addView(vodWebTitle, vtp);
+        vodWebLayer.addView(vodBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        vodResolver = new WebView(this);
+        vodResolver.setBackgroundColor(Color.BLACK);
+        WebSettings rws = vodResolver.getSettings();
+        rws.setJavaScriptEnabled(true);
+        rws.setDomStorageEnabled(true);
+        rws.setMediaPlaybackRequiresUserGesture(false);
+        rws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        rws.setUserAgentString(WEB_UA);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(vodResolver, true);
+        vodResolver.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
+                if (!req.isForMainFrame()) return false;
+                return !(host.contains("vidhls") || host.contains("iwaatch") || host.contains("shoofmax")
+                        || host.contains("dimakids") || host.contains("moviztime") || host.contains("fasel")
+                        || host.contains("arabic-toons") || host.contains("youtube") || host.contains("youtu.be")
+                        || host.contains("abormze.github.io"));
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                String u = req.getUrl().toString();
+                String low = u.toLowerCase();
+                String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
+                if (host.contains("doubleclick") || host.contains("googlesyndication") || host.contains("popads")
+                        || host.contains("adsterra") || host.contains("exoclick") || host.contains("propellerads")
+                        || host.contains("histats") || host.contains("mc.yandex")) {
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                }
+                String path = req.getUrl().getPath() != null ? req.getUrl().getPath().toLowerCase() : "";
+                if (path.endsWith(".vtt") || path.endsWith(".srt") || low.contains(".vtt?") || low.contains(".srt?")) {
+                    if (pendingSubUrl.isEmpty() || low.contains("ar") || low.contains("arab")) {
+                        pendingSubUrl = u;
+                    }
+                }
+                if (vodResolving && "GET".equals(req.getMethod()) && (path.endsWith("/master.txt")
+                        || path.endsWith(".m3u8") || low.contains(".m3u8?") || path.endsWith(".mp4"))) {
+                    vodResolving = false;
+                    Map<String, String> hdrs = new HashMap<>();
+                    Map<String, String> orig = req.getRequestHeaders();
+                    String ref = u.contains("vidhls") ? "https://vidhls.com/" : "";
+                    String org = u.contains("vidhls") ? "https://vidhls.com" : "";
+                    if (orig != null) {
+                        for (Map.Entry<String, String> e : orig.entrySet()) {
+                            if ("referer".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) ref = e.getValue();
+                            if ("origin".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) org = e.getValue();
+                        }
+                    }
+                    if (!ref.isEmpty()) hdrs.put("Referer", ref);
+                    if (!org.isEmpty()) hdrs.put("Origin", org);
+                    hdrs.put("Accept", "*/*");
+                    String ck = CookieManager.getInstance().getCookie(u);
+                    if (ck != null && !ck.isEmpty()) hdrs.put("Cookie", ck);
+                    final String sub = pendingSubUrl;
+                    ui.post(() -> {
+                        closeVodWeb();
+                        evalJs("showToast('')");
+                        if (fsTitle != null) fsTitle.setText(pendingVodTitle);
+                        enterFullscreen();
+                        startExoUrl(u, WEB_UA, hdrs, sub);
+                    });
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                }
+                return null;
+            }
+        });
+        vodWebLayer.addView(vodResolver, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(vodWebLayer, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // 4) Fullscreen Crimson-on-Black HUD
@@ -271,6 +382,7 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/tvonair.html");
         Updater.check(this, VERSION_URL);
         ui.postDelayed(hbTask, 8000);
+        ui.postDelayed(seekTick, 1000);
     }
 
     private void buildFullscreenHud() {
@@ -305,6 +417,44 @@ public class MainActivity extends Activity {
         topRow.addView(fsStatus);
         bar.addView(topRow);
 
+        // VOD SeekBar Row (auto-visible for Movies & Series!)
+        fsSeekRow = new LinearLayout(this);
+        fsSeekRow.setOrientation(LinearLayout.HORIZONTAL);
+        fsSeekRow.setGravity(Gravity.CENTER_VERTICAL);
+        fsSeekRow.setVisibility(View.GONE);
+        LinearLayout.LayoutParams srp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        srp.topMargin = dp(8);
+        fsSeekRow.setLayoutParams(srp);
+
+        fsPosTxt = new TextView(this);
+        fsPosTxt.setText("00:00");
+        fsPosTxt.setTextColor(0xFFD1D5DB);
+        fsPosTxt.setTextSize(12);
+        fsSeekRow.addView(fsPosTxt);
+
+        fsSeek = new SeekBar(this);
+        fsSeek.setPadding(dp(10), 0, dp(10), 0);
+        fsSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int prog, boolean fromUser) {
+                if (fromUser && fsPosTxt != null) fsPosTxt.setText(fmtTime(prog));
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) { userSeeking = true; ui.removeCallbacks(hideHudTask); }
+            @Override public void onStopTrackingTouch(SeekBar sb) {
+                userSeeking = false;
+                if (player != null) player.seekTo(sb.getProgress());
+                showFsHudBrief();
+            }
+        });
+        fsSeekRow.addView(fsSeek, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        fsDurTxt = new TextView(this);
+        fsDurTxt.setText("00:00");
+        fsDurTxt.setTextColor(0xFFD1D5DB);
+        fsDurTxt.setTextSize(12);
+        fsSeekRow.addView(fsDurTxt);
+        bar.addView(fsSeekRow);
+
         LinearLayout acts = new LinearLayout(this);
         acts.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(
@@ -312,10 +462,24 @@ public class MainActivity extends Activity {
         ap.topMargin = dp(10);
         acts.setLayoutParams(ap);
 
+        acts.addView(hudBtn("⏪ -15s", false, v -> seekBy(-15000)));
+        fsPlayBtn = hudBtn("⏸", false, v -> { if (player != null) { if (player.isPlaying()) player.pause(); else player.play(); } });
+        acts.addView(fsPlayBtn);
+        acts.addView(hudBtn("+15s ⏩", false, v -> seekBy(15000)));
         acts.addView(hudBtn("◀ Prev", false, v -> zapChannel(-1)));
         acts.addView(hudBtn("Next ▶", false, v -> zapChannel(1)));
+        acts.addView(hudBtn("CC", false, v -> {
+            subsEnabled = !subsEnabled;
+            if (player != null) {
+                player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                        .buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
+                        .build());
+            }
+            Toast.makeText(this, subsEnabled ? "Subtitles ON" : "Subtitles OFF", Toast.LENGTH_SHORT).show();
+        }));
         fsAspectBtn = hudBtn("Aspect: " + aspectLabel(), false, v -> cycleAspect());
-        fsFavBtn = hudBtn("☆ Favorite", false, v -> toggleFavoriteByName(currentChannel != null ? currentChannel.name : ""));
+        fsFavBtn = hudBtn("☆ Fav", false, v -> toggleFavoriteByName(currentChannel != null ? currentChannel.name : ""));
         acts.addView(fsAspectBtn);
         acts.addView(fsFavBtn);
         acts.addView(hudBtn("Back", true, v -> exitFullscreen()));
@@ -459,9 +623,6 @@ public class MainActivity extends Activity {
                 allLive.clear();
                 allLive.addAll(live);
                 pushCatalogJson();
-                if (!silent && currentChannel == null && !allLive.isEmpty()) {
-                    playChannel(findLastOrFirst());
-                }
             });
         });
 
@@ -524,7 +685,7 @@ public class MainActivity extends Activity {
             c.num = out.size() + 1;
             c.id = "iw_" + idx;
             c.name = slug.replace('-', ' ').toUpperCase();
-            c.group = "iWaatch";
+            c.group = "أحدث الأفلام";
             c.kind = "movie";
             c.poster = "https://iwaatch.com" + mc.group(3);
             c.backdrop = idx < bgs.size() ? bgs.get(idx) : c.poster;
@@ -547,7 +708,7 @@ public class MainActivity extends Activity {
             Matcher mt = Pattern.compile("title=\"([^\"]+)\"").matcher(block);
             if (!mh.find() || !mi.find()) continue;
             String title = mt.find() ? mt.group(1) : "Movie";
-            title = title.replaceAll("مشاهدة\\s+|مترجم\\s+اون\\s+لاين|اون\\s+لاين|كامل", "").trim();
+            title = unescapeHtml(title).replaceAll("مشاهدة\\s+|مترجم\\s+اون\\s+لاين|اون\\s+لاين|كامل", "").trim();
             Channel c = new Channel();
             c.num = out.size() + 1;
             c.id = "mt_" + group.hashCode() + "_" + idx;
@@ -724,22 +885,36 @@ public class MainActivity extends Activity {
                         }
                     }
                 } else {
-                    // MovizTime / DimaKids HTML episodes
+                    // MovizTime (vidhls onclick) or DimaKids HTML episodes
                     String html = httpGet(pageUrl);
-                    Matcher m = Pattern.compile("href=\"([^\"]+(?:episode|الحلقة|ep)[^\"]*)\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
+                    Matcher mv = Pattern.compile("onclick=\"[^\"]*(https?://[^'\"\\s]*vidhls\\.com/player/index\\.php\\?[^'\"\\s]+)[^\"]*\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
                     Set<String> seen = new HashSet<>();
                     int idx = 1;
-                    while (m.find()) {
-                        String u = m.group(1);
+                    while (mv.find()) {
+                        String u = mv.group(1);
                         if (!seen.add(u)) continue;
-                        if (!u.startsWith("http")) u = pageUrl.substring(0, pageUrl.indexOf('/', 8)) + (u.startsWith("/") ? u : ("/" + u));
+                        String lbl = unescapeHtml(mv.group(2).trim());
                         JSONObject o = new JSONObject();
-                        String lbl = m.group(2).trim();
                         o.put("label", lbl.isEmpty() ? ("الحلقة " + idx) : lbl);
                         o.put("title", title + " - " + (lbl.isEmpty() ? ("الحلقة " + idx) : lbl));
                         o.put("url", u);
                         arr.put(o);
                         idx++;
+                    }
+                    if (arr.length() == 0) {
+                        Matcher m = Pattern.compile("href=\"([^\"]+(?:episode|الحلقة|ep)[^\"]*)\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
+                        while (m.find()) {
+                            String u = m.group(1);
+                            if (!seen.add(u)) continue;
+                            if (!u.startsWith("http")) u = pageUrl.substring(0, pageUrl.indexOf('/', 8)) + (u.startsWith("/") ? u : ("/" + u));
+                            JSONObject o = new JSONObject();
+                            String lbl = unescapeHtml(m.group(2).trim());
+                            o.put("label", lbl.isEmpty() ? ("الحلقة " + idx) : lbl);
+                            o.put("title", title + " - " + (lbl.isEmpty() ? ("الحلقة " + idx) : lbl));
+                            o.put("url", u);
+                            arr.put(o);
+                            idx++;
+                        }
                     }
                 }
             } catch (Exception ignored) {}
@@ -750,25 +925,69 @@ public class MainActivity extends Activity {
         });
     }
 
+    private String unescapeHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&#038;", "&").replace("&amp;", "&")
+                .replace("&#8211;", "-").replace("&#8217;", "'")
+                .replace("&quot;", "\"").replace("&#039;", "'");
+    }
+
+    private void closeVodWeb() {
+        vodResolving = false;
+        if (vodResolver != null) {
+            vodResolver.stopLoading();
+            vodResolver.loadUrl("about:blank");
+        }
+        if (vodWebLayer != null) vodWebLayer.setVisibility(View.GONE);
+    }
+
     private void resolveAndPlayVod(String title, String pageUrl) {
         pendingVodTitle = title;
+        pendingSubUrl = "";
+        if (pageUrl != null && pageUrl.startsWith("yt:")) {
+            final String vid = pageUrl.substring(3).replaceAll("[^A-Za-z0-9_-]", "");
+            ui.post(() -> {
+                if (player != null) player.pause();
+                evalJs("showToast('')");
+                vodResolving = false;
+                vodWebTitle.setText(title);
+                vodWebLayer.setVisibility(View.VISIBLE);
+                String html = "<!doctype html><html><body style='margin:0;background:#000;overflow:hidden'>"
+                        + "<iframe src='https://www.youtube.com/embed/" + vid + "?autoplay=1&playsinline=1&rel=0&modestbranding=1'"
+                        + " style='position:fixed;inset:0;width:100%;height:100%;border:0'"
+                        + " allow='autoplay;fullscreen;encrypted-media;picture-in-picture' allowfullscreen></iframe></body></html>";
+                vodResolver.loadDataWithBaseURL("https://abormze.github.io/", html, "text/html", "utf-8", null);
+            });
+            return;
+        }
         bg.execute(() -> {
             String target = pageUrl;
+            String ref = "";
             if (pageUrl.contains("moviztime.boats")) {
+                ref = pageUrl;
                 String h = httpGet(pageUrl);
-                Matcher m = Pattern.compile("https?://[^\\s\"'<>]*vidhls[^\\s\"'<>]+").matcher(h);
+                Matcher m = Pattern.compile("https?://[^'\"\\s<>]*vidhls\\.com/player/index\\.php\\?[^'\"\\s<>]+", Pattern.CASE_INSENSITIVE).matcher(h);
                 if (m.find()) target = m.group();
+            } else if (pageUrl.contains("vidhls.com")) {
+                ref = "https://moviztime.boats/";
+            } else if (pageUrl.contains("iwaatch.com")) {
+                ref = "https://iwaatch.com/ar";
             }
             final String loadUrl = target;
+            final String fRef = ref;
             ui.post(() -> {
+                if (player != null) player.pause();
+                evalJs("showToast('')");
                 vodResolving = true;
-                vodResolver.loadUrl(loadUrl);
-                ui.postDelayed(() -> {
-                    if (vodResolving) {
-                        vodResolving = false;
-                        evalJs("showToast('Could not extract stream — try another item')");
-                    }
-                }, 14000);
+                vodWebTitle.setText(title);
+                vodWebLayer.setVisibility(View.VISIBLE);
+                if (!fRef.isEmpty()) {
+                    Map<String, String> h = new HashMap<>();
+                    h.put("Referer", fRef);
+                    vodResolver.loadUrl(loadUrl, h);
+                } else {
+                    vodResolver.loadUrl(loadUrl);
+                }
             });
         });
     }
@@ -881,12 +1100,12 @@ public class MainActivity extends Activity {
                 Map<String, String> hdrs = new HashMap<>();
                 hdrs.put("User-Agent", PLAYER_UA);
                 hdrs.put("Accept", "*/*");
-                startExoUrl(finalUrl, PLAYER_UA, hdrs);
+                startExoUrl(finalUrl, PLAYER_UA, hdrs, "");
             });
         });
     }
 
-    private void startExoUrl(String url, String ua, Map<String, String> hdrs) {
+    private void startExoUrl(String url, String ua, Map<String, String> hdrs, String subUrl) {
         if (player == null) return;
         DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
                 .setUserAgent(ua)
@@ -895,7 +1114,17 @@ public class MainActivity extends Activity {
                 .setReadTimeoutMs(15000)
                 .setDefaultRequestProperties(hdrs);
 
-        MediaItem item = MediaItem.fromUri(Uri.parse(url));
+        MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
+        if (subUrl != null && !subUrl.isEmpty()) {
+            String mime = subUrl.toLowerCase().contains(".srt") ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
+            MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
+                    .setMimeType(mime)
+                    .setLanguage("ar")
+                    .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+                    .build();
+            mb.setSubtitleConfigurations(Collections.singletonList(sc));
+        }
+        MediaItem item = mb.build();
         if (url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/")) {
             HlsMediaSource hls = new HlsMediaSource.Factory(dsf)
                     .setAllowChunklessPreparation(true)
@@ -904,6 +1133,11 @@ public class MainActivity extends Activity {
         } else {
             player.setMediaSource(new DefaultMediaSourceFactory(dsf).createMediaSource(item));
         }
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                .buildUpon()
+                .setPreferredTextLanguage("ar")
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
+                .build());
         player.prepare();
         player.setPlayWhenReady(true);
     }
@@ -966,6 +1200,7 @@ public class MainActivity extends Activity {
         if (isFullscreen) return;
         if (wCss <= 0 || hCss <= 0) {
             videoLayer.setVisibility(View.GONE);
+            if (player != null) player.pause();
             return;
         }
         float d = getResources().getDisplayMetrics().density;
@@ -975,6 +1210,11 @@ public class MainActivity extends Activity {
         lp.topMargin = Math.round(yCss * d);
         videoLayer.setLayoutParams(lp);
         videoLayer.setVisibility(View.VISIBLE);
+        if (currentChannel == null && !allLive.isEmpty()) {
+            playChannel(findLastOrFirst());
+        } else if (player != null && currentChannel != null) {
+            player.play();
+        }
     }
 
     private void enterFullscreen() {
@@ -1019,6 +1259,11 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_BACK
+                && vodWebLayer != null && vodWebLayer.getVisibility() == View.VISIBLE) {
+            closeVodWeb();
+            return true;
+        }
         if (isFullscreen && event.getAction() == KeyEvent.ACTION_DOWN) {
             int code = event.getKeyCode();
             if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) {
@@ -1035,6 +1280,14 @@ public class MainActivity extends Activity {
                     return true;
                 }
             }
+            if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_MEDIA_REWIND) {
+                seekBy(-15000);
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
+                seekBy(15000);
+                return true;
+            }
             if (code == KeyEvent.KEYCODE_BACK) {
                 exitFullscreen();
                 return true;
@@ -1044,8 +1297,22 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        if (player != null) player.pause();
+        if (vodResolver != null) vodResolver.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (vodResolver != null) vodResolver.onResume();
+    }
+
+    @Override
     protected void onDestroy() {
         ui.removeCallbacks(hbTask);
+        ui.removeCallbacks(seekTick);
         ui.removeCallbacks(hideHudTask);
         if (player != null) {
             player.release();
