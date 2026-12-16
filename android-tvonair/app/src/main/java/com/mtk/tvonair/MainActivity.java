@@ -677,102 +677,156 @@ public class MainActivity extends Activity {
             });
         });
 
-        // 2) Parallel VOD & Series load (iWaatch + MovizTime + Kids + Syria + Turkish + Wadi + Doc + Classic)
+        // 2) Parallel VOD & Series load — Stage 1 (instant) then Stage 2 (full verified database)
         bg.execute(() -> {
             List<Channel> movies = new ArrayList<>();
             List<Channel> series = new ArrayList<>();
+            Set<String> seenMov = new HashSet<>();
+            Set<String> seenSer = new HashSet<>();
 
-            // iWaatch Movies (real 16:9 backdrops + 2:3 covers!)
-            fetchIwaatchMovies(movies);
-            // MovizTime 2026 / 2025 / 2024 / Action Movies + Foreign Series (all verified working vidhls)
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie", movies);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie", movies);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie", movies);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie", movies);
-            fetchMovizTime("https://moviztime.boats/series/", "مسلسلات أجنبية", "series", series);
+            // Stage 1: Instant load (first 200 iWaatch + Page 1 of all verified MovizTime + full Classic/Kids/Arabic/Turkish/Wadi/Doc)
+            fetchIwaatchApiRange(movies, seenMov, 0, 200);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/series/", "مسلسلات أجنبية", "series", series, seenSer);
 
-            // Classic Arabic Movies (ShoofMax)
+            // Full Classic, Kids, Arabic, Turkish, Wadi, Documentaries (no caps)
             fetchShoofMaxClassic(movies);
-
-            // Kids (Movies + Series)
             fetchKidsCatalog(movies, series);
-
-            // Syrian Series + Turkish Series + Wadi Al-Ziab + Documentaries
-            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/syria/cat.json", "syria", "مسلسلات عربية", series, 80);
-            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/turkish/cat.json", "turkish", "مسلسلات تركية", series, 80);
+            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/syria/cat.json", "syria", "مسلسلات عربية", series, 5000);
+            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/turkish/cat.json", "turkish", "مسلسلات تركية", series, 5000);
             fetchWadiSeries(series);
-            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/doc/cat.json", "doc", "وثائقي", series, 60);
+            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/doc/cat.json", "doc", "وثائقي", series, 5000);
 
-            ui.post(() -> {
-                allMovies.clear();
-                allMovies.addAll(movies);
-                allSeries.clear();
-                allSeries.addAll(series);
-                try {
-                    JSONObject o = new JSONObject();
-                    o.put("movies", toJsonArray(allMovies));
-                    o.put("series", toJsonArray(allSeries));
-                    evalJs("onVodLoaded(" + JSONObject.quote(o.toString()) + ")");
-                } catch (Exception ignored) {}
-            });
+            pushVodLists(new ArrayList<>(movies), new ArrayList<>(series));
+
+            // Stage 2: Load remaining full iWaatch database (all ~1,731 movies) + MovizTime pages 2..5
+            fetchIwaatchApiRange(movies, seenMov, 200, 2000);
+            String[][] mtCats = new String[][] {
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie"},
+                    {"https://moviztime.boats/series/", "مسلسلات أجنبية", "series"}
+            };
+            for (int pg = 2; pg <= 5; pg++) {
+                for (String[] mc : mtCats) {
+                    boolean isSer = "series".equals(mc[2]);
+                    fetchMovizTime(mc[0] + "page/" + pg + "/", mc[1], mc[2], isSer ? series : movies, isSer ? seenSer : seenMov);
+                }
+            }
+            pushVodLists(new ArrayList<>(movies), new ArrayList<>(series));
         });
     }
 
-    private void fetchIwaatchMovies(List<Channel> out) {
-        String html = httpGet("https://iwaatch.com/ar");
-        if (html.isEmpty()) return;
-        List<String> bgs = new ArrayList<>();
-        Matcher mb = Pattern.compile("/images/movie/background/[a-f0-9-]+\\.webp").matcher(html);
-        while (mb.find() && bgs.size() < 8) {
-            String u = "https://iwaatch.com" + mb.group();
-            if (!bgs.contains(u)) bgs.add(u);
-        }
-        Matcher mc = Pattern.compile("<a[^>]+href=\"(/ar/movie/([^\"]+))\"[^>]*>(?:(?!</a>).)*?(?:data-src|src)=\"(/images/movie/cover/[^\"]+)\"", Pattern.DOTALL).matcher(html);
-        Set<String> seen = new HashSet<>();
-        int idx = 0;
-        while (mc.find() && idx < 40) {
-            String slug = mc.group(2);
-            if (!seen.add(slug)) continue;
-            Channel c = new Channel();
-            c.num = out.size() + 1;
-            c.id = "iw_" + idx;
-            c.name = slug.replace('-', ' ').toUpperCase();
-            c.group = "أحدث الأفلام";
-            c.kind = "movie";
-            c.poster = "https://iwaatch.com" + mc.group(3);
-            c.backdrop = idx < bgs.size() ? bgs.get(idx) : c.poster;
-            c.pageUrl = "https://iwaatch.com/ar/view/" + slug;
-            c.badge = "HD";
-            out.add(c);
-            idx++;
+    private void pushVodLists(List<Channel> movies, List<Channel> series) {
+        ui.post(() -> {
+            allMovies.clear();
+            allMovies.addAll(movies);
+            allSeries.clear();
+            allSeries.addAll(series);
+            try {
+                JSONObject o = new JSONObject();
+                o.put("movies", toJsonArray(allMovies));
+                o.put("series", toJsonArray(allSeries));
+                evalJs("onVodLoaded(" + JSONObject.quote(o.toString()) + ")");
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private void fetchIwaatchApiRange(List<Channel> out, Set<String> seen, int startOffset, int endOffset) {
+        for (int off = startOffset; off < endOffset; off += 100) {
+            String body = httpGet("https://iwaatch.com/api/v1/movie?offset=" + off + "&limit=100");
+            if (body.isEmpty()) break;
+            try {
+                JSONObject root = new JSONObject(body);
+                JSONArray arr = root.optJSONArray("data");
+                if (arr == null || arr.length() == 0) break;
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject m = arr.optJSONObject(i);
+                    if (m == null) continue;
+                    JSONArray qs = m.optJSONArray("qualities");
+                    if (qs == null || qs.length() == 0) continue;
+                    String slug = m.optString("slug", "").trim();
+                    if (slug.isEmpty() || !seen.add("iw:" + slug)) continue;
+                    String title = m.optString("title_en", "").trim();
+                    if (title.isEmpty()) title = m.optString("title_ar", slug.replace('-', ' ')).trim();
+                    String cover = m.optString("cover", "");
+                    if (cover.isEmpty()) continue;
+                    String bgImg = m.optString("background", "");
+                    String grp = "أحدث الأفلام";
+                    JSONArray cats = m.optJSONArray("categories");
+                    if (off >= 100 && cats != null && cats.length() > 0) {
+                        JSONObject c0 = cats.optJSONObject(0);
+                        String ar = c0 != null ? c0.optString("title_ar", "").trim() : "";
+                        if (!ar.isEmpty()) {
+                            if (ar.contains("اكشن") || ar.contains("أكشن")) grp = "أفلام أكشن";
+                            else if (ar.contains("رعب")) grp = "أفلام رعب";
+                            else if (ar.contains("كوميد")) grp = "أفلام كوميدي";
+                            else if (ar.contains("درام")) grp = "أفلام دراما";
+                            else grp = "أفلام " + ar;
+                        }
+                    }
+                    boolean hasArSub = false;
+                    JSONArray subs = m.optJSONArray("subtitles");
+                    if (subs != null) {
+                        for (int s = 0; s < subs.length(); s++) {
+                            if ("ar".equalsIgnoreCase(subs.optString(s))) { hasArSub = true; break; }
+                        }
+                    }
+                    Channel c = new Channel();
+                    c.num = out.size() + 1;
+                    c.id = "iw_" + out.size();
+                    c.name = title;
+                    c.group = grp;
+                    c.kind = "movie";
+                    c.poster = cover.startsWith("http") ? cover : ("https://iwaatch.com" + cover);
+                    c.backdrop = !bgImg.isEmpty() ? (bgImg.startsWith("http") ? bgImg : ("https://iwaatch.com" + bgImg)) : c.poster;
+                    c.pageUrl = "https://iwaatch.com/ar/view/" + slug;
+                    c.badge = hasArSub ? "HD · AR" : "HD";
+                    out.add(c);
+                }
+                JSONObject pg = root.optJSONObject("pagination");
+                if (pg != null && !pg.optBoolean("hasMore", false)) break;
+            } catch (Exception ignored) {
+                break;
+            }
         }
     }
 
-    private void fetchMovizTime(String url, String group, String kind, List<Channel> out) {
+    private void fetchMovizTime(String url, String group, String kind, List<Channel> out, Set<String> seen) {
         String html = httpGet(url);
         if (html.isEmpty()) return;
         Matcher ma = Pattern.compile("<article[^>]*class=\"[^\"]*pinbox[^\"]*\"[^>]*>(.*?)</article>", Pattern.DOTALL).matcher(html);
-        int idx = 0;
-        while (ma.find() && idx < 30) {
+        while (ma.find()) {
             String block = ma.group(1);
             Matcher mh = Pattern.compile("href=\"([^\"]+)\"").matcher(block);
             Matcher mi = Pattern.compile("(?:data-src|src)=\"([^\"]+)\"").matcher(block);
             Matcher mt = Pattern.compile("title=\"([^\"]+)\"").matcher(block);
             if (!mh.find() || !mi.find()) continue;
+            String link = mh.group(1);
+            if (!seen.add("mt:" + link)) continue;
             String title = mt.find() ? mt.group(1) : "Movie";
             title = unescapeHtml(title).replaceAll("مشاهدة\\s+|مترجم\\s+اون\\s+لاين|اون\\s+لاين|كامل", "").trim();
             Channel c = new Channel();
             c.num = out.size() + 1;
-            c.id = "mt_" + group.hashCode() + "_" + idx;
+            c.id = "mt_" + out.size();
             c.name = title;
             c.group = group;
             c.kind = kind;
             c.poster = mi.group(1);
             c.backdrop = c.poster;
-            c.pageUrl = mh.group(1);
-            c.badge = "movie".equals(kind) ? "NEW" : "SERIES";
+            c.pageUrl = link;
+            c.badge = "movie".equals(kind) ? "HD" : "SERIES";
             out.add(c);
-            idx++;
         }
     }
 
@@ -782,16 +836,16 @@ public class MainActivity extends Activity {
         try {
             JSONArray sections = new JSONArray(raw);
             Set<Integer> seen = new HashSet<>();
-            for (int s = 0; s < sections.length() && seen.size() < 40; s++) {
+            for (int s = 0; s < sections.length(); s++) {
                 JSONArray lists = sections.optJSONObject(s).optJSONArray("lists");
                 if (lists == null) continue;
-                for (int l = 0; l < lists.length() && seen.size() < 40; l++) {
+                for (int l = 0; l < lists.length(); l++) {
                     JSONObject content = lists.optJSONObject(l).optJSONObject("content");
                     if (content == null) continue;
                     JSONArray items = content.optJSONArray("EG");
                     if (items == null && content.keys().hasNext()) items = content.optJSONArray(content.keys().next());
                     if (items == null) continue;
-                    for (int i = 0; i < items.length() && seen.size() < 40; i++) {
+                    for (int i = 0; i < items.length(); i++) {
                         JSONObject it = items.optJSONObject(i);
                         if (it == null) continue;
                         int pid = it.optInt("pid", 0);
@@ -825,7 +879,7 @@ public class MainActivity extends Activity {
             if (src == null) return;
             JSONArray dArr = src.optJSONArray("d");
             if (dArr == null) return;
-            for (int i = 0; i < Math.min(dArr.length(), 45); i++) {
+            for (int i = 0; i < dArr.length(); i++) {
                 JSONObject it = dArr.optJSONObject(i);
                 if (it == null) continue;
                 boolean isMv = it.optBoolean("mv", false);

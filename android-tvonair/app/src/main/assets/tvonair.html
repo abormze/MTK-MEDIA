@@ -630,35 +630,63 @@ function renderLiveList(){
 function clickLive(id){ if(id === S.curId) Native.enterFullscreen(); else Native.playItem(id, false); }
 
 function renderMoviePills(){
+  const counts = {};
   const cats = ['All'];
-  S.movies.forEach(m => { if(m.group && !cats.includes(m.group)) cats.push(m.group); });
+  S.movies.forEach(m => {
+    if(m.group){
+      if(!counts[m.group]) cats.push(m.group);
+      counts[m.group] = (counts[m.group]||0) + 1;
+    }
+  });
   if(!cats.includes(S.movCat)) S.movCat = 'All';
-  document.getElementById('movPills').innerHTML = cats.map(c =>
-    `<div class="pill${c===S.movCat?' on':''}" onclick="pickMovCat('${escAttr(c)}')">${esc(c)}</div>`
-  ).join('');
+  document.getElementById('movPills').innerHTML = cats.map(c => {
+    const cnt = c==='All' ? S.movies.length : (counts[c]||0);
+    return `<div class="pill${c===S.movCat?' on':''}" onclick="pickMovCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
 }
-function pickMovCat(c){ S.movCat = c; renderMoviePills(); renderMoviesGrid(); }
+function pickMovCat(c){ S.movCat = c; S.movLimit = 60; renderMoviePills(); renderMoviesGrid(); }
+function moreMovies(){ S.movLimit = (S.movLimit||60) + 60; renderMoviesGrid(); }
 
 function renderMoviesGrid(){
   const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
   const list = S.movies.filter(m => (S.movCat==='All' || m.group===S.movCat) && (!q || m.name.toLowerCase().includes(q)));
-  document.getElementById('gridMovies').innerHTML = list.length ? list.map(m => vodCardHtml(m, 'NEW')).join('') : '<div class="empty">Loading movies...</div>';
+  const lim = S.movLimit || 60;
+  const shown = list.slice(0, lim);
+  let html = shown.length ? shown.map(m => vodCardHtml(m, 'HD')).join('') : '<div class="empty">Loading movies...</div>';
+  if(list.length > lim){
+    html += `<div style="grid-column:1/-1;text-align:center;padding:18px 0"><button class="btn-red" onclick="moreMovies()">Load More (${list.length - lim} remaining)</button></div>`;
+  }
+  document.getElementById('gridMovies').innerHTML = html;
 }
 
 function renderSeriesPills(){
+  const counts = {};
   const cats = ['All'];
-  S.series.forEach(s => { if(s.group && !cats.includes(s.group)) cats.push(s.group); });
+  S.series.forEach(s => {
+    if(s.group){
+      if(!counts[s.group]) cats.push(s.group);
+      counts[s.group] = (counts[s.group]||0) + 1;
+    }
+  });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
-  document.getElementById('serPills').innerHTML = cats.map(c =>
-    `<div class="pill${c===S.serCat?' on':''}" onclick="pickSerCat('${escAttr(c)}')">${esc(c)}</div>`
-  ).join('');
+  document.getElementById('serPills').innerHTML = cats.map(c => {
+    const cnt = c==='All' ? S.series.length : (counts[c]||0);
+    return `<div class="pill${c===S.serCat?' on':''}" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
 }
-function pickSerCat(c){ S.serCat = c; renderSeriesPills(); renderSeriesGrid(); }
+function pickSerCat(c){ S.serCat = c; S.serLimit = 60; renderSeriesPills(); renderSeriesGrid(); }
+function moreSeries(){ S.serLimit = (S.serLimit||60) + 60; renderSeriesGrid(); }
 
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
   const list = S.series.filter(s => (S.serCat==='All' || s.group===S.serCat) && (!q || s.name.toLowerCase().includes(q)));
-  document.getElementById('gridSeries').innerHTML = list.length ? list.slice(0, 120).map(s => vodCardHtml(s, 'SERIES')).join('') : '<div class="empty">Loading series...</div>';
+  const lim = S.serLimit || 60;
+  const shown = list.slice(0, lim);
+  let html = shown.length ? shown.map(s => vodCardHtml(s, 'SERIES')).join('') : '<div class="empty">Loading series...</div>';
+  if(list.length > lim){
+    html += `<div style="grid-column:1/-1;text-align:center;padding:18px 0"><button class="btn-red" onclick="moreSeries()">Load More (${list.length - lim} remaining)</button></div>`;
+  }
+  document.getElementById('gridSeries').innerHTML = html;
 }
 
 function renderFavs(){
