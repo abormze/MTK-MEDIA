@@ -488,8 +488,18 @@ function onEpisodes(title, jsonStr){
     ).join('');
   }
   document.getElementById('epModal').style.display = 'flex';
+  setTimeout(() => {
+    const first = document.querySelector('#epBody .ep-btn') || document.querySelector('#epModal .ep-close');
+    if(first && window.tvSetFocus) tvSetFocus(first);
+  }, 20);
 }
-function closeEpModal(){ document.getElementById('epModal').style.display = 'none'; }
+function closeEpModal(){
+  document.getElementById('epModal').style.display = 'none';
+  setTimeout(() => {
+    const first = document.querySelector('.view.on .vposter, .view.on .pill, .nav-item.on');
+    if(first && window.tvSetFocus) tvSetFocus(first);
+  }, 20);
+}
 
 function playVodUrl(title, pageUrl){
   closeEpModal();
@@ -824,7 +834,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
   function focusablesInView(){
     const ep = document.getElementById("epModal");
-    if(ep && ep.classList.contains("on")){
+    if(ep && getComputedStyle(ep).display !== "none"){
       return Array.from(ep.querySelectorAll("button, .ep-item, .ep-btn, [tabindex=\"0\"]")).filter(isVisible);
     }
     const login = document.getElementById("login");
@@ -863,7 +873,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
   window.tvNav = function(dir){
     const ep = document.getElementById("epModal");
-    const inEp = ep && ep.classList.contains("on");
+    const inEp = ep && getComputedStyle(ep).display !== "none";
     const login = document.getElementById("login");
     const inLogin = login && getComputedStyle(login).display !== "none";
 

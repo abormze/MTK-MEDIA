@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "3.3",
+  "versionCode": 16,
+  "versionName": "3.4",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v3.3 — حل التقطيع والبفر بالكامل مع محرّك استرداد تلقائي (Auto-Recovery Watchdog) لجميع القنوات + إطار تركيز واحد واضح بدون تكرار"
+  "notes": "TVonair 3+ v3.4 — إصلاح التحكم بالريموت داخل نافذة الحلقات (وادي الذئاب، عربي، تركي، أطفال، أجنبي) + حل التقطيع والبفر وإطار تركيز واحد"
 }
