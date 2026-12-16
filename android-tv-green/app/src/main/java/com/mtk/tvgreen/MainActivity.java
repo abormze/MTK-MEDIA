@@ -81,6 +81,7 @@ import java.util.regex.Pattern;
 public class MainActivity extends Activity {
 
     private static final String VERSION_URL = "https://abormze.github.io/MTK-MEDIA/tvgreen/version.json";
+    private static final String UI_URL = "https://abormze.github.io/MTK-MEDIA/tvgreen/ui.html";
     private static final String PASTEBIN_URL = "https://pastebin.com/raw/H9bMsVb5";
     private static final String PLAYER_UA = "MTK-TV-GREEN/3.0 (Android; TV GREEN)";
     private static final String WEB_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
@@ -476,11 +477,62 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         initPlayer();
-        webView.loadUrl("file:///android_asset/tvgreen.html");
+        loadUiHtml();
         Updater.handle(this, getIntent());
         Updater.check(this, VERSION_URL);
         ui.postDelayed(hbTask, 8000);
         ui.postDelayed(seekTick, 1000);
+    }
+
+    private void loadUiHtml() {
+        final java.io.File cacheFile = new java.io.File(getFilesDir(), "ui_remote.html");
+        bg.execute(() -> {
+            String remote = null;
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(UI_URL + "?t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(3000);
+                c.setReadTimeout(4000);
+                c.setRequestProperty("User-Agent", PLAYER_UA);
+                c.setRequestProperty("Cache-Control", "no-cache");
+                if (c.getResponseCode() == 200) {
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) sb.append(line).append('\n');
+                        String s = sb.toString();
+                        if (s.length() > 5000 && s.contains("</html>") && s.contains("Native")) {
+                            remote = s;
+                            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(cacheFile)) {
+                                fos.write(s.getBytes(StandardCharsets.UTF_8));
+                            } catch (Exception ignored) {}
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (c != null) try { c.disconnect(); } catch (Exception ignored) {}
+            }
+            if (remote == null && cacheFile.exists() && cacheFile.length() > 5000) {
+                try (java.io.FileInputStream fis = new java.io.FileInputStream(cacheFile);
+                     BufferedReader br = new BufferedReader(new InputStreamReader(fis, StandardCharsets.UTF_8))) {
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line).append('\n');
+                    String s = sb.toString();
+                    if (s.contains("</html>") && s.contains("Native")) remote = s;
+                } catch (Exception ignored) {}
+            }
+            final String htmlToLoad = remote;
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (htmlToLoad != null) {
+                    webView.loadDataWithBaseURL("file:///android_asset/", htmlToLoad, "text/html", "UTF-8", null);
+                } else {
+                    webView.loadUrl("file:///android_asset/tvgreen.html");
+                }
+            });
+        });
     }
 
     @Override

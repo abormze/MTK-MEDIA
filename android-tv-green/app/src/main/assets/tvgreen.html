@@ -889,18 +889,29 @@ function renderMoviePills(){
   }).join('');
 }
 function pickMovCat(c){ S.movCat = c; S.movLimit = 60; renderMoviePills(); renderMoviesGrid(); }
-function moreMovies(){ S.movLimit = (S.movLimit||60) + 60; renderMoviesGrid(); }
+function appendMoreMovies(){
+  const list = S.movFiltered || [];
+  const cur = S.movRendered || 0;
+  if(cur >= list.length) return false;
+  const next = list.slice(cur, cur + 60);
+  const grid = document.getElementById('gridMovies');
+  if(!grid || !next.length) return false;
+  grid.insertAdjacentHTML('beforeend', next.map(m => vodCardHtml(m, 'HD')).join(''));
+  S.movRendered = cur + next.length;
+  S.movLimit = S.movRendered;
+  return true;
+}
 
 function renderMoviesGrid(){
   const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
   const list = S.movies.filter(m => (S.movCat==='All' || m.group===S.movCat) && (!q || m.name.toLowerCase().includes(q)));
+  S.movFiltered = list;
   const lim = S.movLimit || 60;
   const shown = list.slice(0, lim);
-  let html = shown.length ? shown.map(m => vodCardHtml(m, 'HD')).join('') : '<div class="empty">Loading movies...</div>';
-  if(list.length > lim){
-    html += `<div style="grid-column:1/-1;text-align:center;padding:18px 0"><button class="btn-red" onclick="moreMovies()">Load More (${list.length - lim} remaining)</button></div>`;
-  }
-  document.getElementById('gridMovies').innerHTML = html;
+  S.movRendered = shown.length;
+  document.getElementById('gridMovies').innerHTML = shown.length
+    ? shown.map(m => vodCardHtml(m, 'HD')).join('')
+    : '<div class="empty">Loading movies...</div>';
 }
 
 function renderSeriesPills(){
@@ -919,19 +930,45 @@ function renderSeriesPills(){
   }).join('');
 }
 function pickSerCat(c){ S.serCat = c; S.serLimit = 60; renderSeriesPills(); renderSeriesGrid(); }
-function moreSeries(){ S.serLimit = (S.serLimit||60) + 60; renderSeriesGrid(); }
+function appendMoreSeries(){
+  const list = S.serFiltered || [];
+  const cur = S.serRendered || 0;
+  if(cur >= list.length) return false;
+  const next = list.slice(cur, cur + 60);
+  const grid = document.getElementById('gridSeries');
+  if(!grid || !next.length) return false;
+  grid.insertAdjacentHTML('beforeend', next.map(s => vodCardHtml(s, 'SERIES')).join(''));
+  S.serRendered = cur + next.length;
+  S.serLimit = S.serRendered;
+  return true;
+}
 
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
   const list = S.series.filter(s => (S.serCat==='All' || s.group===S.serCat) && (!q || s.name.toLowerCase().includes(q)));
+  S.serFiltered = list;
   const lim = S.serLimit || 60;
   const shown = list.slice(0, lim);
-  let html = shown.length ? shown.map(s => vodCardHtml(s, 'SERIES')).join('') : '<div class="empty">Loading series...</div>';
-  if(list.length > lim){
-    html += `<div style="grid-column:1/-1;text-align:center;padding:18px 0"><button class="btn-red" onclick="moreSeries()">Load More (${list.length - lim} remaining)</button></div>`;
-  }
-  document.getElementById('gridSeries').innerHTML = html;
+  S.serRendered = shown.length;
+  document.getElementById('gridSeries').innerHTML = shown.length
+    ? shown.map(s => vodCardHtml(s, 'SERIES')).join('')
+    : '<div class="empty">Loading series...</div>';
 }
+
+(function bindInfiniteScroll(){
+  const vm = document.getElementById('view-movies');
+  if(vm){
+    vm.addEventListener('scroll', function(){
+      if(vm.scrollTop + vm.clientHeight >= vm.scrollHeight - 700) appendMoreMovies();
+    }, {passive:true});
+  }
+  const vs = document.getElementById('view-series');
+  if(vs){
+    vs.addEventListener('scroll', function(){
+      if(vs.scrollTop + vs.clientHeight >= vs.scrollHeight - 700) appendMoreSeries();
+    }, {passive:true});
+  }
+})();
 
 function renderFavs(){
   const all = [...S.movies, ...S.series, ...S.live];
@@ -962,6 +999,16 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     el.classList.add("tv-focus");
     try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
     try { el.scrollIntoView({block:"nearest", inline:"nearest"}); } catch(e){}
+    if(el.classList.contains("vposter")){
+      const g = el.parentElement;
+      if(g && (g.id === "gridMovies" || g.id === "gridSeries")){
+        const idx = Array.prototype.indexOf.call(g.children, el);
+        if(idx >= g.children.length - 12){
+          if(g.id === "gridMovies") appendMoreMovies();
+          else appendMoreSeries();
+        }
+      }
+    }
     return true;
   }
 
@@ -1141,8 +1188,15 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
 
     // 3) HOME / MOVIES / SERIES / FAVORITE / SETTINGS spatial navigation
-    const all = focusablesInView();
-    const nxt = moveSpatial(curEl, all, dir);
+    let all = focusablesInView();
+    let nxt = moveSpatial(curEl, all, dir);
+    if(!nxt && dir === "down" && S && (S.tab === "movies" || S.tab === "series")){
+      const added = S.tab === "movies" ? appendMoreMovies() : appendMoreSeries();
+      if(added){
+        all = focusablesInView();
+        nxt = moveSpatial(curEl, all, dir);
+      }
+    }
     if(nxt){
       setFocus(nxt);
     } else if(dir === "up"){
