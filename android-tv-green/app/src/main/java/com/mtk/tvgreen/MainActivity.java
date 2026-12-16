@@ -2,6 +2,7 @@ package com.mtk.tvgreen;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -471,9 +472,17 @@ public class MainActivity extends Activity {
         setContentView(root);
         initPlayer();
         webView.loadUrl("file:///android_asset/tvgreen.html");
+        Updater.handle(this, getIntent());
         Updater.check(this, VERSION_URL);
         ui.postDelayed(hbTask, 8000);
         ui.postDelayed(seekTick, 1000);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        Updater.handle(this, intent);
     }
 
     private void buildFullscreenHud() {
@@ -682,6 +691,7 @@ public class MainActivity extends Activity {
             o.put("aspect", aspectLabel());
             o.put("mac", "02:00:00:00:00:00");
             o.put("sn", aid.toUpperCase());
+            o.put("ver", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
             evalJs("onInit(" + JSONObject.quote(o.toString()) + ")");
         } catch (Exception ignored) {}
     }

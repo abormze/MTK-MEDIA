@@ -225,7 +225,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
   <div class="splash-bar"><div class="splash-fill"></div></div>
   <div class="splash-txt">CONNECTING TO SERVERS...</div>
   <div class="splash-dot"></div>
-  <div class="splash-ver">v3.0</div>
+  <div class="splash-ver" id="splashVer">v4.0</div>
 </div>
 
 <div id="login">
@@ -379,7 +379,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
       </div>
       <div class="set-card">
         <div class="set-lbl">Catalog &amp; App</div>
-        <div class="set-val">TVonair 3+ v2.3</div>
+        <div class="set-val" id="setAppVer">TVonair 3+ v4.0</div>
         <button class="set-btn" onclick="Native.refreshCatalog()">Refresh Channels &amp; VOD</button>
         <button class="set-btn" onclick="Native.checkUpdate()">Check for Updates</button>
         <button class="set-btn danger" onclick="Native.logout()">Logout / Switch Code</button>
@@ -427,6 +427,10 @@ function onInit(jsonStr){
   document.getElementById('setCode').textContent = 'Code: ' + (S.info.code||'-');
   document.getElementById('setExp').textContent = 'Expires: ' + (S.info.expires||'Active');
   document.getElementById('setAspect').textContent = 'Aspect: ' + (S.info.aspect||'Fit');
+  if(S.info.ver){
+    const sv = document.getElementById('setAppVer'); if(sv) sv.textContent = 'TVonair 3+ v' + S.info.ver;
+    const spv = document.getElementById('splashVer'); if(spv) spv.textContent = 'v' + S.info.ver;
+  }
   setTimeout(()=>{
     document.getElementById('splash').style.display = 'none';
     if(S.info.activated){

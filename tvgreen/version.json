@@ -1,7 +1,7 @@
 {
-  "versionCode": 27,
-  "versionName": "4.3",
+  "versionCode": 28,
+  "versionName": "4.4",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v4.3 — صف واحد احترافي لمباريات اليوم بدون تكرار مع تحكم كامل بالريموت وربط دقيق بـ stream IDs اللوحة (TH 1–3 للسعودي · AD 1–2 للإيطالي · Sport 1–5/YES · BEIN 1–5)"
+  "notes": "TV GREEN v4.4 — إصلاح التحديث التلقائي داخل التطبيق (onNewIntent + صلاحية التثبيت) + عرض رقم الإصدار الحقيقي ديناميكياً في الإعدادات"
 }

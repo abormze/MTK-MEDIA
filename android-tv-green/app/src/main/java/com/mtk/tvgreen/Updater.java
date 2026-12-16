@@ -58,6 +58,21 @@ final class Updater {
     }
 
     private static void download(Activity a, String apk) {
+        if (!a.getPackageManager().canRequestPackageInstalls()) {
+            new AlertDialog.Builder(a)
+                    .setTitle("صلاحية التثبيت مطلوبة")
+                    .setMessage("فعّل خيار (السماح بتثبيت التطبيقات من هذا المصدر) ثم اضغط تحديث مجدداً.")
+                    .setPositiveButton("فتح الإعدادات", (d, w) -> {
+                        try {
+                            Intent perm = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    android.net.Uri.parse("package:" + a.getPackageName()));
+                            a.startActivity(perm);
+                        } catch (Exception ignored) {}
+                    })
+                    .setNegativeButton("إلغاء", null)
+                    .show();
+            return;
+        }
         busy = true;
         AlertDialog p = new AlertDialog.Builder(a).setTitle("جاري التحديث").setMessage("0%").setCancelable(false).show();
         new Thread(() -> {
