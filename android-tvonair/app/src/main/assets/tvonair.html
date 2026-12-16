@@ -205,7 +205,7 @@ button:focus,.nav-item:focus,.vposter:focus,.lcard:focus,.top10-wrap:focus,.cat-
   <div class="splash-bar"><div class="splash-fill"></div></div>
   <div class="splash-txt">CONNECTING TO SERVERS...</div>
   <div class="splash-dot"></div>
-  <div class="splash-ver">v2.8</div>
+  <div class="splash-ver">v2.9</div>
 </div>
 
 <div id="login">
@@ -677,9 +677,10 @@ function renderHome(){
 
 function renderLiveCats(){
   const cq = ((document.getElementById('catSearch')||{}).value || '').trim().toLowerCase();
-  const keys = ['★ Favorites', 'Recently viewed', 'All'];
-  S.live.forEach(c => { if(c.group && !keys.includes(c.group)) keys.push(c.group); });
-  if(!keys.includes(S.cat)) S.cat = 'All';
+  const realGroups = [];
+  S.live.forEach(c => { if(c.group && !realGroups.includes(c.group)) realGroups.push(c.group); });
+  const keys = ['★ Favorites', 'Recently viewed', ...realGroups];
+  if(!keys.includes(S.cat) || S.cat === 'All') S.cat = realGroups[0] || '★ Favorites';
   const filtered = keys.filter(k => !cq || k.toLowerCase().includes(cq));
   document.getElementById('liveCats').innerHTML = filtered.map((k, i) =>
     `<div class="cat-row${k===S.cat?' on':''}" tabindex="0" onclick="pickCat('${escAttr(k)}')">
@@ -786,7 +787,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
 /* Android TV Remote OK / Back Handler */
 window.tvPressOk = function(){
-  const el = document.activeElement;
+  const el = document.querySelector(":focus") || document.activeElement;
   if(!el || el === document.body){
     const first = document.querySelector(".nav-item.on, .nav-item, button, [tabindex=\"0\"]");
     if(first){ first.focus(); first.click(); }

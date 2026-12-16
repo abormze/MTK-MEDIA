@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "3.2",
+  "versionCode": 17,
+  "versionName": "3.3",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v3.2 — تقسيم جميع باقات Pastebin واللوحة تلقائياً (news / isrl amos / Rotana / kids / Gulf / PS...) + تحديث حي تلقائي كل 3 دقائق وعند العودة للتطبيق"
+  "notes": "TV GREEN v3.3 — باقات منظمة بدون All (Sports VIP / PS IN / news / isrl amos / Rotana / kids / Gulf...) + استرجاع التفعيل تلقائياً بعد إعادة التثبيت + تحسين ريموت Android TV"
 }

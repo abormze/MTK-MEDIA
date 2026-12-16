@@ -28,7 +28,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 /* SPLASH */
 #splash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 48%,rgba(185,16,28,.34) 0%,rgba(10,11,14,.97) 58%,#0A0B0E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .brand-mark{display:flex;align-items:center;gap:10px}
-.tv-emblem{background:linear-gradient(135deg,#10B981,#B91C1C);color:#fff;font-weight:800;font-size:20px;padding:7px 13px;border-radius:11px;box-shadow:0 8px 28px rgba(16,185,129,.45)}
+.tv-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:20px;padding:7px 13px;border-radius:11px;box-shadow:0 8px 28px rgba(16,185,129,.45)}
 .brand-word{font-size:28px;font-weight:800;letter-spacing:4px;color:#fff}
 .brand-sub{font-size:11px;letter-spacing:5px;color:#cbd5e1;margin-top:6px;opacity:.82}
 .splash-bar{width:220px;height:2px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin-top:46px}
@@ -48,16 +48,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .login-btn{width:100%;height:52px;margin-top:14px;border:none;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(16,185,129,.38);font-family:'Outfit','Tajawal',sans-serif}
 .login-btn:active{transform:scale(.985);background:var(--red2)}
 .login-btn:disabled{opacity:.6}
-.login-err{min-height:22px;margin-top:12px;font-size:13px;color:#fca5a5;text-align:center}
+.login-err{min-height:22px;margin-top:12px;font-size:13px;color:#34D399;text-align:center}
 .login-meta{margin-top:26px;font-size:11px;color:rgba(255,255,255,.34);text-align:center;line-height:1.7;letter-spacing:.7px}
 
 /* APP SHELL */
 #app{position:fixed;inset:0;display:none;flex-direction:column}
 .topbar{height:58px;flex-shrink:0;background:rgba(10,11,14,.95);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 22px;gap:16px;z-index:10}
 .top-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.top-emblem{background:linear-gradient(135deg,#10B981,#B91C1C);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:7px}
+.top-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:7px}
 .top-name{font-size:16px;font-weight:800;letter-spacing:.6px;color:#fff}
-.top-name span{font-size:11px;color:#fca5a5;font-weight:700;margin-left:2px}
+.top-name span{font-size:16px;color:#10B981;font-weight:800;letter-spacing:.6px}
 .nav{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav-item{position:relative;color:var(--muted);font-size:14px;font-weight:600;padding:10px 4px;cursor:pointer;white-space:nowrap;border:none;background:none;font-family:'Outfit','Tajawal',sans-serif}
@@ -180,7 +180,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .set-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 .set-val{font-size:17px;font-weight:700;color:#fff;margin-top:6px}
 .set-btn{width:100%;margin-top:12px;background:#1F2230;color:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;font-family:'Outfit','Tajawal',sans-serif}
-.set-btn.danger{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.5);color:#fca5a5}
+.set-btn.danger{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.5);color:#34D399}
 
 @media (max-width:780px){
   .topbar{padding:0 12px;height:52px}
@@ -205,7 +205,7 @@ button:focus,.nav-item:focus,.vposter:focus,.lcard:focus,.top10-wrap:focus,.cat-
   <div class="splash-bar"><div class="splash-fill"></div></div>
   <div class="splash-txt">CONNECTING TO SERVERS...</div>
   <div class="splash-dot"></div>
-  <div class="splash-ver">v3.2</div>
+  <div class="splash-ver">v3.3</div>
 </div>
 
 <div id="login">
@@ -677,9 +677,10 @@ function renderHome(){
 
 function renderLiveCats(){
   const cq = ((document.getElementById('catSearch')||{}).value || '').trim().toLowerCase();
-  const keys = ['★ Favorites', 'Recently viewed', 'All'];
-  S.live.forEach(c => { if(c.group && !keys.includes(c.group)) keys.push(c.group); });
-  if(!keys.includes(S.cat)) S.cat = 'All';
+  const realGroups = [];
+  S.live.forEach(c => { if(c.group && !realGroups.includes(c.group)) realGroups.push(c.group); });
+  const keys = ['★ Favorites', 'Recently viewed', ...realGroups];
+  if(!keys.includes(S.cat) || S.cat === 'All') S.cat = realGroups[0] || '★ Favorites';
   const filtered = keys.filter(k => !cq || k.toLowerCase().includes(cq));
   document.getElementById('liveCats').innerHTML = filtered.map((k, i) =>
     `<div class="cat-row${k===S.cat?' on':''}" tabindex="0" onclick="pickCat('${escAttr(k)}')">
@@ -786,7 +787,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
 /* Android TV Remote OK / Back Handler */
 window.tvPressOk = function(){
-  const el = document.activeElement;
+  const el = document.querySelector(":focus") || document.activeElement;
   if(!el || el === document.body){
     const first = document.querySelector(".nav-item.on, .nav-item, button, [tabindex=\"0\"]");
     if(first){ first.focus(); first.click(); }

@@ -1,7 +1,7 @@
 {
-  "versionCode": 10,
-  "versionName": "2.8",
+  "versionCode": 11,
+  "versionName": "2.9",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v2.8 — تقسيم جميع باقات Pastebin واللوحة تلقائياً (news / isrl amos / Rotana / kids / Gulf / PS...) + تحديث حي تلقائي كل 3 دقائق وعند العودة للتطبيق"
+  "notes": "TVonair 3+ v2.9 — باقات منظمة بدون All (Sports VIP / PS IN / news / isrl amos / Rotana / kids / Gulf...) + استرجاع التفعيل تلقائياً بعد إعادة التثبيت + تحسين ريموت Android TV"
 }

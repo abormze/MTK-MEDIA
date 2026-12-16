@@ -220,6 +220,34 @@ public class MtkPanelClient {
         }
     }
 
+    /** Tries to auto-restore activation for this exact device (mac+hwid) after reinstall. */
+    public boolean tryAutoRebind() {
+        if (isActivated() || isProxyDetected()) return isActivated();
+        try {
+            refreshManifest();
+            JSONObject body = new JSONObject();
+            body.put("mac", mac);
+            body.put("hwid", hwid);
+            body.put("model", Build.MANUFACTURER + " " + Build.MODEL);
+            body.put("country", "");
+            HttpResp r = httpPost(activeEdge + "/api/v1/rebind", body.toString());
+            if (r.code != 200) return false;
+            JSONObject j = new JSONObject(r.body);
+            int devId = j.optInt("device_id", 0);
+            String devKey = j.optString("device_key", "");
+            if (devId <= 0 || devKey.isEmpty()) return false;
+            sp.edit()
+                    .putInt("device_id", devId)
+                    .putString("device_key", devKey)
+                    .putString("code", j.optString("code", ""))
+                    .putString("expires", j.optString("expires_at", ""))
+                    .apply();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** Activates device via Active-Code-Only (Single / Unified / Trial). Returns null on success or error message. */
     public String activate(String code) {
         if (isProxyDetected()) return "يرجى إغلاق برامج الفحص (Sniffer / Proxy / VPN) أولاً";

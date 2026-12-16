@@ -262,7 +262,18 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 pushInitState();
-                if (panel.isActivated()) loadAllContent(false);
+                if (panel.isActivated()) {
+                    loadAllContent(false);
+                } else {
+                    bg.execute(() -> {
+                        if (panel.tryAutoRebind()) {
+                            ui.post(() -> {
+                                pushInitState();
+                                loadAllContent(false);
+                            });
+                        }
+                    });
+                }
             }
         });
         root.addView(webView, new FrameLayout.LayoutParams(
@@ -674,7 +685,7 @@ public class MainActivity extends Activity {
     private final Runnable autoLiveRefreshTask = new Runnable() {
         @Override public void run() {
             if (panel != null && panel.isActivated()) refreshLiveOnly();
-            ui.postDelayed(this, 180_000L);
+            ui.postDelayed(this, 60_000L);
         }
     };
 
@@ -713,7 +724,7 @@ public class MainActivity extends Activity {
         // 1) Fast Live TV load (Panel + Pastebin) + periodic live auto-sync every 3 min
         refreshLiveOnly();
         ui.removeCallbacks(autoLiveRefreshTask);
-        ui.postDelayed(autoLiveRefreshTask, 180_000L);
+        ui.postDelayed(autoLiveRefreshTask, 60_000L);
 
         // 2) Parallel VOD & Series load — Stage 1 (instant) then Stage 2 (full verified database)
         bg.execute(() -> {
@@ -1346,7 +1357,7 @@ public class MainActivity extends Activity {
 
     private List<Channel> fetchPastebinChannels(int startNum) {
         List<Channel> out = new ArrayList<>();
-        String raw = httpGet(PASTEBIN_URL);
+        String raw = httpGet(PASTEBIN_URL + "?t=" + System.currentTimeMillis());
         if (raw.isEmpty()) return out;
         String curName = "", explicitGrp = "", sectionGrp = "General";
         boolean skipHeaderUrl = false;
@@ -1640,14 +1651,18 @@ public class MainActivity extends Activity {
                 return true;
             }
         }
-        if (!isFullscreen && event.getAction() == KeyEvent.ACTION_DOWN) {
+        if (!isFullscreen) {
             int code = event.getKeyCode();
-            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
-                evalJs("if(window.tvPressOk)tvPressOk()");
+            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    evalJs("if(window.tvPressOk)tvPressOk()");
+                }
                 return true;
             }
             if (code == KeyEvent.KEYCODE_BACK) {
-                evalJs("if(window.tvPressBack)tvPressBack()");
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    evalJs("if(window.tvPressBack)tvPressBack()");
+                }
                 return true;
             }
         }
@@ -1666,7 +1681,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (vodResolver != null) vodResolver.onResume();
-        if (panel != null && panel.isActivated() && System.currentTimeMillis() - lastLiveRefreshMs > 45_000L) {
+        if (panel != null && panel.isActivated() && System.currentTimeMillis() - lastLiveRefreshMs > 15_000L) {
             refreshLiveOnly();
         }
     }
