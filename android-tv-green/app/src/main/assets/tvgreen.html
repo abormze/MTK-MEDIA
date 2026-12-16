@@ -192,9 +192,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
   .live-list-card{width:220px}
 }
 
-/* Android TV Remote Focus Ring */
-:focus{outline:3px solid var(--red)!important;outline-offset:2px!important;border-radius:10px}
-button:focus,.nav-item:focus,.vposter:focus,.lcard:focus,.top10-wrap:focus,.cat-row:focus,.ch-row:focus,.pill:focus,.ep-item:focus,.ep-btn:focus,.live-preview:focus{box-shadow:0 0 0 3px var(--red),0 8px 24px rgba(0,0,0,.6)!important;transform:scale(1.03);transition:transform .12s ease}
+/* Android TV Remote Focus Ring (Zero-Lag) */
+:focus{outline:none!important}
+.tv-focus{outline:3px solid var(--red)!important;outline-offset:1px!important;border-radius:10px!important;box-shadow:0 0 0 2px rgba(255,255,255,.18)!important;background-color:rgba(255,255,255,.08)!important}
+.nav-item.tv-focus{color:#fff!important;padding:6px 10px!important}
 </style>
 </head>
 <body class="opaque-bg">
@@ -205,7 +206,7 @@ button:focus,.nav-item:focus,.vposter:focus,.lcard:focus,.top10-wrap:focus,.cat-
   <div class="splash-bar"><div class="splash-fill"></div></div>
   <div class="splash-txt">CONNECTING TO SERVERS...</div>
   <div class="splash-dot"></div>
-  <div class="splash-ver">v3.3</div>
+  <div class="splash-ver">v3.4</div>
 </div>
 
 <div id="login">
@@ -690,7 +691,13 @@ function renderLiveCats(){
     </div>`
   ).join('');
 }
-function pickCat(k){ S.cat = k; renderLiveCats(); renderLiveList(); }
+function pickCat(k){
+  S.cat = k;
+  renderLiveCats();
+  renderLiveList();
+  const c = document.querySelector("#liveCats .cat-row.on");
+  if(c && window.tvSetFocus) tvSetFocus(c);
+}
 
 function renderLiveList(){
   const q = (document.getElementById('liveSearch').value || '').trim().toLowerCase();
@@ -705,14 +712,21 @@ function renderLiveList(){
     const on = c.id === S.curId;
     const fav = S.favs.includes(c.name);
     const numStr = String(c.num).padStart(3, '0');
-    return `<div class="ch-row${on?' on':''}" tabindex="0" onclick="clickLive('${escAttr(c.id)}')">
+    return `<div class="ch-row${on?' on':''}" data-id="${escAttr(c.id)}" tabindex="0" onclick="clickLive('${escAttr(c.id)}')">
       <div class="ch-num">${numStr}</div>
       <div class="ch-info"><div class="ch-name">${esc(c.name)}</div></div>
       <div class="ch-star${fav?' on':''}" tabindex="-1" onclick="event.stopPropagation();Native.toggleFav('${escAttr(c.name)}')">${fav?'★':'☆'}</div>
     </div>`;
   }).join('');
 }
-function clickLive(id){ if(id === S.curId) Native.enterFullscreen(); else Native.playItem(id, false); }
+function clickLive(id){
+  if(id === S.curId){ Native.enterFullscreen(); return; }
+  S.curId = id;
+  document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
+  const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
+  if(row){ row.classList.add("on"); if(window.tvSetFocus) tvSetFocus(row); }
+  Native.playItem(id, false);
+}
 
 function renderMoviePills(){
   const counts = {};
@@ -785,37 +799,211 @@ function renderFavs(){
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
 
-/* Android TV Remote OK / Back Handler */
-window.tvPressOk = function(){
-  const el = document.querySelector(":focus") || document.activeElement;
-  if(!el || el === document.body){
-    const first = document.querySelector(".nav-item.on, .nav-item, button, [tabindex=\"0\"]");
-    if(first){ first.focus(); first.click(); }
-    return;
+
+/* === ULTRA-FAST NATIVE-SPEED ANDROID TV DPAD ENGINE (<1ms) === */
+(function(){
+  let curEl = null;
+
+  function isVisible(el){
+    if(!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
   }
-  if(el.tagName === "INPUT" || el.tagName === "TEXTAREA"){
-    if(el.id === "codeInp"){ doLogin(); return; }
-    el.focus();
-    return;
+
+  function setFocus(el){
+    if(!el || !isVisible(el)) return false;
+    if(curEl && curEl !== el) curEl.classList.remove("tv-focus");
+    curEl = el;
+    el.classList.add("tv-focus");
+    try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
+    try { el.scrollIntoView({block:"nearest", inline:"nearest"}); } catch(e){}
+    return true;
   }
-  el.click();
-};
-window.tvPressBack = function(){
-  const ep = document.getElementById("epModal");
-  if(ep && ep.classList.contains("on")){ closeEpModal(); return; }
-  const dm = document.getElementById("detModal");
-  if(dm && dm.classList.contains("on")){ closeDetModal(); return; }
-  if(S && S.tab && S.tab !== "home"){ switchTab("home"); return; }
-};
-document.addEventListener("keydown", function(e){
-  if(e.key === "Enter" || e.keyCode === 13 || e.keyCode === 23){
-    const el = document.activeElement;
-    if(el && el !== document.body && el.tagName !== "INPUT" && el.tagName !== "TEXTAREA"){
-      e.preventDefault();
-      el.click();
+
+  function navItems(){ return Array.from(document.querySelectorAll(".nav-item")).filter(isVisible); }
+  function liveCats(){ return Array.from(document.querySelectorAll("#liveCats .cat-row")).filter(isVisible); }
+  function liveChs(){ return Array.from(document.querySelectorAll("#liveList .ch-row")).filter(isVisible); }
+
+  function focusablesInView(){
+    const ep = document.getElementById("epModal");
+    if(ep && ep.classList.contains("on")){
+      return Array.from(ep.querySelectorAll("button, .ep-item, .ep-btn, [tabindex=\"0\"]")).filter(isVisible);
     }
+    const login = document.getElementById("login");
+    if(login && getComputedStyle(login).display !== "none"){
+      return Array.from(login.querySelectorAll("input, button")).filter(isVisible);
+    }
+    const view = document.querySelector(".view.on");
+    if(!view) return navItems();
+    return Array.from(view.querySelectorAll("button, .vposter, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
   }
-});
+
+  function moveSpatial(fromEl, list, dir){
+    if(!list.length) return null;
+    if(!fromEl || !isVisible(fromEl)) return list[0];
+    const fr = fromEl.getBoundingClientRect();
+    const fx = fr.left + fr.width/2, fy = fr.top + fr.height/2;
+    let best = null, bestScore = 1e18;
+    for(const el of list){
+      if(el === fromEl) continue;
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width/2, cy = r.top + r.height/2;
+      const dx = cx - fx, dy = cy - fy;
+      if(dir === "right" && dx <= 6) continue;
+      if(dir === "left"  && dx >= -6) continue;
+      if(dir === "down"  && dy <= 6) continue;
+      if(dir === "up"    && dy >= -6) continue;
+      const primary = (dir === "left" || dir === "right") ? Math.abs(dx) : Math.abs(dy);
+      const cross   = (dir === "left" || dir === "right") ? Math.abs(dy) : Math.abs(dx);
+      const score = primary + cross * 2.8;
+      if(score < bestScore){ bestScore = score; best = el; }
+    }
+    return best;
+  }
+
+  window.tvSetFocus = setFocus;
+
+  window.tvNav = function(dir){
+    const ep = document.getElementById("epModal");
+    const inEp = ep && ep.classList.contains("on");
+    const login = document.getElementById("login");
+    const inLogin = login && getComputedStyle(login).display !== "none";
+
+    // If focus got lost or stale, recover smartly
+    if(!curEl || !isVisible(curEl)){
+      const ae = document.querySelector(":focus") || document.activeElement;
+      if(ae && ae !== document.body && isVisible(ae)) curEl = ae;
+    }
+
+    if(dir === "back"){
+      if(inEp){ closeEpModal(); return; }
+      const dm = document.getElementById("detModal");
+      if(dm && dm.classList.contains("on")){ closeDetModal(); return; }
+      if(S && S.tab === "live" && curEl && curEl.closest("#liveList")){
+        const c = document.querySelector("#liveCats .cat-row.on") || liveCats()[0];
+        if(c){ setFocus(c); return; }
+      }
+      if(S && S.tab && S.tab !== "home"){
+        switchTab("home");
+        setFocus(document.querySelector(".nav-item[data-tab=\"home\"]"));
+        return;
+      }
+      return;
+    }
+
+    if(dir === "ok"){
+      if(!curEl || !isVisible(curEl)){
+        const first = focusablesInView()[0] || navItems()[0];
+        if(first){ setFocus(first); first.click(); }
+        return;
+      }
+      if(curEl.tagName === "INPUT" || curEl.tagName === "TEXTAREA"){
+        if(curEl.id === "codeInp"){ if(curEl.value.trim().length >= 4) doLogin(); else curEl.focus(); return; }
+        curEl.focus();
+        return;
+      }
+      curEl.click();
+      return;
+    }
+
+    if(inLogin){
+      const els = focusablesInView();
+      const i = els.indexOf(curEl);
+      if(dir === "down" || dir === "right") setFocus(els[Math.min(els.length-1, Math.max(0, i+1))]);
+      else setFocus(els[Math.max(0, i-1)]);
+      return;
+    }
+
+    if(inEp){
+      const els = focusablesInView();
+      const nxt = moveSpatial(curEl, els, dir) || els[0];
+      if(nxt) setFocus(nxt);
+      return;
+    }
+
+    // 1) Top Navbar navigation (instant left/right, down enters tab content)
+    if(curEl && curEl.classList.contains("nav-item")){
+      const navs = navItems();
+      const idx = navs.indexOf(curEl);
+      if(dir === "left" && idx > 0){ setFocus(navs[idx-1]); return; }
+      if(dir === "right" && idx < navs.length - 1){ setFocus(navs[idx+1]); return; }
+      if(dir === "down"){
+        if(S && S.tab === "live"){
+          const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
+          if(ch){ setFocus(ch); return; }
+        }
+        const first = focusablesInView()[0];
+        if(first) setFocus(first);
+        return;
+      }
+      return;
+    }
+
+    // 2) LIVE TAB DEDICATED 3-COLUMN FAST NAVIGATION (CATEGORIES <-> LIVE CHANNELS <-> FULLSCREEN)
+    if(S && S.tab === "live"){
+      if(curEl && curEl.closest("#liveCats")){
+        const cats = liveCats();
+        const idx = cats.indexOf(curEl);
+        if(dir === "down"){ if(idx < cats.length - 1) setFocus(cats[idx+1]); return; }
+        if(dir === "up"){
+          if(idx > 0) setFocus(cats[idx-1]);
+          else setFocus(document.querySelector(".nav-item.on") || navItems()[0]);
+          return;
+        }
+        if(dir === "right"){
+          const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0];
+          if(ch) setFocus(ch);
+          return;
+        }
+        return;
+      }
+      if(curEl && curEl.closest("#liveList")){
+        const chs = liveChs();
+        const idx = chs.indexOf(curEl);
+        if(dir === "down"){ if(idx < chs.length - 1) setFocus(chs[idx+1]); return; }
+        if(dir === "up"){
+          if(idx > 0) setFocus(chs[idx-1]);
+          else setFocus(document.querySelector(".nav-item.on") || navItems()[0]);
+          return;
+        }
+        if(dir === "left"){
+          const cat = document.querySelector("#liveCats .cat-row.on") || liveCats()[0];
+          if(cat) setFocus(cat);
+          return;
+        }
+        if(dir === "right"){
+          if(S.curId) Native.enterFullscreen();
+          return;
+        }
+        return;
+      }
+      // Fallback if focus was anywhere else in Live (e.g. search input): jump straight to active channel
+      const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
+      if(ch){ setFocus(ch); return; }
+    }
+
+    // 3) HOME / MOVIES / SERIES / FAVORITE / SETTINGS spatial navigation
+    const all = focusablesInView();
+    const nxt = moveSpatial(curEl, all, dir);
+    if(nxt){
+      setFocus(nxt);
+    } else if(dir === "up"){
+      setFocus(document.querySelector(".nav-item.on") || navItems()[0]);
+    } else if(!curEl && all.length){
+      setFocus(all[0]);
+    }
+  };
+
+  window.tvPressOk = function(){ window.tvNav("ok"); };
+  window.tvPressBack = function(){ window.tvNav("back"); };
+
+  // Keep curEl synced on touch/mouse clicks too
+  document.addEventListener("click", function(e){
+    const t = e.target.closest(".nav-item, .cat-row, .ch-row, .vposter, .lcard, .top10-wrap, .pill, button, .ep-item");
+    if(t) setFocus(t);
+  }, true);
+})();
+
 </script>
 </body>
 </html>

@@ -1653,15 +1653,16 @@ public class MainActivity extends Activity {
         }
         if (!isFullscreen) {
             int code = event.getKeyCode();
-            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A) {
+            String dir = null;
+            if (code == KeyEvent.KEYCODE_DPAD_UP) dir = "up";
+            else if (code == KeyEvent.KEYCODE_DPAD_DOWN) dir = "down";
+            else if (code == KeyEvent.KEYCODE_DPAD_LEFT) dir = "left";
+            else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) dir = "right";
+            else if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A) dir = "ok";
+            else if (code == KeyEvent.KEYCODE_BACK) dir = "back";
+            if (dir != null) {
                 if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                    evalJs("if(window.tvPressOk)tvPressOk()");
-                }
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_BACK) {
-                if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                    evalJs("if(window.tvPressBack)tvPressBack()");
+                    evalJs("if(window.tvNav)tvNav('" + dir + "')");
                 }
                 return true;
             }
