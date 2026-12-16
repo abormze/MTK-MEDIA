@@ -830,7 +830,7 @@ public class MainActivity extends Activity {
 
     private void apply(String text, boolean live) {
         List<Ch> p = parse(text);
-        if (p.isEmpty()) return;
+        if (p.isEmpty() && panelChs.isEmpty()) return;
         raw = text;
         String curUrl = cur != null ? cur.url : null, curName = cur != null ? cur.name : null;
         all.clear();
@@ -850,10 +850,14 @@ public class MainActivity extends Activity {
         buildRows();
         if (guide.getVisibility() == View.VISIBLE && top > 0) cList.setSelection(Math.min(top, rows.size() - 1));
         if (!started) {
-            started = true;
             String last = sp.getString("last", "");
-            int idx = 0;
-            for (int i = 0; i < all.size(); i++) if (all.get(i).name.equals(last)) { idx = i; break; }
+            int idx = -1;
+            if (!last.isEmpty()) {
+                for (int i = 0; i < all.size(); i++) if (all.get(i).name.equals(last)) { idx = i; break; }
+            }
+            if (idx < 0 && !live && !last.isEmpty()) return;
+            started = true;
+            if (idx < 0) idx = 0;
             play(all.get(idx));
             if (last.isEmpty()) showGuide(); else hideGuide();
         }

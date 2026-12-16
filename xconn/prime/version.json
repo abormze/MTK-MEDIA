@@ -1,6 +1,6 @@
 {
- "versionCode": 10,
- "versionName": "2.0",
+ "versionCode": 11,
+ "versionName": "2.1",
  "url": "https://abormze.github.io/MTK-MEDIA/xconn/prime/XCONN-PRIME.apk",
- "notes": "XCONN PRIME 2.0: الانتقال إلى moviztime.boats (وقت الأفلام والمسلسلات) بدون إعلانات وبشعار XCONN PRIME ودعم كامل لريموت التلفاز"
+ "notes": "XCONN PRIME 2.1: تشغيل مباشر في ExoPlayer عند الضغط على أي فيلم أو حلقة + شبكة حلقات مرتبة (1، 2، 3...) مثل MTK KIDS وإخفاء contact us"
 }

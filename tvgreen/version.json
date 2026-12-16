@@ -1,6 +1,6 @@
 {
- "versionCode": 12,
- "versionName": "2.10",
+ "versionCode": 13,
+ "versionName": "2.11",
  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 2.10: إصلاح جذري لمشكلة خروج التطبيق تلقائياً بعد عدة دقائق (إلغاء تراكم الذاكرة backBuffer وتحديد سقف الذاكرة بـ 24MB لاستقرار 24/7 على قنوات 1080p 50fps)"
+ "notes": "TV GREEN 2.11: حفظ واسترجاع آخر قناة كنت تشاهدها تلقائياً (سواء من قنوات اللوحة أو القائمة) بدلاً من الرجوع للقناة الأولى"
 }

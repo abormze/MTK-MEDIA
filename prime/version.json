@@ -1,6 +1,6 @@
 {
- "versionCode": 10,
- "versionName": "2.0",
+ "versionCode": 11,
+ "versionName": "2.1",
  "url": "https://abormze.github.io/MTK-MEDIA/prime/MTK-PRIME.apk",
- "notes": "MTK PRIME 2.0: الانتقال إلى moviztime.boats (وقت الأفلام والمسلسلات) بدون إعلانات وبشعار MTK PRIME ودعم كامل لريموت التلفاز"
+ "notes": "MTK PRIME 2.1: تشغيل مباشر في ExoPlayer عند الضغط على أي فيلم أو حلقة + شبكة حلقات مرتبة (1، 2، 3...) مثل MTK KIDS وإخفاء contact us"
 }

@@ -40,11 +40,13 @@ public class PlayerActivity extends Activity {
         String url = getIntent().getStringExtra("url");
         String sub = getIntent().getStringExtra("sub");
         String ua = getIntent().getStringExtra("ua");
+        String ref = getIntent().getStringExtra("ref");
+        String orig = getIntent().getStringExtra("origin");
         if (url == null) { finish(); return; }
 
         Map<String, String> hdr = new HashMap<>();
-        hdr.put("Referer", "https://cinesrc.st/");
-        hdr.put("Origin", "https://cinesrc.st");
+        hdr.put("Referer", (ref != null && !ref.isEmpty()) ? ref : "https://vidhls.com/");
+        hdr.put("Origin", (orig != null && !orig.isEmpty()) ? orig : "https://vidhls.com");
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(15000)
@@ -52,8 +54,15 @@ public class PlayerActivity extends Activity {
                 .setDefaultRequestProperties(hdr);
         if (ua != null) http.setUserAgent(ua);
 
+        androidx.media3.exoplayer.DefaultLoadControl lc = new androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setBufferDurationsMs(8000, 22000, 1500, 3000)
+                .setBackBuffer(0, false)
+                .setTargetBufferBytes(24 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(false)
+                .build();
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf)
+                .setLoadControl(lc)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
                 .setSeekBackIncrementMs(10000)
                 .setSeekForwardIncrementMs(10000)

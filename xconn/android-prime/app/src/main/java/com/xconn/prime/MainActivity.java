@@ -39,7 +39,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://moviztime.boats/";
-    private static final String SCRIPT_URL = "https://abormze.github.io/MTK-MEDIA/xconn/xconn-prime.user.js";
+    private static final String SCRIPT_URL = "https://abormze.github.io/MTK-MEDIA/mtk-prime.user.js";
     private static final Pattern AD_HOSTS = Pattern.compile(
             "(agl006|magsrv|bancadeltempoidea|adexchangerapid|usrpubtrk|ouijarapper|^a2?\\.cineflix\\.st$|ijarwjciakkmj|nxsha\\.app|cloudflareinsights|madurird|acscdn|aclib|cchud|d23uh58cc2jksn|adcash|doubleclick|googlesyndication|googleadservices|googletagservices|adservice|adnxs|popads|popcash|propellerads|"
             + "adsterra|exoclick|juicyads|hilltopads|onclicka|onclickads|monetag|a-ads|adcash|clickadu|trafficjunky|mgid|"
@@ -60,12 +60,19 @@ public class MainActivity extends Activity {
             + "try{window.open=function(){return null};}catch(e){}"
             + "function injectCss(){if(document.getElementById('mtk-mv-css'))return;var h=document.head||document.documentElement;if(!h)return;"
             + "var st=document.createElement('style');st.id='mtk-mv-css';"
-            + "st.textContent='.player-overroll,iframe[src*=\"agl006\"],iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],ins.adsbygoogle,a[href*=\"t.me\"],a[href*=\"x.com\"],a[href*=\"twitter.com\"],a[href*=\"login\"],a[href*=\"register\"],a[href*=\"profile\"],a[href*=\"account\"],.login,.user-menu,.profile,.social,.social-links{display:none!important;height:0!important}"
-            + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #eab308!important;outline-offset:2px!important;border-radius:8px!important}';"
+            + "st.textContent='.player-overroll,iframe[src*=\"agl006\"],iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],ins.adsbygoogle,a[href*=\"t.me\"],a[href*=\"x.com\"],a[href*=\"twitter.com\"],a[href*=\"login\"],a[href*=\"register\"],a[href*=\"profile\"],a[href*=\"account\"],a[href*=\"contact\"],.login,.user-menu,.profile,.social,.social-links,#comments,.comments-area,.comment-respond,.share-buttons,.social-share{display:none!important;height:0!important}"
+            + "a:focus,button:focus,input:focus,[tabindex]:focus{outline:3px solid #eab308!important;outline-offset:2px!important;border-radius:8px!important}"
+            + ".ep-items{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important;gap:12px!important;direction:rtl!important;padding:12px 0!important}"
+            + ".ep-items .ep-item{background:linear-gradient(145deg,#181826,#11111c)!important;color:#f8fafc!important;border:1.5px solid rgba(250,204,21,.28)!important;border-radius:12px!important;padding:14px 10px!important;font-size:16px!important;font-weight:800!important;cursor:pointer!important;text-align:center!important;transition:transform .12s ease,border-color .12s ease!important}"
+            + ".ep-items .ep-item:hover,.ep-items .ep-item:focus,.ep-items .ep-item.selected{background:linear-gradient(135deg,#eab308,#f59e0b)!important;color:#09090b!important;border-color:#fde047!important;transform:scale(1.04)!important}"
+            + ".iframe_area_class{position:fixed!important;right:0!important;bottom:0!important;width:16px!important;height:16px!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}';"
             + "h.appendChild(st);}"
+            + "function epNum(el){var m=(el.textContent||'').match(/\\d+/);return m?parseInt(m[0],10):99999;}"
+            + "function sortEps(){document.querySelectorAll('.ep-items').forEach(function(box){if(box.dataset.mtkSorted)return;var items=Array.prototype.slice.call(box.querySelectorAll('.ep-item'));if(items.length<2)return;box.dataset.mtkSorted='1';items.sort(function(a,b){return epNum(a)-epNum(b);});items.forEach(function(it){box.appendChild(it);});if(!window.__mtkEpFoc){window.__mtkEpFoc=1;setTimeout(function(){try{items[0].focus();}catch(e){}},200);}});}"
+            + "function movieLoader(){if(document.querySelector('.ep-item'))return;var ifr=document.querySelector('iframe[src*=\"vidhls\"]');if(!ifr||document.getElementById('mtk-ld'))return;var d=document.createElement('div');d.id='mtk-ld';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a0a10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#facc15;font-family:sans-serif;font-size:20px;font-weight:800';d.innerHTML='<div style=\"width:44px;height:44px;border:4px solid rgba(250,204,21,.25);border-top-color:#facc15;border-radius:50%;animation:mtkSp .8s linear infinite\"></div><div>جاري فتح المشغّل...</div><style>@keyframes mtkSp{to{transform:rotate(360deg)}}</style>';document.body.appendChild(d);setTimeout(function(){var x=document.getElementById('mtk-ld');if(x)x.remove();},9000);}"
             + "function clean(){try{injectCss();"
-            + "document.querySelectorAll('.player-overroll,iframe[src*=\"agl006\"],iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],ins.adsbygoogle,a[href*=\"t.me\"],a[href*=\"x.com\"],a[href*=\"twitter.com\"]').forEach(function(e){e.remove();});"
-            + "document.querySelectorAll('a,button').forEach(function(el){var t=(el.textContent||'').trim();if(/^(تسجيل الدخول|دخول|حساب جديد|تسجيل|بروفايل|حسابي|الملف الشخصي|Login|Sign in|Register)$/i.test(t))el.style.display='none';});"
+            + "document.querySelectorAll('.player-overroll,iframe[src*=\"agl006\"],iframe[src*=\"a-ads\"],iframe[src*=\"doubleclick\"],ins.adsbygoogle,a[href*=\"t.me\"],a[href*=\"x.com\"],a[href*=\"twitter.com\"],a[href*=\"contact\"]').forEach(function(e){e.remove();});"
+            + "document.querySelectorAll('a,button').forEach(function(el){var t=(el.textContent||'').trim();if(/^(تسجيل الدخول|دخول|حساب جديد|تسجيل|بروفايل|حسابي|الملف الشخصي|اتصل بنا|تواصل معنا|Login|Sign in|Register|Contact us|Contact)$/i.test(t))el.style.display='none';});"
             + "document.querySelectorAll('img[src*=\"IMG_1144\"],img[alt*=\"وقت الافلام\"],img[alt*=\"وقت الأفلام\"]').forEach(function(img){"
             + "if(img.dataset.mtkBr)return;img.dataset.mtkBr='1';"
             + "var p=img.parentElement;if(p&&p.querySelector('.mtk-br')){img.remove();return;}"
@@ -73,6 +80,7 @@ public class MainActivity extends Activity {
             + "b.style.cssText='font-weight:900;font-size:20px;letter-spacing:.7px;background:linear-gradient(135deg,#facc15,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:2px 8px;white-space:nowrap';"
             + "img.replaceWith(b);});"
             + "if(document.title&&/وقت ال[اأ]فلام/.test(document.title))document.title=document.title.replace(/وقت ال[اأ]فلام/g,'XCONN PRIME');"
+            + "sortEps();movieLoader();"
             + "}catch(e){}}"
             + "function start(){clean();if(document.documentElement)new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});}"
             + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();"
@@ -92,6 +100,38 @@ public class MainActivity extends Activity {
             if (m != null) ar = new String(android.util.Base64.decode(m, android.util.Base64.URL_SAFE | android.util.Base64.NO_PADDING | android.util.Base64.NO_WRAP), StandardCharsets.UTF_8).contains("\"lang\":\"ar\"");
         } catch (Exception ignored) {}
         if (ar || !subAr || subUrl == null) { subUrl = u.toString(); subAr = ar; subAt = System.currentTimeMillis(); }
+    }
+
+    private void launchExo(String url, java.util.Map<String, String> reqHdr) {
+        long now = System.currentTimeMillis();
+        if (url.equals(nativeUrl) && now - nativeAt < 3500) return;
+        nativeUrl = url;
+        nativeAt = now;
+        String ref = "https://vidhls.com/";
+        String orig = "https://vidhls.com";
+        if (reqHdr != null) {
+            for (java.util.Map.Entry<String, String> e : reqHdr.entrySet()) {
+                if ("referer".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) ref = e.getValue();
+                if ("origin".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) orig = e.getValue();
+            }
+        }
+        final String fRef = ref, fOrig = orig;
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            String cur = web.getUrl();
+            boolean isSeries = cur != null && cur.contains("/series/");
+            android.content.Intent i = new android.content.Intent(this, PlayerActivity.class)
+                    .putExtra("url", url)
+                    .putExtra("ref", fRef)
+                    .putExtra("origin", fOrig)
+                    .putExtra("ua", web.getSettings().getUserAgentString());
+            startActivityForResult(i, 7);
+            if (!isSeries && web.canGoBack()) {
+                web.goBack();
+            } else if (isSeries) {
+                web.evaluateJavascript("try{if(window.iframe_area)iframe_area.location.href='about:blank';}catch(e){}", null);
+            }
+        });
     }
 
     private void native_(String url) {
@@ -239,10 +279,10 @@ public class MainActivity extends Activity {
                     return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
                 }
                 if (tv && u.getHost() != null && u.getHost().startsWith("subs.") && u.getHost().endsWith("bright67.online")) noteSub(u);
-                if (tv && "GET".equals(r.getMethod()) && u.getPath() != null && u.getPath().endsWith("master.m3u8")) {
-                    native_(u.toString());
-                    WebResourceResponse lite = liteMaster(u.toString(), r.getRequestHeaders());
-                    if (lite != null) return lite;
+                String p = u.getPath() == null ? "" : u.getPath().toLowerCase();
+                if ("GET".equals(r.getMethod()) && (p.endsWith("/master.txt") || p.endsWith("master.m3u8") || p.endsWith(".m3u8"))) {
+                    launchExo(u.toString(), r.getRequestHeaders());
+                    return new WebResourceResponse("text/plain", "utf-8", 204, "No Content", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
                 }
                 return null;
             }
@@ -309,7 +349,7 @@ public class MainActivity extends Activity {
         if (state != null) web.restoreState(state);
         else web.loadUrl(HOME);
         updateScript();
-        Updater.check(this, "https://abormze.github.io/MTK-MEDIA/xconn/prime/version.json");
+        Updater.check(this, "https://abormze.github.io/MTK-MEDIA/prime/version.json");
     }
 
     @Override
