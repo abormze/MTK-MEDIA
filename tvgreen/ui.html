@@ -1036,6 +1036,7 @@ function renderIslamicGrid(){
     : '<div class="empty">Loading Islamic library...</div>';
 }
 setTimeout(loadIslamicCatalog, 800);
+setInterval(function(){ try{ if(window.Native && Native.refreshCatalog) Native.refreshCatalog(); }catch(e){} }, 900000);
 
 (function bindInfiniteScroll(){
   const vm = document.getElementById('view-movies');
