@@ -1,7 +1,7 @@
 {
-  "versionCode": 36,
-  "versionName": "5.2",
+  "versionCode": 37,
+  "versionName": "5.3",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.2 — فصل قنوات Sport 5 الحقيقية بدقة (Sport 5 / 5 Plus / 5 Live / 5 Gold / 5 Stars) وإزالة تكرار قنوات Sport 1-4 و 5MAX من داخل جدول Sport 5"
+  "notes": "TV GREEN v5.3 — ربط جدول المباريات بملف خارجي vod/matches.json (تعديل بدون تحديث APK مستقبلاً) + كرت واحد لكل قناة وإخفاء برامج الأخبار وإصلاح ربط ID قنوات باقة 5"
 }

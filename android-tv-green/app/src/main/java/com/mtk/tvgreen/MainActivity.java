@@ -809,6 +809,18 @@ public class MainActivity extends Activity {
             List<JSONObject> preList = new ArrayList<>();
             long now = System.currentTimeMillis();
 
+            // 0) Remote external schedule override (zero APK update needed when populated)
+            try {
+                String rem = httpGet("https://abormze.github.io/MTK-MEDIA/vod/matches.json?t=" + now);
+                if (rem != null && rem.trim().startsWith("[")) {
+                    JSONArray rArr = new JSONArray(rem);
+                    if (rArr.length() > 0) {
+                        evalJs("if(window.onMatches) onMatches(" + JSONObject.quote(rArr.toString()) + ")");
+                        return;
+                    }
+                }
+            } catch (Exception ignored) {}
+
             // 1) Official MENA Match Center (beIN SPORTS 1-5, Thamanya 1-3 Saudi, AD 1-2 / StarzPlay Serie A)
             try {
                 String yk = httpGet("https://www.yallakora.com/match-center?_t=" + now);
@@ -950,7 +962,9 @@ public class MainActivity extends Activity {
                             String hm = mr.group(1).trim();
                             String mid = mr.group(2);
                             String title = unescapeHtml(mr.group(3)).trim();
-                            if (!mid.contains("ישיר") || title.contains("מוקלט")) continue;
+                            if (!mid.contains("ישיר") || title.contains("מוקלט")
+                                    || title.contains("חדשות הספורט") || title.contains("מגרש פתוח")
+                                    || title.contains("יציע העיתונות") || title.contains("חמישיות")) continue;
                             long koMs = parseTodayHmMs(hm, "Asia/Jerusalem");
                             if (koMs == 0 || now > koMs + 125 * 60_000L) continue;
                             boolean isLive = now >= koMs;
@@ -986,8 +1000,11 @@ public class MainActivity extends Activity {
             });
             JSONArray out = new JSONArray();
             Set<String> seenMatch = new HashSet<>();
+            Set<String> seenChannel = new HashSet<>();
             for (JSONObject o : allM) {
-                String dk = (o.optString("chKey", "") + "|" + o.optString("timeStr", "") + "|" + o.optString("home", "") + "|" + o.optString("away", "")).toLowerCase().replaceAll("\\s+", " ").trim();
+                String ck = o.optString("chKey", "").toLowerCase();
+                if (!ck.isEmpty() && !seenChannel.add(ck)) continue;
+                String dk = (ck + "|" + o.optString("timeStr", "") + "|" + o.optString("home", "") + "|" + o.optString("away", "")).toLowerCase().replaceAll("\\s+", " ").trim();
                 if (!seenMatch.add(dk)) continue;
                 if (out.length() < 36) out.put(o);
             }

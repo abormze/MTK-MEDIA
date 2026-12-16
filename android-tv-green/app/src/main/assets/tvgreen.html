@@ -714,11 +714,11 @@ function findChannelByKey(key){
     const n = m[1];
     return S.live.find(c => !/bein/i.test(c.name) && new RegExp('sport\\s*0?' + n + '\\b', 'i').test(c.name)) || null;
   }
-  if(k === '5sport') return S.live.find(c => !/bein/i.test(c.name) && /(?:5\s*sport|sport\s*5(?!\s*(plus|live|gold|stars)))/i.test(c.name)) || null;
-  if(k === '5plus')  return S.live.find(c => /5\s*(?:\+|plus)/i.test(c.name)) || null;
-  if(k === '5live')  return S.live.find(c => /5\s*live/i.test(c.name)) || null;
-  if(k === '5gold')  return S.live.find(c => /5\s*gold/i.test(c.name)) || null;
-  if(k === '5stars') return S.live.find(c => /5\s*stars/i.test(c.name)) || null;
+  if(k === '5sport') return S.live.find(c => !/bein|plus|\+|live|gold|stars/i.test(c.name) && /(?:5\s*sport|sport\s*5)\b/i.test(c.name)) || null;
+  if(k === '5plus')  return S.live.find(c => /5\s*(?:sport\s*)?(?:\+|plus)/i.test(c.name)) || null;
+  if(k === '5live')  return S.live.find(c => /5\s*(?:sport\s*)?live/i.test(c.name)) || null;
+  if(k === '5gold')  return S.live.find(c => /5\s*(?:sport\s*)?gold/i.test(c.name)) || null;
+  if(k === '5stars') return S.live.find(c => /5\s*(?:sport\s*)?stars/i.test(c.name)) || null;
   return null;
 }
 function playMatchChannel(chId){
