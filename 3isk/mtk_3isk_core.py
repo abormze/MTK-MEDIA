@@ -296,10 +296,11 @@ def extract_episode_hls(ep_url: str) -> tuple:
 
 
 def default_ffmpeg() -> str:
-    local_ff = Path(__file__).resolve().parent / "bin" / "ffmpeg"
-    if local_ff.is_file() and os.access(local_ff, os.X_OK):
+    exe = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+    local_ff = Path(__file__).resolve().parent / "bin" / exe
+    if local_ff.is_file():
         return str(local_ff)
-    return "ffmpeg"
+    return exe
 
 
 def detect_nvenc(ffmpeg_bin: str = "") -> str:
@@ -310,7 +311,9 @@ def detect_nvenc(ffmpeg_bin: str = "") -> str:
     try:
         out = subprocess.check_output([ffmpeg_bin, "-hide_banner", "-encoders"], stderr=subprocess.STDOUT, text=True)
         if "h264_nvenc" in out:
-            nvsmi = shutil.which("nvidia-smi")
+            nvsmi = shutil.which("nvidia-smi") or (
+                r"C:\Windows\System32\nvidia-smi.exe" if os.name == "nt" and os.path.isfile(r"C:\Windows\System32\nvidia-smi.exe") else None
+            )
             if nvsmi and subprocess.call([nvsmi], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0:
                 return "cuda"
     except Exception:
