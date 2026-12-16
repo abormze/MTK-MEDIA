@@ -714,15 +714,30 @@ public class MainActivity extends Activity {
 
     private String httpGetWithRef(String urlStr, String referer) {
         try {
-            HttpURLConnection hc = (HttpURLConnection) new URL(urlStr).openConnection();
-            hc.setConnectTimeout(9000);
-            hc.setReadTimeout(12000);
-            hc.setUseCaches(false);
-            if (referer != null && !referer.isEmpty()) hc.setRequestProperty("Referer", referer);
-            hc.setRequestProperty("Cache-Control", "no-cache");
-            hc.setRequestProperty("Pragma", "no-cache");
-            hc.setRequestProperty("User-Agent", WEB_UA);
-            if (hc.getResponseCode() != 200) return "";
+            String cur = urlStr;
+            HttpURLConnection hc = null;
+            for (int hop = 0; hop < 4; hop++) {
+                hc = (HttpURLConnection) new URL(cur).openConnection();
+                hc.setInstanceFollowRedirects(true);
+                hc.setConnectTimeout(9000);
+                hc.setReadTimeout(12000);
+                hc.setUseCaches(false);
+                if (referer != null && !referer.isEmpty()) hc.setRequestProperty("Referer", referer);
+                hc.setRequestProperty("Cache-Control", "no-cache");
+                hc.setRequestProperty("Pragma", "no-cache");
+                hc.setRequestProperty("User-Agent", WEB_UA);
+                int code = hc.getResponseCode();
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String loc = hc.getHeaderField("Location");
+                    hc.disconnect();
+                    if (loc == null || loc.isEmpty()) return "";
+                    cur = new URL(new URL(cur), loc).toString();
+                    continue;
+                }
+                if (code != 200) return "";
+                break;
+            }
+            if (hc == null) return "";
             BufferedReader br = new BufferedReader(new InputStreamReader(hc.getInputStream(), StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             String line;
@@ -1007,16 +1022,16 @@ public class MainActivity extends Activity {
             Set<String> seenMov = new HashSet<>();
             Set<String> seenSer = new HashSet<>();
 
-            // Stage 1: Instant load (first 200 iWaatch + Page 1 of all verified MovizTime + full Classic/Kids/Arabic/Turkish/Wadi/Doc)
+            // Stage 1: Instant load — 2026 newest MovizTime movies FIRST + iWaatch newest + all MovizTime + full Classic/Kids/Arabic/Turkish/Wadi/Doc
+            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أحدث الأفلام 2026", "movie", movies, seenMov);
             fetchIwaatchApiRange(movies, seenMov, 0, 200);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie", movies, seenMov);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie", movies, seenMov);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie", movies, seenMov);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie", movies, seenMov);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie", movies, seenMov);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie", movies, seenMov);
-            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie", movies, seenMov);
-            fetchMovizTime("https://moviztime.boats/series/", "مسلسلات أجنبية", "series", series, seenSer);
+            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.shop/series/", "مسلسلات أجنبية", "series", series, seenSer);
 
             // Full Classic, Kids, Arabic, Turkish, Wadi, Documentaries (no caps)
             fetchShoofMaxClassic(movies);
@@ -1032,14 +1047,14 @@ public class MainActivity extends Activity {
             // Stage 2: Load remaining full iWaatch database (all ~1,731 movies) + MovizTime pages 2..5
             fetchIwaatchApiRange(movies, seenMov, 200, 2000);
             String[][] mtCats = new String[][] {
-                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie"},
-                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie"},
-                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie"},
-                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie"},
-                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie"},
-                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie"},
-                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie"},
-                    {"https://moviztime.boats/series/", "مسلسلات أجنبية", "series"}
+                    {"https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أحدث الأفلام 2026", "movie"},
+                    {"https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie"},
+                    {"https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie"},
+                    {"https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie"},
+                    {"https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie"},
+                    {"https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie"},
+                    {"https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie"},
+                    {"https://moviztime.shop/series/", "مسلسلات أجنبية", "series"}
             };
             for (int pg = 2; pg <= 5; pg++) {
                 for (String[] mc : mtCats) {
@@ -1664,7 +1679,7 @@ public class MainActivity extends Activity {
         bg.execute(() -> {
             String target = pageUrl;
             String ref = "";
-            if (pageUrl.contains("moviztime.boats")) {
+            if (pageUrl.contains("moviztime.")) {
                 pendingVodSource = "vidhls";
                 ref = pageUrl;
                 String h = httpGet(pageUrl);
@@ -1677,7 +1692,7 @@ public class MainActivity extends Activity {
                 }
             } else if (pageUrl.contains("vidhls.com")) {
                 pendingVodSource = "vidhls";
-                ref = "https://moviztime.boats/";
+                ref = "https://moviztime.shop/";
             } else if (pageUrl.contains("iwaatch.com")) {
                 pendingVodSource = "iwaatch";
                 ref = "https://iwaatch.com/ar";
