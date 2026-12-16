@@ -1,5 +1,13 @@
 [
   {
+    "id": "akwam_2026",
+    "group": "أحدث الأفلام 2026",
+    "kind": "movie",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/akwam/movies-2026.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
     "id": "myseed_nf_mov",
     "group": "أفلام نتفلكس",
     "kind": "movie",
