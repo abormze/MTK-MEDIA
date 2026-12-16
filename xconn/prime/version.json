@@ -1,6 +1,6 @@
 {
- "versionCode": 11,
- "versionName": "2.1",
+ "versionCode": 12,
+ "versionName": "2.2",
  "url": "https://abormze.github.io/MTK-MEDIA/xconn/prime/XCONN-PRIME.apk",
- "notes": "XCONN PRIME 2.1: تشغيل مباشر في ExoPlayer عند الضغط على أي فيلم أو حلقة + شبكة حلقات مرتبة (1، 2، 3...) مثل MTK KIDS وإخفاء contact us"
+ "notes": "XCONN PRIME 2.2: واجهة سينمائية احترافية مثل MTK KIDS + إصلاح تشغيل ExoPlayer (Accept: */* + HlsMediaSource) + فتح مباشر للأفلام والحلقات المرتبة"
 }

@@ -1,6 +1,6 @@
 {
- "versionCode": 11,
- "versionName": "2.1",
+ "versionCode": 12,
+ "versionName": "2.2",
  "url": "https://abormze.github.io/MTK-MEDIA/prime/MTK-PRIME.apk",
- "notes": "MTK PRIME 2.1: تشغيل مباشر في ExoPlayer عند الضغط على أي فيلم أو حلقة + شبكة حلقات مرتبة (1، 2، 3...) مثل MTK KIDS وإخفاء contact us"
+ "notes": "MTK PRIME 2.2: واجهة سينمائية احترافية مثل MTK KIDS + إصلاح تشغيل ExoPlayer (Accept: */* + HlsMediaSource) + فتح مباشر للأفلام والحلقات المرتبة"
 }

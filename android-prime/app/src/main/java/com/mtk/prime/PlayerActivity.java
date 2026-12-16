@@ -47,6 +47,8 @@ public class PlayerActivity extends Activity {
         Map<String, String> hdr = new HashMap<>();
         hdr.put("Referer", (ref != null && !ref.isEmpty()) ? ref : "https://vidhls.com/");
         hdr.put("Origin", (orig != null && !orig.isEmpty()) ? orig : "https://vidhls.com");
+        hdr.put("Accept", "*/*");
+        hdr.put("Accept-Language", "ar,en-US;q=0.9,en;q=0.8");
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(15000)
@@ -63,7 +65,7 @@ public class PlayerActivity extends Activity {
         DefaultRenderersFactory rf = new DefaultRenderersFactory(this).setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf)
                 .setLoadControl(lc)
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
+                .setMediaSourceFactory(new androidx.media3.exoplayer.hls.HlsMediaSource.Factory(http).setAllowChunklessPreparation(true))
                 .setSeekBackIncrementMs(10000)
                 .setSeekForwardIncrementMs(10000)
                 .build();
