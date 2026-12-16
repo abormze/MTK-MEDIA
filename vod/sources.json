@@ -1,5 +1,21 @@
 [
   {
+    "id": "myseed_nf_mov",
+    "group": "أفلام نتفلكس",
+    "kind": "movie",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/myseed/netflix-movies.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
+    "id": "myseed_nf_ser",
+    "group": "مسلسلات نتفلكس",
+    "kind": "series",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/myseed/netflix-series.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
     "id": "akwam_ar",
     "group": "أفلام عربية",
     "kind": "movie",
