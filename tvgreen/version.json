@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "3.6",
+  "versionCode": 21,
+  "versionName": "3.7",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v3.6 — إصلاح عرض قائمة القنوات بعد إزالة خانتي البحث + فتح القناة شاشة كاملة بضغطة واحدة + حل تقطيع وبفر Pastebin"
+  "notes": "TV GREEN v3.7 — حل التقطيع والبفر بالكامل مع محرّك استرداد تلقائي (Auto-Recovery Watchdog) لجميع القنوات + إطار تركيز واحد واضح بدون تكرار"
 }

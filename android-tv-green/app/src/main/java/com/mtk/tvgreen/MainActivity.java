@@ -113,6 +113,25 @@ public class MainActivity extends Activity {
     private boolean isFullscreen = false;
     private int aspectIdx = 0;
     private int retryCount = 0;
+    private int stallCount = 0;
+    private final Runnable bufferWatchdog = new Runnable() {
+        @Override public void run() {
+            if (player == null || currentChannel == null) return;
+            if (player.getPlaybackState() == Player.STATE_BUFFERING && player.getPlayWhenReady()) {
+                stallCount++;
+                if (stallCount == 1) {
+                    player.seekToDefaultPosition();
+                    player.prepare();
+                    player.setPlayWhenReady(true);
+                    ui.postDelayed(this, 6500);
+                } else {
+                    final Channel target = currentChannel;
+                    stallCount = 0;
+                    playChannel(target);
+                }
+            }
+        }
+    };
     private volatile boolean vodResolving = false;
     private volatile String pendingVodTitle = "";
     private volatile String pendingVodSource = "";
@@ -587,8 +606,9 @@ public class MainActivity extends Activity {
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
                 .setEnableDecoderFallback(true);
         DefaultLoadControl lc = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(15000, 50000, 1500, 3500)
+                .setBufferDurationsMs(12000, 45000, 1000, 2500)
                 .setPrioritizeTimeOverSizeThresholds(true)
+                .setBackBuffer(5000, true)
                 .build();
         player = new ExoPlayer.Builder(this, rf)
                 .setLoadControl(lc)
@@ -600,6 +620,8 @@ public class MainActivity extends Activity {
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_READY) {
                     retryCount = 0;
+                    stallCount = 0;
+                    ui.removeCallbacks(bufferWatchdog);
                     pushStatus(currentChannel != null ? "LIVE" : "HD");
                     if (pendingResumeMs > 0 && currentChannel == null && !player.isCurrentMediaItemLive()) {
                         long resumeAt = pendingResumeMs;
@@ -612,16 +634,33 @@ public class MainActivity extends Activity {
                     }
                 } else if (state == Player.STATE_BUFFERING) {
                     pushStatus("Buffering...");
-                }
-            }
-            @Override public void onPlayerError(PlaybackException error) {
-                if (currentChannel != null && retryCount < 3) {
-                    retryCount++;
-                    pushStatus("Reconnecting (" + retryCount + ")...");
+                    if (currentChannel != null) {
+                        ui.removeCallbacks(bufferWatchdog);
+                        ui.postDelayed(bufferWatchdog, 7000);
+                    }
+                } else if (state == Player.STATE_ENDED && currentChannel != null) {
                     final Channel target = currentChannel;
                     ui.postDelayed(() -> {
                         if (currentChannel == target) playChannel(target);
-                    }, 1800);
+                    }, 1200);
+                }
+            }
+            @Override public void onPlayerError(PlaybackException error) {
+                ui.removeCallbacks(bufferWatchdog);
+                if (currentChannel != null) {
+                    if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW && player != null) {
+                        player.seekToDefaultPosition();
+                        player.prepare();
+                        player.setPlayWhenReady(true);
+                        return;
+                    }
+                    retryCount++;
+                    long delay = Math.min(5000L, 1200L * retryCount);
+                    pushStatus("Reconnecting...");
+                    final Channel target = currentChannel;
+                    ui.postDelayed(() -> {
+                        if (currentChannel == target) playChannel(target);
+                    }, delay);
                 } else {
                     pushStatus("Stream unavailable");
                 }
@@ -686,7 +725,7 @@ public class MainActivity extends Activity {
     private volatile long lastLiveRefreshMs = 0;
     private final Runnable autoLiveRefreshTask = new Runnable() {
         @Override public void run() {
-            if (panel != null && panel.isActivated()) refreshLiveOnly();
+            if (panel != null && panel.isActivated() && !isFullscreen) refreshLiveOnly();
             ui.postDelayed(this, 60_000L);
         }
     };
@@ -1456,20 +1495,11 @@ public class MainActivity extends Activity {
         DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
                 .setUserAgent(ua)
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(15000)
-                .setReadTimeoutMs(25000)
+                .setConnectTimeoutMs(10000)
+                .setReadTimeoutMs(12000)
                 .setDefaultRequestProperties(hdrs);
 
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
-        if (currentChannel != null) {
-            mb.setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
-                    .setTargetOffsetMs(8000)
-                    .setMinOffsetMs(4000)
-                    .setMaxOffsetMs(20000)
-                    .setMinPlaybackSpeed(0.97f)
-                    .setMaxPlaybackSpeed(1.01f)
-                    .build());
-        }
         if (subUrl != null && !subUrl.isEmpty()) {
             android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
             String mime = subUrl.toLowerCase().contains(".srt") ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
@@ -1485,11 +1515,11 @@ public class MainActivity extends Activity {
         if ((subUrl == null || subUrl.isEmpty()) && (url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/"))) {
             player.setMediaSource(new HlsMediaSource.Factory(dsf)
                     .setAllowChunklessPreparation(true)
-                    .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(6))
+                    .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(8))
                     .createMediaSource(item));
         } else {
             player.setMediaSource(new DefaultMediaSourceFactory(dsf)
-                    .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(6))
+                    .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(8))
                     .createMediaSource(item));
         }
         SubtitleView sv = playerView != null ? playerView.getSubtitleView() : null;
