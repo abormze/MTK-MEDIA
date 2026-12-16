@@ -1,0 +1,14 @@
+[package]
+name = "tv-green-windows"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+tao = "0.33"
+wry = "0.51"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
