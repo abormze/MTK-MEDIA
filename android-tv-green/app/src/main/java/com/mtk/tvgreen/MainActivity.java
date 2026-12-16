@@ -1,1904 +1,1716 @@
 package com.mtk.tvgreen;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.widget.EditText;
-import androidx.media3.common.Tracks;
-import androidx.media3.common.TrackSelectionOverride;
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.SpannableString;
-import android.text.Spanned;
+import android.provider.Settings;
 import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.widget.AdapterView;
-import android.widget.BaseAdapter;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.OptIn;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
-import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
-import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.exoplayer.Renderer;
-import androidx.media3.exoplayer.audio.AudioRendererEventListener;
-import androidx.media3.exoplayer.audio.AudioSink;
-import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.hls.HlsMediaSource;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.MergingMediaSource;
 import androidx.media3.ui.AspectRatioFrameLayout;
+import androidx.media3.ui.CaptionStyleCompat;
 import androidx.media3.ui.PlayerView;
+import androidx.media3.ui.SubtitleView;
 
-import org.videolan.libvlc.LibVLC;
-import org.videolan.libvlc.Media;
-import org.videolan.libvlc.MediaPlayer;
-import org.videolan.libvlc.util.VLCVideoLayout;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
-import java.text.SimpleDateFormat;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@OptIn(markerClass = UnstableApi.class)
 public class MainActivity extends Activity {
-    static final String PL_URL = "https://pastebin.com/raw/H9bMsVb5";
-    static final String VERSION_URL = "https://abormze.github.io/MTK-MEDIA/tvgreen/version.json";
-    static final String UA = "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
-    static final int ACC = 0xFF10B981, BG = 0xFF05110C, FAVC = 0xFF34D399;
-    static final String FAV = "★ المفضلة";
-    static final long REFRESH_MS = 5 * 60000L;
 
-    static final class Ch { String name, url, group, ua, ref, catchup, catchupSrc, opaqueId, kind; int num, catchupDays; boolean locked; }
+    private static final String VERSION_URL = "https://abormze.github.io/MTK-MEDIA/tvgreen/version.json";
+    private static final String PASTEBIN_URL = "https://pastebin.com/raw/H9bMsVb5";
+    private static final String PLAYER_UA = "MTK-TV-GREEN/3.0 (Android; TV GREEN)";
+    private static final String WEB_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
 
-    private final Handler ui = new Handler(Looper.getMainLooper());
-    private SharedPreferences sp;
-    private ExoPlayer player;
-    private DefaultTrackSelector trackSelector;
-    private MtkPanelClient panelClient;
-    private TextView fpOverlay, renewalTv;
-    private int lastFpId = -1;
-    private boolean sportsLowLatency = false;
-    private long playStartMs = 0L;
-    private final List<Ch> recentChs = new ArrayList<>();
-    private final List<Ch> panelChs = new ArrayList<>();
-    private final Runnable hideFp = () -> { if (fpOverlay != null) fpOverlay.setVisibility(View.GONE); };
-    private final Runnable heartbeatTick = new Runnable() {
-        @Override public void run() {
-            if (panelClient != null && panelClient.isProxyDetected()) {
-                enforceAntiSniff();
-                ui.postDelayed(this, 10000);
-                return;
-            }
-            if (panelClient != null && panelClient.isActivated()) {
-                final String op = (cur != null && cur.opaqueId != null) ? cur.opaqueId : "";
-                new Thread(() -> {
-                    MtkPanelClient.FingerprintMsg fp = panelClient.sendHeartbeat(op);
-                    if (fp != null && fp.id != lastFpId) {
-                        lastFpId = fp.id;
-                        runOnUiThread(() -> showFingerprint(fp));
-                    }
-                }).start();
-            }
-            ui.postDelayed(this, 20000);
-        }
-    };
-    private PlayerView pv;
-    private VLCVideoLayout vlcView;
-    private LinearLayout audioCard;
-    private ImageView audioImg;
-    private TextView audioTitle, audioSub;
-    private boolean audioMode, vodLoadCtrl;
-    private String audioKey;
-    private int audioGen;
-    private final Runnable audioSaveTick = new Runnable() {
-        @Override public void run() {
-            if (!audioMode || player == null) return;
-            saveAudioPos();
-            ui.postDelayed(this, 5000);
-        }
-    };
-    private LibVLC libVlc;
-    private MediaPlayer vlcPlayer;
-    private boolean useVlc;
-    private final Set<String> vlcChs = new HashSet<>();
-    private LinearLayout guide, tsBar;
-    private TextView tsTitle, tsBadge;
-    private final List<TextView> tsBtns = new ArrayList<>();
-    private int tsSel = 1;
-    private boolean inCatchup;
-    private long catchupOffsetMin;
-    private final Runnable hideTs = () -> { if (tsBar != null) tsBar.setVisibility(View.GONE); };
-    private ListView cList;
-    private TextView clock, nowTv, osd, status, numView;
-    private final List<Ch> all = new ArrayList<>();
-    private final List<Object> rows = new ArrayList<>();
-    private Set<String> favs = new HashSet<>();
-    private String raw;
-    private Ch cur;
-    private int retries, mimeTry, resize = 1;
-    private boolean started, rendered;
-    private long backAt, updCheckAt;
-    private final StringBuilder num = new StringBuilder();
-    private Ad cAd;
-    private int sel = -1;
-
-    private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
-
-    private final Runnable clockTick = new Runnable() {
-        @Override public void run() {
-            clock.setText(new SimpleDateFormat("HH:mm", Locale.US).format(new Date()));
-            ui.postDelayed(this, 20000);
-        }
-    };
-    private final Runnable refreshTick = new Runnable() {
-        @Override public void run() { fetch(); ui.postDelayed(this, REFRESH_MS); }
-    };
-    private final Runnable hideOsd = () -> osd.setVisibility(View.GONE);
-    private final Runnable numGo = () -> {
-        if (num.length() == 0) return;
-        int n = Integer.parseInt(num.toString());
-        num.setLength(0);
-        numView.setVisibility(View.GONE);
-        for (Ch c : all) if (c.num == n) { play(c); return; }
-        toast("ما في قناة رقم " + n);
-    };
-    private final Runnable zapGo = () -> { if (cur != null) start(cur); };
-    private final Runnable retry = () -> { if (cur != null) start(cur); };
-    private final Runnable stallWatch = () -> {
-        if (cur == null) return;
-        retries++;
-        showStatus("عم نعيد الاتصال… (بطء تحميل)");
-        if (useVlc) {
-            startVlc(cur);
-        } else {
-            resetPlayer();
-            start(cur);
-        }
-    };
-    private final Runnable blackWatch = () -> {
-        if (cur == null || player == null || rendered) return;
-        if (player.getPlaybackState() == Player.STATE_READY && player.getCurrentTracks().containsType(C.TRACK_TYPE_VIDEO)) {
-            retries++;
-            resetPlayer();
-            start(cur);
-        }
-    };
-
-    private static void trustAllSSL() {
-        try {
-            TrustManager[] tm = new TrustManager[]{new X509TrustManager() {
-                @Override public void checkClientTrusted(X509Certificate[] c, String a) {}
-                @Override public void checkServerTrusted(X509Certificate[] c, String a) {}
-                @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
-            }};
-            SSLContext sc = SSLContext.getInstance("TLS");
-            sc.init(null, tm, new SecureRandom());
-            HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-            HttpsURLConnection.setDefaultHostnameVerifier((h, s) -> true);
-        } catch (Exception ignored) {}
+    private static final class Channel {
+        int num;
+        String id;
+        String name;
+        String group;
+        String kind; // live | movie | series
+        String directUrl;
+        String poster;
+        String backdrop;
+        String pageUrl;
+        String badge;
+        boolean fromPanel;
     }
 
-    private static String errTag(PlaybackException e) {
-        Throwable c = e.getCause();
-        while (c != null) {
-            if (c instanceof HttpDataSource.InvalidResponseCodeException) {
-                return "HTTP " + ((HttpDataSource.InvalidResponseCodeException) c).responseCode;
+    private MtkPanelClient panel;
+    private SharedPreferences prefs;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService bg = Executors.newCachedThreadPool();
+
+    private final List<Channel> allLive = new ArrayList<>();
+    private final List<Channel> allMovies = new ArrayList<>();
+    private final List<Channel> allSeries = new ArrayList<>();
+    private final Set<String> favNames = new HashSet<>();
+    private final List<String> recentNames = new ArrayList<>();
+
+    private Channel currentChannel = null;
+    private boolean isFullscreen = false;
+    private int aspectIdx = 0;
+    private int retryCount = 0;
+    private volatile boolean vodResolving = false;
+    private volatile String pendingVodTitle = "";
+    private volatile String pendingVodSource = "";
+    private volatile String pendingSubUrl = "";
+    private volatile String currentVodUrl = "";
+    private volatile String currentVodTitle = "";
+    private volatile String currentVodPoster = "";
+    private volatile String currentVodGroup = "";
+    private volatile long pendingResumeMs = 0;
+    private int cwTickCount = 0;
+    private boolean subsEnabled = true;
+
+    private FrameLayout root;
+    private FrameLayout videoLayer;
+    private PlayerView playerView;
+    private ExoPlayer player;
+    private WebView webView;
+    private LinearLayout vodWebLayer;
+    private TextView vodWebTitle;
+    private WebView vodResolver;
+    private LinearLayout fsHud;
+    private TextView fsTitle;
+    private TextView fsStatus;
+    private Button fsFavBtn;
+    private Button fsAspectBtn;
+    private Button fsPlayBtn;
+    private SeekBar fsSeek;
+    private TextView fsPosTxt;
+    private TextView fsDurTxt;
+    private LinearLayout fsSeekRow;
+    private boolean userSeeking = false;
+    private TextView fpView;
+
+    private int lastPx, lastPy, lastPw, lastPh;
+
+    private final Runnable hideHudTask = () -> { if (fsHud != null && !userSeeking) fsHud.setVisibility(View.GONE); };
+
+    private final Runnable seekTick = new Runnable() {
+        @Override public void run() {
+            if (isFullscreen && player != null && fsSeek != null) {
+                long dur = player.getDuration();
+                long pos = player.getCurrentPosition();
+                boolean seekable = dur > 0 && !player.isCurrentMediaItemLive();
+                if (fsSeekRow != null) fsSeekRow.setVisibility(seekable ? View.VISIBLE : View.GONE);
+                if (seekable && !userSeeking) {
+                    fsSeek.setMax((int) Math.min(dur, Integer.MAX_VALUE));
+                    fsSeek.setProgress((int) Math.min(pos, Integer.MAX_VALUE));
+                    if (fsPosTxt != null) fsPosTxt.setText(fmtTime(pos));
+                    if (fsDurTxt != null) fsDurTxt.setText(fmtTime(dur));
+                    if (++cwTickCount >= 6) {
+                        cwTickCount = 0;
+                        saveContinueWatching(false);
+                    }
+                }
+                if (fsPlayBtn != null) fsPlayBtn.setText(player.isPlaying() ? "⏸" : "▶");
             }
-            c = c.getCause();
+            ui.postDelayed(this, 800);
         }
-        return e.getErrorCodeName().replace("ERROR_CODE_", "").toLowerCase(Locale.US);
+    };
+
+    private String fmtTime(long ms) {
+        long s = Math.max(0, ms / 1000);
+        long h = s / 3600, m = (s % 3600) / 60, sec = s % 60;
+        return h > 0 ? String.format("%d:%02d:%02d", h, m, sec) : String.format("%02d:%02d", m, sec);
+    }
+
+    private void seekBy(long deltaMs) {
+        if (player == null) return;
+        long dur = player.getDuration();
+        if (dur <= 0) return;
+        long target = Math.max(0, Math.min(dur, player.getCurrentPosition() + deltaMs));
+        player.seekTo(target);
+        showFsHudBrief();
+    }
+
+    private final Runnable hbTask = new Runnable() {
+        @Override public void run() {
+            if (panel != null && panel.isActivated()) {
+                final String op = (currentChannel != null && currentChannel.fromPanel) ? currentChannel.id : "";
+                bg.execute(() -> {
+                    MtkPanelClient.FingerprintMsg fp = panel.sendHeartbeat(op);
+                    if (fp != null && fp.text != null && !fp.text.isEmpty()) {
+                        ui.post(() -> showFingerprint(fp));
+                    }
+                });
+            }
+            ui.postDelayed(this, 20000);
+        }
+    };
+
+    private int dp(int v) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
+    }
+
+    private GradientDrawable box(int fill, int stroke, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(dp(radiusDp));
+        if (stroke != 0) d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        prefs = getSharedPreferences("tvonair_prefs", MODE_PRIVATE);
+        panel = new MtkPanelClient(this);
+        aspectIdx = prefs.getInt("aspect_idx", 0);
+        favNames.addAll(prefs.getStringSet("favs", Collections.emptySet()));
+        String rec = prefs.getString("recents", "");
+        if (!rec.isEmpty()) {
+            for (String s : rec.split("\n")) if (!s.trim().isEmpty()) recentNames.add(s.trim());
+        }
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF0A0B0E);
+        root.setFitsSystemWindows(true);
+
+        // 1) Native Video Layer
+        videoLayer = new FrameLayout(this);
+        videoLayer.setBackgroundColor(Color.BLACK);
+        videoLayer.setVisibility(View.GONE);
+        playerView = new PlayerView(this);
+        playerView.setUseController(false);
+        playerView.setKeepScreenOn(true);
+        playerView.setShutterBackgroundColor(Color.BLACK);
+        playerView.setOnClickListener(v -> {
+            if (isFullscreen) toggleFsHud();
+            else enterFullscreen();
+        });
+        videoLayer.addView(playerView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(videoLayer, new FrameLayout.LayoutParams(0, 0));
+
+        // 2) Transparent Hardware-Accelerated Riva/Netflix WebView
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.TRANSPARENT);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings ws = webView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        webView.addJavascriptInterface(new Bridge(), "Native");
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                pushInitState();
+                if (panel.isActivated()) loadAllContent(false);
+            }
+        });
+        root.addView(webView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // 3) ALWAYS-HIDDEN Background VOD Extractor WebView (NEVER shown to user!)
+        vodWebLayer = new LinearLayout(this);
+        vodWebLayer.setOrientation(LinearLayout.VERTICAL);
+        vodWebLayer.setVisibility(View.INVISIBLE);
+        vodWebLayer.setAlpha(0f);
+        vodWebLayer.setClickable(false);
+        vodWebLayer.setFocusable(false);
+        vodWebTitle = new TextView(this);
+
+        vodResolver = new WebView(this);
+        WebSettings rws = vodResolver.getSettings();
+        rws.setJavaScriptEnabled(true);
+        rws.setDomStorageEnabled(true);
+        rws.setMediaPlaybackRequiresUserGesture(false);
+        rws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        rws.setUserAgentString(WEB_UA);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(vodResolver, true);
+        vodResolver.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void onIwaatchFiles(String videoUrl, String subUrl) {
+                if (!vodResolving || videoUrl == null || videoUrl.isEmpty()) return;
+                vodResolving = false;
+                if (subUrl != null && !subUrl.isEmpty()) pendingSubUrl = subUrl;
+                android.util.Log.i("TVONAIR_SUB", "onIwaatchFiles video=" + videoUrl + " sub=" + pendingSubUrl);
+                Map<String, String> hdrs = new HashMap<>();
+                hdrs.put("Referer", "https://iwaatch.com/");
+                hdrs.put("Origin", "https://iwaatch.com");
+                hdrs.put("Accept", "*/*");
+                String ck = CookieManager.getInstance().getCookie(videoUrl);
+                if (ck != null && !ck.isEmpty()) hdrs.put("Cookie", ck);
+                final String finalSub = pendingSubUrl;
+                ui.post(() -> {
+                    closeVodWeb();
+                    evalJs("showToast('')");
+                    currentChannel = null;
+                    if (fsTitle != null) fsTitle.setText(pendingVodTitle);
+                    enterFullscreen();
+                    startExoUrl(videoUrl, WEB_UA, hdrs, finalSub);
+                });
+            }
+        }, "VodBridge");
+        final String fetchHookJs = "(function(){if(window.__mtkHooked)return;window.__mtkHooked=1;"
+                + "var of=window.fetch;window.fetch=function(u,o){return of.apply(this,arguments).then(function(r){"
+                + "try{var url=typeof u==='string'?u:(u&&u.url||'');"
+                + "if(url.indexOf('/files')>=0){r.clone().json().then(function(j){"
+                + "var d=j&&j.data&&j.data.urls;if(!d)return;"
+                + "var st=d.stream||{};var v=st['1080p']||st['720p']||st['480p']||Object.values(st)[0]||'';"
+                + "var sb=d.subtitles||{};var s=sb['ar']||sb['ar2']||Object.values(sb)[0]||'';"
+                + "if(v&&window.VodBridge)VodBridge.onIwaatchFiles(v,s);"
+                + "}).catch(function(){});}}catch(e){}return r;});};})();";
+        vodResolver.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                view.evaluateJavascript(fetchHookJs, null);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                view.evaluateJavascript(fetchHookJs, null);
+                view.evaluateJavascript(
+                        "(function(){try{if(window.jwplayer)jwplayer().play(true);}catch(e){}"
+                                + "try{document.querySelectorAll('#player,.jw-icon-display,.vjs-big-play-button,video').forEach(function(el){el.click();if(el.play)el.play().catch(function(){});});}catch(e){}})()",
+                        null);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
+                if (!req.isForMainFrame()) return false;
+                return !(host.contains("vidhls") || host.contains("iwaatch") || host.contains("shoofmax")
+                        || host.contains("dimakids") || host.contains("moviztime") || host.contains("fasel")
+                        || host.contains("arabic-toons") || host.contains("hamml") || host.contains("imovietime"));
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                String u = req.getUrl().toString();
+                String low = u.toLowerCase();
+                String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
+                if (host.contains("doubleclick") || host.contains("googlesyndication") || host.contains("popads")
+                        || host.contains("adsterra") || host.contains("exoclick") || host.contains("propellerads")
+                        || host.contains("histats") || host.contains("mc.yandex")) {
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                }
+                String path = req.getUrl().getPath() != null ? req.getUrl().getPath().toLowerCase() : "";
+                if (path.endsWith(".vtt") || path.endsWith(".srt") || low.contains(".vtt?") || low.contains(".srt?")) {
+                    if (pendingSubUrl.isEmpty() || low.contains("ar") || low.contains("arab")) {
+                        pendingSubUrl = u;
+                    }
+                }
+                if (vodResolving && "GET".equals(req.getMethod()) && (path.endsWith("/master.txt")
+                        || path.endsWith(".m3u8") || low.contains(".m3u8?") || path.endsWith(".mp4"))) {
+                    vodResolving = false;
+                    Map<String, String> hdrs = new HashMap<>();
+                    Map<String, String> orig = req.getRequestHeaders();
+                    String ref = "";
+                    String org = "";
+                    if ("iwaatch".equals(pendingVodSource)) {
+                        ref = "https://iwaatch.com/";
+                        org = "https://iwaatch.com";
+                    } else if ("vidhls".equals(pendingVodSource) || u.contains("vidhls")) {
+                        ref = "https://vidhls.com/";
+                        org = "https://vidhls.com";
+                    } else if ("shoofmax".equals(pendingVodSource)) {
+                        ref = "https://shoofmax.com/";
+                        org = "https://shoofmax.com";
+                    }
+                    if (orig != null) {
+                        for (Map.Entry<String, String> e : orig.entrySet()) {
+                            if ("referer".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) ref = e.getValue();
+                            if ("origin".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) org = e.getValue();
+                        }
+                    }
+                    if (!ref.isEmpty()) hdrs.put("Referer", ref);
+                    if (!org.isEmpty()) hdrs.put("Origin", org);
+                    hdrs.put("Accept", "*/*");
+                    String ck = CookieManager.getInstance().getCookie(u);
+                    if (ck != null && !ck.isEmpty()) hdrs.put("Cookie", ck);
+                    final String sub = pendingSubUrl;
+                    ui.postDelayed(() -> {
+                        vodResolver.evaluateJavascript(
+                                "(function(){var t=document.querySelector('track[srclang=\"ar\"],track[src*=\"caption_ar\"],track[src*=\"ar.vtt\"],track[kind=\"subtitles\"],track[src]');return t?t.src:'';})()",
+                                val -> {
+                                    String domSub = "";
+                                    if (val != null && val.length() > 2 && !"null".equals(val)) {
+                                        try { domSub = new JSONArray("[" + val + "]").optString(0, ""); } catch (Exception ignored) {}
+                                    }
+                                    String finalSub = !domSub.isEmpty() ? domSub : (!pendingSubUrl.isEmpty() ? pendingSubUrl : sub);
+                                    android.util.Log.i("TVONAIR_SUB", "intercept video=" + u + " sub=" + finalSub);
+                                    closeVodWeb();
+                                    evalJs("showToast('')");
+                                    currentChannel = null;
+                                    if (fsTitle != null) fsTitle.setText(pendingVodTitle);
+                                    enterFullscreen();
+                                    startExoUrl(u, WEB_UA, hdrs, finalSub);
+                                }
+                        );
+                    }, 500);
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                }
+                return null;
+            }
+        });
+        vodWebLayer.addView(vodResolver, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(vodWebLayer, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        webView.bringToFront();
+
+        // 4) Fullscreen Crimson-on-Black HUD
+        buildFullscreenHud();
+        root.addView(fsHud);
+
+        // 5) Fingerprint OSD
+        fpView = new TextView(this);
+        fpView.setTextColor(0xFFFDE047);
+        fpView.setTextSize(13);
+        fpView.setTypeface(Typeface.DEFAULT_BOLD);
+        fpView.setBackground(box(0xB8000000, 0, 8));
+        fpView.setPadding(dp(10), dp(4), dp(10), dp(4));
+        fpView.setVisibility(View.GONE);
+        FrameLayout.LayoutParams fpp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
+        fpp.setMargins(dp(16), dp(16), dp(16), dp(16));
+        root.addView(fpView, fpp);
+
+        setContentView(root);
+        initPlayer();
+        webView.loadUrl("file:///android_asset/tvgreen.html");
+        Updater.check(this, VERSION_URL);
+        ui.postDelayed(hbTask, 8000);
+        ui.postDelayed(seekTick, 1000);
+    }
+
+    private void buildFullscreenHud() {
+        fsHud = new LinearLayout(this);
+        fsHud.setOrientation(LinearLayout.VERTICAL);
+        fsHud.setGravity(Gravity.BOTTOM);
+        fsHud.setVisibility(View.GONE);
+        fsHud.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setBackgroundColor(0xE00A0B0E);
+        bar.setPadding(dp(20), dp(14), dp(20), dp(16));
+
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        fsTitle = new TextView(this);
+        fsTitle.setTextColor(Color.WHITE);
+        fsTitle.setTextSize(18);
+        fsTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        fsTitle.setSingleLine(true);
+        fsTitle.setEllipsize(TextUtils.TruncateAt.END);
+        topRow.addView(fsTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        fsStatus = new TextView(this);
+        fsStatus.setTextColor(0xFF10B981);
+        fsStatus.setTextSize(13);
+        fsStatus.setTypeface(Typeface.DEFAULT_BOLD);
+        topRow.addView(fsStatus);
+        bar.addView(topRow);
+
+        // VOD SeekBar Row (auto-visible for Movies & Series!)
+        fsSeekRow = new LinearLayout(this);
+        fsSeekRow.setOrientation(LinearLayout.HORIZONTAL);
+        fsSeekRow.setGravity(Gravity.CENTER_VERTICAL);
+        fsSeekRow.setVisibility(View.GONE);
+        LinearLayout.LayoutParams srp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        srp.topMargin = dp(8);
+        fsSeekRow.setLayoutParams(srp);
+
+        fsPosTxt = new TextView(this);
+        fsPosTxt.setText("00:00");
+        fsPosTxt.setTextColor(0xFFD1D5DB);
+        fsPosTxt.setTextSize(12);
+        fsSeekRow.addView(fsPosTxt);
+
+        fsSeek = new SeekBar(this);
+        fsSeek.setPadding(dp(10), 0, dp(10), 0);
+        fsSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int prog, boolean fromUser) {
+                if (fromUser && fsPosTxt != null) fsPosTxt.setText(fmtTime(prog));
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) { userSeeking = true; ui.removeCallbacks(hideHudTask); }
+            @Override public void onStopTrackingTouch(SeekBar sb) {
+                userSeeking = false;
+                if (player != null) player.seekTo(sb.getProgress());
+                showFsHudBrief();
+            }
+        });
+        fsSeekRow.addView(fsSeek, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        fsDurTxt = new TextView(this);
+        fsDurTxt.setText("00:00");
+        fsDurTxt.setTextColor(0xFFD1D5DB);
+        fsDurTxt.setTextSize(12);
+        fsSeekRow.addView(fsDurTxt);
+        bar.addView(fsSeekRow);
+
+        HorizontalScrollView hsv = new HorizontalScrollView(this);
+        hsv.setHorizontalScrollBarEnabled(false);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ap.topMargin = dp(10);
+        hsv.setLayoutParams(ap);
+
+        LinearLayout acts = new LinearLayout(this);
+        acts.setOrientation(LinearLayout.HORIZONTAL);
+        acts.addView(hudBtn("⏪ -15s", false, v -> seekBy(-15000)));
+        fsPlayBtn = hudBtn("⏸", false, v -> { if (player != null) { if (player.isPlaying()) player.pause(); else player.play(); } });
+        acts.addView(fsPlayBtn);
+        acts.addView(hudBtn("+15s ⏩", false, v -> seekBy(15000)));
+        acts.addView(hudBtn("◀ Prev", false, v -> zapChannel(-1)));
+        acts.addView(hudBtn("Next ▶", false, v -> zapChannel(1)));
+        acts.addView(hudBtn("CC", false, v -> {
+            subsEnabled = !subsEnabled;
+            if (player != null) {
+                player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                        .buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
+                        .build());
+            }
+            Toast.makeText(this, subsEnabled ? "Subtitles ON" : "Subtitles OFF", Toast.LENGTH_SHORT).show();
+        }));
+        fsAspectBtn = hudBtn("Aspect: " + aspectLabel(), false, v -> cycleAspect());
+        fsFavBtn = hudBtn("☆ Fav", false, v -> toggleFavoriteByName(currentChannel != null ? currentChannel.name : ""));
+        acts.addView(fsAspectBtn);
+        acts.addView(fsFavBtn);
+        acts.addView(hudBtn("Back", true, v -> exitFullscreen()));
+        hsv.addView(acts);
+        bar.addView(hsv);
+
+        fsHud.addView(bar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private Button hudBtn(String label, boolean red, View.OnClickListener click) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(13);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setBackground(box(red ? 0xFF10B981 : 0xFF1C1E28, red ? 0xFF10B981 : 0x33FFFFFF, 10));
+        b.setPadding(dp(14), dp(6), dp(14), dp(6));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(dp(8));
+        b.setLayoutParams(lp);
+        b.setOnClickListener(v -> {
+            click.onClick(v);
+            showFsHudBrief();
+        });
+        return b;
     }
 
     private void initPlayer() {
-        initPlayer(false);
-    }
-
-    private void initPlayer(boolean vodBuffer) {
-        vodLoadCtrl = vodBuffer;
-        DefaultRenderersFactory rf = new DefaultRenderersFactory(this) {
-            @Override
-            protected void buildAudioRenderers(
-                    android.content.Context context,
-                    int extensionRendererMode,
-                    MediaCodecSelector mediaCodecSelector,
-                    boolean enableDecoderFallback,
-                    AudioSink audioSink,
-                    Handler eventHandler,
-                    AudioRendererEventListener eventListener,
-                    ArrayList<Renderer> out) {
-                out.add(new Mp2AudioRenderer(eventHandler, eventListener, audioSink));
-                super.buildAudioRenderers(
-                        context,
-                        extensionRendererMode,
-                        mediaCodecSelector,
-                        enableDecoderFallback,
-                        audioSink,
-                        eventHandler,
-                        eventListener,
-                        out);
-            }
-        }
-                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+        DefaultRenderersFactory rf = new DefaultRenderersFactory(this)
+                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
                 .setEnableDecoderFallback(true);
-        trackSelector = new DefaultTrackSelector(this);
-        DefaultLoadControl lc = vodBuffer
-                ? new DefaultLoadControl.Builder()
-                        .setBufferDurationsMs(15000, 45000, 2500, 5000)
-                        .setBackBuffer(30000, false)
-                        .setTargetBufferBytes(24 * 1024 * 1024)
-                        .setPrioritizeTimeOverSizeThresholds(false)
-                        .build()
-                : (sportsLowLatency
-                        ? new DefaultLoadControl.Builder()
-                                .setBufferDurationsMs(2000, 6000, 600, 1200)
-                                .setBackBuffer(0, false)
-                                .setTargetBufferBytes(16 * 1024 * 1024)
-                                .setPrioritizeTimeOverSizeThresholds(false)
-                                .build()
-                        : new DefaultLoadControl.Builder()
-                                .setBufferDurationsMs(8000, 22000, 1500, 3000)
-                                .setBackBuffer(0, false)
-                                .setTargetBufferBytes(24 * 1024 * 1024)
-                                .setPrioritizeTimeOverSizeThresholds(false)
-                                .build());
+        DefaultLoadControl lc = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(4000, 20000, 1200, 2500)
+                .build();
         player = new ExoPlayer.Builder(this, rf)
-                .setTrackSelector(trackSelector)
                 .setLoadControl(lc)
                 .build();
-        pv.setPlayer(player);
+        playerView.setPlayer(player);
+        applyAspectMode();
+
         player.addListener(new Player.Listener() {
-            @Override public void onRenderedFirstFrame() {
-                rendered = true;
-                ui.removeCallbacks(blackWatch);
-                if (panelClient != null && cur != null && cur.opaqueId != null && playStartMs > 0) {
-                    int ms = (int) Math.min(30000, System.currentTimeMillis() - playStartMs);
-                    panelClient.sendQoe(cur.opaqueId, ms, retries, 0);
-                    playStartMs = 0;
-                }
-            }
-
-            @Override public void onMediaItemTransition(MediaItem item, int reason) {
-                if (audioMode && item != null) {
-                    updateAudioMeta(item);
-                    saveAudioPos();
-                }
-            }
-
-            @Override public void onPlaybackStateChanged(int st) {
-                ui.removeCallbacks(stallWatch);
-                if (st == Player.STATE_READY) {
-                    retries = 0;
-                    status.setText("");
-                    status.setVisibility(View.GONE);
-                    if (!rendered) {
-                        ui.removeCallbacks(blackWatch);
-                        ui.postDelayed(blackWatch, 10000);
+            @Override public void onPlaybackStateChanged(int state) {
+                if (state == Player.STATE_READY) {
+                    retryCount = 0;
+                    pushStatus(currentChannel != null ? "LIVE" : "HD");
+                    if (pendingResumeMs > 0 && currentChannel == null && !player.isCurrentMediaItemLive()) {
+                        long resumeAt = pendingResumeMs;
+                        pendingResumeMs = 0;
+                        long dur = player.getDuration();
+                        if (dur <= 0 || resumeAt < dur - 5000) {
+                            player.seekTo(resumeAt);
+                            evalJs("showToast('استئناف من " + fmtTime(resumeAt) + "')");
+                        }
                     }
-                } else if (st == Player.STATE_BUFFERING && cur != null) {
-                    ui.postDelayed(stallWatch, audioMode ? 60000 : 25000);
-                } else if (st == Player.STATE_ENDED && cur != null) {
-                    ui.removeCallbacks(blackWatch);
-                    retries++;
-                    showStatus("عم نعيد الاتصال… (انتهى البث)");
-                    ui.removeCallbacks(retry);
-                    ui.postDelayed(retry, retries > 3 ? 10000 : 1500);
+                } else if (state == Player.STATE_BUFFERING) {
+                    pushStatus("Buffering...");
                 }
             }
-
-            @Override public void onPlayerError(PlaybackException e) {
-                ui.removeCallbacks(stallWatch);
-                ui.removeCallbacks(blackWatch);
-                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
-                    player.seekToDefaultPosition(); player.prepare(); return;
+            @Override public void onPlayerError(PlaybackException error) {
+                if (currentChannel != null && retryCount < 3) {
+                    retryCount++;
+                    pushStatus("Reconnecting (" + retryCount + ")...");
+                    final Channel target = currentChannel;
+                    ui.postDelayed(() -> {
+                        if (currentChannel == target) playChannel(target);
+                    }, 1800);
+                } else {
+                    pushStatus("Stream unavailable");
                 }
-                boolean decErr = e.errorCode >= PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
-                        && e.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED;
-                boolean parseErr = e.errorCode >= PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
-                        && e.errorCode <= PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED;
-                if (audioMode && player != null && player.hasNextMediaItem()) {
-                    player.seekToNextMediaItem();
-                    player.prepare();
-                    player.setPlayWhenReady(true);
-                    return;
-                }
-                if (decErr && cur != null) {
-                    vlcChs.add(cur.name);
-                    retries = 0;
-                    startVlc(cur);
-                    return;
-                }
-                if (parseErr && mimeTry < 2 && retries == 0) { mimeTry++; start(cur); return; }
-                retries++;
-                mimeTry = 0;
-                if (retries >= 2 && !decErr) resetPlayer();
-                String tag = errTag(e);
-                showStatus((retries > 3 ? "القناة مش شغّالة هلق، عم نرجع نجرّب…" : "عم نعيد الاتصال…") + " (" + tag + ")");
-                ui.removeCallbacks(retry);
-                ui.postDelayed(retry, retries > 3 ? 15000 : 2500);
             }
         });
     }
 
-    private void initVlc() {
-        if (libVlc != null && vlcPlayer != null) return;
-        ArrayList<String> opts = new ArrayList<>();
-        opts.add("--network-caching=6000");
-        opts.add("--live-caching=6000");
-        opts.add("--http-reconnect");
-        opts.add("--avcodec-hw=none");
-        opts.add("--avcodec-threads=4");
-        opts.add("--avcodec-fast");
-        opts.add("--avcodec-skiploopfilter=2");
-        opts.add("--no-stats");
-        libVlc = new LibVLC(this, opts);
-        vlcPlayer = new MediaPlayer(libVlc);
-        vlcPlayer.attachViews(vlcView, null, false, false);
-        vlcPlayer.setEventListener(ev -> ui.post(() -> {
-            if (!useVlc || cur == null) return;
-            switch (ev.type) {
-                case MediaPlayer.Event.Playing:
-                    ui.removeCallbacks(stallWatch);
-                    retries = 0;
-                    rendered = true;
-                    status.setText("");
-                    status.setVisibility(View.GONE);
-                    break;
-                case MediaPlayer.Event.Buffering:
-                    if (ev.getBuffering() >= 99f) {
-                        ui.removeCallbacks(stallWatch);
-                        status.setVisibility(View.GONE);
-                    } else {
-                        ui.removeCallbacks(stallWatch);
-                        ui.postDelayed(stallWatch, 25000);
-                    }
-                    break;
-                case MediaPlayer.Event.EndReached:
-                case MediaPlayer.Event.EncounteredError:
-                    ui.removeCallbacks(stallWatch);
-                    retries++;
-                    showStatus(retries > 3 ? "القناة مش شغّالة هلق، عم نرجع نجرّب…" : "عم نعيد الاتصال…");
-                    ui.removeCallbacks(retry);
-                    ui.postDelayed(retry, retries > 3 ? 12000 : 2500);
-                    break;
-            }
-        }));
-    }
-
-    private void stopVlc() {
-        useVlc = false;
-        if (vlcPlayer != null) {
-            try { vlcPlayer.stop(); } catch (Exception ignored) {}
-        }
-        if (vlcView != null) vlcView.setVisibility(View.GONE);
-        if (pv != null) pv.setVisibility(View.VISIBLE);
-    }
-
-    private void startVlc(Ch c) {
-        if (c == null) return;
-        ui.removeCallbacks(zapGo);
-        ui.removeCallbacks(retry);
-        ui.removeCallbacks(stallWatch);
-        ui.removeCallbacks(blackWatch);
-        if (player != null) {
-            try { player.stop(); player.clearMediaItems(); } catch (Exception ignored) {}
-        }
-        if (pv != null) pv.setVisibility(View.GONE);
-        if (vlcView != null) vlcView.setVisibility(View.VISIBLE);
-        useVlc = true;
-        rendered = false;
-        initVlc();
-        try { vlcPlayer.stop(); } catch (Exception ignored) {}
-        Media m = new Media(libVlc, Uri.parse(c.url));
-        m.setHWDecoderEnabled(false, false);
-        m.addOption(":codec=avcodec,all");
-        m.addOption(":network-caching=6000");
-        m.addOption(":live-caching=6000");
-        m.addOption(":http-user-agent=" + (c.ua != null ? c.ua : UA));
-        if (c.ref != null) m.addOption(":http-referrer=" + c.ref);
-        vlcPlayer.setMedia(m);
-        m.release();
-        vlcPlayer.play();
-        ui.postDelayed(stallWatch, 25000);
-    }
-
-    private boolean isPlayingAny() {
-        return useVlc ? (vlcPlayer != null && vlcPlayer.isPlaying()) : (player != null && player.isPlaying());
-    }
-
-    private void resetPlayer() {
-        resetPlayer(vodLoadCtrl);
-    }
-
-    private void resetPlayer(boolean vodBuffer) {
-        ui.removeCallbacks(stallWatch);
-        ui.removeCallbacks(blackWatch);
-        if (pv != null) pv.setPlayer(null);
-        if (player != null) {
-            try { player.stop(); } catch (Exception ignored) {}
-            try { player.release(); } catch (Exception ignored) {}
-            player = null;
-        }
-        initPlayer(vodBuffer);
-    }
-
-    @Override
-    protected void onCreate(Bundle state) {
-        super.onCreate(state);
-        // Standard TLS verification enabled (Let's Encrypt TLS 1.3 on Edge LB)
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        immersive();
-        sp = getSharedPreferences("tv", MODE_PRIVATE);
-        favs = new HashSet<>(sp.getStringSet("favs", new HashSet<>()));
-        panelClient = new MtkPanelClient(this);
-        sportsLowLatency = sp.getBoolean("sports_ll", false);
-        build();
-        initPlayer();
-        ui.post(clockTick);
-        ui.postDelayed(heartbeatTick, 5000);
-        if (panelClient.isProxyDetected()) {
-            enforceAntiSniff();
-        } else if (panelClient.isActivated()) {
-            String cached = sp.getString("pl", null);
-            if (cached != null) apply(cached, false);
-            ui.post(refreshTick);
-        } else {
-            showStatus("🔑 يرجى إدخال كود التفعيل للمتابعة");
-            ui.postDelayed(() -> showActivationDialog(true), 300);
-        }
-        updCheckAt = System.currentTimeMillis();
-        Updater.check(this, VERSION_URL);
-    }
-
-    private void immersive() {
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
-    }
-
-    private TextView text(float size, int color, boolean bold) {
-        TextView t = new TextView(this);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
-        return t;
-    }
-
-    private GradientDrawable round(int color, float r, int stroke) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(r));
-        if (stroke != 0) g.setStroke(dp(2), stroke);
-        return g;
-    }
-
-    private ListView list() {
-        ListView l = new ListView(this);
-        l.setDivider(new ColorDrawable(0x00000000));
-        l.setDividerHeight(dp(2));
-        l.setSelector(new ColorDrawable(0x00000000));
-        l.setDrawSelectorOnTop(false);
-        l.setCacheColorHint(0);
-        l.setVerticalScrollBarEnabled(false);
-        l.setItemsCanFocus(false);
-        l.setFocusable(true);
-        l.setPadding(dp(6), dp(4), dp(6), dp(4));
-        l.setClipToPadding(false);
-        return l;
-    }
-
-    private void build() {
-        FrameLayout root = new FrameLayout(this);
-        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        root.setBackgroundColor(Color.BLACK);
-        pv = (PlayerView) getLayoutInflater().inflate(R.layout.player_view, root, false);
-        pv.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
-        pv.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
-        root.addView(pv, new FrameLayout.LayoutParams(-1, -1));
-        vlcView = new VLCVideoLayout(this);
-        vlcView.setVisibility(View.GONE);
-        vlcView.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
-        root.addView(vlcView, new FrameLayout.LayoutParams(-1, -1));
-
-        audioCard = new LinearLayout(this);
-        audioCard.setOrientation(LinearLayout.VERTICAL);
-        audioCard.setGravity(Gravity.CENTER);
-        audioCard.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF0A1628, 0xFF050911}));
-        audioCard.setPadding(dp(40), dp(30), dp(40), dp(30));
-        audioCard.setVisibility(View.GONE);
-        audioCard.setOnClickListener(v -> { if (guide.getVisibility() == View.VISIBLE) hideGuide(); else showGuide(); });
-        audioImg = new ImageView(this);
-        audioImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        audioImg.setBackground(round(0xFF142238, 18, ACC));
-        audioImg.setPadding(dp(4), dp(4), dp(4), dp(4));
-        audioCard.addView(audioImg, new LinearLayout.LayoutParams(dp(260), dp(260)));
-        audioTitle = text(28, Color.WHITE, true);
-        audioTitle.setGravity(Gravity.CENTER);
-        audioTitle.setPadding(dp(20), dp(22), dp(20), dp(6));
-        audioCard.addView(audioTitle, new LinearLayout.LayoutParams(-1, -2));
-        audioSub = text(18, 0xFFB8C2D9, false);
-        audioSub.setGravity(Gravity.CENTER);
-        audioSub.setPadding(dp(20), dp(4), dp(20), dp(0));
-        audioCard.addView(audioSub, new LinearLayout.LayoutParams(-1, -2));
-        root.addView(audioCard, new FrameLayout.LayoutParams(-1, -1));
-
-        guide = new LinearLayout(this);
-        guide.setOrientation(LinearLayout.VERTICAL);
-        guide.setBackground(new GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT, new int[]{0xF7070A10, 0xF0070A10, 0x99070A10}));
-        guide.setPadding(dp(18), dp(14), dp(18), dp(10));
-        LinearLayout head = new LinearLayout(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView logo = text(26, Color.WHITE, true);
-        SpannableString s = new SpannableString("TV GREEN 2.0");
-        s.setSpan(new ForegroundColorSpan(ACC), 3, 8, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        s.setSpan(new ForegroundColorSpan(0xFF8A93A8), 9, 12, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        logo.setText(s);
-        logo.setTextDirection(View.TEXT_DIRECTION_LTR);
-        head.addView(logo);
-        nowTv = text(15, 0xFFB8C2D9, false);
-        nowTv.setSingleLine(true);
-        nowTv.setEllipsize(TextUtils.TruncateAt.END);
-        nowTv.setPadding(dp(24), 0, dp(24), 0);
-        head.addView(nowTv, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView proBtn = text(14, Color.WHITE, true);
-        proBtn.setText("⚙ القائمة · الكود");
-        proBtn.setBackground(round(0xFF065F46, 10, ACC));
-        proBtn.setPadding(dp(14), dp(7), dp(14), dp(7));
-        proBtn.setFocusable(true);
-        proBtn.setOnClickListener(v -> showProMenu());
-        LinearLayout.LayoutParams pbl = new LinearLayout.LayoutParams(-2, -2);
-        pbl.setMargins(dp(12), 0, dp(12), 0);
-        head.addView(proBtn, pbl);
-        clock = text(22, Color.WHITE, true);
-        head.addView(clock);
-        guide.addView(head, new LinearLayout.LayoutParams(-1, -2));
-        renewalTv = text(14, 0xFFD1FAE5, true);
-        renewalTv.setBackground(round(0xCC065F46, 8, ACC));
-        renewalTv.setPadding(dp(12), dp(6), dp(12), dp(6));
-        renewalTv.setVisibility(View.GONE);
-        guide.addView(renewalTv, new LinearLayout.LayoutParams(-1, -2));
-
-        int w = getResources().getDisplayMetrics().widthPixels;
-        LinearLayout body = new LinearLayout(this);
-        body.setPadding(0, dp(12), 0, 0);
-        cList = list();
-        body.addView(cList, new LinearLayout.LayoutParams((int) (w * .44f), -1));
-        TextView help = text(13, 0xFF8A93A8, false);
-        help.setText("OK تشغيل  •  ▲▼ قناة قناة  •  ◀▶ قفز 6 قنوات  •  ☰ مفضلة  •  ◀ أثناء المشاهدة: Catch-up / Timeshift");
-        help.setGravity(Gravity.BOTTOM | Gravity.START);
-        help.setPadding(dp(24), 0, dp(10), dp(4));
-        body.addView(help, new LinearLayout.LayoutParams(0, -1, 1));
-        guide.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
-        root.addView(guide, new FrameLayout.LayoutParams(-1, -1));
-
-        cAd = new Ad();
-        cList.setAdapter(cAd);
-        cList.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { sel = pos; cAd.notifyDataSetChanged(); }
-            @Override public void onNothingSelected(AdapterView<?> p) { sel = -1; cAd.notifyDataSetChanged(); }
+    private void evalJs(String js) {
+        ui.post(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
         });
-        cList.setOnItemClickListener((p, v, pos, id) -> {
-            Object o = rows.get(pos);
-            if (!(o instanceof Ch)) return;
-            Ch c = (Ch) o;
-            if (c == cur && isPlayingAny()) { hideGuide(); return; }
-            play(c);
-            hideGuide();
-        });
-        cList.setOnItemLongClickListener((p, v, pos, id) -> { if (rows.get(pos) instanceof Ch) toggleFav((Ch) rows.get(pos)); return true; });
-
-        osd = text(18, Color.WHITE, true);
-        osd.setBackground(round(0xE6070A10, 14, ACC));
-        osd.setPadding(dp(22), dp(12), dp(22), dp(12));
-        osd.setVisibility(View.GONE);
-        FrameLayout.LayoutParams ol = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        ol.bottomMargin = dp(36);
-        root.addView(osd, ol);
-        status = text(17, Color.WHITE, false);
-        status.setBackground(round(0xCC000000, 12, 0));
-        status.setPadding(dp(20), dp(10), dp(20), dp(10));
-        status.setVisibility(View.GONE);
-        root.addView(status, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        numView = text(44, Color.WHITE, true);
-        numView.setBackground(round(0xE6070A10, 14, ACC));
-        numView.setPadding(dp(22), dp(6), dp(22), dp(6));
-        numView.setVisibility(View.GONE);
-        FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
-        nl.setMargins(dp(30), dp(30), dp(30), dp(30));
-        root.addView(numView, nl);
-
-        fpOverlay = text(26, 0xCCFFFFFF, true);
-        fpOverlay.setBackground(round(0x88000000, 10, ACC));
-        fpOverlay.setPadding(dp(18), dp(8), dp(18), dp(8));
-        fpOverlay.setVisibility(View.GONE);
-        root.addView(fpOverlay, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
-        buildTimeshiftBar(root);
-        setContentView(root);
     }
 
-    final class Ad extends BaseAdapter {
-        @Override public int getCount() { return rows.size(); }
-        @Override public Object getItem(int i) { return rows.get(i); }
-        @Override public long getItemId(int i) { return i; }
-        @Override public int getViewTypeCount() { return 2; }
-        @Override public int getItemViewType(int i) { return rows.get(i) instanceof Ch ? 0 : 1; }
-        @Override public boolean areAllItemsEnabled() { return false; }
-        @Override public boolean isEnabled(int i) { return rows.get(i) instanceof Ch; }
-        @Override public View getView(int i, View v, ViewGroup parent) {
-            Object o = rows.get(i);
-            if (!(o instanceof Ch)) {
-                TextView t = v instanceof TextView ? (TextView) v : text(15, ACC, true);
-                t.setSingleLine(true);
-                t.setEllipsize(TextUtils.TruncateAt.END);
-                t.setPadding(dp(14), dp(i == 0 ? 4 : 16), dp(14), dp(4));
-                t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-                t.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
-                t.setText((String) o);
-                t.setTextColor(FAV.equals(o) ? FAVC : ACC);
-                t.setBackground(null);
-                return t;
-            }
-            TextView t = v instanceof TextView ? (TextView) v : text(18, Color.WHITE, true);
-            t.setSingleLine(true);
-            t.setEllipsize(TextUtils.TruncateAt.END);
-            t.setPadding(dp(14), dp(10), dp(14), dp(10));
-            t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            Ch c = (Ch) o;
-            boolean on = c == cur, fav = favs.contains(c.name), focus = i == sel && cList.hasFocus();
-            String n = String.format(Locale.US, "%3d", c.num);
-            SpannableString sp2 = new SpannableString((on ? "▶ " : "") + n + "    " + c.name + (fav ? "  ★" : ""));
-            sp2.setSpan(new ForegroundColorSpan(focus ? 0xFFD6E6FF : on ? ACC : 0xFF8A93A8), 0, (on ? 2 : 0) + n.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            if (fav) sp2.setSpan(new ForegroundColorSpan(FAVC), sp2.length() - 1, sp2.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            t.setText(sp2);
-            t.setTextDirection(View.TEXT_DIRECTION_LTR);
-            t.setTextColor(focus ? Color.WHITE : on ? ACC : Color.WHITE);
-            t.setBackground(focus ? round(0xFF1E5FAF, 10, 0xFFFFFFFF) : on ? round(0x33FFFFFF, 10, 0) : null);
-            return t;
+    private void pushInitState() {
+        try {
+            String aid = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+            if (aid == null) aid = Build.MODEL;
+            JSONObject o = new JSONObject();
+            o.put("activated", panel.isActivated());
+            o.put("code", panel.getCode());
+            o.put("expires", panel.getExpires());
+            o.put("aspect", aspectLabel());
+            o.put("mac", "02:00:00:00:00:00");
+            o.put("sn", aid.toUpperCase());
+            evalJs("onInit(" + JSONObject.quote(o.toString()) + ")");
+        } catch (Exception ignored) {}
+    }
+
+    private void pushStatus(String s) {
+        if (fsStatus != null) fsStatus.setText(s);
+        evalJs("onStatus(" + JSONObject.quote(s) + ")");
+    }
+
+    private String cleanGroupName(String raw) {
+        if (raw == null) return "Live TV";
+        String g = raw.replaceAll("(?i)★?\\s*MTK\\s*PANEL\\s*[·•\\-|]*\\s*", "")
+                .replaceAll("(?i)\\bMTK\\b", "").trim();
+        return g.isEmpty() ? "Live TV" : g;
+    }
+
+    private String httpGet(String urlStr) {
+        try {
+            HttpURLConnection hc = (HttpURLConnection) new URL(urlStr).openConnection();
+            hc.setConnectTimeout(9000);
+            hc.setReadTimeout(12000);
+            hc.setRequestProperty("User-Agent", WEB_UA);
+            if (hc.getResponseCode() != 200) return "";
+            BufferedReader br = new BufferedReader(new InputStreamReader(hc.getInputStream(), StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) sb.append(line).append('\n');
+            br.close();
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
         }
     }
 
-    private void buildRows() {
-        rows.clear();
-        boolean hasFav = false;
-        for (Ch c : all) if (favs.contains(c.name)) { if (!hasFav) { rows.add(FAV); hasFav = true; } rows.add(c); }
-        String g = null;
-        for (Ch c : all) {
-            if (!c.group.equals(g)) { g = c.group; rows.add(g); }
-            rows.add(c);
-        }
-        cAd.notifyDataSetChanged();
-    }
-
-    private int rowOf(Ch c) {
-        int fb = -1;
-        for (int i = 0; i < rows.size(); i++) if (rows.get(i) == c) { if (!FAV.equals(rows.get(0)) || i > favCount()) return i; if (fb < 0) fb = i; }
-        return fb;
-    }
-
-    private int favCount() {
-        int n = 0;
-        for (Ch c : all) if (favs.contains(c.name)) n++;
-        return n;
-    }
-
-    private void showGuide() {
-        guide.setVisibility(View.VISIBLE);
-        osd.setVisibility(View.GONE);
-        status.setVisibility(View.GONE);
-        cList.requestFocus();
-        int r = cur != null ? rowOf(cur) : 1;
-        if (r < 0) r = 1;
-        cList.setSelectionFromTop(Math.max(0, r), dp(60));
-    }
-
-    private void hideGuide() {
-        if (cur == null) return;
-        guide.setVisibility(View.GONE);
-        if (player.getPlaybackState() != Player.STATE_READY && status.getText().length() > 0) status.setVisibility(View.VISIBLE);
-        pv.requestFocus();
-        immersive();
-    }
-
-    private void toggleFav(Ch c) {
-        if (!favs.remove(c.name)) { favs.add(c.name); toast("انضافت للمفضلة: " + c.name); }
-        else toast("انشالت من المفضلة: " + c.name);
-        sp.edit().putStringSet("favs", new HashSet<>(favs)).apply();
-        int top = cList.getFirstVisiblePosition(), before = rows.size();
-        View v0 = cList.getChildAt(0);
-        buildRows();
-        int shift = rows.size() - before;
-        cList.setSelectionFromTop(Math.max(0, top + shift), v0 == null ? 0 : v0.getTop());
-    }
-
-    private void showStatus(String t) { status.setText(t); status.setVisibility(guide.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); }
-
-    private void toast(String t) { Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); }
-
-    static List<Ch> parse(String s) {
-        List<Ch> out = new ArrayList<>();
-        Pattern gt = Pattern.compile("group-title=\"([^\"]*)\"");
-        Pattern cuP = Pattern.compile("catchup=\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
-        Pattern cuSrcP = Pattern.compile("catchup-source=\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
-        Pattern cuDaysP = Pattern.compile("(?:catchup-days|tvg-rec|timeshift)=\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
-        String group = "عام", name = null, gAttr = null, ua = null, ref = null, cu = null, cuSrc = null;
-        int cuDays = 0;
-        boolean header = false;
-        s = s.replaceAll("(?<=\\S)[ \\t]*#EXTINF", "\n#EXTINF");
-        for (String line : s.split("\\r?\\n")) {
-            line = line.trim();
-            if (line.isEmpty() || line.startsWith("#EXTM3U")) continue;
-            if (line.startsWith("#EXTINF")) {
-                int comma = -1;
-                boolean q = false;
-                for (int i = 0; i < line.length(); i++) {
-                    char ch = line.charAt(i);
-                    if (ch == '"') q = !q;
-                    else if (ch == ',' && !q) { comma = i; break; }
-                }
-                name = comma >= 0 ? line.substring(comma + 1).trim() : "";
-                Matcher m = gt.matcher(line);
-                gAttr = m.find() ? m.group(1).trim() : null;
-                Matcher mCu = cuP.matcher(line);
-                cu = mCu.find() ? mCu.group(1).trim().toLowerCase(Locale.US) : null;
-                Matcher mSrc = cuSrcP.matcher(line);
-                cuSrc = mSrc.find() ? mSrc.group(1).trim() : null;
-                Matcher mDays = cuDaysP.matcher(line);
-                cuDays = 0;
-                if (mDays.find()) { try { cuDays = Integer.parseInt(mDays.group(1).trim()); } catch (Exception ignored) {} }
-                header = name.matches("^\\|{2,}.*") || name.matches(".*\\|{3,}$");
-                if (header) {
-                    String g = name.replaceAll("\\|", " ").replaceAll("\\s+", " ").trim();
-                    if (!g.isEmpty()) group = g;
-                }
-            } else if (line.startsWith("#EXTVLCOPT:http-user-agent=")) {
-                ua = line.substring(27).trim();
-            } else if (line.startsWith("#EXTVLCOPT:http-referrer=")) {
-                ref = line.substring(25).trim();
-            } else if (!line.startsWith("#")) {
-                if (name == null || header) { name = null; header = false; ua = ref = null; continue; }
-                Ch c = new Ch();
-                String u = line;
-                int bar = u.indexOf('|');
-                if (bar > 0) {
-                    for (String kv : u.substring(bar + 1).split("&")) {
-                        int e = kv.indexOf('=');
-                        if (e <= 0) continue;
-                        String k = kv.substring(0, e).trim().toLowerCase(Locale.US), v = kv.substring(e + 1).trim();
-                        if (k.equals("user-agent")) ua = v;
-                        else if (k.equals("referer") || k.equals("referrer")) ref = v;
+    private void loadAllContent(boolean silent) {
+        // 1) Fast Live TV load (Panel + Pastebin)
+        bg.execute(() -> {
+            panel.refreshManifest();
+            MtkPanelClient.CatalogResult cat = panel.fetchCatalog();
+            List<Channel> live = new ArrayList<>();
+            int nextNum = 1;
+            if (cat != null) {
+                for (MtkPanelClient.PanelItem it : cat.items) {
+                    if ("live".equalsIgnoreCase(it.kind) || it.kind == null || it.kind.isEmpty()) {
+                        Channel c = new Channel();
+                        c.num = nextNum++;
+                        c.id = it.opaqueId;
+                        c.name = it.name;
+                        c.group = cleanGroupName(it.group);
+                        c.kind = "live";
+                        c.fromPanel = true;
+                        live.add(c);
                     }
-                    u = u.substring(0, bar);
                 }
-                c.url = u;
-                c.name = name.isEmpty() ? "قناة " + (out.size() + 1) : name;
-                c.group = gAttr != null && !gAttr.isEmpty() ? gAttr : group;
-                c.ua = ua;
-                c.ref = ref;
-                c.catchup = cu;
-                c.catchupSrc = cuSrc;
-                c.catchupDays = cuDays;
+            }
+            live.addAll(fetchPastebinChannels(nextNum));
+            ui.post(() -> {
+                allLive.clear();
+                allLive.addAll(live);
+                pushCatalogJson();
+            });
+        });
+
+        // 2) Parallel VOD & Series load — Stage 1 (instant) then Stage 2 (full verified database)
+        bg.execute(() -> {
+            List<Channel> movies = new ArrayList<>();
+            List<Channel> series = new ArrayList<>();
+            Set<String> seenMov = new HashSet<>();
+            Set<String> seenSer = new HashSet<>();
+
+            // Stage 1: Instant load (first 200 iWaatch + Page 1 of all verified MovizTime + full Classic/Kids/Arabic/Turkish/Wadi/Doc)
+            fetchIwaatchApiRange(movies, seenMov, 0, 200);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie", movies, seenMov);
+            fetchMovizTime("https://moviztime.boats/series/", "مسلسلات أجنبية", "series", series, seenSer);
+
+            // Full Classic, Kids, Arabic, Turkish, Wadi, Documentaries (no caps)
+            fetchShoofMaxClassic(movies);
+            fetchKidsCatalog(movies, series);
+            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/syria/cat.json", "syria", "مسلسلات عربية", series, 5000);
+            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/turkish/cat.json", "turkish", "مسلسلات تركية", series, 5000);
+            fetchWadiSeries(series);
+            fetchGhSeries("https://abormze.github.io/MTK-MEDIA/doc/cat.json", "doc", "وثائقي", series, 5000);
+
+            pushVodLists(new ArrayList<>(movies), new ArrayList<>(series));
+
+            // Stage 2: Load remaining full iWaatch database (all ~1,731 movies) + MovizTime pages 2..5
+            fetchIwaatchApiRange(movies, seenMov, 200, 2000);
+            String[][] mtCats = new String[][] {
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أفلام 2026", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/action/", "أفلام أكشن", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/%d8%b1%d8%b9%d8%a8-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/", "أفلام رعب", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/comedy/", "أفلام كوميدي", "movie"},
+                    {"https://moviztime.boats/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-%d8%a3%d8%ac%d9%86%d8%a8%d9%8a%d8%a9/drama/", "أفلام دراما", "movie"},
+                    {"https://moviztime.boats/series/", "مسلسلات أجنبية", "series"}
+            };
+            for (int pg = 2; pg <= 5; pg++) {
+                for (String[] mc : mtCats) {
+                    boolean isSer = "series".equals(mc[2]);
+                    fetchMovizTime(mc[0] + "page/" + pg + "/", mc[1], mc[2], isSer ? series : movies, isSer ? seenSer : seenMov);
+                }
+            }
+            pushVodLists(new ArrayList<>(movies), new ArrayList<>(series));
+        });
+    }
+
+    private void pushVodLists(List<Channel> movies, List<Channel> series) {
+        ui.post(() -> {
+            allMovies.clear();
+            allMovies.addAll(movies);
+            allSeries.clear();
+            allSeries.addAll(series);
+            try {
+                JSONObject o = new JSONObject();
+                o.put("movies", toJsonArray(allMovies));
+                o.put("series", toJsonArray(allSeries));
+                evalJs("onVodLoaded(" + JSONObject.quote(o.toString()) + ")");
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private void fetchIwaatchApiRange(List<Channel> out, Set<String> seen, int startOffset, int endOffset) {
+        for (int off = startOffset; off < endOffset; off += 100) {
+            String body = httpGet("https://iwaatch.com/api/v1/movie?offset=" + off + "&limit=100");
+            if (body.isEmpty()) break;
+            try {
+                JSONObject root = new JSONObject(body);
+                JSONArray arr = root.optJSONArray("data");
+                if (arr == null || arr.length() == 0) break;
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject m = arr.optJSONObject(i);
+                    if (m == null) continue;
+                    JSONArray qs = m.optJSONArray("qualities");
+                    if (qs == null || qs.length() == 0) continue;
+                    String slug = m.optString("slug", "").trim();
+                    if (slug.isEmpty() || !seen.add("iw:" + slug)) continue;
+                    String title = m.optString("title_en", "").trim();
+                    if (title.isEmpty()) title = m.optString("title_ar", slug.replace('-', ' ')).trim();
+                    String cover = m.optString("cover", "");
+                    if (cover.isEmpty()) continue;
+                    String bgImg = m.optString("background", "");
+                    String grp = "أحدث الأفلام";
+                    JSONArray cats = m.optJSONArray("categories");
+                    if (off >= 100 && cats != null && cats.length() > 0) {
+                        JSONObject c0 = cats.optJSONObject(0);
+                        String ar = c0 != null ? c0.optString("title_ar", "").trim() : "";
+                        if (!ar.isEmpty()) {
+                            if (ar.contains("اكشن") || ar.contains("أكشن")) grp = "أفلام أكشن";
+                            else if (ar.contains("رعب")) grp = "أفلام رعب";
+                            else if (ar.contains("كوميد")) grp = "أفلام كوميدي";
+                            else if (ar.contains("درام")) grp = "أفلام دراما";
+                            else grp = "أفلام " + ar;
+                        }
+                    }
+                    boolean hasArSub = false;
+                    JSONArray subs = m.optJSONArray("subtitles");
+                    if (subs != null) {
+                        for (int s = 0; s < subs.length(); s++) {
+                            if ("ar".equalsIgnoreCase(subs.optString(s))) { hasArSub = true; break; }
+                        }
+                    }
+                    Channel c = new Channel();
+                    c.num = out.size() + 1;
+                    c.id = "iw_" + out.size();
+                    c.name = title;
+                    c.group = grp;
+                    c.kind = "movie";
+                    c.poster = cover.startsWith("http") ? cover : ("https://iwaatch.com" + cover);
+                    c.backdrop = !bgImg.isEmpty() ? (bgImg.startsWith("http") ? bgImg : ("https://iwaatch.com" + bgImg)) : c.poster;
+                    c.pageUrl = "https://iwaatch.com/ar/view/" + slug;
+                    c.badge = hasArSub ? "HD · AR" : "HD";
+                    out.add(c);
+                }
+                JSONObject pg = root.optJSONObject("pagination");
+                if (pg != null && !pg.optBoolean("hasMore", false)) break;
+            } catch (Exception ignored) {
+                break;
+            }
+        }
+    }
+
+    private void fetchMovizTime(String url, String group, String kind, List<Channel> out, Set<String> seen) {
+        String html = httpGet(url);
+        if (html.isEmpty()) return;
+        Matcher ma = Pattern.compile("<article[^>]*class=\"[^\"]*pinbox[^\"]*\"[^>]*>(.*?)</article>", Pattern.DOTALL).matcher(html);
+        while (ma.find()) {
+            String block = ma.group(1);
+            Matcher mh = Pattern.compile("href=\"([^\"]+)\"").matcher(block);
+            Matcher mi = Pattern.compile("(?:data-src|src)=\"([^\"]+)\"").matcher(block);
+            Matcher mt = Pattern.compile("title=\"([^\"]+)\"").matcher(block);
+            if (!mh.find() || !mi.find()) continue;
+            String link = mh.group(1);
+            if (!seen.add("mt:" + link)) continue;
+            String title = mt.find() ? mt.group(1) : "Movie";
+            title = unescapeHtml(title).replaceAll("مشاهدة\\s+|مترجم\\s+اون\\s+لاين|اون\\s+لاين|كامل", "").trim();
+            Channel c = new Channel();
+            c.num = out.size() + 1;
+            c.id = "mt_" + out.size();
+            c.name = title;
+            c.group = group;
+            c.kind = kind;
+            c.poster = mi.group(1);
+            c.backdrop = c.poster;
+            c.pageUrl = link;
+            c.badge = "movie".equals(kind) ? "HD" : "SERIES";
+            out.add(c);
+        }
+    }
+
+    private void fetchShoofMaxClassic(List<Channel> out) {
+        String raw = httpGet("https://shoofmax-static.b-cdn.net/v2/json/home.json");
+        if (raw.isEmpty()) return;
+        try {
+            JSONArray sections = new JSONArray(raw);
+            Set<Integer> seen = new HashSet<>();
+            for (int s = 0; s < sections.length(); s++) {
+                JSONArray lists = sections.optJSONObject(s).optJSONArray("lists");
+                if (lists == null) continue;
+                for (int l = 0; l < lists.length(); l++) {
+                    JSONObject content = lists.optJSONObject(l).optJSONObject("content");
+                    if (content == null) continue;
+                    JSONArray items = content.optJSONArray("EG");
+                    if (items == null && content.keys().hasNext()) items = content.optJSONArray(content.keys().next());
+                    if (items == null) continue;
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject it = items.optJSONObject(i);
+                        if (it == null) continue;
+                        int pid = it.optInt("pid", 0);
+                        String title = it.optString("ptitle", "").trim();
+                        String base = it.optString("presbase", "").trim();
+                        if (pid == 0 || title.isEmpty() || base.isEmpty() || !seen.add(pid)) continue;
+                        int eps = it.optInt("pepisodes", 0);
+                        Channel c = new Channel();
+                        c.num = out.size() + 1;
+                        c.id = "cls_" + pid;
+                        c.name = title;
+                        c.group = "أفلام كلاسيك";
+                        c.kind = "movie";
+                        c.poster = "https://shoofmax-static.b-cdn.net/v2/img/program/main/" + base + "-2.jpg";
+                        c.backdrop = c.poster;
+                        c.pageUrl = "https://shoofmax.com/program/" + pid + (eps > 0 ? "?ep=1" : "");
+                        c.badge = "CLASSIC";
+                        out.add(c);
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void fetchKidsCatalog(List<Channel> movies, List<Channel> series) {
+        String raw = httpGet("https://abormze.github.io/MTK-MEDIA/kids/cat.json");
+        if (raw.isEmpty()) return;
+        try {
+            JSONObject obj = new JSONObject(raw);
+            JSONObject src = obj.optJSONObject("src");
+            if (src == null) return;
+            JSONArray dArr = src.optJSONArray("d");
+            if (dArr == null) return;
+            for (int i = 0; i < dArr.length(); i++) {
+                JSONObject it = dArr.optJSONObject(i);
+                if (it == null) continue;
+                boolean isMv = it.optBoolean("mv", false);
+                Channel c = new Channel();
+                c.num = (isMv ? movies.size() : series.size()) + 1;
+                c.id = "kid_" + i;
+                c.name = it.optString("t", "Kids");
+                c.group = isMv ? "أفلام أطفال" : "أطفال (Kids)";
+                c.kind = isMv ? "movie" : "series";
+                c.poster = it.optString("img", "");
+                c.backdrop = c.poster;
+                String u = it.optString("u", "");
+                c.pageUrl = u.startsWith("http") ? u : ("https://arabic-toons.com/" + u);
+                c.badge = "KIDS";
+                if (isMv) movies.add(c); else series.add(c);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void fetchGhSeries(String catUrl, String key, String group, List<Channel> out, int limit) {
+        String raw = httpGet(catUrl);
+        if (raw.isEmpty()) return;
+        try {
+            JSONObject obj = new JSONObject(raw);
+            JSONArray arr = obj.optJSONArray("series");
+            if (arr == null) return;
+            for (int i = 0; i < Math.min(arr.length(), limit); i++) {
+                JSONObject it = arr.optJSONObject(i);
+                if (it == null) continue;
+                String sid = it.optString("id", "");
+                String img = it.optString("img", "");
+                Channel c = new Channel();
                 c.num = out.size() + 1;
+                c.id = key + "_" + sid;
+                c.name = it.optString("name", group);
+                c.group = group;
+                c.kind = "series";
+                c.poster = img.startsWith("http") ? img : ("https://i.ytimg.com/vi/" + img + "/hqdefault.jpg");
+                c.backdrop = c.poster;
+                c.pageUrl = "gh:" + key + ":" + sid;
+                c.badge = it.optInt("ne", 0) + " EP";
                 out.add(c);
-                name = null; ua = ref = null; gAttr = null; cu = cuSrc = null; cuDays = 0;
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void fetchWadiSeries(List<Channel> out) {
+        String raw = httpGet("https://abormze.github.io/MTK-MEDIA/wadi/cat.json");
+        if (raw.isEmpty()) return;
+        try {
+            JSONObject obj = new JSONObject(raw);
+            JSONArray eps = obj.optJSONArray("eps");
+            if (eps == null || eps.length() == 0) return;
+            String firstVid = eps.optJSONObject(0).optString("id", "");
+            Channel c = new Channel();
+            c.num = out.size() + 1;
+            c.id = "wadi_main";
+            c.name = "وادي الذئاب — جميع الأجزاء";
+            c.group = "وادي الذئاب";
+            c.kind = "series";
+            c.poster = "https://i.ytimg.com/vi/" + firstVid + "/hqdefault.jpg";
+            c.backdrop = c.poster;
+            c.pageUrl = "wadi:all";
+            c.badge = eps.length() + " EP";
+            out.add(0, c);
+        } catch (Exception ignored) {}
+    }
+
+    private void loadEpisodesForSeries(String title, String pageUrl) {
+        bg.execute(() -> {
+            JSONArray arr = new JSONArray();
+            try {
+                if ("wadi:all".equals(pageUrl)) {
+                    JSONObject obj = new JSONObject(httpGet("https://abormze.github.io/MTK-MEDIA/wadi/cat.json"));
+                    JSONArray eps = obj.optJSONArray("eps");
+                    if (eps != null) {
+                        for (int i = 0; i < eps.length(); i++) {
+                            JSONObject e = eps.optJSONObject(i);
+                            JSONObject o = new JSONObject();
+                            o.put("label", "الحلقة " + (i + 1));
+                            o.put("title", title + " - الحلقة " + (i + 1));
+                            o.put("url", "yt:" + e.optString("id", ""));
+                            arr.put(o);
+                        }
+                    }
+                } else if (pageUrl.startsWith("gh:")) {
+                    String[] parts = pageUrl.split(":");
+                    String key = parts[1], sid = parts[2];
+                    String raw = httpGet("https://abormze.github.io/MTK-MEDIA/" + key + "/s/" + sid + ".json");
+                    JSONObject obj = new JSONObject(raw);
+                    JSONArray seasons = obj.optJSONArray("seasons");
+                    if (seasons != null) {
+                        int n = 1;
+                        for (int s = 0; s < seasons.length(); s++) {
+                            JSONObject se = seasons.optJSONObject(s);
+                            JSONArray eps = se != null ? se.optJSONArray("eps") : null;
+                            if (eps == null) continue;
+                            for (int i = 0; i < eps.length(); i++) {
+                                JSONObject e = eps.optJSONObject(i);
+                                String vid = e.optString("id", "");
+                                if (vid.isEmpty()) continue;
+                                JSONObject o = new JSONObject();
+                                o.put("label", "الحلقة " + n);
+                                o.put("title", title + " - الحلقة " + n);
+                                o.put("url", "yt:" + vid);
+                                arr.put(o);
+                                n++;
+                            }
+                        }
+                    }
+                } else {
+                    // MovizTime (vidhls onclick) or DimaKids / Arabic-Toons (.episodes-grid + data-episode-id)
+                    String actualUrl = pageUrl;
+                    String html = httpGet(actualUrl);
+                    if (!html.contains("episodes-grid") && actualUrl.contains("arabic-toons.com/")) {
+                        actualUrl = actualUrl.replace("https://arabic-toons.com/", "https://www.dimakids.com/");
+                        html = httpGet(actualUrl);
+                    } else if (!html.contains("episodes-grid") && actualUrl.contains("dimakids.com/")) {
+                        actualUrl = actualUrl.replace("https://www.dimakids.com/", "https://arabic-toons.com/");
+                        html = httpGet(actualUrl);
+                    }
+                    String baseHost = actualUrl.substring(0, actualUrl.indexOf('/', 8));
+                    Set<String> seen = new HashSet<>();
+                    int idx = 1;
+                    // 1) DimaKids / Arabic-Toons episodes-grid
+                    int gIdx = html.indexOf("episodes-grid");
+                    if (gIdx >= 0) {
+                        Matcher mk = Pattern.compile("<a[^>]+href=\"([^\"]+)\"[^>]*>.*?data-episode-id=\"(\\d+)\"", Pattern.DOTALL).matcher(html.substring(gIdx));
+                        while (mk.find()) {
+                            String rawU = mk.group(1).replaceAll("#.*$", "");
+                            String u = rawU.startsWith("http") ? rawU : (baseHost + (rawU.startsWith("/") ? rawU : ("/" + rawU)));
+                            if (!seen.add(u)) continue;
+                            JSONObject o = new JSONObject();
+                            o.put("label", "الحلقة " + idx);
+                            o.put("title", title + " - الحلقة " + idx);
+                            o.put("url", u);
+                            arr.put(o);
+                            idx++;
+                        }
+                    }
+                    // 2) MovizTime vidhls onclick episodes
+                    if (arr.length() == 0) {
+                        Matcher mv = Pattern.compile("onclick=\"[^\"]*(https?://[^'\"\\s]*vidhls\\.com/player/index\\.php\\?[^'\"\\s]+)[^\"]*\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
+                        while (mv.find()) {
+                            String u = mv.group(1);
+                            if (!seen.add(u)) continue;
+                            String lbl = unescapeHtml(mv.group(2).trim());
+                            JSONObject o = new JSONObject();
+                            o.put("label", lbl.isEmpty() ? ("الحلقة " + idx) : lbl);
+                            o.put("title", title + " - " + (lbl.isEmpty() ? ("الحلقة " + idx) : lbl));
+                            o.put("url", u);
+                            arr.put(o);
+                            idx++;
+                        }
+                    }
+                    // 3) Generic fallback
+                    if (arr.length() == 0) {
+                        Matcher m = Pattern.compile("href=\"([^\"]+(?:episode|الحلقة|ep)[^\"]*)\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
+                        while (m.find()) {
+                            String u = m.group(1);
+                            if (!seen.add(u)) continue;
+                            if (!u.startsWith("http")) u = baseHost + (u.startsWith("/") ? u : ("/" + u));
+                            JSONObject o = new JSONObject();
+                            String lbl = unescapeHtml(m.group(2).trim());
+                            o.put("label", lbl.isEmpty() ? ("الحلقة " + idx) : lbl);
+                            o.put("title", title + " - " + (lbl.isEmpty() ? ("الحلقة " + idx) : lbl));
+                            o.put("url", u);
+                            arr.put(o);
+                            idx++;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+            ui.post(() -> {
+                evalJs("showToast('')");
+                evalJs("onEpisodes(" + JSONObject.quote(title) + "," + JSONObject.quote(arr.toString()) + ")");
+            });
+        });
+    }
+
+    private String unescapeHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&#038;", "&").replace("&amp;", "&")
+                .replace("&#8211;", "-").replace("&#8217;", "'")
+                .replace("&quot;", "\"").replace("&#039;", "'");
+    }
+
+    private void closeVodWeb() {
+        vodResolving = false;
+        if (vodResolver != null) {
+            vodResolver.stopLoading();
+            vodResolver.loadUrl("about:blank");
+        }
+    }
+
+    private void resolveAndPlayVod(String title, String pageUrl) {
+        pendingVodTitle = title;
+        pendingSubUrl = "";
+        pendingVodSource = "";
+        if (pageUrl == null || pageUrl.isEmpty()) return;
+        recordVodStart(title, pageUrl);
+
+        // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc) -> Native ExoPlayer!
+        if (pageUrl.startsWith("yt:")) {
+            final String vid = pageUrl.substring(3).replaceAll("[^A-Za-z0-9_-]", "");
+            bg.execute(() -> {
+                try {
+                    Yt.Res r = Yt.resolve(vid);
+                    ui.post(() -> {
+                        evalJs("showToast('')");
+                        currentChannel = null;
+                        if (fsTitle != null) fsTitle.setText(title);
+                        enterFullscreen();
+                        startExoYt(r.video, r.audio);
+                    });
+                } catch (Exception e) {
+                    ui.post(() -> evalJs("showToast('Stream unavailable — try another episode')"));
+                }
+            });
+            return;
+        }
+
+        // 2) Direct MP4 extraction for Kids (Arabic-Toons / DimaKids) -> Native ExoPlayer (ZERO WebView, ZERO Ads!)
+        if (pageUrl.contains("dimakids.com") || pageUrl.contains("arabic-toons.com")) {
+            bg.execute(() -> {
+                String reqUrl = pageUrl;
+                String h = httpGet(reqUrl);
+                Matcher mp = Pattern.compile("https?://[^\\s'\"<>]+\\.mp4[^\\s'\"<>]*", Pattern.CASE_INSENSITIVE).matcher(h);
+                if (!mp.find()) {
+                    reqUrl = reqUrl.contains("arabic-toons.com/")
+                            ? reqUrl.replace("https://arabic-toons.com/", "https://www.dimakids.com/")
+                            : reqUrl.replace("https://www.dimakids.com/", "https://arabic-toons.com/");
+                    h = httpGet(reqUrl);
+                    mp = Pattern.compile("https?://[^\\s'\"<>]+\\.mp4[^\\s'\"<>]*", Pattern.CASE_INSENSITIVE).matcher(h);
+                    if (!mp.find()) {
+                        ui.post(() -> evalJs("showToast('Stream unavailable — try another episode')"));
+                        return;
+                    }
+                }
+                final String mp4 = mp.group().replace("&amp;", "&");
+                final String refHost = reqUrl.contains("dimakids.com") ? "https://www.dimakids.com/" : "https://arabic-toons.com/";
+                Map<String, String> hdrs = new HashMap<>();
+                hdrs.put("Referer", refHost);
+                ui.post(() -> {
+                    evalJs("showToast('')");
+                    currentChannel = null;
+                    if (fsTitle != null) fsTitle.setText(title);
+                    enterFullscreen();
+                    startExoUrl(mp4, WEB_UA, hdrs, "");
+                });
+            });
+            return;
+        }
+
+        // 3) Hidden background extractor for Movies (iWaatch / MovizTime / ShoofMax) -> NEVER visible!
+        bg.execute(() -> {
+            String target = pageUrl;
+            String ref = "";
+            if (pageUrl.contains("moviztime.boats")) {
+                pendingVodSource = "vidhls";
+                ref = pageUrl;
+                String h = httpGet(pageUrl);
+                Matcher m = Pattern.compile("https?://[^'\"\\s<>]*(?:vidhls\\.com/player/index\\.php|hamml\\.com/hls/yplayer\\.php|imovietime\\.[^/]+/mail/mplayer\\.php)\\?[^'\"\\s<>]+", Pattern.CASE_INSENSITIVE).matcher(h);
+                if (m.find()) {
+                    target = m.group();
+                } else {
+                    ui.post(() -> evalJs("showToast('Stream not available for this title')"));
+                    return;
+                }
+            } else if (pageUrl.contains("vidhls.com")) {
+                pendingVodSource = "vidhls";
+                ref = "https://moviztime.boats/";
+            } else if (pageUrl.contains("iwaatch.com")) {
+                pendingVodSource = "iwaatch";
+                ref = "https://iwaatch.com/ar";
+            } else if (pageUrl.contains("shoofmax.com")) {
+                pendingVodSource = "shoofmax";
+                ref = "https://shoofmax.com/";
+            }
+            final String loadUrl = target;
+            final String fRef = ref;
+            ui.post(() -> {
+                if (player != null) player.pause();
+                vodResolving = true;
+                if (!fRef.isEmpty()) {
+                    Map<String, String> h = new HashMap<>();
+                    h.put("Referer", fRef);
+                    vodResolver.loadUrl(loadUrl, h);
+                } else {
+                    vodResolver.loadUrl(loadUrl);
+                }
+                ui.postDelayed(() -> {
+                    if (vodResolving) {
+                        closeVodWeb();
+                        evalJs("showToast('Stream unavailable — try another title')");
+                    }
+                }, 15000);
+            });
+        });
+    }
+
+    private void startExoYt(String videoUrl, String audioUrl) {
+        if (player == null) return;
+        DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
+                .setUserAgent(Yt.UA)
+                .setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(12000)
+                .setReadTimeoutMs(20000);
+        DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(dsf);
+        MediaSource vs = msf.createMediaSource(MediaItem.fromUri(Uri.parse(videoUrl)));
+        if (audioUrl != null && !audioUrl.isEmpty()) {
+            MediaSource as = msf.createMediaSource(MediaItem.fromUri(Uri.parse(audioUrl)));
+            player.setMediaSource(new MergingMediaSource(vs, as));
+        } else {
+            player.setMediaSource(vs);
+        }
+        player.prepare();
+        player.setPlayWhenReady(true);
+    }
+
+    private void pushCatalogJson() {
+        try {
+            JSONObject rootObj = new JSONObject();
+            rootObj.put("code", panel.getCode());
+            rootObj.put("expires", panel.getExpires());
+            rootObj.put("live", toJsonArray(allLive));
+            rootObj.put("movies", toJsonArray(allMovies));
+            rootObj.put("series", toJsonArray(allSeries));
+            rootObj.put("favs", new JSONArray(favNames));
+            rootObj.put("recents", new JSONArray(recentNames));
+            rootObj.put("cw", new JSONArray(prefs.getString("cw_list", "[]")));
+            rootObj.put("taste", new JSONObject(prefs.getString("taste_json", "{}")));
+            evalJs("onCatalog(" + JSONObject.quote(rootObj.toString()) + ")");
+        } catch (Exception ignored) {}
+    }
+
+    private void recordVodStart(String title, String pageUrl) {
+        String poster = "", group = "";
+        for (Channel c : allMovies) {
+            if (pageUrl.equals(c.pageUrl) || title.equals(c.name)) { poster = c.poster; group = c.group; break; }
+        }
+        if (poster.isEmpty()) {
+            for (Channel c : allSeries) {
+                if (pageUrl.equals(c.pageUrl) || title.startsWith(c.name)) { poster = c.poster; group = c.group; break; }
+            }
+        }
+        currentVodUrl = pageUrl;
+        currentVodTitle = title;
+        currentVodPoster = poster;
+        currentVodGroup = group;
+        pendingResumeMs = 0;
+        try {
+            JSONArray cw = new JSONArray(prefs.getString("cw_list", "[]"));
+            for (int i = 0; i < cw.length(); i++) {
+                JSONObject it = cw.optJSONObject(i);
+                if (it != null && pageUrl.equals(it.optString("pageUrl"))) {
+                    long p = it.optLong("posMs", 0);
+                    long d = it.optLong("durMs", 0);
+                    if (p > 10000 && (d <= 0 || p < d * 95 / 100)) pendingResumeMs = p;
+                    if (currentVodPoster.isEmpty()) currentVodPoster = it.optString("poster", "");
+                    if (currentVodGroup.isEmpty()) currentVodGroup = it.optString("group", "");
+                    break;
+                }
+            }
+            if (currentVodGroup != null && !currentVodGroup.isEmpty()) {
+                JSONObject taste = new JSONObject(prefs.getString("taste_json", "{}"));
+                taste.put(currentVodGroup, taste.optInt(currentVodGroup, 0) + 1);
+                prefs.edit().putString("taste_json", taste.toString()).apply();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void saveContinueWatching(boolean pushToUi) {
+        if (player == null || currentChannel != null || currentVodUrl == null || currentVodUrl.isEmpty()) return;
+        long dur = player.getDuration();
+        long pos = player.getCurrentPosition();
+        if (dur <= 30000 || pos < 5000) return;
+        try {
+            JSONArray old = new JSONArray(prefs.getString("cw_list", "[]"));
+            JSONArray next = new JSONArray();
+            boolean finished = pos >= (dur * 95 / 100);
+            if (!finished) {
+                JSONObject cur = new JSONObject();
+                cur.put("title", currentVodTitle);
+                cur.put("pageUrl", currentVodUrl);
+                cur.put("poster", currentVodPoster);
+                cur.put("group", currentVodGroup);
+                cur.put("posMs", pos);
+                cur.put("durMs", dur);
+                cur.put("posTxt", fmtTime(pos));
+                cur.put("durTxt", fmtTime(dur));
+                cur.put("pct", Math.max(1, Math.min(99, (int) (pos * 100 / dur))));
+                next.put(cur);
+            }
+            for (int i = 0; i < old.length() && next.length() < 15; i++) {
+                JSONObject it = old.optJSONObject(i);
+                if (it != null && !currentVodUrl.equals(it.optString("pageUrl"))) next.put(it);
+            }
+            prefs.edit().putString("cw_list", next.toString()).apply();
+            if (pushToUi) {
+                String tJson = prefs.getString("taste_json", "{}");
+                evalJs("onWatchState(" + JSONObject.quote(next.toString()) + "," + JSONObject.quote(tJson) + ")");
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private JSONArray toJsonArray(List<Channel> list) {
+        JSONArray arr = new JSONArray();
+        for (Channel c : list) {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("num", c.num);
+                o.put("id", c.id);
+                o.put("name", c.name);
+                o.put("group", c.group);
+                o.put("kind", c.kind);
+                if (c.poster != null) o.put("poster", c.poster);
+                if (c.backdrop != null) o.put("backdrop", c.backdrop);
+                if (c.pageUrl != null) o.put("pageUrl", c.pageUrl);
+                if (c.badge != null) o.put("badge", c.badge);
+                arr.put(o);
+            } catch (Exception ignored) {}
+        }
+        return arr;
+    }
+
+    private List<Channel> fetchPastebinChannels(int startNum) {
+        List<Channel> out = new ArrayList<>();
+        String raw = httpGet(PASTEBIN_URL);
+        if (raw.isEmpty()) return out;
+        String curName = "", curGrp = "General";
+        Pattern grpPat = Pattern.compile("group-title=\"([^\"]*)\"");
+        int num = startNum, idx = 0;
+        for (String line : raw.split("\n")) {
+            String s = line.trim();
+            if (s.isEmpty() || s.startsWith("#EXTM3U")) continue;
+            if (s.startsWith("#EXTINF")) {
+                Matcher m = grpPat.matcher(s);
+                curGrp = (m.find() && !m.group(1).trim().isEmpty()) ? cleanGroupName(m.group(1).trim()) : "General";
+                int comma = s.indexOf(',');
+                curName = comma >= 0 ? s.substring(comma + 1).trim() : "Channel";
+            } else if (s.startsWith("http")) {
+                Channel c = new Channel();
+                c.num = num++;
+                c.id = "pb_" + (idx++);
+                c.name = curName.isEmpty() ? "Channel" : curName;
+                c.group = curGrp;
+                c.kind = "live";
+                c.directUrl = s;
+                c.fromPanel = false;
+                out.add(c);
+                curName = "";
+                curGrp = "General";
             }
         }
         return out;
     }
 
-    private void apply(String text, boolean live) {
-        List<Ch> p = parse(text);
-        if (p.isEmpty() && panelChs.isEmpty()) return;
-        raw = text;
-        String curUrl = cur != null ? cur.url : null, curName = cur != null ? cur.name : null;
-        all.clear();
-        for (Ch pc : panelChs) { pc.num = all.size() + 1; all.add(pc); }
-        for (Ch c : p) { c.num = all.size() + 1; all.add(c); }
-        if (cur != null) {
-            Ch hit = null;
-            for (Ch c : all) if (c.name.equals(curName)) { hit = c; break; }
-            if (hit == null) for (Ch c : all) if (c.url.equals(curUrl)) { hit = c; break; }
-            if (hit != null) {
-                boolean changed = !hit.url.equals(curUrl);
-                cur = hit;
-                if (changed) start(cur);
-            }
-        }
-        int top = cList.getFirstVisiblePosition();
-        buildRows();
-        if (guide.getVisibility() == View.VISIBLE && top > 0) cList.setSelection(Math.min(top, rows.size() - 1));
-        if (!started) {
-            String last = sp.getString("last", "");
-            int idx = -1;
-            if (!last.isEmpty()) {
-                for (int i = 0; i < all.size(); i++) if (all.get(i).name.equals(last)) { idx = i; break; }
-            }
-            if (idx < 0 && !live && !last.isEmpty()) return;
-            started = true;
-            if (idx < 0) idx = 0;
-            play(all.get(idx));
-            if (last.isEmpty()) showGuide(); else hideGuide();
-        }
+    private Channel findById(String id) {
+        for (Channel c : allLive) if (c.id.equals(id)) return c;
+        for (Channel c : allMovies) if (c.id.equals(id)) return c;
+        for (Channel c : allSeries) if (c.id.equals(id)) return c;
+        return null;
     }
 
-    private String downloadUrl(String urlStr) {
-        try {
-            HttpURLConnection c = (HttpURLConnection) new URL(urlStr + (urlStr.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis()).openConnection();
-            c.setConnectTimeout(10000);
-            c.setReadTimeout(18000);
-            c.setUseCaches(false);
-            c.setRequestProperty("User-Agent", UA);
-            c.setRequestProperty("Cache-Control", "no-cache");
-            if (c.getResponseCode() != 200) return "";
-            ByteArrayOutputStream bo = new ByteArrayOutputStream();
-            try (InputStream in = c.getInputStream()) {
-                byte[] b = new byte[16384];
-                int n;
-                while ((n = in.read(b)) > 0) bo.write(b, 0, n);
-            }
-            return bo.toString("UTF-8");
-        } catch (Exception ignored) {
-            return "";
-        }
+    private Channel findLastOrFirst() {
+        String last = prefs.getString("last_ch", "");
+        for (Channel c : allLive) if (last.equals(c.name)) return c;
+        return allLive.isEmpty() ? null : allLive.get(0);
     }
 
-    private boolean sniffDialogOpen = false;
-    private void enforceAntiSniff() {
-        if (player != null) player.stop();
-        stopVlc();
-        showStatus("🛡️ تم إيقاف التطبيق — يرجى إغلاق برامج الفحص (Sniffer / Proxy / VPN)");
-        if (sniffDialogOpen) return;
-        sniffDialogOpen = true;
-        new AlertDialog.Builder(this)
-            .setTitle("🛡️ حماية TV GREEN")
-            .setMessage("تم رصد برنامج فحص شبكة (Sniffer / Proxy / VPN) على الجهاز.\nيرجى إغلاقه تماماً ثم الضغط على إعادة الفحص للمتابعة.")
-            .setCancelable(false)
-            .setPositiveButton("إعادة الفحص", (d, w) -> {
-                sniffDialogOpen = false;
-                if (panelClient.isProxyDetected()) {
-                    enforceAntiSniff();
-                } else if (panelClient.isActivated()) {
-                    ui.removeCallbacks(refreshTick);
-                    ui.post(refreshTick);
-                } else {
-                    showActivationDialog(true);
-                }
-            })
-            .setNegativeButton("خروج", (d, w) -> finish())
-            .show();
-    }
-
-    private void fetch() {
-        if (panelClient == null || !panelClient.isActivated()) return;
-        if (panelClient.isProxyDetected()) { runOnUiThread(this::enforceAntiSniff); return; }
-        new Thread(() -> {
-            try {
-                String maint = panelClient != null ? panelClient.refreshManifest() : "";
-                if (!maint.isEmpty()) {
-                    runOnUiThread(() -> toast("🛠️ " + maint));
-                }
-                MtkPanelClient.CatalogResult cat = (panelClient != null && panelClient.isActivated())
-                        ? panelClient.fetchCatalog() : new MtkPanelClient.CatalogResult();
-                List<Ch> pList = new ArrayList<>();
-                for (MtkPanelClient.PanelItem it : cat.items) {
-                    Ch c = new Ch();
-                    c.name = it.name;
-                    c.group = it.group;
-                    c.opaqueId = it.opaqueId;
-                    c.kind = it.kind;
-                    c.url = "mtk-ticket://" + it.opaqueId;
-                    c.catchupDays = it.catchupDays;
-                    c.locked = it.locked;
-                    pList.add(c);
-                }
-                String pasteM3u = downloadUrl(PL_URL);
-                final String finalM3u = pasteM3u.contains("#EXTINF") ? pasteM3u : "#EXTM3U\n";
-                final String ren = cat.renewalBanner;
-                runOnUiThread(() -> {
-                    panelChs.clear();
-                    panelChs.addAll(pList);
-                    if (renewalTv != null) {
-                        if (ren != null && !ren.isEmpty()) { renewalTv.setText(ren); renewalTv.setVisibility(View.VISIBLE); }
-                        else renewalTv.setVisibility(View.GONE);
-                    }
-                    sp.edit().putString("pl", finalM3u).apply();
-                    apply(finalM3u, true);
-                });
-            } catch (Exception ignored) {
-                runOnUiThread(() -> { if (raw == null) showStatus("ما في اتصال، عم نرجع نجرّب…"); });
-            }
-        }).start();
-    }
-
-    private void play(Ch c) {
-        play(c, false);
-    }
-
-    private void play(Ch c, boolean debounce) {
+    private void playChannel(Channel c) {
         if (c == null) return;
-        if (panelClient != null && panelClient.isProxyDetected()) { enforceAntiSniff(); return; }
-        String pin = sp.getString("parental_pin", "").trim();
-        if (c.locked && !pin.isEmpty()) {
-            final EditText inp = new EditText(this);
-            inp.setHint("أدخل رقم PIN لفتح القناة المحمية");
-            new AlertDialog.Builder(this)
-                .setTitle("🔒 قناة محمية — Parental PIN")
-                .setView(inp)
-                .setPositiveButton("فتح", (d, w) -> {
-                    if (pin.equals(inp.getText().toString().trim())) {
-                        c.locked = false;
-                        play(c, debounce);
-                    } else {
-                        toast("❌ رقم PIN غير صحيح");
-                    }
-                })
-                .setNegativeButton("إلغاء", null)
-                .show();
-            return;
-        }
-        saveAudioPos();
-        cur = c;
-        recentChs.remove(c);
-        recentChs.add(0, c);
-        while (recentChs.size() > 5) recentChs.remove(recentChs.size() - 1);
-        inCatchup = false;
-        catchupOffsetMin = 0;
-        if (tsBar != null) tsBar.setVisibility(View.GONE);
-        sp.edit().putString("last", cur.name).apply();
-        retries = 0;
-        mimeTry = 0;
-        ui.removeCallbacks(zapGo);
-        ui.removeCallbacks(retry);
-        ui.removeCallbacks(stallWatch);
-        ui.removeCallbacks(blackWatch);
-        nowTv.setText("يعرض الآن:  " + cur.num + "  " + cur.name);
-        osd.setText(cur.num + "    " + cur.name + "    •    " + cur.group);
-        osd.setVisibility(guide.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-        ui.removeCallbacks(hideOsd);
-        ui.postDelayed(hideOsd, 4000);
-        cAd.notifyDataSetChanged();
-        if (debounce) {
-            if (useVlc && vlcPlayer != null) {
-                try { vlcPlayer.stop(); } catch (Exception ignored) {}
-            }
-            if (player != null) {
-                player.stop();
-                player.clearMediaItems();
-            }
-            ui.postDelayed(zapGo, 380);
-        } else {
-            start(cur);
-        }
-    }
+        currentChannel = c;
+        retryCount = 0;
+        prefs.edit().putString("last_ch", c.name).apply();
+        recentNames.remove(c.name);
+        recentNames.add(0, c.name);
+        while (recentNames.size() > 12) recentNames.remove(recentNames.size() - 1);
+        prefs.edit().putString("recents", TextUtils.join("\n", recentNames)).apply();
 
-    private void updateAudioMeta(MediaItem item) {
-        if (item == null || item.localConfiguration == null) return;
-        Object tag = item.localConfiguration.tag;
-        String lbl = tag instanceof String ? (String) tag : (cur != null ? cur.name : "");
-        String[] parts = lbl.split(" — ", 2);
-        String t0 = parts[0].isEmpty() && cur != null ? cur.name : parts[0];
-        int idx = player != null ? player.getCurrentMediaItemIndex() + 1 : 1;
-        int tot = player != null ? player.getMediaItemCount() : 1;
-        if (audioCard != null && audioCard.getVisibility() == View.VISIBLE) {
-            audioTitle.setText(t0);
-            String sub = parts.length > 1 ? parts[1] + "  •  " + idx + " / " + tot : (cur != null ? cur.name + "  •  " + idx + " / " + tot : "");
-            audioSub.setText(sub);
-        } else if (osd != null && cur != null) {
-            osd.setText(cur.num + "  " + cur.name + "  •  " + t0 + " (" + idx + "/" + tot + ")");
-            osd.setVisibility(guide.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-            ui.removeCallbacks(hideOsd);
-            ui.postDelayed(hideOsd, 4500);
-        }
-    }
+        String title = c.num + "  •  " + c.name;
+        boolean isFav = favNames.contains(c.name);
+        if (fsTitle != null) fsTitle.setText(title);
+        if (fsFavBtn != null) fsFavBtn.setText(isFav ? "★ Saved" : "☆ Favorite");
+        evalJs("onNowPlaying(" + JSONObject.quote(c.id) + "," + JSONObject.quote(title) + ",'Connecting...'," + isFav + ")");
 
-    private void loadCover(String imgUrl, int gen) {
-        if (imgUrl == null || imgUrl.isEmpty()) return;
-        new Thread(() -> {
-            try {
-                HttpURLConnection hc = (HttpURLConnection) new URL(imgUrl).openConnection();
-                hc.setConnectTimeout(10000);
-                hc.setReadTimeout(12000);
-                hc.setRequestProperty("User-Agent", UA);
-                try (InputStream in = hc.getInputStream()) {
-                    Bitmap bm = BitmapFactory.decodeStream(in);
-                    if (bm != null) {
-                        runOnUiThread(() -> {
-                            if (gen == audioGen && audioMode && audioImg != null) audioImg.setImageBitmap(bm);
-                        });
-                    }
+        bg.execute(() -> {
+            String streamUrl = c.directUrl;
+            if (c.fromPanel) streamUrl = panel.requestTicketUrl(c.id, c.kind);
+            final String finalUrl = streamUrl;
+            ui.post(() -> {
+                if (currentChannel != c) return;
+                if (finalUrl == null || finalUrl.isEmpty()) {
+                    pushStatus("Stream unavailable");
+                    return;
                 }
-            } catch (Exception ignored) {}
-        }).start();
+                Map<String, String> hdrs = new HashMap<>();
+                hdrs.put("User-Agent", PLAYER_UA);
+                hdrs.put("Accept", "*/*");
+                startExoUrl(finalUrl, PLAYER_UA, hdrs, "");
+            });
+        });
     }
 
-    private void saveAudioPos() {
-        if (!audioMode || audioKey == null || player == null) return;
-        try {
-            int idx = player.getCurrentMediaItemIndex();
-            long pos = Math.max(0L, player.getCurrentPosition());
-            if (idx >= 0) {
-                sp.edit().putInt("ai_" + audioKey, idx).putLong("ap_" + audioKey, pos).apply();
-            }
-        } catch (Exception ignored) {}
-    }
-
-    private void startAudioPlaylist(Ch c, boolean showCard) {
-        stopVlc();
-        ui.removeCallbacks(zapGo);
-        ui.removeCallbacks(retry);
-        ui.removeCallbacks(stallWatch);
-        ui.removeCallbacks(blackWatch);
-        ui.removeCallbacks(audioSaveTick);
-        audioMode = true;
-        audioKey = Integer.toHexString(c.url.hashCode());
-        final int gen = ++audioGen;
-        if (audioCard != null) {
-            if (showCard) {
-                audioImg.setImageDrawable(null);
-                audioTitle.setText(c.name);
-                audioSub.setText("جاري تحميل القائمة…");
-                audioCard.setVisibility(View.VISIBLE);
-            } else {
-                audioCard.setVisibility(View.GONE);
-            }
-        }
-        if (player == null || !vodLoadCtrl) resetPlayer(true);
-        player.stop();
-        player.clearMediaItems();
-        new Thread(() -> {
-            try {
-                HttpURLConnection hc = (HttpURLConnection) new URL(c.url).openConnection();
-                hc.setConnectTimeout(12000);
-                hc.setReadTimeout(20000);
-                hc.setRequestProperty("User-Agent", c.ua != null ? c.ua : UA);
-                ByteArrayOutputStream bo = new ByteArrayOutputStream();
-                try (InputStream in = hc.getInputStream()) {
-                    byte[] buf = new byte[16384];
-                    int n;
-                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-                }
-                String body = bo.toString("UTF-8");
-                String cover = null;
-                List<MediaItem> items = new ArrayList<>();
-                String lbl = c.name;
-                for (String rawLine : body.split("\\r?\\n")) {
-                    String line = rawLine.trim();
-                    if (line.startsWith("#EXT-X-COVER:")) {
-                        cover = line.substring("#EXT-X-COVER:".length()).trim();
-                    } else if (line.startsWith("#EXTINF:")) {
-                        int cm = line.indexOf(',');
-                        if (cm >= 0 && cm + 1 < line.length()) lbl = line.substring(cm + 1).trim();
-                    } else if (line.startsWith("http://") || line.startsWith("https://")) {
-                        items.add(new MediaItem.Builder().setUri(line).setTag(lbl).build());
-                    }
-                }
-                final String finalCover = cover;
-                runOnUiThread(() -> {
-                    if (gen != audioGen || cur != c) return;
-                    if (items.isEmpty()) {
-                        showStatus("القائمة فاضية");
-                        return;
-                    }
-                    if (showCard && finalCover != null) loadCover(finalCover, gen);
-                    int savedIdx = sp.getInt("ai_" + audioKey, 0);
-                    long savedPos = sp.getLong("ap_" + audioKey, 0L);
-                    if (savedIdx < 0 || savedIdx >= items.size()) { savedIdx = 0; savedPos = 0L; }
-                    if (savedPos < 0L) savedPos = 0L;
-                    DefaultHttpDataSource.Factory vodHttp = new DefaultHttpDataSource.Factory()
-                            .setUserAgent(c.ua != null ? c.ua : UA)
-                            .setAllowCrossProtocolRedirects(true)
-                            .setConnectTimeoutMs(25000)
-                            .setReadTimeoutMs(45000);
-                    DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(new DefaultDataSource.Factory(MainActivity.this, vodHttp));
-                    List<androidx.media3.exoplayer.source.MediaSource> srcs = new ArrayList<>(items.size());
-                    for (MediaItem it : items) srcs.add(msf.createMediaSource(it));
-                    player.setRepeatMode(Player.REPEAT_MODE_ALL);
-                    player.setMediaSources(srcs, savedIdx, savedPos);
-                    player.prepare();
-                    player.setPlayWhenReady(true);
-                    updateAudioMeta(items.get(savedIdx));
-                    ui.removeCallbacks(audioSaveTick);
-                    ui.postDelayed(audioSaveTick, 5000);
-                });
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    if (gen != audioGen || cur != c) return;
-                    showStatus("عم نعيد الاتصال…");
-                    ui.postDelayed(retry, 3000);
-                });
-            }
-        }).start();
-    }
-
-    private void start(Ch c) {
-        if (c == null) return;
-        playStartMs = System.currentTimeMillis();
-        if (c.opaqueId != null && !c.opaqueId.isEmpty() && c.url.startsWith("mtk-ticket://")) {
-            new Thread(() -> {
-                String playUrl = panelClient.requestTicketUrl(c.opaqueId, c.kind);
-                runOnUiThread(() -> {
-                    if (cur != c) return;
-                    if (playUrl == null || playUrl.isEmpty()) {
-                        showStatus("تعذّر تشغيل القناة — عم نعيد المحاولة…");
-                        ui.removeCallbacks(retry);
-                        ui.postDelayed(retry, 3000);
-                        return;
-                    }
-                    Ch resolved = new Ch();
-                    resolved.name = c.name; resolved.group = c.group; resolved.num = c.num;
-                    resolved.opaqueId = c.opaqueId; resolved.kind = c.kind;
-                    resolved.url = playUrl;
-                    startResolved(resolved);
-                });
-            }).start();
-            return;
-        }
-        startResolved(c);
-    }
-
-    private void startResolved(Ch c) {
-        String lu0 = c.url.toLowerCase(Locale.US);
-        if (lu0.contains("/quran/") || lu0.contains("/dorous/") || lu0.endsWith("quran.m3u8") || lu0.endsWith("dorous.m3u8")) {
-            startAudioPlaylist(c, true);
-            return;
-        }
-        if (lu0.contains("/channels/")) {
-            startAudioPlaylist(c, false);
-            return;
-        }
-        audioMode = false;
-        audioKey = null;
-        audioGen++;
-        ui.removeCallbacks(audioSaveTick);
-        if (audioCard != null) audioCard.setVisibility(View.GONE);
-        if (player != null) player.setRepeatMode(Player.REPEAT_MODE_OFF);
-        if (vlcChs.contains(c.name) || c.url.contains("185.9.2.18")) {
-            startVlc(c);
-            return;
-        }
-        stopVlc();
-        ui.removeCallbacks(zapGo);
-        ui.removeCallbacks(retry);
-        ui.removeCallbacks(stallWatch);
-        ui.removeCallbacks(blackWatch);
-        rendered = false;
-        if (player == null || vodLoadCtrl) resetPlayer(false);
-        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
-                .setUserAgent(c.ua != null ? c.ua : UA)
+    private void startExoUrl(String url, String ua, Map<String, String> hdrs, String subUrl) {
+        if (player == null) return;
+        DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
+                .setUserAgent(ua)
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(12000)
-                .setReadTimeoutMs(15000);
-        if (c.ref != null) {
-            Map<String, String> h = new LinkedHashMap<>();
-            h.put("Referer", c.ref);
-            http.setDefaultRequestProperties(h);
+                .setConnectTimeoutMs(10000)
+                .setReadTimeoutMs(15000)
+                .setDefaultRequestProperties(hdrs);
+
+        MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
+        if (subUrl != null && !subUrl.isEmpty()) {
+            android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
+            String mime = subUrl.toLowerCase().contains(".srt") ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
+            MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
+                    .setMimeType(mime)
+                    .setLanguage("ar")
+                    .setLabel("العربية")
+                    .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
+                    .build();
+            mb.setSubtitleConfigurations(Collections.singletonList(sc));
         }
-        MediaItem.Builder b = new MediaItem.Builder().setUri(c.url);
-        String lu = c.url.toLowerCase(Locale.US);
-        boolean hls = lu.contains(".m3u8") || lu.contains("m3u8");
-        if (mimeTry == 1) b.setMimeType(hls ? MimeTypes.VIDEO_MP2T : MimeTypes.APPLICATION_M3U8);
-        else if (mimeTry == 2) b.setMimeType(null);
-        else if (hls) b.setMimeType(MimeTypes.APPLICATION_M3U8);
-        player.stop();
-        player.clearMediaItems();
-        player.setMediaSource(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)).createMediaSource(b.build()));
+        MediaItem item = mb.build();
+        if ((subUrl == null || subUrl.isEmpty()) && (url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/"))) {
+            player.setMediaSource(new HlsMediaSource.Factory(dsf)
+                    .setAllowChunklessPreparation(true)
+                    .createMediaSource(item));
+        } else {
+            player.setMediaSource(new DefaultMediaSourceFactory(dsf).createMediaSource(item));
+        }
+        SubtitleView sv = playerView != null ? playerView.getSubtitleView() : null;
+        if (sv != null) {
+            sv.setStyle(new CaptionStyleCompat(Color.WHITE, 0xB8000000, Color.TRANSPARENT,
+                    CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, Typeface.DEFAULT_BOLD));
+            sv.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.25f);
+            sv.setBottomPaddingFraction(0.08f);
+        }
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                .buildUpon()
+                .setPreferredTextLanguage("ar")
+                .setSelectUndeterminedTextLanguage(true)
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
+                .build());
         player.prepare();
         player.setPlayWhenReady(true);
     }
 
-    private void step(int d) {
-        if (cur == null || all.isEmpty()) return;
-        int i = all.indexOf(cur);
-        play(all.get(((i + d) % all.size() + all.size()) % all.size()), true);
-    }
-
-    private void jump(int d) {
-        if (rows.isEmpty()) return;
-        int p = cList.getSelectedItemPosition();
-        if (p < 0) p = Math.max(0, cList.getFirstVisiblePosition());
-        int step = d > 0 ? 1 : -1, left = Math.abs(d), last = p;
-        for (int i = p + step; i >= 0 && i < rows.size() && left > 0; i += step)
-            if (rows.get(i) instanceof Ch) { last = i; left--; }
-        if (last == p) return;
-        sel = last;
-        cList.setSelectionFromTop(last, d > 0 ? cList.getHeight() - dp(140) : dp(60));
-        cAd.notifyDataSetChanged();
-    }
-
-    private void digit(int d) {
-        if (num.length() >= 4) num.setLength(0);
-        num.append(d);
-        numView.setText(num);
-        numView.setVisibility(View.VISIBLE);
-        ui.removeCallbacks(numGo);
-        ui.postDelayed(numGo, 1600);
-    }
-
-    @Override
-    public boolean dispatchKeyEvent(KeyEvent e) {
-        int k = e.getKeyCode();
-        if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
-        if (k >= KeyEvent.KEYCODE_0 && k <= KeyEvent.KEYCODE_9) { digit(k - KeyEvent.KEYCODE_0); return true; }
-        if (k >= KeyEvent.KEYCODE_NUMPAD_0 && k <= KeyEvent.KEYCODE_NUMPAD_9) { digit(k - KeyEvent.KEYCODE_NUMPAD_0); return true; }
-        if (k == KeyEvent.KEYCODE_CHANNEL_UP) { step(1); return true; }
-        if (k == KeyEvent.KEYCODE_CHANNEL_DOWN) { step(-1); return true; }
-        if (k == KeyEvent.KEYCODE_INFO || k == KeyEvent.KEYCODE_SETTINGS) { showProMenu(); return true; }
-        if (tsBar != null && tsBar.getVisibility() == View.VISIBLE) {
-            if (k == KeyEvent.KEYCODE_DPAD_LEFT) { moveTsSel(-1); return true; }
-            if (k == KeyEvent.KEYCODE_DPAD_RIGHT) { moveTsSel(1); return true; }
-            if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) { runTsAction(tsSel); return true; }
-            if (k == KeyEvent.KEYCODE_BACK) { hideTsBar(); return true; }
-            if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) { hideTsBar(); return true; }
-        }
-        boolean g = guide.getVisibility() == View.VISIBLE;
-        if (g) {
-            if (k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_LEFT) {
-                jump(k == KeyEvent.KEYCODE_DPAD_RIGHT ? -6 : 6);
-                return true;
-            }
-            if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_PROG_YELLOW) {
-                int p = cList.getSelectedItemPosition();
-                if (p >= 0 && p < rows.size() && rows.get(p) instanceof Ch) toggleFav((Ch) rows.get(p));
-                return true;
-            }
-            return super.dispatchKeyEvent(e);
-        }
-        switch (k) {
-            case KeyEvent.KEYCODE_DPAD_UP: step(-1); return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN: step(1); return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-            case KeyEvent.KEYCODE_PROG_BLUE:
-            case KeyEvent.KEYCODE_PROG_GREEN:
-                showTsBar(); return true;
-            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-            case KeyEvent.KEYCODE_MEDIA_PAUSE:
-            case KeyEvent.KEYCODE_MEDIA_PLAY:
-                togglePause(); showTsBar(); return true;
-            case KeyEvent.KEYCODE_MEDIA_REWIND:
-                seekRelative(-30000L); showTsBar(); return true;
-            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-                seekRelative(30000L); showTsBar(); return true;
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-            case KeyEvent.KEYCODE_GUIDE:
-                showGuide(); return true;
-            case KeyEvent.KEYCODE_INFO:
-                if (cur != null) { osd.setVisibility(View.VISIBLE); ui.removeCallbacks(hideOsd); ui.postDelayed(hideOsd, 4000); }
-                return true;
-            case KeyEvent.KEYCODE_MENU:
-            case KeyEvent.KEYCODE_PROG_RED:
-                resize = (resize + 1) % 3;
-                int[] modes = {AspectRatioFrameLayout.RESIZE_MODE_FIT, AspectRatioFrameLayout.RESIZE_MODE_FILL, AspectRatioFrameLayout.RESIZE_MODE_ZOOM};
-                pv.setResizeMode(modes[resize]);
-                if (vlcPlayer != null) {
-                    MediaPlayer.ScaleType[] vModes = {MediaPlayer.ScaleType.SURFACE_BEST_FIT, MediaPlayer.ScaleType.SURFACE_FILL, MediaPlayer.ScaleType.SURFACE_FIT_SCREEN};
-                    vlcPlayer.setVideoScale(vModes[resize]);
-                }
-                toast(new String[]{"حجم أصلي", "ملء الشاشة", "تكبير"}[resize]);
-                return true;
-            default: return super.dispatchKeyEvent(e);
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (tsBar != null && tsBar.getVisibility() == View.VISIBLE) { hideTsBar(); return; }
-        if (num.length() > 0) { num.setLength(0); numView.setVisibility(View.GONE); return; }
-        if (guide.getVisibility() != View.VISIBLE) { showGuide(); return; }
-        if (cur != null && isPlayingAny() && System.currentTimeMillis() - backAt > 2500) {
-            backAt = System.currentTimeMillis();
-            hideGuide();
-            toast("اكبس رجوع مرتين ورا بعض للخروج");
-            return;
-        }
-        if (System.currentTimeMillis() - backAt < 2500) { finish(); return; }
-        backAt = System.currentTimeMillis();
-        toast("اكبس رجوع كمان مرة للخروج");
-    }
-
-    private void buildTimeshiftBar(FrameLayout root) {
-        tsBar = new LinearLayout(this);
-        tsBar.setOrientation(LinearLayout.VERTICAL);
-        tsBar.setBackground(round(0xEE090E18, 16, ACC));
-        tsBar.setPadding(dp(20), dp(14), dp(20), dp(14));
-        tsBar.setVisibility(View.GONE);
-
-        LinearLayout top = new LinearLayout(this);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        tsTitle = text(17, Color.WHITE, true);
-        tsTitle.setSingleLine(true);
-        tsTitle.setEllipsize(TextUtils.TruncateAt.END);
-        top.addView(tsTitle, new LinearLayout.LayoutParams(0, -2, 1));
-        tsBadge = text(13, Color.WHITE, true);
-        tsBadge.setPadding(dp(10), dp(3), dp(10), dp(3));
-        top.addView(tsBadge);
-        tsBar.addView(top, new LinearLayout.LayoutParams(-1, -2));
-
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(10), 0, 0);
-        String[] labels = {"⏪ -30ث", "⏯ إيقاف/تشغيل", "⏩ +30ث", "-15د", "-30د", "-1س", "-2س", "-3س", "-6س", "أمس", "🔴 LIVE"};
-        tsBtns.clear();
-        for (int i = 0; i < labels.length; i++) {
-            final int idx = i;
-            TextView b = text(14, Color.WHITE, true);
-            b.setText(labels[i]);
-            b.setPadding(dp(12), dp(8), dp(12), dp(8));
-            b.setOnClickListener(v -> { tsSel = idx; updateTsFocus(); runTsAction(idx); });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.setMargins(dp(4), 0, dp(4), 0);
-            row.addView(b, lp);
-            tsBtns.add(b);
-        }
-        tsBar.addView(row, new LinearLayout.LayoutParams(-2, -2));
-
-        FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        bl.bottomMargin = dp(28);
-        root.addView(tsBar, bl);
-    }
-
-    private void showTsBar() {
-        if (cur == null || tsBar == null) return;
-        osd.setVisibility(View.GONE);
-        boolean paused = player != null && !useVlc && !player.getPlayWhenReady();
-        boolean hasCu = hasCatchup(cur);
-        String info = cur.num + "  " + cur.name + (hasCu ? "  •  Catch-up " + Math.max(cur.catchupDays, 1) + "d" : "  •  Timeshift محلي");
-        tsTitle.setText(info);
-        if (inCatchup) {
-            tsBadge.setText("CATCH-UP -" + formatOffset(catchupOffsetMin));
-            tsBadge.setBackground(round(0xFF10B981, 8, 0));
-        } else if (paused) {
-            tsBadge.setText("⏸ متوقف مؤقتاً");
-            tsBadge.setBackground(round(0xFFE6A100, 8, 0));
-        } else {
-            tsBadge.setText("● LIVE");
-            tsBadge.setBackground(round(0xFFD93025, 8, 0));
-        }
-        tsBar.setVisibility(View.VISIBLE);
-        updateTsFocus();
-        ui.removeCallbacks(hideTs);
-        ui.postDelayed(hideTs, 9000);
-    }
-
-    private void hideTsBar() {
-        ui.removeCallbacks(hideTs);
-        if (tsBar != null) tsBar.setVisibility(View.GONE);
-    }
-
-    private void moveTsSel(int d) {
-        if (tsBtns.isEmpty()) return;
-        tsSel = (tsSel + d + tsBtns.size()) % tsBtns.size();
-        updateTsFocus();
-        ui.removeCallbacks(hideTs);
-        ui.postDelayed(hideTs, 9000);
-    }
-
-    private void updateTsFocus() {
-        for (int i = 0; i < tsBtns.size(); i++) {
-            TextView b = tsBtns.get(i);
-            b.setBackground(round(i == tsSel ? ACC : 0xFF1A2233, 10, i == tsSel ? Color.WHITE : 0));
-        }
-    }
-
-    private static boolean hasCatchup(Ch c) {
-        return c != null && ((c.catchup != null && !c.catchup.isEmpty()) || (c.catchupSrc != null && !c.catchupSrc.isEmpty()) || c.catchupDays > 0);
-    }
-
-    private static String formatOffset(long min) {
-        if (min >= 1440) return (min / 1440) + " يوم";
-        if (min >= 60) return (min / 60) + "س" + (min % 60 > 0 ? " " + (min % 60) + "د" : "");
-        return min + "د";
-    }
-
-    private void togglePause() {
-        if (useVlc && vlcPlayer != null) {
-            if (vlcPlayer.isPlaying()) vlcPlayer.pause(); else vlcPlayer.play();
-            return;
-        }
-        if (player == null) return;
-        boolean play = !player.getPlayWhenReady();
-        player.setPlayWhenReady(play);
-        toast(play ? "▶ متابعة التشغيل" : "⏸ إيقاف مؤقت");
-    }
-
-    private void seekRelative(long deltaMs) {
-        if (useVlc && vlcPlayer != null) {
-            long t = Math.max(0L, vlcPlayer.getTime() + deltaMs);
-            vlcPlayer.setTime(t);
-            return;
-        }
-        if (player == null) return;
-        long pos = player.getCurrentPosition();
-        long target = Math.max(0L, pos + deltaMs);
-        long dur = player.getDuration();
-        if (dur > 0 && target > dur) target = dur;
-        player.seekTo(target);
-        toast((deltaMs < 0 ? "⏪ رجوع " : "⏩ تقديم ") + Math.abs(deltaMs / 1000) + " ثانية");
-    }
-
-    private void runTsAction(int idx) {
-        ui.removeCallbacks(hideTs);
-        ui.postDelayed(hideTs, 9000);
-        switch (idx) {
-            case 0: seekRelative(-30000L); showTsBar(); break;
-            case 1: togglePause(); showTsBar(); break;
-            case 2: seekRelative(30000L); showTsBar(); break;
-            case 3: jumpCatchupMinutes(15); break;
-            case 4: jumpCatchupMinutes(30); break;
-            case 5: jumpCatchupMinutes(60); break;
-            case 6: jumpCatchupMinutes(120); break;
-            case 7: jumpCatchupMinutes(180); break;
-            case 8: jumpCatchupMinutes(360); break;
-            case 9: jumpCatchupMinutes(1440); break;
-            case 10:
-                inCatchup = false;
-                catchupOffsetMin = 0;
-                if (cur != null) {
-                    if (player != null && !useVlc && !audioMode && !hasCatchup(cur)) {
-                        player.seekToDefaultPosition();
-                        player.setPlayWhenReady(true);
-                    } else {
-                        start(cur);
-                    }
-                }
-                toast("🔴 عودة للبث المباشر");
-                hideTsBar();
+    private void zapChannel(int delta) {
+        if (allLive.isEmpty()) return;
+        int idx = 0;
+        for (int i = 0; i < allLive.size(); i++) {
+            if (currentChannel != null && allLive.get(i).id.equals(currentChannel.id)) {
+                idx = i;
                 break;
+            }
+        }
+        int next = (idx + delta + allLive.size()) % allLive.size();
+        playChannel(allLive.get(next));
+        showFsHudBrief();
+    }
+
+    private void toggleFavoriteByName(String name) {
+        if (name == null || name.isEmpty()) return;
+        if (favNames.contains(name)) favNames.remove(name);
+        else favNames.add(name);
+        prefs.edit().putStringSet("favs", new HashSet<>(favNames)).apply();
+        if (fsFavBtn != null && currentChannel != null) {
+            fsFavBtn.setText(favNames.contains(currentChannel.name) ? "★ Saved" : "☆ Favorite");
+        }
+        evalJs("onFavs(" + JSONObject.quote(new JSONArray(favNames).toString()) + ")");
+    }
+
+    private String aspectLabel() {
+        switch (aspectIdx % 4) {
+            case 1: return "Fill";
+            case 2: return "Zoom";
+            case 3: return "Full Width";
+            default: return "Fit";
         }
     }
 
-    private void jumpCatchupMinutes(long minutes) {
-        if (cur == null) return;
-        if (!hasCatchup(cur)) {
-            if (player != null && !useVlc) {
-                long pos = player.getCurrentPosition();
-                long target = Math.max(0L, pos - minutes * 60000L);
-                if (pos > 3000L) {
-                    player.seekTo(target);
-                    toast("⏪ ترجيع محلي داخل البافر (القناة بدون أرشيف Catch-up في المصدر)");
-                    showTsBar();
-                    return;
+    private void cycleAspect() {
+        aspectIdx = (aspectIdx + 1) % 4;
+        prefs.edit().putInt("aspect_idx", aspectIdx).apply();
+        applyAspectMode();
+        String lbl = aspectLabel();
+        if (fsAspectBtn != null) fsAspectBtn.setText("Aspect: " + lbl);
+        evalJs("onAspect(" + JSONObject.quote(lbl) + ")");
+    }
+
+    private void applyAspectMode() {
+        if (playerView == null) return;
+        switch (aspectIdx % 4) {
+            case 1: playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL); break;
+            case 2: playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_ZOOM); break;
+            case 3: playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH); break;
+            default: playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT); break;
+        }
+    }
+
+    private void positionPreview(int xCss, int yCss, int wCss, int hCss) {
+        lastPx = xCss; lastPy = yCss; lastPw = wCss; lastPh = hCss;
+        if (isFullscreen) return;
+        if (wCss <= 0 || hCss <= 0) {
+            videoLayer.setVisibility(View.GONE);
+            if (player != null) player.pause();
+            return;
+        }
+        float d = getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                Math.round(wCss * d), Math.round(hCss * d));
+        lp.leftMargin = Math.round(xCss * d);
+        lp.topMargin = Math.round(yCss * d);
+        videoLayer.setLayoutParams(lp);
+        videoLayer.setVisibility(View.VISIBLE);
+        if (currentChannel == null && !allLive.isEmpty()) {
+            playChannel(findLastOrFirst());
+        } else if (player != null && currentChannel != null) {
+            player.play();
+        }
+    }
+
+    private void enterFullscreen() {
+        if (isFullscreen) return;
+        isFullscreen = true;
+        webView.setVisibility(View.GONE);
+        videoLayer.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        videoLayer.setVisibility(View.VISIBLE);
+        showFsHudBrief();
+    }
+
+    private void exitFullscreen() {
+        if (!isFullscreen) return;
+        saveContinueWatching(true);
+        isFullscreen = false;
+        fsHud.setVisibility(View.GONE);
+        webView.setVisibility(View.VISIBLE);
+        if (currentChannel == null && player != null) {
+            player.pause();
+            videoLayer.setVisibility(View.GONE);
+        } else {
+            positionPreview(lastPx, lastPy, lastPw, lastPh);
+        }
+    }
+
+    private void toggleFsHud() {
+        if (fsHud.getVisibility() == View.VISIBLE) {
+            fsHud.setVisibility(View.GONE);
+            ui.removeCallbacks(hideHudTask);
+        } else {
+            showFsHudBrief();
+        }
+    }
+
+    private void showFsHudBrief() {
+        if (!isFullscreen) return;
+        fsHud.setVisibility(View.VISIBLE);
+        ui.removeCallbacks(hideHudTask);
+        ui.postDelayed(hideHudTask, 5000);
+    }
+
+    private void showFingerprint(MtkPanelClient.FingerprintMsg fp) {
+        fpView.setText(fp.text);
+        fpView.setVisibility(View.VISIBLE);
+        ui.postDelayed(() -> fpView.setVisibility(View.GONE), Math.max(4, fp.duration) * 1000L);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_BACK
+                && vodWebLayer != null && vodWebLayer.getVisibility() == View.VISIBLE) {
+            closeVodWeb();
+            return true;
+        }
+        if (isFullscreen && event.getAction() == KeyEvent.ACTION_DOWN) {
+            int code = event.getKeyCode();
+            if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) {
+                zapChannel(-1);
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) {
+                zapChannel(1);
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+                if (fsHud.getVisibility() != View.VISIBLE) {
+                    showFsHudBrief();
+                    return true;
                 }
             }
-            toast("هذه القناة بدون أرشيف Catch-up في المصدر — متاح Pause والترجيع المحلي فقط");
-            return;
-        }
-        long nowSec = System.currentTimeMillis() / 1000L;
-        long startSec = nowSec - minutes * 60L;
-        long durSec = Math.max(3600L, minutes * 60L);
-        String cuUrl = buildCatchupUrl(cur, startSec, durSec);
-        if (cuUrl == null || cuUrl.isEmpty()) {
-            toast("تعذّر بناء رابط Catch-up لهذه القناة");
-            return;
-        }
-        inCatchup = true;
-        catchupOffsetMin = minutes;
-        Ch tmp = new Ch();
-        tmp.name = cur.name;
-        tmp.url = cuUrl;
-        tmp.group = cur.group;
-        tmp.ua = cur.ua;
-        tmp.ref = cur.ref;
-        tmp.num = cur.num;
-        tmp.catchup = cur.catchup;
-        tmp.catchupSrc = cur.catchupSrc;
-        tmp.catchupDays = cur.catchupDays;
-        toast("🕒 Catch-up: قبل " + formatOffset(minutes));
-        start(tmp);
-        showTsBar();
-    }
-
-    private static String applyCatchupVars(String tpl, long startSec, long durSec) {
-        long endSec = startSec + durSec;
-        long nowSec = System.currentTimeMillis() / 1000L;
-        long offset = Math.max(0L, nowSec - startSec);
-        Date d = new Date(startSec * 1000L);
-        String Y = new SimpleDateFormat("yyyy", Locale.US).format(d);
-        String m = new SimpleDateFormat("MM", Locale.US).format(d);
-        String day = new SimpleDateFormat("dd", Locale.US).format(d);
-        String H = new SimpleDateFormat("HH", Locale.US).format(d);
-        String M = new SimpleDateFormat("mm", Locale.US).format(d);
-        String S = new SimpleDateFormat("ss", Locale.US).format(d);
-        return tpl
-                .replace("${start}", String.valueOf(startSec))
-                .replace("${timestamp}", String.valueOf(startSec))
-                .replace("${end}", String.valueOf(endSec))
-                .replace("${duration}", String.valueOf(durSec))
-                .replace("${offset}", String.valueOf(offset))
-                .replace("${Y}", Y).replace("${m}", m).replace("${d}", day)
-                .replace("${H}", H).replace("${M}", M).replace("${S}", S)
-                .replace("{utc}", String.valueOf(startSec))
-                .replace("{lutc}", String.valueOf(nowSec))
-                .replace("{duration}", String.valueOf(durSec));
-    }
-
-    private static String buildCatchupUrl(Ch c, long startSec, long durSec) {
-        String type = c.catchup != null ? c.catchup : "default";
-        if (c.catchupSrc != null && !c.catchupSrc.isEmpty()) {
-            String resolved = applyCatchupVars(c.catchupSrc, startSec, durSec);
-            if ("append".equals(type)) return c.url + resolved;
-            return resolved;
-        }
-        if ("flussonic".equals(type) || "fs".equals(type) || c.url.contains("/mono.m3u8") || c.url.contains("/index.m3u8")) {
-            return c.url.replaceAll("/[^/]+\\.m3u8(\\?.*)?$", "/timeshift_abs-" + startSec + ".m3u8$1");
-        }
-        if ("xc".equals(type) || c.url.contains("/live/")) {
-            Matcher xm = Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\\d+)(?:\\.(\\w+))?").matcher(c.url);
-            if (xm.find()) {
-                String dt = new SimpleDateFormat("yyyy-MM-dd:HH-mm", Locale.US).format(new Date(startSec * 1000L));
-                String ext = xm.group(5) != null ? xm.group(5) : "ts";
-                return xm.group(1) + "/timeshift/" + xm.group(2) + "/" + xm.group(3) + "/" + Math.max(60L, durSec / 60L) + "/" + dt + "/" + xm.group(4) + "." + ext;
+            if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_MEDIA_REWIND) {
+                seekBy(-15000);
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
+                seekBy(15000);
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_BACK) {
+                exitFullscreen();
+                return true;
             }
         }
-        String sep = c.url.contains("?") ? "&" : "?";
-        return c.url + sep + "utc=" + startSec + "&lutc=" + (System.currentTimeMillis() / 1000L);
+        return super.dispatchKeyEvent(event);
     }
 
     @Override
-    protected void onNewIntent(Intent i) {
-        super.onNewIntent(i);
-        Updater.handle(this, i);
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        if (cur != null && !isPlayingAny()) start(cur);
-        if (System.currentTimeMillis() - updCheckAt > 10 * 60000L) {
-            updCheckAt = System.currentTimeMillis();
-            Updater.check(this, VERSION_URL);
-        }
+    protected void onPause() {
+        saveContinueWatching(false);
+        if (player != null) player.pause();
+        if (vodResolver != null) vodResolver.onPause();
+        super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        immersive();
-        fetch();
-    }
-
-    @Override
-    protected void onStop() {
-        saveAudioPos();
-        super.onStop();
-        ui.removeCallbacks(zapGo);
-        ui.removeCallbacks(retry);
-        ui.removeCallbacks(stallWatch);
-        ui.removeCallbacks(blackWatch);
-        ui.removeCallbacks(audioSaveTick);
-        if (player != null) player.stop();
-        if (vlcPlayer != null) { try { vlcPlayer.stop(); } catch (Exception ignored) {} }
-    }
-
-
-    private void showFingerprint(MtkPanelClient.FingerprintMsg fp) {
-        if (fpOverlay == null || fp == null) return;
-        fpOverlay.setText(fp.text);
-        fpOverlay.setTextSize(Math.max(14, Math.min(48, fp.size)));
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) fpOverlay.getLayoutParams();
-        int g = Gravity.TOP | Gravity.END;
-        String pos = fp.pos != null ? fp.pos : "random";
-        if ("random".equals(pos)) {
-            int[] gs = {Gravity.TOP|Gravity.START, Gravity.TOP|Gravity.END, Gravity.BOTTOM|Gravity.START, Gravity.BOTTOM|Gravity.END, Gravity.CENTER};
-            g = gs[(int)(Math.random() * gs.length)];
-        } else if ("top_left".equals(pos)) g = Gravity.TOP | Gravity.START;
-        else if ("top_right".equals(pos)) g = Gravity.TOP | Gravity.END;
-        else if ("bottom_left".equals(pos)) g = Gravity.BOTTOM | Gravity.START;
-        else if ("bottom_right".equals(pos)) g = Gravity.BOTTOM | Gravity.END;
-        else if ("center".equals(pos)) g = Gravity.CENTER;
-        lp.gravity = g;
-        lp.setMargins(dp(36), dp(36), dp(36), dp(36));
-        fpOverlay.setLayoutParams(lp);
-        fpOverlay.setVisibility(View.VISIBLE);
-        ui.removeCallbacks(hideFp);
-        ui.postDelayed(hideFp, Math.max(5, fp.duration) * 1000L);
-    }
-
-    private void showProMenu() {
-        String codeBadge = panelClient.isActivated() ? ("مفعّل: " + panelClient.getCode()) : "غير مفعّل";
-        String spBadge = sportsLowLatency ? "مفعّل ⚡" : "عادي";
-        String[] items = {
-            "🔊 تبديل الصوت / المعلّق والترجمة",
-            "⚡ وضع الرياضة Zero-Delay (" + spBadge + ")",
-            "↩️ آخر 5 قنوات (Quick Recall)",
-            "🔍 بحث ذكي في القنوات",
-            "🔒 قفل الوالدين (Parental PIN)",
-            "🔑 كود التفعيل Active Code (" + codeBadge + ")"
-        };
-        new AlertDialog.Builder(this)
-            .setTitle("TV GREEN — القائمة الاحترافية")
-            .setItems(items, (d, which) -> {
-                if (which == 0) showAudioSubDialog();
-                else if (which == 1) {
-                    sportsLowLatency = !sportsLowLatency;
-                    sp.edit().putBoolean("sports_ll", sportsLowLatency).apply();
-                    resetPlayer(false);
-                    if (cur != null) start(cur);
-                    toast(sportsLowLatency ? "⚡ تم تفعيل وضع الرياضة Zero-Delay" : "تم العودة للوضع العادي");
-                } else if (which == 2) showQuickRecall();
-                else if (which == 3) showSmartSearch();
-                else if (which == 4) showParentalPinDialog();
-                else if (which == 5) showActivationDialog(false);
-            })
-            .show();
-    }
-
-    private void showAudioSubDialog() {
-        if (player == null) { toast("شغّل قناة أولاً"); return; }
-        Tracks tracks = player.getCurrentTracks();
-        final List<String> names = new ArrayList<>();
-        final List<Tracks.Group> groups = new ArrayList<>();
-        final List<Integer> idxs = new ArrayList<>();
-        for (Tracks.Group g : tracks.getGroups()) {
-            if (g.getType() == C.TRACK_TYPE_AUDIO || g.getType() == C.TRACK_TYPE_TEXT) {
-                for (int i = 0; i < g.length; i++) {
-                    String lang = g.getTrackFormat(i).language;
-                    String lbl = g.getTrackFormat(i).label;
-                    String prefix = g.getType() == C.TRACK_TYPE_AUDIO ? "🔊 صوت: " : "💬 ترجمة: ";
-                    names.add(prefix + (lbl != null ? lbl : (lang != null ? lang : ("Track " + (i + 1)))) + (g.isTrackSelected(i) ? " ✓" : ""));
-                    groups.add(g);
-                    idxs.add(i);
-                }
-            }
-        }
-        if (names.isEmpty()) { toast("لا توجد مسارات صوت/ترجمة إضافية لهذه القناة"); return; }
-        new AlertDialog.Builder(this)
-            .setTitle("🔊 الصوت / المعلّق والترجمة")
-            .setItems(names.toArray(new String[0]), (d, w) -> {
-                Tracks.Group g = groups.get(w);
-                if (trackSelector != null) {
-                    trackSelector.setParameters(trackSelector.buildUponParameters()
-                        .setOverrideForType(new TrackSelectionOverride(g.getMediaTrackGroup(), idxs.get(w)))
-                        .build());
-                }
-                toast("تم التبديل: " + names.get(w));
-            })
-            .show();
-    }
-
-    private void showQuickRecall() {
-        if (recentChs.isEmpty()) { toast("لا توجد قنوات سابقة بعد"); return; }
-        String[] names = new String[recentChs.size()];
-        for (int i = 0; i < recentChs.size(); i++) names[i] = recentChs.get(i).num + "  •  " + recentChs.get(i).name;
-        new AlertDialog.Builder(this)
-            .setTitle("↩️ آخر 5 قنوات (Quick Recall)")
-            .setItems(names, (d, w) -> { play(recentChs.get(w)); hideGuide(); })
-            .show();
-    }
-
-    private void showSmartSearch() {
-        final EditText inp = new EditText(this);
-        inp.setHint("اكتب اسم القناة (مثلاً: BEIN أو SPORT)...");
-        new AlertDialog.Builder(this)
-            .setTitle("🔍 بحث ذكي في القنوات")
-            .setView(inp)
-            .setPositiveButton("بحث", (d, w) -> {
-                String q = inp.getText().toString().trim().toLowerCase(Locale.US);
-                if (q.isEmpty()) return;
-                final List<Ch> hits = new ArrayList<>();
-                for (Ch c : all) if (c.name.toLowerCase(Locale.US).contains(q)) hits.add(c);
-                if (hits.isEmpty()) { toast("ما في نتائج لـ " + q); return; }
-                String[] names = new String[hits.size()];
-                for (int i = 0; i < hits.size(); i++) names[i] = hits.get(i).num + "  •  " + hits.get(i).name;
-                new AlertDialog.Builder(this)
-                    .setTitle("نتائج البحث (" + hits.size() + ")")
-                    .setItems(names, (d2, i2) -> { play(hits.get(i2)); hideGuide(); })
-                    .show();
-            })
-            .setNegativeButton("إلغاء", null)
-            .show();
-    }
-
-    private void showParentalPinDialog() {
-        final EditText inp = new EditText(this);
-        inp.setHint("أدخل رقم PIN من 4 أرقام (فارغ لإلغاء القفل)");
-        inp.setText(sp.getString("parental_pin", ""));
-        new AlertDialog.Builder(this)
-            .setTitle("🔒 قفل الوالدين (Parental PIN)")
-            .setView(inp)
-            .setPositiveButton("حفظ", (d, w) -> {
-                sp.edit().putString("parental_pin", inp.getText().toString().trim()).apply();
-                toast("🔒 تم حفظ إعداد قفل الوالدين");
-            })
-            .setNegativeButton("إلغاء", null)
-            .show();
-    }
-
-    private android.graphics.Bitmap makeQrBitmap(String content, int sizePx) {
-        try {
-            com.google.zxing.common.BitMatrix m = new com.google.zxing.qrcode.QRCodeWriter()
-                .encode(content, com.google.zxing.BarcodeFormat.QR_CODE, sizePx, sizePx);
-            int w = m.getWidth(), h = m.getHeight();
-            int[] pixels = new int[w * h];
-            for (int y = 0; y < h; y++) {
-                int off = y * w;
-                for (int x = 0; x < w; x++) {
-                    pixels[off + x] = m.get(x, y) ? 0xFF000000 : 0xFFFFFFFF;
-                }
-            }
-            android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
-            bmp.setPixels(pixels, 0, w, 0, 0, w, h);
-            return bmp;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private void showActivationDialog(boolean required) {
-        final LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setPadding(dp(18), dp(12), dp(18), dp(8));
-
-        final TextView qrTitle = text(14, 0xFF4ADE80, true);
-        qrTitle.setText("📱 امسح رمز QR بالموبايل للتفعيل الفوري");
-        qrTitle.setGravity(Gravity.CENTER);
-        root.addView(qrTitle);
-
-        final ImageView qrImg = new ImageView(this);
-        qrImg.setBackgroundColor(0xFFFFFFFF);
-        qrImg.setPadding(dp(8), dp(8), dp(8), dp(8));
-        LinearLayout.LayoutParams qLp = new LinearLayout.LayoutParams(dp(190), dp(190));
-        qLp.topMargin = dp(8);
-        qLp.bottomMargin = dp(6);
-        root.addView(qrImg, qLp);
-
-        final TextView qrInfo = text(12, 0xFFCBD5E1, false);
-        qrInfo.setText("جاري تجهيز رمز QR...");
-        qrInfo.setGravity(Gravity.CENTER);
-        root.addView(qrInfo);
-
-        final EditText inp = new EditText(this);
-        inp.setHint("أو أدخل كود التفعيل يدوياً (Active Code)");
-        inp.setText(panelClient.getCode());
-        LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        eLp.topMargin = dp(10);
-        root.addView(inp, eLp);
-
-        final boolean[] polling = { true };
-        final AlertDialog[] dlgRef = { null };
-
-        final Runnable doActivate = () -> {};
-        AlertDialog.Builder b = new AlertDialog.Builder(this)
-            .setTitle("🔑 تفعيل TV GREEN — QR أو Active Code")
-            .setCancelable(!required)
-            .setView(root)
-            .setPositiveButton("تفعيل الكود", (d, w) -> {
-                polling[0] = false;
-                String code = inp.getText().toString().trim();
-                if (code.isEmpty()) {
-                    toast("أدخل الكود أولاً أو امسح رمز QR");
-                    if (required) showActivationDialog(true);
-                    return;
-                }
-                activateWithCode(code, required);
-            });
-        if (!required) b.setNegativeButton("إغلاق", (d, w) -> polling[0] = false);
-        if (panelClient.isActivated()) {
-            b.setNeutralButton("تسجيل خروج", (d, w) -> {
-                polling[0] = false;
-                panelClient.clearActivation();
-                panelChs.clear();
-                all.clear();
-                raw = null;
-                cur = null;
-                sp.edit().remove("pl").apply();
-                if (player != null) player.stop();
-                stopVlc();
-                toast("تم مسح الكود");
-                showActivationDialog(true);
-            });
-        }
-        AlertDialog dlg = b.create();
-        dlgRef[0] = dlg;
-        dlg.setOnDismissListener(d -> polling[0] = false);
-        dlg.show();
-
-        // Start QR Pairing session + poll every 2 seconds for instant activation
-        new Thread(() -> {
-            MtkPanelClient.QrSession qs = panelClient.startQrPairing();
-            if (qs == null) {
-                runOnUiThread(() -> qrInfo.setText("تعذّر تحميل QR — يمكنك إدخال الكود يدوياً أدناه"));
-                return;
-            }
-            android.graphics.Bitmap bmp = makeQrBitmap(qs.qrUrl, 420);
-            runOnUiThread(() -> {
-                if (bmp != null) qrImg.setImageBitmap(bmp);
-                qrInfo.setText("رمز الاقتران: " + qs.pairToken + "  •  بانتظار المسح...");
-            });
-            long deadline = System.currentTimeMillis() + 580_000L;
-            while (polling[0] && System.currentTimeMillis() < deadline && !isFinishing()) {
-                try { Thread.sleep(2000); } catch (InterruptedException ignored) { break; }
-                if (!polling[0]) break;
-                String scannedCode = panelClient.pollQrPairing(qs.pairToken);
-                if (scannedCode != null && !scannedCode.isEmpty()) {
-                    polling[0] = false;
-                    runOnUiThread(() -> {
-                        if (dlgRef[0] != null && dlgRef[0].isShowing()) dlgRef[0].dismiss();
-                        toast("📱 تم استلام التفعيل عبر QR — جاري التشغيل...");
-                        activateWithCode(scannedCode, required);
-                    });
-                    break;
-                }
-            }
-        }).start();
-    }
-
-    private void activateWithCode(String code, boolean required) {
-        showStatus("🔐 جاري تفعيل الكود…");
-        new Thread(() -> {
-            String err = panelClient.activate(code);
-            runOnUiThread(() -> {
-                if (err != null) {
-                    showStatus("❌ فشل التفعيل: " + err);
-                    toast("❌ " + err);
-                    if (required) showActivationDialog(true);
-                } else {
-                    toast("✅ تم تفعيل TV GREEN بنجاح — جاري تحميل القنوات");
-                    ui.removeCallbacks(refreshTick);
-                    ui.post(refreshTick);
-                }
-            });
-        }).start();
+        if (vodResolver != null) vodResolver.onResume();
     }
 
     @Override
     protected void onDestroy() {
-        ui.removeCallbacksAndMessages(null);
-        if (player != null) { player.release(); player = null; }
-        if (vlcPlayer != null) {
-            try { vlcPlayer.stop(); vlcPlayer.detachViews(); vlcPlayer.release(); } catch (Exception ignored) {}
-            vlcPlayer = null;
+        ui.removeCallbacks(hbTask);
+        ui.removeCallbacks(seekTick);
+        ui.removeCallbacks(hideHudTask);
+        if (player != null) {
+            player.release();
+            player = null;
         }
-        if (libVlc != null) {
-            try { libVlc.release(); } catch (Exception ignored) {}
-            libVlc = null;
-        }
+        bg.shutdownNow();
         super.onDestroy();
+    }
+
+    private final class Bridge {
+        @JavascriptInterface public void activate(String code) {
+            bg.execute(() -> {
+                String err = panel.activate(code);
+                ui.post(() -> {
+                    if (err == null) {
+                        evalJs("onActivateResult(true,'')");
+                        loadAllContent(false);
+                    } else {
+                        evalJs("onActivateResult(false," + JSONObject.quote(err) + ")");
+                    }
+                });
+            });
+        }
+
+        @JavascriptInterface public void playItem(String id, boolean goFs) {
+            ui.post(() -> {
+                Channel c = findById(id);
+                if (c != null) {
+                    playChannel(c);
+                    if (goFs) enterFullscreen();
+                }
+            });
+        }
+
+        @JavascriptInterface public void playVod(String title, String pageUrl) {
+            resolveAndPlayVod(title, pageUrl);
+        }
+
+        @JavascriptInterface public void openSeries(String title, String pageUrl) {
+            loadEpisodesForSeries(title, pageUrl);
+        }
+
+        @JavascriptInterface public void setPreviewRect(int x, int y, int w, int h) {
+            ui.post(() -> positionPreview(x, y, w, h));
+        }
+
+        @JavascriptInterface public void enterFullscreen() {
+            ui.post(MainActivity.this::enterFullscreen);
+        }
+
+        @JavascriptInterface public void toggleFav(String name) {
+            ui.post(() -> toggleFavoriteByName(name));
+        }
+
+        @JavascriptInterface public void cycleAspect() {
+            ui.post(MainActivity.this::cycleAspect);
+        }
+
+        @JavascriptInterface public void refreshCatalog() {
+            ui.post(() -> {
+                Toast.makeText(MainActivity.this, "Refreshing catalog...", Toast.LENGTH_SHORT).show();
+                loadAllContent(true);
+            });
+        }
+
+        @JavascriptInterface public void checkUpdate() {
+            ui.post(() -> {
+                Updater.check(MainActivity.this, VERSION_URL);
+                Toast.makeText(MainActivity.this, "Checking for updates...", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        @JavascriptInterface public void logout() {
+            ui.post(() -> {
+                if (player != null) player.stop();
+                panel.clearActivation();
+                currentChannel = null;
+                allLive.clear();
+                allMovies.clear();
+                allSeries.clear();
+                videoLayer.setVisibility(View.GONE);
+                pushInitState();
+            });
+        }
     }
 }

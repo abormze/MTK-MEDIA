@@ -1,6 +1,7 @@
 {
- "versionCode": 13,
- "versionName": "2.11",
- "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
- "notes": "TV GREEN 2.11: حفظ واسترجاع آخر قناة كنت تشاهدها تلقائياً (سواء من قنوات اللوحة أو القائمة) بدلاً من الرجوع للقناة الأولى"
+  "versionCode": 14,
+  "versionName": "3.0",
+  "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
+  "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
+  "notes": "TV GREEN v3.0 — واجهة Netflix الخضراء + كامل قاعدة الأفلام والمسلسلات الشغالة + ترجمة عربية تلقائية + متابعة المشاهدة واستئناف تلقائي + توصيات حسب ميولك + Top 10"
 }
