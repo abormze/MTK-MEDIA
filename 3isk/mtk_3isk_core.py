@@ -295,9 +295,17 @@ def extract_episode_hls(ep_url: str) -> tuple:
     return "", "", title_hint
 
 
-def detect_nvenc(ffmpeg_bin: str = "ffmpeg") -> str:
+def default_ffmpeg() -> str:
+    local_ff = Path(__file__).resolve().parent / "bin" / "ffmpeg"
+    if local_ff.is_file() and os.access(local_ff, os.X_OK):
+        return str(local_ff)
+    return "ffmpeg"
+
+
+def detect_nvenc(ffmpeg_bin: str = "") -> str:
     """Returns 'cuda' if NVIDIA GPU + h264_nvenc is available, else 'cpu'."""
-    if not shutil.which(ffmpeg_bin):
+    ffmpeg_bin = ffmpeg_bin or default_ffmpeg()
+    if not (os.path.isfile(ffmpeg_bin) or shutil.which(ffmpeg_bin)):
         return "missing"
     try:
         out = subprocess.check_output([ffmpeg_bin, "-hide_banner", "-encoders"], stderr=subprocess.STDOUT, text=True)
@@ -327,8 +335,9 @@ def transcode_720p(
     output_path: Path,
     mode: str = "auto",
     gpu_id: int = 0,
-    ffmpeg_bin: str = "ffmpeg",
+    ffmpeg_bin: str = "",
 ) -> bool:
+    ffmpeg_bin = ffmpeg_bin or default_ffmpeg()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = output_path.with_suffix(".part.mp4")
     if tmp_path.exists():
