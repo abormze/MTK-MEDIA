@@ -103,6 +103,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .vposter-info{position:absolute;left:10px;right:10px;bottom:10px}
 .vposter-title{font-size:13px;font-weight:700;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vposter-sub{font-size:10.5px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.22);z-index:4}
+.cw-fill{height:100%;background:var(--red)}
+.top10-wrap{display:flex;align-items:flex-end;flex:0 0 auto;cursor:pointer}
+.top10-num{font-size:96px;font-weight:900;line-height:.82;color:#0a0b0e;-webkit-text-stroke:3px rgba(255,255,255,.45);margin-right:-16px;z-index:1;user-select:none}
+.top10-wrap .vposter{z-index:2;width:155px;height:225px}
 
 /* Live Channel Card */
 .lcard{flex:0 0 178px;height:112px;border-radius:12px;background:linear-gradient(155deg,#1b1d29,#111218);border:1px solid var(--line);position:relative;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
@@ -241,6 +246,26 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
         </div>
       </div>
       <div class="hero-dots" id="heroDots"></div>
+    </div>
+
+    <div id="cwWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">متابعة المشاهدة · Continue Watching</div><div class="sec-sub">يرجعك تلقائياً إلى نفس الثانية التي توقفت عندها</div></div></div>
+      <div class="rail" id="railCw"></div>
+    </div>
+
+    <div id="recForYouWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title" id="recForYouTitle">مقترح لك · Recommended For You</div><div class="sec-sub" id="recForYouSub">اختيارات ذكية بناءً على ميولك وتصنيفاتك المفضلة</div></div></div>
+      <div class="rail" id="railForYou"></div>
+    </div>
+
+    <div id="top10Wrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Top 10 في TVonair اليوم</div><div class="sec-sub">الأكثر مشاهدة وتميّزاً بتقييم عالٍ وترجمة عربية</div></div></div>
+      <div class="rail" id="railTop10"></div>
+    </div>
+
+    <div id="watchlistHomeWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">قائمتي · My Watchlist</div><div class="sec-sub">أفلامك ومسلسلاتك المحفوظة</div></div></div>
+      <div class="rail" id="railWatchlistHome"></div>
     </div>
 
     <div id="moviesWrap" style="display:none">
@@ -417,6 +442,8 @@ function onCatalog(jsonStr){
   S.series = d.series || [];
   S.favs = d.favs || [];
   S.recents = d.recents || [];
+  S.cw = d.cw || [];
+  S.taste = d.taste || {};
   if(d.code) document.getElementById('setCode').textContent = 'Code: ' + d.code;
   if(d.expires) document.getElementById('setExp').textContent = 'Expires: ' + d.expires;
   renderHome();
@@ -438,6 +465,12 @@ function onVodLoaded(jsonStr){
   renderSeriesPills();
   renderSeriesGrid();
   renderFavs();
+}
+
+function onWatchState(cwStr, tasteStr){
+  try { S.cw = JSON.parse(cwStr) || []; } catch(e){}
+  try { S.taste = JSON.parse(tasteStr) || {}; } catch(e){}
+  renderHome();
 }
 
 function onEpisodes(title, jsonStr){
@@ -579,10 +612,57 @@ function clickVod(id){
   if(item) openAny(item);
 }
 
+function cwCardHtml(w){
+  return `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(w.title)}','${escAttr(w.pageUrl)}')">
+    ${w.poster ? `<img src="${escAttr(w.poster)}" loading="lazy" alt=""/>` : ''}
+    <div class="vposter-grad"></div>
+    <span class="vposter-badge">▶ ${esc(w.posTxt||'00:00')}</span>
+    <div class="vposter-info">
+      <div class="vposter-title">${esc(w.title)}</div>
+      <div class="vposter-sub">${esc(w.posTxt||'')} / ${esc(w.durTxt||'')}</div>
+    </div>
+    <div class="cw-bar"><div class="cw-fill" style="width:${w.pct||10}%"></div></div>
+  </div>`;
+}
+
+function top10CardHtml(m, rank){
+  return `<div class="top10-wrap" onclick="clickVod('${escAttr(m.id)}')">
+    <div class="top10-num">${rank}</div>
+    ${vodCardHtml(m, 'TOP '+rank)}
+  </div>`;
+}
+
 function renderHome(){
   renderHero();
+  const cw = S.cw || [];
+  document.getElementById('cwWrap').style.display = cw.length ? 'block' : 'none';
+  document.getElementById('railCw').innerHTML = cw.map(cwCardHtml).join('');
+
+  const taste = S.taste || {};
+  const topGenres = Object.keys(taste).sort((a,b) => (taste[b]||0) - (taste[a]||0));
+  const cwUrls = new Set(cw.map(x => x.pageUrl));
+  let recList = [];
+  if(topGenres.length && S.movies.length){
+    topGenres.slice(0, 3).forEach(g => {
+      S.movies.forEach(m => { if(m.group === g && !cwUrls.has(m.pageUrl) && recList.length < 18) recList.push(m); });
+      S.series.forEach(s => { if(s.group === g && !cwUrls.has(s.pageUrl) && recList.length < 18) recList.push(s); });
+    });
+    document.getElementById('recForYouTitle').textContent = 'مقترح لك · لأنك تشاهد ' + topGenres[0];
+    document.getElementById('recForYouSub').textContent = 'توصيات مخصصة تلقائياً حسب ميولك (' + topGenres.slice(0,2).join(' · ') + ')';
+  }
+  document.getElementById('recForYouWrap').style.display = recList.length ? 'block' : 'none';
+  document.getElementById('railForYou').innerHTML = recList.map(m => vodCardHtml(m, 'FOR YOU')).join('');
+
+  const top10 = S.movies.filter(m => m.poster).slice(0, 10);
+  document.getElementById('top10Wrap').style.display = top10.length ? 'block' : 'none';
+  document.getElementById('railTop10').innerHTML = top10.map((m, i) => top10CardHtml(m, i+1)).join('');
+
+  const wl = [...S.movies, ...S.series].filter(x => S.favs.includes(x.name)).slice(0, 16);
+  document.getElementById('watchlistHomeWrap').style.display = wl.length ? 'block' : 'none';
+  document.getElementById('railWatchlistHome').innerHTML = wl.map(m => vodCardHtml(m, '★')).join('');
+
   document.getElementById('moviesWrap').style.display = S.movies.length ? 'block' : 'none';
-  document.getElementById('railMovies').innerHTML = S.movies.slice(0, 18).map(m => vodCardHtml(m, 'NEW')).join('');
+  document.getElementById('railMovies').innerHTML = S.movies.slice(0, 18).map(m => vodCardHtml(m, 'HD')).join('');
   document.getElementById('railLive').innerHTML = S.live.slice(0, 18).map(liveCardHtml).join('');
   document.getElementById('seriesWrap').style.display = S.series.length ? 'block' : 'none';
   document.getElementById('railSeries').innerHTML = S.series.slice(0, 18).map(s => vodCardHtml(s, 'SERIES')).join('');

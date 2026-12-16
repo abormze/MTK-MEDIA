@@ -116,6 +116,12 @@ public class MainActivity extends Activity {
     private volatile String pendingVodTitle = "";
     private volatile String pendingVodSource = "";
     private volatile String pendingSubUrl = "";
+    private volatile String currentVodUrl = "";
+    private volatile String currentVodTitle = "";
+    private volatile String currentVodPoster = "";
+    private volatile String currentVodGroup = "";
+    private volatile long pendingResumeMs = 0;
+    private int cwTickCount = 0;
     private boolean subsEnabled = true;
 
     private FrameLayout root;
@@ -155,6 +161,10 @@ public class MainActivity extends Activity {
                     fsSeek.setProgress((int) Math.min(pos, Integer.MAX_VALUE));
                     if (fsPosTxt != null) fsPosTxt.setText(fmtTime(pos));
                     if (fsDurTxt != null) fsDurTxt.setText(fmtTime(dur));
+                    if (++cwTickCount >= 6) {
+                        cwTickCount = 0;
+                        saveContinueWatching(false);
+                    }
                 }
                 if (fsPlayBtn != null) fsPlayBtn.setText(player.isPlaying() ? "⏸" : "▶");
             }
@@ -577,7 +587,16 @@ public class MainActivity extends Activity {
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_READY) {
                     retryCount = 0;
-                    pushStatus("LIVE");
+                    pushStatus(currentChannel != null ? "LIVE" : "HD");
+                    if (pendingResumeMs > 0 && currentChannel == null && !player.isCurrentMediaItemLive()) {
+                        long resumeAt = pendingResumeMs;
+                        pendingResumeMs = 0;
+                        long dur = player.getDuration();
+                        if (dur <= 0 || resumeAt < dur - 5000) {
+                            player.seekTo(resumeAt);
+                            evalJs("showToast('استئناف من " + fmtTime(resumeAt) + "')");
+                        }
+                    }
                 } else if (state == Player.STATE_BUFFERING) {
                     pushStatus("Buffering...");
                 }
@@ -1080,6 +1099,7 @@ public class MainActivity extends Activity {
         pendingSubUrl = "";
         pendingVodSource = "";
         if (pageUrl == null || pageUrl.isEmpty()) return;
+        recordVodStart(title, pageUrl);
 
         // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc) -> Native ExoPlayer!
         if (pageUrl.startsWith("yt:")) {
@@ -1209,7 +1229,79 @@ public class MainActivity extends Activity {
             rootObj.put("series", toJsonArray(allSeries));
             rootObj.put("favs", new JSONArray(favNames));
             rootObj.put("recents", new JSONArray(recentNames));
+            rootObj.put("cw", new JSONArray(prefs.getString("cw_list", "[]")));
+            rootObj.put("taste", new JSONObject(prefs.getString("taste_json", "{}")));
             evalJs("onCatalog(" + JSONObject.quote(rootObj.toString()) + ")");
+        } catch (Exception ignored) {}
+    }
+
+    private void recordVodStart(String title, String pageUrl) {
+        String poster = "", group = "";
+        for (Channel c : allMovies) {
+            if (pageUrl.equals(c.pageUrl) || title.equals(c.name)) { poster = c.poster; group = c.group; break; }
+        }
+        if (poster.isEmpty()) {
+            for (Channel c : allSeries) {
+                if (pageUrl.equals(c.pageUrl) || title.startsWith(c.name)) { poster = c.poster; group = c.group; break; }
+            }
+        }
+        currentVodUrl = pageUrl;
+        currentVodTitle = title;
+        currentVodPoster = poster;
+        currentVodGroup = group;
+        pendingResumeMs = 0;
+        try {
+            JSONArray cw = new JSONArray(prefs.getString("cw_list", "[]"));
+            for (int i = 0; i < cw.length(); i++) {
+                JSONObject it = cw.optJSONObject(i);
+                if (it != null && pageUrl.equals(it.optString("pageUrl"))) {
+                    long p = it.optLong("posMs", 0);
+                    long d = it.optLong("durMs", 0);
+                    if (p > 10000 && (d <= 0 || p < d * 95 / 100)) pendingResumeMs = p;
+                    if (currentVodPoster.isEmpty()) currentVodPoster = it.optString("poster", "");
+                    if (currentVodGroup.isEmpty()) currentVodGroup = it.optString("group", "");
+                    break;
+                }
+            }
+            if (currentVodGroup != null && !currentVodGroup.isEmpty()) {
+                JSONObject taste = new JSONObject(prefs.getString("taste_json", "{}"));
+                taste.put(currentVodGroup, taste.optInt(currentVodGroup, 0) + 1);
+                prefs.edit().putString("taste_json", taste.toString()).apply();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void saveContinueWatching(boolean pushToUi) {
+        if (player == null || currentChannel != null || currentVodUrl == null || currentVodUrl.isEmpty()) return;
+        long dur = player.getDuration();
+        long pos = player.getCurrentPosition();
+        if (dur <= 30000 || pos < 5000) return;
+        try {
+            JSONArray old = new JSONArray(prefs.getString("cw_list", "[]"));
+            JSONArray next = new JSONArray();
+            boolean finished = pos >= (dur * 95 / 100);
+            if (!finished) {
+                JSONObject cur = new JSONObject();
+                cur.put("title", currentVodTitle);
+                cur.put("pageUrl", currentVodUrl);
+                cur.put("poster", currentVodPoster);
+                cur.put("group", currentVodGroup);
+                cur.put("posMs", pos);
+                cur.put("durMs", dur);
+                cur.put("posTxt", fmtTime(pos));
+                cur.put("durTxt", fmtTime(dur));
+                cur.put("pct", Math.max(1, Math.min(99, (int) (pos * 100 / dur))));
+                next.put(cur);
+            }
+            for (int i = 0; i < old.length() && next.length() < 15; i++) {
+                JSONObject it = old.optJSONObject(i);
+                if (it != null && !currentVodUrl.equals(it.optString("pageUrl"))) next.put(it);
+            }
+            prefs.edit().putString("cw_list", next.toString()).apply();
+            if (pushToUi) {
+                String tJson = prefs.getString("taste_json", "{}");
+                evalJs("onWatchState(" + JSONObject.quote(next.toString()) + "," + JSONObject.quote(tJson) + ")");
+            }
         } catch (Exception ignored) {}
     }
 
@@ -1445,10 +1537,16 @@ public class MainActivity extends Activity {
 
     private void exitFullscreen() {
         if (!isFullscreen) return;
+        saveContinueWatching(true);
         isFullscreen = false;
         fsHud.setVisibility(View.GONE);
         webView.setVisibility(View.VISIBLE);
-        positionPreview(lastPx, lastPy, lastPw, lastPh);
+        if (currentChannel == null && player != null) {
+            player.pause();
+            videoLayer.setVisibility(View.GONE);
+        } else {
+            positionPreview(lastPx, lastPy, lastPw, lastPh);
+        }
     }
 
     private void toggleFsHud() {
@@ -1514,6 +1612,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        saveContinueWatching(false);
         if (player != null) player.pause();
         if (vodResolver != null) vodResolver.onPause();
         super.onPause();
