@@ -97,12 +97,16 @@ public class MainActivity extends Activity {
             }
         }
         final String fRef = ref, fOrig = orig;
+        String ck = CookieManager.getInstance().getCookie(url);
+        if (ck == null || ck.isEmpty()) ck = CookieManager.getInstance().getCookie(fRef);
+        final String fCk = ck == null ? "" : ck;
         runOnUiThread(() -> {
             if (isFinishing()) return;
             android.content.Intent i = new android.content.Intent(this, PlayerActivity.class)
                     .putExtra("url", url)
                     .putExtra("ref", fRef)
                     .putExtra("origin", fOrig)
+                    .putExtra("cookie", fCk)
                     .putExtra("ua", web.getSettings().getUserAgentString());
             startActivityForResult(i, 7);
             web.evaluateJavascript("window.__mtkResetVid&&window.__mtkResetVid()", null);

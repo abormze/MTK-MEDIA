@@ -1,6 +1,6 @@
 {
- "versionCode": 2,
- "versionName": "1.1",
+ "versionCode": 3,
+ "versionName": "1.2",
  "url": "https://abormze.github.io/MTK-MEDIA/movies/MTK-MOVIES.apk",
- "notes": "MTK Movies 1.1: إصلاح تشغيل ExoPlayer (إزالة Origin المرفوض من egybestvid) + تصميم أحمر سينمائي + أيقونة وبانر أحمر مميز + مسافة لشريط الحالة"
+ "notes": "MTK Movies 1.2: تمرير الكوكيز + وضع أفقي تلقائي للموبايل + مشغّل بديل تلقائي (hls.js) عند رفض ExoPlayer لضمان تشغيل 100%"
 }

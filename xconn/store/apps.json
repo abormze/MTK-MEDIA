@@ -2,70 +2,70 @@
  {
   "name": "XCONN MEDIA",
   "pkg": "com.xconn.media",
-  "info": "أفلام ومسلسلات أجنبية",
+  "info": "",
   "color": "#e50914",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/media/version.json"
  },
  {
   "name": "XCONN PRIME",
   "pkg": "com.xconn.prime",
-  "info": "أفلام ومسلسلات عالمية",
+  "info": "",
   "color": "#f5c15c",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/prime/version.json"
  },
  {
   "name": "XCONN KIDS",
   "pkg": "com.xconn.kids",
-  "info": "كرتون وسبيستون للأطفال",
+  "info": "",
   "color": "#22c55e",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/kids/version.json"
  },
  {
   "name": "XCONN CLASSIC",
   "pkg": "com.xconn.classic",
-  "info": "مسلسلات وأفلام عربية كلاسيكية",
+  "info": "",
   "color": "#de8723",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/classic/version.json"
  },
  {
   "name": "XCONN WWE",
   "pkg": "com.xconn.wwe",
-  "info": "عروض المصارعة مترجمة",
+  "info": "",
   "color": "#e11d2e",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/wwe/version.json"
  },
  {
   "name": "XCONN وادي الذئاب",
   "pkg": "com.xconn.wadi",
-  "info": "الجزء الأول والكمين، كل الحلقات بالترتيب",
+  "info": "",
   "color": "#c8102e",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/wadi/version.json"
  },
  {
   "name": "XCONN Arabic Series",
   "pkg": "com.xconn.syria",
-  "info": "مسلسلات عربية: سورية، مصرية، لبنانية، أردنية، فلسطينية، الحلقات الجديدة بتنزل لحالها",
+  "info": "",
   "color": "#2bb673",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/syria/version.json"
  },
  {
   "name": "XCONN وثائقي",
   "pkg": "com.xconn.doc",
-  "info": "وثائقيات مدبلجة ومترجمة: حياة برية، تاريخ، فضاء، علوم، حروب، والجديد بينزل لحالو",
+  "info": "",
   "color": "#2a9df4",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/doc/version.json"
  },
  {
   "name": "XCONN Turkish",
   "pkg": "com.xconn.turkish",
-  "info": "مسلسلات تركية مدبلجة للعربية، الحلقات الجديدة بتنزل لحالها",
+  "info": "",
   "color": "#e30a17",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/turkish/version.json"
  },
  {
   "name": "XCONN Islamic",
   "pkg": "com.xconn.islamic",
-  "info": "القرآن الكريم بأجمل الأصوات، خطب، محاضرات، تفسير، أطفال، والجديد بينزل لحالو",
+  "info": "",
   "color": "#1b8a5a",
   "version": "https://abormze.github.io/MTK-MEDIA/xconn/islamic/version.json"
  }
