@@ -115,9 +115,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .lcard-num{position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;color:rgba(255,255,255,.45)}
 
 /* LIVE TV FULLSCREEN GLASS OVERLAY (RIVA 1:1) */
-body:not(.opaque-bg) .topbar{background:linear-gradient(180deg,rgba(10,11,14,.86) 0%,rgba(10,11,14,.42) 100%);border-bottom-color:rgba(255,255,255,.06);backdrop-filter:blur(8px)}
+body:not(.opaque-bg) .topbar{background:linear-gradient(180deg,rgba(10,11,14,.86) 0%,rgba(10,11,14,.42) 100%);border-bottom-color:rgba(255,255,255,.06);backdrop-filter:blur(8px);transition:opacity .22s ease,transform .22s ease}
 .live-shell{display:flex;width:100%;height:100%;min-height:0;padding:12px 14px;gap:12px;background:transparent}
-.live-card{background:rgba(13,14,19,.80);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.live-card{background:rgba(13,14,19,.80);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:opacity .22s ease,transform .22s ease}
+body.live-zen .topbar{opacity:0;pointer-events:none;transform:translateY(-14px)}
+body.live-zen .live-card{opacity:0;pointer-events:none;transform:translateX(-22px)}
+body.live-zen .live-stage{position:fixed;inset:0;padding:18px 24px;z-index:20}
+body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .live-cats-card{width:235px;flex-shrink:0}
 .live-list-card{width:305px;flex-shrink:0}
 .lc-hd{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -330,8 +334,8 @@ body:not(.opaque-bg) .topbar{background:linear-gradient(180deg,rgba(10,11,14,.86
         <div class="lc-scroll" id="liveList"></div>
       </div>
       <div class="live-stage">
-        <div class="preview-hole" id="previewHole" onclick="Native.enterFullscreen()"></div>
-        <div class="float-info" onclick="Native.enterFullscreen()">
+        <div class="preview-hole" id="previewHole" onclick="toggleLiveZen()"></div>
+        <div class="float-info" onclick="toggleLiveZen()">
           <div class="fi-top"><span class="fi-pill">• LIVE</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
           <div class="fi-title" id="stageTitle">Select a channel</div>
           <div class="fi-sub" id="stageGroup">Tap any channel to watch</div>
@@ -895,8 +899,42 @@ function renderLiveList(){
     </div>`;
   }).join('');
 }
+let _zenTimer = null;
+function flashZenHud(){
+  document.body.classList.remove('zen-quiet');
+  if(_zenTimer) clearTimeout(_zenTimer);
+  if(document.body.classList.contains('live-zen')){
+    _zenTimer = setTimeout(()=>{ document.body.classList.add('zen-quiet'); }, 4000);
+  }
+}
+function toggleLiveZen(force){
+  if(S.tab !== 'live'){ document.body.classList.remove('live-zen','zen-quiet'); return; }
+  const on = (typeof force === 'boolean') ? force : !document.body.classList.contains('live-zen');
+  document.body.classList.toggle('live-zen', on);
+  if(on){
+    flashZenHud();
+  } else {
+    document.body.classList.remove('zen-quiet');
+    if(_zenTimer) clearTimeout(_zenTimer);
+    const cur = document.querySelector('#liveList .ch-row.on') || document.querySelector('#liveList .ch-row');
+    if(cur && window.tvSetFocus) tvSetFocus(cur);
+  }
+}
+function zapLive(delta){
+  const rows = Array.from(document.querySelectorAll('#liveList .ch-row'));
+  if(!rows.length) return;
+  let idx = rows.findIndex(r => r.dataset.id === S.curId);
+  idx = (idx + delta + rows.length) % rows.length;
+  const id = rows[idx].dataset.id;
+  if(!id) return;
+  S.curId = id;
+  rows.forEach(x => x.classList.remove('on'));
+  rows[idx].classList.add('on');
+  Native.playItem(id, true);
+  flashZenHud();
+}
 function clickLive(id){
-  if(id === S.curId){ Native.enterFullscreen(); return; }
+  if(id === S.curId){ toggleLiveZen(true); return; }
   S.curId = id;
   document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
   const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
@@ -1254,8 +1292,14 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       return;
     }
 
-    // 2) LIVE TAB DEDICATED 3-COLUMN FAST NAVIGATION (CATEGORIES <-> LIVE CHANNELS <-> FULLSCREEN)
+    // 2) LIVE TAB DEDICATED 3-COLUMN FAST NAVIGATION (CATEGORIES <-> LIVE CHANNELS <-> RIVA ZEN OVERLAY)
     if(S && S.tab === "live"){
+      if(document.body.classList.contains("live-zen")){
+        if(dir === "up"){ zapLive(-1); return; }
+        if(dir === "down"){ zapLive(1); return; }
+        toggleLiveZen(false);
+        return;
+      }
       if(curEl && curEl.closest("#liveCats")){
         const cats = liveCats();
         const idx = cats.indexOf(curEl);
@@ -1287,7 +1331,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
           return;
         }
         if(dir === "right"){
-          if(S.curId) Native.enterFullscreen();
+          if(S.curId) toggleLiveZen(true);
           return;
         }
         return;
