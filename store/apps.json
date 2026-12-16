@@ -7,6 +7,13 @@
   "version": "https://abormze.github.io/MTK-MEDIA/tvgreen/version.json"
  },
  {
+  "name": "TVonair 3+",
+  "pkg": "com.mtk.tvonair",
+  "info": "",
+  "color": "#8b5cf6",
+  "version": "https://abormze.github.io/MTK-MEDIA/tvonair/version.json"
+ },
+ {
   "name": "MTK MEDIA",
   "pkg": "com.mtk.media",
   "info": "",
