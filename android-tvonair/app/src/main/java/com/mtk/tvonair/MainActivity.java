@@ -962,6 +962,11 @@ public class MainActivity extends Activity {
         bg.execute(() -> {
             panel.refreshManifest();
             MtkPanelClient.CatalogResult cat = panel.fetchCatalog();
+            if (cat == null || cat.items.isEmpty()) {
+                if (panel.tryAutoRebind()) {
+                    cat = panel.fetchCatalog();
+                }
+            }
             List<Channel> live = new ArrayList<>();
             int nextNum = 1;
             if (cat != null) {

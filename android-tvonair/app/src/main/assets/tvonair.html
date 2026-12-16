@@ -722,12 +722,28 @@ function findChannelByKey(key){
   return null;
 }
 function playMatchChannel(chId){
-  if(!chId) return;
+  if(!chId){ showToast('القناة غير متوفرة في باقتك حالياً'); return; }
   Native.playItem(chId, true);
 }
 function onMatches(jsonStr){
   try { S.matches = JSON.parse(jsonStr) || []; } catch(e){ S.matches = []; }
   renderTodHome();
+}
+function channelLogoBadge(chKey, chLabel){
+  const k = String(chKey||'').toLowerCase();
+  const styles = {
+    '5sport': 'background:linear-gradient(135deg,#0284c7,#1d4ed8);border-color:#38bdf8',
+    '5plus':  'background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:#a78bfa',
+    '5live':  'background:linear-gradient(135deg,#dc2626,#b91c1c);border-color:#f87171',
+    '5gold':  'background:linear-gradient(135deg,#d97706,#b45309);border-color:#fbbf24',
+    '5stars': 'background:linear-gradient(135deg,#059669,#047857);border-color:#34d399',
+    'sport1': 'background:linear-gradient(135deg,#e11d48,#9f1239);border-color:#fb7185',
+    'sport2': 'background:linear-gradient(135deg,#ea580c,#9a3412);border-color:#fb923c',
+    'sport3': 'background:linear-gradient(135deg,#16a34a,#166534);border-color:#4ade80',
+    'sport4': 'background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:#c084fc'
+  };
+  const st = styles[k] || 'background:linear-gradient(135deg,#e11d48,#9f1239);border-color:#fb7185';
+  return `<div style="width:48px;height:48px;border-radius:14px;border:1.5px solid;${st};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;text-align:center;line-height:1.1;box-shadow:0 6px 16px rgba(0,0,0,.45);flex-shrink:0;padding:4px">${esc(chLabel||'SPORT')}</div>`;
 }
 function renderTodHome(){
   const mWrap = document.getElementById('todMatchesWrap');
@@ -735,7 +751,7 @@ function renderTodHome(){
   const list = S.matches || [];
   mWrap.style.display = list.length ? 'block' : 'none';
   document.getElementById('railMatches').innerHTML = list.map((m) => {
-    const ch = findChannelByKey(m.chKey) || S.live[0] || null;
+    const ch = findChannelByKey(m.chKey);
     const chId = ch ? ch.id : '';
     const chName = m.chLabel || (ch ? ch.name : 'LIVE');
     const isLive = m.state === 'in';
@@ -747,10 +763,10 @@ function renderTodHome(){
     const hasAway = !!(m.away && m.away.trim());
     const midScore = isPre ? (m.timeStr || 'VS') : `${esc(m.homeScore||'0')} - ${esc(m.awayScore||'0')}`;
     const midHtml = hasAway
-      ? `<div class="match-team">${m.homeLogo?`<img src="${escAttr(m.homeLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.home)}</div></div>
+      ? `<div class="match-team">${m.homeLogo?`<img src="${escAttr(m.homeLogo)}" alt=""/>`:channelLogoBadge(m.chKey, chName)}<div class="match-tname">${esc(m.home)}</div></div>
          <div class="match-vs">${midScore}</div>
-         <div class="match-team">${m.awayLogo?`<img src="${escAttr(m.awayLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.away)}</div></div>`
-      : `<div style="flex:1;text-align:center;font-size:13px;font-weight:800;color:#fff;padding:6px 4px">${esc(m.home)}</div>`;
+         <div class="match-team">${m.awayLogo?`<img src="${escAttr(m.awayLogo)}" alt=""/>`:channelLogoBadge(m.chKey, chName)}<div class="match-tname">${esc(m.away)}</div></div>`
+      : `<div style="display:flex;align-items:center;gap:12px;width:100%;padding:4px 2px">${channelLogoBadge(m.chKey, chName)}<div style="flex:1;text-align:right;font-size:13px;font-weight:800;color:#fff;line-height:1.35">${esc(m.home)}<div style="font-size:11px;color:#9ca3af;margin-top:3px">${esc(m.timeStr||'')}</div></div></div>`;
     return `<div class="match-card" tabindex="0" onclick="playMatchChannel('${escAttr(chId)}')">
       <div class="match-top">${badge}<span class="match-ch">${esc(chName)}</span></div>
       <div class="match-mid">${midHtml}</div>
