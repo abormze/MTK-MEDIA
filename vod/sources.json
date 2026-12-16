@@ -1,7 +1,7 @@
 [
   {
     "id": "akwam_ar",
-    "group": "أفلام عربية (أكوام)",
+    "group": "أفلام عربية",
     "kind": "movie",
     "catUrl": "https://panel.greentv.uk/api/v1/vod/akwam/movies.json",
     "liveUrl": "",
