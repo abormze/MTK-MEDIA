@@ -1,7 +1,7 @@
 {
-  "versionCode": 34,
-  "versionName": "5.0",
+  "versionCode": 35,
+  "versionName": "5.1",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.0 — ترتيب جدول المباريات بشكل دائم: beIN SPORTS أولاً ثم ثمانية (TH) ثم القنوات العبرية (Sport 1-4 و Sport 5) + باقة Kids VIP الكاملة"
+  "notes": "TV GREEN v5.1 — منع تكرار بث Sport 5 في جدول المباريات + تنظيف شارة ● LIVE + ترتيب دائم (beIN → ثمانية → القنوات العبرية)"
 }

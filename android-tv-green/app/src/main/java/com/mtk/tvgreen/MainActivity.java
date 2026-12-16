@@ -916,7 +916,7 @@ public class MainActivity extends Activity {
                             o.put("homeLogo", ""); o.put("awayLogo", "");
                             o.put("homeScore", ""); o.put("awayScore", "");
                             o.put("state", isLive ? "in" : "pre");
-                            o.put("detail", isLive ? "LIVE" : hm);
+                            o.put("detail", isLive ? "" : hm);
                             o.put("timeStr", hm);
                             o.put("kickoffMs", koMs);
                             o.put("league", desc.isEmpty() ? cm[2] : desc);
@@ -957,7 +957,7 @@ public class MainActivity extends Activity {
                             o.put("homeLogo", ""); o.put("awayLogo", "");
                             o.put("homeScore", ""); o.put("awayScore", "");
                             o.put("state", isLive ? "in" : "pre");
-                            o.put("detail", isLive ? "LIVE" : hm);
+                            o.put("detail", isLive ? "" : hm);
                             o.put("timeStr", hm);
                             o.put("kickoffMs", koMs);
                             o.put("league", chLabel);
@@ -983,7 +983,12 @@ public class MainActivity extends Activity {
                 return Long.compare(a.optLong("kickoffMs", 0), b.optLong("kickoffMs", 0));
             });
             JSONArray out = new JSONArray();
-            for (JSONObject o : allM) if (out.length() < 36) out.put(o);
+            Set<String> seenMatch = new HashSet<>();
+            for (JSONObject o : allM) {
+                String dk = (o.optString("chKey", "") + "|" + o.optString("timeStr", "") + "|" + o.optString("home", "") + "|" + o.optString("away", "")).toLowerCase().replaceAll("\\s+", " ").trim();
+                if (!seenMatch.add(dk)) continue;
+                if (out.length() < 36) out.put(o);
+            }
             evalJs("if(window.onMatches) onMatches(" + JSONObject.quote(out.toString()) + ")");
         });
     }

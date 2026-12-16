@@ -1,7 +1,7 @@
 {
-  "versionCode": 28,
-  "versionName": "4.6",
+  "versionCode": 29,
+  "versionName": "4.7",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v4.6 — ترتيب جدول المباريات بشكل دائم: beIN SPORTS أولاً ثم ثمانية (TH) ثم القنوات العبرية (Sport 1-4 و Sport 5) + باقة Kids VIP الكاملة"
+  "notes": "TVonair 3+ v4.7 — منع تكرار بث Sport 5 في جدول المباريات + تنظيف شارة ● LIVE + ترتيب دائم (beIN → ثمانية → القنوات العبرية)"
 }
