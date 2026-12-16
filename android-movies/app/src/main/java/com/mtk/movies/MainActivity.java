@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
     private boolean docStart;
     private String script;
     private static final String HOSTS_URL = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
-    private static final Pattern KEEP = Pattern.compile("(^|\\.)(moviztime\\.[a-z]+|vidhls\\.com|vidsrcprime\\.site|cinesrc\\.st|bright67\\.online|themoviedb\\.org|tmdb\\.org|theintrodb\\.org|tailwindcss\\.com|unpkg\\.com|googleapis\\.com|gstatic\\.com|googleusercontent\\.com|github\\.io|githubusercontent\\.com)$");
+    private static final Pattern KEEP = Pattern.compile("(^|\\.)(egydead\\.[a-z]+|egybestvid\\.[a-z]+|moviztime\\.[a-z]+|vidhls\\.com|vidsrcprime\\.site|cinesrc\\.st|bright67\\.online|themoviedb\\.org|tmdb\\.org|theintrodb\\.org|tailwindcss\\.com|unpkg\\.com|googleapis\\.com|gstatic\\.com|googleusercontent\\.com|github\\.io|githubusercontent\\.com)$");
     private String primeJs;
     private String loadPrimeJs() {
         try (InputStream in = getAssets().open("movies.js"); ByteArrayOutputStream o = new ByteArrayOutputStream()) {
@@ -211,6 +211,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.parseColor("#0A0A10"));
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#0A0A10"));
+        root.setFitsSystemWindows(true);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0A0A10"));
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -237,6 +238,13 @@ public class MainActivity extends Activity {
                     immersive(on);
                     if (!isTv()) setRequestedOrientation(on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                 });
+            }
+            @android.webkit.JavascriptInterface
+            public void play(String url, String ref) {
+                if (url == null || url.isEmpty()) return;
+                java.util.Map<String, String> h = new java.util.HashMap<>();
+                if (ref != null && !ref.isEmpty()) h.put("Referer", ref);
+                launchExo(url, h);
             }
         }, "MTKApp");
 

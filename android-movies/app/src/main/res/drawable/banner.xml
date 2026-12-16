@@ -2,17 +2,28 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="320dp" android:height="180dp"
     android:viewportWidth="320" android:viewportHeight="180">
-    <path android:fillColor="#FF0A0A10" android:pathData="M0,0h320v180h-320z" />
-    <path android:pathData="M36,70L50,84L66,58L82,84L96,70L91,108H41Z">
+    <path android:pathData="M0,0h320v180h-320z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="36" android:startY="58" android:endX="96" android:endY="108"
-                android:startColor="#FFFFE27A" android:endColor="#FFD4A017" />
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="320" android:endY="180"
+                android:startColor="#FF1B0609" android:endColor="#FF0A0A10" />
         </aapt:attr>
     </path>
-    <path android:fillColor="#FFD4A017" android:pathData="M41,112h50v6h-50z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M122,58h8l10,18l10,-18h8v36h-8v-22l-10,17l-10,-17v22h-8z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M164,58h28v8h-10v28h-8v-28h-10z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M198,58h8v15l14,-15h10l-16,17l17,19h-10l-15,-17v17h-8z" />
-    <path android:fillColor="#FFD4A017" android:pathData="M122,104h108v4h-108z" />
-    <path android:fillColor="#FFFFE27A" android:pathData="M122,114h10a6,6 0 0,1 0,12h-4v6h-6zM128,119v2h4a1,1 0 0,0 0,-2z" />
+    <!-- Red cinema film badge -->
+    <path android:pathData="M34,54 Q34,46 42,46 L94,46 Q102,46 102,54 L102,126 Q102,134 94,134 L42,134 Q34,134 34,126 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="34" android:startY="46" android:endX="102" android:endY="134"
+                android:startColor="#FFFF2A38" android:endColor="#FFB9090B" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF140608" android:pathData="M39,56h6v9h-6zM39,71h6v9h-6zM39,100h6v9h-6zM39,115h6v9h-6z" />
+    <path android:fillColor="#FF140608" android:pathData="M91,56h6v9h-6zM91,71h6v9h-6zM91,100h6v9h-6zM91,115h6v9h-6z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M58,72 L58,108 L86,90 Z" />
+    <!-- MTK -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M124,56h9l11,20l11,-20h9v40h-9v-24l-11,19l-11,-19v24h-9z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M170,56h30v9h-10v31h-10v-31h-10z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M206,56h9v17l15,-17h11l-17,19l18,21h-11l-16,-19v19h-9z" />
+    <!-- Red cinema bar -->
+    <path android:fillColor="#FFE50914" android:pathData="M124,106h118v5h-118z" />
+    <!-- MOVIES pill accent -->
+    <path android:fillColor="#FFFF2A38" android:pathData="M124,120h54v10h-54z" />
 </vector>

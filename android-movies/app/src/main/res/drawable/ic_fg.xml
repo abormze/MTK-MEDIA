@@ -2,12 +2,16 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M30,44L42,56L54,34L66,56L78,44L74,72H34Z">
+    <!-- Red rounded cinema badge -->
+    <path android:pathData="M24,30 Q24,22 32,22 L76,22 Q84,22 84,30 L84,78 Q84,86 76,86 L32,86 Q24,86 24,78 Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="30" android:startY="34" android:endX="78" android:endY="72"
-                android:startColor="#FFFFE27A" android:endColor="#FFD4A017" />
+            <gradient android:type="linear" android:startX="24" android:startY="22" android:endX="84" android:endY="86"
+                android:startColor="#FFFF2A38" android:endColor="#FFB9090B" />
         </aapt:attr>
     </path>
-    <path android:fillColor="#FFD4A017" android:pathData="M34,75h40v6h-40z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M30,44m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M54,34m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M78,44m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
+    <!-- Film sprocket holes left & right -->
+    <path android:fillColor="#FF140608" android:pathData="M28,31h5v7h-5zM28,43h5v7h-5zM28,58h5v7h-5zM28,70h5v7h-5z" />
+    <path android:fillColor="#FF140608" android:pathData="M75,31h5v7h-5zM75,43h5v7h-5zM75,58h5v7h-5zM75,70h5v7h-5z" />
+    <!-- Bold white cinema play triangle -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M45,39 L45,69 L70,54 Z" />
 </vector>
