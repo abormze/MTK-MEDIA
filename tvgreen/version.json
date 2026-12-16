@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "3.9",
+  "versionCode": 24,
+  "versionName": "4.0",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v3.9 — إزالة تخصيص الـ Buffer ليشتغل البث بطبيعته بدون تقطيع + تثبيت تركيز الريموت في قائمة القنوات بعد الرجوع من الشاشة الكاملة بدون قفز"
+  "notes": "TV GREEN v4.0 — إبقاء قائمة الحلقات مفتوحة عند الرجوع بـ Back + تقليب الحلقات المباشر بـ Next/Prev وتشغيل تلقائي للحلقة التالية + عرض المسلسلات بملء الشاشة 16:9 Full Screen"
 }

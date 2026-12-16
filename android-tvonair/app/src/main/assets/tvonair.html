@@ -483,8 +483,8 @@ function onEpisodes(title, jsonStr){
   if(!eps.length){
     body.innerHTML = '<div class="empty" style="grid-column:1/-1">No episodes found</div>';
   } else {
-    body.innerHTML = eps.map(e =>
-      `<button class="ep-btn" tabindex="0" onclick="playVodUrl('${escAttr(e.title)}','${escAttr(e.url)}')">${esc(e.label)}</button>`
+    body.innerHTML = eps.map((e, i) =>
+      `<button class="ep-btn" data-ep="${i}" tabindex="0" onclick="playVodUrl('${escAttr(e.title)}','${escAttr(e.url)}',true)">${esc(e.label)}</button>`
     ).join('');
   }
   document.getElementById('epModal').style.display = 'flex';
@@ -501,10 +501,15 @@ function closeEpModal(){
   }, 20);
 }
 
-function playVodUrl(title, pageUrl){
-  closeEpModal();
+function playVodUrl(title, pageUrl, keepModal){
+  if(!keepModal) closeEpModal();
   showToast('Opening player...');
   Native.playVod(title, pageUrl);
+}
+function onActiveEp(idx){
+  document.querySelectorAll('#epBody .ep-btn.on').forEach(b => b.classList.remove('on'));
+  const btn = document.querySelector('#epBody .ep-btn[data-ep="' + idx + '"]');
+  if(btn) btn.classList.add('on');
 }
 
 function onNowPlaying(id, title, status, isFav){
@@ -876,6 +881,13 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     if(S && S.tab === "live"){
       const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0];
       if(ch) setFocus(ch);
+    }
+  };
+  window.tvFocusCurEp = function(){
+    const ep = document.getElementById("epModal");
+    if(ep && getComputedStyle(ep).display !== "none"){
+      const btn = document.querySelector("#epBody .ep-btn.on") || document.querySelector("#epBody .ep-btn") || document.querySelector("#epModal .ep-close");
+      if(btn) setFocus(btn);
     }
   };
 

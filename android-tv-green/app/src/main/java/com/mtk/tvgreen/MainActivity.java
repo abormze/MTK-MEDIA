@@ -114,6 +114,8 @@ public class MainActivity extends Activity {
     private int aspectIdx = 0;
     private int retryCount = 0;
     private int stallCount = 0;
+    private final List<String[]> currentEpisodes = new ArrayList<>();
+    private int currentEpisodeIdx = -1;
     private final Runnable bufferWatchdog = new Runnable() {
         @Override public void run() {
             if (player == null || currentChannel == null) return;
@@ -636,6 +638,8 @@ public class MainActivity extends Activity {
                     ui.postDelayed(() -> {
                         if (currentChannel == target) playChannel(target);
                     }, 1200);
+                } else if (state == Player.STATE_ENDED && currentChannel == null && currentEpisodeIdx >= 0 && currentEpisodeIdx + 1 < currentEpisodes.size()) {
+                    zapChannel(1);
                 }
             }
             @Override public void onPlayerError(PlaybackException error) {
@@ -1136,7 +1140,15 @@ public class MainActivity extends Activity {
                     }
                 }
             } catch (Exception ignored) {}
+            final List<String[]> epList = new ArrayList<>();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject eo = arr.optJSONObject(i);
+                if (eo != null) epList.add(new String[]{eo.optString("title", title), eo.optString("url", "")});
+            }
             ui.post(() -> {
+                currentEpisodes.clear();
+                currentEpisodes.addAll(epList);
+                currentEpisodeIdx = -1;
                 evalJs("showToast('')");
                 evalJs("onEpisodes(" + JSONObject.quote(title) + "," + JSONObject.quote(arr.toString()) + ")");
             });
@@ -1163,6 +1175,17 @@ public class MainActivity extends Activity {
         pendingSubUrl = "";
         pendingVodSource = "";
         if (pageUrl == null || pageUrl.isEmpty()) return;
+        currentEpisodeIdx = -1;
+        for (int i = 0; i < currentEpisodes.size(); i++) {
+            if (pageUrl.equals(currentEpisodes.get(i)[1])) {
+                currentEpisodeIdx = i;
+                break;
+            }
+        }
+        if (currentEpisodeIdx >= 0) {
+            evalJs("if(window.onActiveEp) onActiveEp(" + currentEpisodeIdx + ")");
+        }
+        if (playerView != null) playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
         recordVodStart(title, pageUrl);
 
         // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc) -> Native ExoPlayer!
@@ -1533,6 +1556,15 @@ public class MainActivity extends Activity {
     }
 
     private void zapChannel(int delta) {
+        if (currentChannel == null && !currentEpisodes.isEmpty() && currentEpisodeIdx >= 0) {
+            int nextEp = currentEpisodeIdx + delta;
+            if (nextEp >= 0 && nextEp < currentEpisodes.size()) {
+                String[] ep = currentEpisodes.get(nextEp);
+                resolveAndPlayVod(ep[0], ep[1]);
+                showFsHudBrief();
+            }
+            return;
+        }
         if (allLive.isEmpty()) return;
         int idx = 0;
         for (int i = 0; i < allLive.size(); i++) {
@@ -1626,6 +1658,7 @@ public class MainActivity extends Activity {
         if (currentChannel == null && player != null) {
             player.pause();
             videoLayer.setVisibility(View.GONE);
+            evalJs("if(window.tvFocusCurEp) tvFocusCurEp();");
         } else {
             positionPreview(lastPx, lastPy, lastPw, lastPh);
             evalJs("if(window.tvFocusCurLive) tvFocusCurLive();");

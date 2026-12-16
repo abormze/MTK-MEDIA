@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "3.5",
+  "versionCode": 18,
+  "versionName": "3.6",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v3.5 — إزالة تخصيص الـ Buffer ليشتغل البث بطبيعته بدون تقطيع + تثبيت تركيز الريموت في قائمة القنوات بعد الرجوع من الشاشة الكاملة بدون قفز"
+  "notes": "TVonair 3+ v3.6 — إبقاء قائمة الحلقات مفتوحة عند الرجوع بـ Back + تقليب الحلقات المباشر بـ Next/Prev وتشغيل تلقائي للحلقة التالية + عرض المسلسلات بملء الشاشة 16:9 Full Screen"
 }
