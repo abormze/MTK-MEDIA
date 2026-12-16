@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>TV GREEN</title>
+<style>
+@font-face{font-family:'Outfit';src:url('fonts/outfit_regular.ttf');font-weight:400}
+@font-face{font-family:'Outfit';src:url('fonts/outfit_semibold.ttf');font-weight:600}
+@font-face{font-family:'Outfit';src:url('fonts/outfit_extrabold.ttf');font-weight:800}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal_regular.ttf');font-weight:400}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal_bold.ttf');font-weight:700}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal_extrabold.ttf');font-weight:800}
+:root{
+  --bg:#0A0B0E;
+  --surf:#121319;
+  --card:#161821;
+  --red:#10B981;
+  --red2:#D90F1E;
+  --txt:#FFFFFF;
+  --muted:#9CA3AF;
+  --line:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:var(--txt);font-family:'Outfit','Tajawal',sans-serif}
+.opaque-bg{background:var(--bg)!important}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 48%,rgba(185,16,28,.34) 0%,rgba(10,11,14,.97) 58%,#0A0B0E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.brand-mark{display:flex;align-items:center;gap:10px}
+.tv-emblem{background:linear-gradient(135deg,#10B981,#B91C1C);color:#fff;font-weight:800;font-size:20px;padding:7px 13px;border-radius:11px;box-shadow:0 8px 28px rgba(16,185,129,.45)}
+.brand-word{font-size:28px;font-weight:800;letter-spacing:4px;color:#fff}
+.brand-sub{font-size:11px;letter-spacing:5px;color:#cbd5e1;margin-top:6px;opacity:.82}
+.splash-bar{width:220px;height:2px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin-top:46px}
+.splash-fill{width:45%;height:100%;background:linear-gradient(90deg,transparent,var(--red),#fff);animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.splash-txt{margin-top:12px;font-size:11px;letter-spacing:2.5px;color:var(--muted)}
+.splash-ver{position:fixed;right:20px;bottom:16px;font-size:11px;color:rgba(255,255,255,.35)}
+.splash-dot{position:fixed;left:20px;bottom:18px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+
+/* LOGIN */
+#login{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 50% 42%,rgba(175,14,26,.28) 0%,rgba(10,11,14,.98) 60%,#0A0B0E 100%)}
+.login-box{width:100%;max-width:410px;display:flex;flex-direction:column;align-items:center}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.login-inp{width:100%;height:52px;border-radius:12px;border:2px solid transparent;background:#FFFFFF;color:#111827;font-size:19px;font-weight:600;text-align:center;letter-spacing:2px;outline:none;font-family:'Outfit',sans-serif}
+.login-inp:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(16,185,129,.25)}
+.login-btn{width:100%;height:52px;margin-top:14px;border:none;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(16,185,129,.38);font-family:'Outfit','Tajawal',sans-serif}
+.login-btn:active{transform:scale(.985);background:var(--red2)}
+.login-btn:disabled{opacity:.6}
+.login-err{min-height:22px;margin-top:12px;font-size:13px;color:#fca5a5;text-align:center}
+.login-meta{margin-top:26px;font-size:11px;color:rgba(255,255,255,.34);text-align:center;line-height:1.7;letter-spacing:.7px}
+
+/* APP SHELL */
+#app{position:fixed;inset:0;display:none;flex-direction:column}
+.topbar{height:58px;flex-shrink:0;background:rgba(10,11,14,.95);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 22px;gap:16px;z-index:10}
+.top-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.top-emblem{background:linear-gradient(135deg,#10B981,#B91C1C);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:7px}
+.top-name{font-size:16px;font-weight:800;letter-spacing:.6px;color:#fff}
+.top-name span{font-size:11px;color:#fca5a5;font-weight:700;margin-left:2px}
+.nav{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-item{position:relative;color:var(--muted);font-size:14px;font-weight:600;padding:10px 4px;cursor:pointer;white-space:nowrap;border:none;background:none;font-family:'Outfit','Tajawal',sans-serif}
+.nav-item.on{color:#fff}
+.nav-item.on::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2.5px;border-radius:2px;background:var(--red);box-shadow:0 0 10px rgba(16,185,129,.7)}
+
+.view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);padding:18px 24px 32px;display:none}
+.view.on{display:block}
+#view-live{padding:0;overflow:hidden;background:transparent}
+#view-live.on{display:flex}
+
+/* NETFLIX / RIVA HERO */
+.hero{position:relative;width:100%;height:345px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);
+  background:#121319;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 30px}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.82;transition:opacity .35s}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.62) 48%,rgba(10,11,14,.15) 100%),linear-gradient(0deg,rgba(10,11,14,.95) 0%,rgba(10,11,14,.25) 55%,transparent 100%)}
+.hero-content{position:relative;z-index:2;max-width:620px}
+.hero-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700}
+.pill-red{background:var(--red);color:#fff;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.6px}
+.hero-star{color:#fbbf24}
+.hero-title{font-size:36px;font-weight:800;line-height:1.12;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-desc{font-size:13.5px;color:#d1d5db;line-height:1.5;margin-bottom:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero-btns{display:flex;align-items:center;gap:12px}
+.btn-watch{background:var(--red);color:#fff;border:none;border-radius:999px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 22px rgba(16,185,129,.45);font-family:'Outfit','Tajawal',sans-serif}
+.btn-list{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Outfit','Tajawal',sans-serif}
+.hero-dots{position:absolute;right:20px;bottom:16px;z-index:3;display:flex;gap:6px;background:rgba(0,0,0,.5);padding:5px 9px;border-radius:999px}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}
+.hero-dot.on{width:16px;border-radius:4px;background:var(--red)}
+
+/* CAROUSELS & POSTER CARDS */
+.sec-hd{margin-top:24px;margin-bottom:12px;display:flex;align-items:flex-end;justify-content:space-between}
+.sec-title{font-size:19px;font-weight:800;color:#fff}
+.sec-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.rail{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+
+/* 2:3 Vertical Netflix Movie/Series Poster */
+.vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;transition:.16s}
+.vposter:hover,.vposter:focus{border-color:var(--red);transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,185,129,.26);outline:none}
+.vposter img{width:100%;height:100%;object-fit:cover;display:block}
+.vposter-grad{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
+.vposter-badge{position:absolute;left:9px;top:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
+.vposter-info{position:absolute;left:10px;right:10px;bottom:10px}
+.vposter-title{font-size:13px;font-weight:700;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vposter-sub{font-size:10.5px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.22);z-index:4}
+.cw-fill{height:100%;background:var(--red)}
+.top10-wrap{display:flex;align-items:flex-end;flex:0 0 auto;cursor:pointer}
+.top10-num{font-size:96px;font-weight:900;line-height:.82;color:#0a0b0e;-webkit-text-stroke:3px rgba(255,255,255,.45);margin-right:-16px;z-index:1;user-select:none}
+.top10-wrap .vposter{z-index:2;width:155px;height:225px}
+
+/* Live Channel Card */
+.lcard{flex:0 0 178px;height:112px;border-radius:12px;background:linear-gradient(155deg,#1b1d29,#111218);border:1px solid var(--line);position:relative;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.lcard:hover{border-color:var(--red)}
+.lcard-num{position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;color:rgba(255,255,255,.45)}
+
+/* LIVE TV 3-COLUMN (RIVA 1:1) */
+.live-shell{display:flex;width:100%;height:100%;min-height:0;padding:12px 14px;gap:12px;background:transparent}
+.live-card{background:#0D0E13;border:1px solid rgba(255,255,255,.10);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.live-cats-card{width:235px;flex-shrink:0}
+.live-list-card{width:305px;flex-shrink:0}
+.lc-hd{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lc-title{font-size:12px;font-weight:800;letter-spacing:.7px;color:#fff;display:flex;align-items:center;gap:7px;text-transform:uppercase}
+.dot-red{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+.dot-green{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
+.lc-badge{background:rgba(255,255,255,.08);color:#d1d5db;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.search-wrap{padding:4px 12px 10px}
+.search-inp{width:100%;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.10);background:#12131B;color:#fff;padding:0 12px;font-size:12.5px;outline:none;font-family:'Outfit','Tajawal',sans-serif}
+.search-inp:focus{border-color:var(--red)}
+.lc-scroll{flex:1;overflow-y:auto;padding:2px 8px 14px;display:flex;flex-direction:column;gap:4px}
+.cat-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;color:#cbd5e1;font-size:13px;font-weight:600;cursor:pointer;border-left:3px solid transparent;transition:.12s}
+.cat-row.on{background:#24262F;color:#fff;border-left-color:var(--red)}
+.cat-idx{min-width:20px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.40);text-align:center}
+.cat-row.on .cat-idx{color:var(--red)}
+.cat-lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-arr{color:rgba(255,255,255,.45);font-size:13px}
+.ch-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;background:transparent;border:1px solid transparent;cursor:pointer}
+.ch-row.on{background:rgba(16,185,129,.16);border-color:var(--red)}
+.ch-num{min-width:30px;font-size:12px;font-weight:700;color:rgba(255,255,255,.45)}
+.ch-row.on .ch-num{color:var(--red)}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:13.5px;font-weight:700;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-row.on .ch-name{color:#fff}
+.ch-star{color:rgba(255,255,255,.35);font-size:15px;padding:2px 4px;cursor:pointer}
+.ch-star.on{color:#fbbf24}
+
+.live-stage{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;background:transparent}
+.preview-hole{flex:1;min-height:190px;background:transparent;cursor:pointer}
+.float-info{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(360px,92%);background:rgba(13,14,19,.88);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 16px;backdrop-filter:blur(10px);cursor:pointer}
+.fi-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#cbd5e1;margin-bottom:4px}
+.fi-pill{background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.5px}
+.fi-title{font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-sub{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* CATEGORY PILLS + GRID */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{background:#161821;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pill.on{background:var(--red);color:#fff;border-color:var(--red)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:14px;margin-top:12px}
+.vgrid .vposter{flex:none;width:100%;height:224px}
+.empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
+
+/* EPISODES MODAL */
+#epModal{position:fixed;inset:0;z-index:60;background:rgba(6,7,10,.86);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px)}
+.ep-card{width:100%;max-width:560px;max-height:82vh;background:#121319;border:1px solid rgba(255,255,255,.14);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.ep-hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ep-title{font-size:17px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-close{background:#1E202B;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
+.ep-body{flex:1;overflow-y:auto;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.ep-btn{background:#1A1C26;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 10px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;font-family:'Outfit','Tajawal',sans-serif}
+.ep-btn:hover{border-color:var(--red);background:rgba(16,185,129,.16)}
+
+/* TOAST */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;background:rgba(15,16,22,.94);border:1px solid var(--red);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+
+/* SETTINGS */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;max-width:960px}
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.set-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.set-val{font-size:17px;font-weight:700;color:#fff;margin-top:6px}
+.set-btn{width:100%;margin-top:12px;background:#1F2230;color:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;font-family:'Outfit','Tajawal',sans-serif}
+.set-btn.danger{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.5);color:#fca5a5}
+
+@media (max-width:780px){
+  .topbar{padding:0 12px;height:52px}
+  .nav{justify-content:flex-start;gap:14px}
+  .view{padding:12px 14px 20px}
+  .hero{height:245px;padding:18px}
+  .hero-title{font-size:24px}
+  .live-cats-card{width:175px}
+  .live-list-card{width:220px}
+}
+</style>
+</head>
+<body class="opaque-bg">
+
+<div id="splash">
+  <div class="brand-mark"><div class="tv-emblem">TV</div><div class="brand-word">ONAIR 3+</div></div>
+  <div class="brand-sub">ENTERTAINMENT</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+  <div class="splash-txt">CONNECTING TO SERVERS...</div>
+  <div class="splash-dot"></div>
+  <div class="splash-ver">v2.3</div>
+</div>
+
+<div id="login">
+  <div class="login-box">
+    <div class="login-logo"><div class="tv-emblem">TV</div><div class="brand-word">ONAIR 3+</div></div>
+    <input id="codeInp" class="login-inp" type="tel" inputmode="numeric" placeholder="Active Code" autocomplete="off"/>
+    <button id="loginBtn" class="login-btn" onclick="doLogin()">Login</button>
+    <div id="loginErr" class="login-err"></div>
+    <div id="loginMeta" class="login-meta"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="top-brand"><div class="top-emblem">TV</div><div class="top-name">onair<span>3+</span></div></div>
+    <div class="nav">
+      <button class="nav-item on" data-tab="home" onclick="switchTab('home')">Home</button>
+      <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
+      <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
+      <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
+      <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
+      <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="view-home" class="view on">
+    <div class="hero">
+      <img id="heroImg" class="hero-img" src="" alt="" style="display:none"/>
+      <div class="hero-grad"></div>
+      <div class="hero-content">
+        <div class="hero-meta">
+          <span class="pill-red" id="heroBadge">TRENDING #1</span>
+          <span class="hero-star">★ 5.0</span>
+          <span id="heroGroup" style="color:#d1d5db">Cinema &amp; Live TV</span>
+        </div>
+        <div class="hero-title" id="heroTitle">TV GREEN</div>
+        <div class="hero-desc" id="heroDesc">Ultra-fast HD &amp; HEVC live channels, latest 2026 movies, and top series in one cinema experience.</div>
+        <div class="hero-btns">
+          <button class="btn-watch" onclick="watchHero()">▶ Watch Now</button>
+          <button class="btn-list" id="heroFavBtn" onclick="toggleHeroFav()">+ Watchlist</button>
+        </div>
+      </div>
+      <div class="hero-dots" id="heroDots"></div>
+    </div>
+
+    <div id="cwWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">متابعة المشاهدة · Continue Watching</div><div class="sec-sub">يرجعك تلقائياً إلى نفس الثانية التي توقفت عندها</div></div></div>
+      <div class="rail" id="railCw"></div>
+    </div>
+
+    <div id="recForYouWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title" id="recForYouTitle">مقترح لك · Recommended For You</div><div class="sec-sub" id="recForYouSub">اختيارات ذكية بناءً على ميولك وتصنيفاتك المفضلة</div></div></div>
+      <div class="rail" id="railForYou"></div>
+    </div>
+
+    <div id="top10Wrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Top 10 في TV GREEN اليوم</div><div class="sec-sub">الأكثر مشاهدة وتميّزاً بتقييم عالٍ وترجمة عربية</div></div></div>
+      <div class="rail" id="railTop10"></div>
+    </div>
+
+    <div id="watchlistHomeWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">قائمتي · My Watchlist</div><div class="sec-sub">أفلامك ومسلسلاتك المحفوظة</div></div></div>
+      <div class="rail" id="railWatchlistHome"></div>
+    </div>
+
+    <div id="moviesWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Last Movies</div><div class="sec-sub">Recently added cinematic theatrical releases</div></div></div>
+      <div class="rail" id="railMovies"></div>
+    </div>
+
+    <div class="sec-hd"><div><div class="sec-title">Featured Live Channels</div><div class="sec-sub">Instant HD &amp; HEVC sports and live broadcasts</div></div></div>
+    <div class="rail" id="railLive"></div>
+
+    <div id="seriesWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Popular Series</div><div class="sec-sub">Top seasons and latest episodes</div></div></div>
+      <div class="rail" id="railSeries"></div>
+    </div>
+
+    <div id="recentWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Continue Watching</div><div class="sec-sub">Pick up right where you left off</div></div></div>
+      <div class="rail" id="railRecent"></div>
+    </div>
+  </div>
+
+  <!-- LIVE -->
+  <div id="view-live" class="view">
+    <div class="live-shell">
+      <div class="live-card live-cats-card">
+        <div class="lc-hd"><div class="lc-title"><span class="dot-red"></span>CATEGORIES</div></div>
+        <div class="search-wrap"><input id="catSearch" class="search-inp" placeholder="Search categories..." oninput="renderLiveCats()"/></div>
+        <div class="lc-scroll" id="liveCats"></div>
+      </div>
+      <div class="live-card live-list-card">
+        <div class="lc-hd"><div class="lc-title"><span class="dot-green"></span>LIVE CHANNELS</div><div class="lc-badge" id="liveCount">0 Streams</div></div>
+        <div class="search-wrap"><input id="liveSearch" class="search-inp" placeholder="Filter channels..." oninput="renderLiveList()"/></div>
+        <div class="lc-scroll" id="liveList"></div>
+      </div>
+      <div class="live-stage">
+        <div class="preview-hole" id="previewHole" onclick="Native.enterFullscreen()"></div>
+        <div class="float-info" onclick="Native.enterFullscreen()">
+          <div class="fi-top"><span class="fi-pill">• LIVE</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
+          <div class="fi-title" id="stageTitle">Select a channel</div>
+          <div class="fi-sub" id="stageGroup">Tap any channel to watch</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOVIES -->
+  <div id="view-movies" class="view">
+    <div class="sec-title">Movies</div>
+    <div class="sec-sub">HD Movies • Arabic &amp; Foreign Cinema</div>
+    <div class="pills" id="movPills"></div>
+    <input id="movSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search movies..." oninput="renderMoviesGrid()"/>
+    <div class="vgrid" id="gridMovies"></div>
+  </div>
+
+  <!-- SERIES -->
+  <div id="view-series" class="view">
+    <div class="sec-title">Series</div>
+    <div class="sec-sub">Foreign, Arabic, Turkish, Wadi, Kids &amp; Documentaries</div>
+    <div class="pills" id="serPills"></div>
+    <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="renderSeriesGrid()"/>
+    <div class="vgrid" id="gridSeries"></div>
+  </div>
+
+  <!-- FAVORITE -->
+  <div id="view-fav" class="view">
+    <div class="sec-title">Favorite</div>
+    <div class="sec-sub">Your saved channels, movies, and series</div>
+    <div class="vgrid" id="gridFav"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="view-settings" class="view">
+    <div class="sec-title" style="margin-bottom:14px">Settings</div>
+    <div class="set-grid">
+      <div class="set-card">
+        <div class="set-lbl">Subscription</div>
+        <div class="set-val" id="setCode">-</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px" id="setExp">Active</div>
+      </div>
+      <div class="set-card">
+        <div class="set-lbl">Playback</div>
+        <div class="set-val" id="setAspect">Aspect: Fit</div>
+        <button class="set-btn" onclick="Native.cycleAspect()">Change Aspect Ratio</button>
+      </div>
+      <div class="set-card">
+        <div class="set-lbl">Catalog &amp; App</div>
+        <div class="set-val">TV GREEN v2.3</div>
+        <button class="set-btn" onclick="Native.refreshCatalog()">Refresh Channels &amp; VOD</button>
+        <button class="set-btn" onclick="Native.checkUpdate()">Check for Updates</button>
+        <button class="set-btn danger" onclick="Native.logout()">Logout / Switch Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERIES EPISODES MODAL -->
+<div id="epModal" onclick="if(event.target===this)closeEpModal()">
+  <div class="ep-card">
+    <div class="ep-hd">
+      <div class="ep-title" id="epTitle">Episodes</div>
+      <button class="ep-close" onclick="closeEpModal()">✕</button>
+    </div>
+    <div class="ep-body" id="epBody"></div>
+  </div>
+</div>
+
+<div id="ytModal" style="position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column">
+  <div style="height:48px;background:#0A0B0E;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div id="ytTitle" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+    <button class="ep-close" onclick="closeYtModal()">✕ Close</button>
+  </div>
+  <iframe id="ytFrame" style="flex:1;width:100%;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let S = {live:[], movies:[], series:[], favs:[], recents:[], curId:'', tab:'home', cat:'All', movCat:'All', serCat:'All', heroIdx:0, info:{}};
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  if(!msg){ t.style.display='none'; return; }
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>{ t.style.display='none'; }, 4500);
+}
+
+function onInit(jsonStr){
+  try{ S.info = JSON.parse(jsonStr); }catch(e){}
+  document.getElementById('loginMeta').innerHTML = 'MAC ' + (S.info.mac||'') + '<br>SN ' + (S.info.sn||'');
+  document.getElementById('setCode').textContent = 'Code: ' + (S.info.code||'-');
+  document.getElementById('setExp').textContent = 'Expires: ' + (S.info.expires||'Active');
+  document.getElementById('setAspect').textContent = 'Aspect: ' + (S.info.aspect||'Fit');
+  setTimeout(()=>{
+    document.getElementById('splash').style.display = 'none';
+    if(S.info.activated){
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      syncPreviewHole();
+    } else {
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login').style.display = 'flex';
+      document.getElementById('codeInp').focus();
+    }
+  }, 600);
+}
+
+function doLogin(){
+  const c = document.getElementById('codeInp').value.trim();
+  if(!c){ document.getElementById('loginErr').textContent = 'Please enter your Active Code'; return; }
+  document.getElementById('loginBtn').disabled = true;
+  document.getElementById('loginErr').textContent = 'Connecting...';
+  Native.activate(c);
+}
+document.getElementById('codeInp').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function onActivateResult(ok, msg){
+  document.getElementById('loginBtn').disabled = false;
+  if(ok){
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('loginErr').textContent = '';
+    syncPreviewHole();
+  } else {
+    document.getElementById('loginErr').textContent = msg || 'Activation failed';
+  }
+}
+
+function onCatalog(jsonStr){
+  const d = JSON.parse(jsonStr);
+  S.live = d.live || [];
+  S.movies = d.movies || [];
+  S.series = d.series || [];
+  S.favs = d.favs || [];
+  S.recents = d.recents || [];
+  S.cw = d.cw || [];
+  S.taste = d.taste || {};
+  if(d.code) document.getElementById('setCode').textContent = 'Code: ' + d.code;
+  if(d.expires) document.getElementById('setExp').textContent = 'Expires: ' + d.expires;
+  renderHome();
+  renderLiveCats();
+  renderLiveList();
+  renderMoviePills();
+  renderMoviesGrid();
+  renderSeriesGrid();
+  renderFavs();
+}
+
+function onVodLoaded(jsonStr){
+  const d = JSON.parse(jsonStr);
+  if(d.movies && d.movies.length) S.movies = d.movies;
+  if(d.series && d.series.length) S.series = d.series;
+  renderHome();
+  renderMoviePills();
+  renderMoviesGrid();
+  renderSeriesPills();
+  renderSeriesGrid();
+  renderFavs();
+}
+
+function onWatchState(cwStr, tasteStr){
+  try { S.cw = JSON.parse(cwStr) || []; } catch(e){}
+  try { S.taste = JSON.parse(tasteStr) || {}; } catch(e){}
+  renderHome();
+}
+
+function onEpisodes(title, jsonStr){
+  const eps = JSON.parse(jsonStr) || [];
+  document.getElementById('epTitle').textContent = title;
+  const body = document.getElementById('epBody');
+  if(!eps.length){
+    body.innerHTML = '<div class="empty" style="grid-column:1/-1">No episodes found</div>';
+  } else {
+    body.innerHTML = eps.map(e =>
+      `<button class="ep-btn" onclick="playVodUrl('${escAttr(e.title)}','${escAttr(e.url)}')">${esc(e.label)}</button>`
+    ).join('');
+  }
+  document.getElementById('epModal').style.display = 'flex';
+}
+function closeEpModal(){ document.getElementById('epModal').style.display = 'none'; }
+
+function playVodUrl(title, pageUrl){
+  closeEpModal();
+  showToast('Opening player...');
+  Native.playVod(title, pageUrl);
+}
+
+function onNowPlaying(id, title, status, isFav){
+  S.curId = id;
+  const cur = S.live.find(c => c.id === id);
+  document.getElementById('stageTitle').textContent = cur ? cur.name : (title || 'Select a channel');
+  document.getElementById('stageNum').textContent = cur ? ('CH ' + String(cur.num).padStart(3, '0')) : 'CH --';
+  document.getElementById('stageGroup').textContent = cur ? cur.group : '';
+  document.getElementById('stageStatus').textContent = status || 'LIVE';
+  renderLiveList();
+}
+function onStatus(status){ document.getElementById('stageStatus').textContent = status; }
+function onFavs(jsonStr){
+  S.favs = JSON.parse(jsonStr) || [];
+  renderFavs(); renderLiveList(); renderHero();
+}
+function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspect: ' + lbl; }
+
+function switchTab(tab){
+  S.tab = tab;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.getElementById('view-' + tab).classList.add('on');
+  document.body.classList.toggle('opaque-bg', tab !== 'live');
+  syncPreviewHole();
+}
+
+function syncPreviewHole(){
+  if(S.tab === 'live' && document.getElementById('app').style.display === 'flex'){
+    requestAnimationFrame(()=>{
+      const h = document.getElementById('previewHole');
+      if(!h) return;
+      const r = h.getBoundingClientRect();
+      Native.setPreviewRect(Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height));
+    });
+  } else {
+    Native.setPreviewRect(0, 0, 0, 0);
+  }
+}
+window.addEventListener('resize', syncPreviewHole);
+
+function heroPool(){
+  const withImg = S.movies.filter(m => m.backdrop || m.poster).slice(0, 5);
+  return withImg.length ? withImg : S.live.slice(0, 5);
+}
+
+function renderHero(){
+  const pool = heroPool();
+  if(!pool.length) return;
+  const item = pool[S.heroIdx % pool.length];
+  const imgEl = document.getElementById('heroImg');
+  const bg = item.backdrop || item.poster || '';
+  if(bg){ imgEl.src = bg; imgEl.style.display = 'block'; } else { imgEl.style.display = 'none'; }
+  document.getElementById('heroBadge').textContent = 'TRENDING #' + ((S.heroIdx % pool.length) + 1);
+  document.getElementById('heroGroup').textContent = item.group || 'Featured';
+  document.getElementById('heroTitle').textContent = item.name;
+  document.getElementById('heroDesc').textContent = item.pageUrl
+    ? (item.group + ' • Full HD theatrical streaming directly in TV GREEN.')
+    : ('Channel #' + item.num + ' • ' + item.group + ' — Crisp HD & HEVC live broadcast.');
+  document.getElementById('heroFavBtn').textContent = S.favs.includes(item.name) ? '✓ In Watchlist' : '+ Watchlist';
+  document.getElementById('heroDots').innerHTML = pool.map((_,i)=>'<div class="hero-dot'+(i===(S.heroIdx%pool.length)?' on':'')+'"></div>').join('');
+}
+
+setInterval(()=>{
+  const p = heroPool();
+  if(S.tab==='home' && p.length > 1){ S.heroIdx = (S.heroIdx + 1) % p.length; renderHero(); }
+}, 6500);
+
+function watchHero(){
+  const p = heroPool();
+  if(!p.length) return;
+  openAny(p[S.heroIdx % p.length]);
+}
+function toggleHeroFav(){
+  const p = heroPool();
+  if(p.length) Native.toggleFav(p[S.heroIdx % p.length].name);
+}
+function toggleCurFav(){
+  const cur = S.live.find(x => x.id === S.curId);
+  if(cur) Native.toggleFav(cur.name);
+}
+
+function openAny(item){
+  if(item.kind === 'series' && item.pageUrl){
+    showToast('Loading episodes...');
+    Native.openSeries(item.name, item.pageUrl);
+  } else if(item.pageUrl){
+    playVodUrl(item.name, item.pageUrl);
+  } else {
+    switchTab('live');
+    Native.playItem(item.id, true);
+  }
+}
+
+function vodCardHtml(m, badge){
+  return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(m.id)}')">
+    ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt=""/>` : ''}
+    <div class="vposter-grad"></div>
+    <span class="vposter-badge">${esc(m.badge || badge)}</span>
+    <div class="vposter-info">
+      <div class="vposter-title">${esc(m.name)}</div>
+      <div class="vposter-sub">${esc(m.group)}</div>
+    </div>
+  </div>`;
+}
+
+function liveCardHtml(c){
+  return `<div class="lcard" tabindex="0" onclick="openLive('${escAttr(c.id)}')">
+    <span class="pill-red" style="align-self:flex-start">LIVE</span>
+    <span class="lcard-num">#${c.num}</span>
+    <div><div class="ch-name">${esc(c.name)}</div><div class="ch-grp">${esc(c.group)}</div></div>
+  </div>`;
+}
+
+function openLive(id){ switchTab('live'); Native.playItem(id, true); }
+function clickVod(id){
+  const item = S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+  if(item) openAny(item);
+}
+
+function cwCardHtml(w){
+  return `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(w.title)}','${escAttr(w.pageUrl)}')">
+    ${w.poster ? `<img src="${escAttr(w.poster)}" loading="lazy" alt=""/>` : ''}
+    <div class="vposter-grad"></div>
+    <span class="vposter-badge">▶ ${esc(w.posTxt||'00:00')}</span>
+    <div class="vposter-info">
+      <div class="vposter-title">${esc(w.title)}</div>
+      <div class="vposter-sub">${esc(w.posTxt||'')} / ${esc(w.durTxt||'')}</div>
+    </div>
+    <div class="cw-bar"><div class="cw-fill" style="width:${w.pct||10}%"></div></div>
+  </div>`;
+}
+
+function top10CardHtml(m, rank){
+  return `<div class="top10-wrap" onclick="clickVod('${escAttr(m.id)}')">
+    <div class="top10-num">${rank}</div>
+    ${vodCardHtml(m, 'TOP '+rank)}
+  </div>`;
+}
+
+function renderHome(){
+  renderHero();
+  const cw = S.cw || [];
+  document.getElementById('cwWrap').style.display = cw.length ? 'block' : 'none';
+  document.getElementById('railCw').innerHTML = cw.map(cwCardHtml).join('');
+
+  const taste = S.taste || {};
+  const topGenres = Object.keys(taste).sort((a,b) => (taste[b]||0) - (taste[a]||0));
+  const cwUrls = new Set(cw.map(x => x.pageUrl));
+  let recList = [];
+  if(topGenres.length && S.movies.length){
+    topGenres.slice(0, 3).forEach(g => {
+      S.movies.forEach(m => { if(m.group === g && !cwUrls.has(m.pageUrl) && recList.length < 18) recList.push(m); });
+      S.series.forEach(s => { if(s.group === g && !cwUrls.has(s.pageUrl) && recList.length < 18) recList.push(s); });
+    });
+    document.getElementById('recForYouTitle').textContent = 'مقترح لك · لأنك تشاهد ' + topGenres[0];
+    document.getElementById('recForYouSub').textContent = 'توصيات مخصصة تلقائياً حسب ميولك (' + topGenres.slice(0,2).join(' · ') + ')';
+  }
+  document.getElementById('recForYouWrap').style.display = recList.length ? 'block' : 'none';
+  document.getElementById('railForYou').innerHTML = recList.map(m => vodCardHtml(m, 'FOR YOU')).join('');
+
+  const top10 = S.movies.filter(m => m.poster).slice(0, 10);
+  document.getElementById('top10Wrap').style.display = top10.length ? 'block' : 'none';
+  document.getElementById('railTop10').innerHTML = top10.map((m, i) => top10CardHtml(m, i+1)).join('');
+
+  const wl = [...S.movies, ...S.series].filter(x => S.favs.includes(x.name)).slice(0, 16);
+  document.getElementById('watchlistHomeWrap').style.display = wl.length ? 'block' : 'none';
+  document.getElementById('railWatchlistHome').innerHTML = wl.map(m => vodCardHtml(m, '★')).join('');
+
+  document.getElementById('moviesWrap').style.display = S.movies.length ? 'block' : 'none';
+  document.getElementById('railMovies').innerHTML = S.movies.slice(0, 18).map(m => vodCardHtml(m, 'HD')).join('');
+  document.getElementById('railLive').innerHTML = S.live.slice(0, 18).map(liveCardHtml).join('');
+  document.getElementById('seriesWrap').style.display = S.series.length ? 'block' : 'none';
+  document.getElementById('railSeries').innerHTML = S.series.slice(0, 18).map(s => vodCardHtml(s, 'SERIES')).join('');
+  const recItems = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);
+  document.getElementById('recentWrap').style.display = recItems.length ? 'block' : 'none';
+  document.getElementById('railRecent').innerHTML = recItems.map(liveCardHtml).join('');
+}
+
+function renderLiveCats(){
+  const cq = ((document.getElementById('catSearch')||{}).value || '').trim().toLowerCase();
+  const keys = ['★ Favorites', 'Recently viewed', 'All'];
+  S.live.forEach(c => { if(c.group && !keys.includes(c.group)) keys.push(c.group); });
+  if(!keys.includes(S.cat)) S.cat = 'All';
+  const filtered = keys.filter(k => !cq || k.toLowerCase().includes(cq));
+  document.getElementById('liveCats').innerHTML = filtered.map((k, i) =>
+    `<div class="cat-row${k===S.cat?' on':''}" onclick="pickCat('${escAttr(k)}')">
+      <span class="cat-idx">${i+1}</span>
+      <span class="cat-lbl">${esc(k)}</span>
+      ${k===S.cat ? '<span class="cat-arr">›</span>' : ''}
+    </div>`
+  ).join('');
+}
+function pickCat(k){ S.cat = k; renderLiveCats(); renderLiveList(); }
+
+function renderLiveList(){
+  const q = (document.getElementById('liveSearch').value || '').trim().toLowerCase();
+  let items = S.live;
+  if(S.cat === '★ Favorites') items = S.live.filter(c => S.favs.includes(c.name));
+  else if(S.cat === 'Recently viewed') items = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);
+  else if(S.cat !== 'All') items = S.live.filter(c => c.group === S.cat);
+  if(q) items = items.filter(c => c.name.toLowerCase().includes(q));
+  const cnt = document.getElementById('liveCount');
+  if(cnt) cnt.textContent = items.length + ' Streams';
+  document.getElementById('liveList').innerHTML = items.map(c => {
+    const on = c.id === S.curId;
+    const fav = S.favs.includes(c.name);
+    const numStr = String(c.num).padStart(3, '0');
+    return `<div class="ch-row${on?' on':''}" onclick="clickLive('${escAttr(c.id)}')">
+      <div class="ch-num">${numStr}</div>
+      <div class="ch-info"><div class="ch-name">${esc(c.name)}</div></div>
+      <div class="ch-star${fav?' on':''}" onclick="event.stopPropagation();Native.toggleFav('${escAttr(c.name)}')">${fav?'★':'☆'}</div>
+    </div>`;
+  }).join('');
+}
+function clickLive(id){ if(id === S.curId) Native.enterFullscreen(); else Native.playItem(id, false); }
+
+function renderMoviePills(){
+  const counts = {};
+  const cats = ['All'];
+  S.movies.forEach(m => {
+    if(m.group){
+      if(!counts[m.group]) cats.push(m.group);
+      counts[m.group] = (counts[m.group]||0) + 1;
+    }
+  });
+  if(!cats.includes(S.movCat)) S.movCat = 'All';
+  document.getElementById('movPills').innerHTML = cats.map(c => {
+    const cnt = c==='All' ? S.movies.length : (counts[c]||0);
+    return `<div class="pill${c===S.movCat?' on':''}" onclick="pickMovCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickMovCat(c){ S.movCat = c; S.movLimit = 60; renderMoviePills(); renderMoviesGrid(); }
+function moreMovies(){ S.movLimit = (S.movLimit||60) + 60; renderMoviesGrid(); }
+
+function renderMoviesGrid(){
+  const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
+  const list = S.movies.filter(m => (S.movCat==='All' || m.group===S.movCat) && (!q || m.name.toLowerCase().includes(q)));
+  const lim = S.movLimit || 60;
+  const shown = list.slice(0, lim);
+  let html = shown.length ? shown.map(m => vodCardHtml(m, 'HD')).join('') : '<div class="empty">Loading movies...</div>';
+  if(list.length > lim){
+    html += `<div style="grid-column:1/-1;text-align:center;padding:18px 0"><button class="btn-red" onclick="moreMovies()">Load More (${list.length - lim} remaining)</button></div>`;
+  }
+  document.getElementById('gridMovies').innerHTML = html;
+}
+
+function renderSeriesPills(){
+  const counts = {};
+  const cats = ['All'];
+  S.series.forEach(s => {
+    if(s.group){
+      if(!counts[s.group]) cats.push(s.group);
+      counts[s.group] = (counts[s.group]||0) + 1;
+    }
+  });
+  if(!cats.includes(S.serCat)) S.serCat = 'All';
+  document.getElementById('serPills').innerHTML = cats.map(c => {
+    const cnt = c==='All' ? S.series.length : (counts[c]||0);
+    return `<div class="pill${c===S.serCat?' on':''}" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickSerCat(c){ S.serCat = c; S.serLimit = 60; renderSeriesPills(); renderSeriesGrid(); }
+function moreSeries(){ S.serLimit = (S.serLimit||60) + 60; renderSeriesGrid(); }
+
+function renderSeriesGrid(){
+  const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
+  const list = S.series.filter(s => (S.serCat==='All' || s.group===S.serCat) && (!q || s.name.toLowerCase().includes(q)));
+  const lim = S.serLimit || 60;
+  const shown = list.slice(0, lim);
+  let html = shown.length ? shown.map(s => vodCardHtml(s, 'SERIES')).join('') : '<div class="empty">Loading series...</div>';
+  if(list.length > lim){
+    html += `<div style="grid-column:1/-1;text-align:center;padding:18px 0"><button class="btn-red" onclick="moreSeries()">Load More (${list.length - lim} remaining)</button></div>`;
+  }
+  document.getElementById('gridSeries').innerHTML = html;
+}
+
+function renderFavs(){
+  const all = [...S.movies, ...S.series, ...S.live];
+  const list = all.filter(x => S.favs.includes(x.name));
+  document.getElementById('gridFav').innerHTML = list.length
+    ? list.map(x => x.poster ? vodCardHtml(x, '★ FAV') : liveCardHtml(x)).join('')
+    : '<div class="empty">No favorites saved yet</div>';
+}
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+</script>
+</body>
+</html>
