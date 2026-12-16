@@ -191,22 +191,26 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
   .live-cats-card{width:175px}
   .live-list-card{width:220px}
 }
+
+/* Android TV Remote Focus Ring */
+:focus{outline:3px solid var(--red)!important;outline-offset:2px!important;border-radius:10px}
+button:focus,.nav-item:focus,.vposter:focus,.lcard:focus,.top10-wrap:focus,.cat-row:focus,.ch-row:focus,.pill:focus,.ep-item:focus,.ep-btn:focus,.live-preview:focus{box-shadow:0 0 0 3px var(--red),0 8px 24px rgba(0,0,0,.6)!important;transform:scale(1.03);transition:transform .12s ease}
 </style>
 </head>
 <body class="opaque-bg">
 
 <div id="splash">
-  <div class="brand-mark"><div class="tv-emblem">TV</div><div class="brand-word">ONAIR 3+</div></div>
+  <div class="brand-mark"><div class="tv-emblem">TV</div><div class="brand-word">GREEN</div></div>
   <div class="brand-sub">ENTERTAINMENT</div>
   <div class="splash-bar"><div class="splash-fill"></div></div>
   <div class="splash-txt">CONNECTING TO SERVERS...</div>
   <div class="splash-dot"></div>
-  <div class="splash-ver">v2.3</div>
+  <div class="splash-ver">v3.1</div>
 </div>
 
 <div id="login">
   <div class="login-box">
-    <div class="login-logo"><div class="tv-emblem">TV</div><div class="brand-word">ONAIR 3+</div></div>
+    <div class="login-logo"><div class="tv-emblem">TV</div><div class="brand-word">GREEN</div></div>
     <input id="codeInp" class="login-inp" type="tel" inputmode="numeric" placeholder="Active Code" autocomplete="off"/>
     <button id="loginBtn" class="login-btn" onclick="doLogin()">Login</button>
     <div id="loginErr" class="login-err"></div>
@@ -216,7 +220,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 
 <div id="app">
   <div class="topbar">
-    <div class="top-brand"><div class="top-emblem">TV</div><div class="top-name">onair<span>3+</span></div></div>
+    <div class="top-brand"><div class="top-emblem">TV</div><div class="top-name"><span>GREEN</span></div></div>
     <div class="nav">
       <button class="nav-item on" data-tab="home" onclick="switchTab('home')">Home</button>
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
@@ -481,7 +485,7 @@ function onEpisodes(title, jsonStr){
     body.innerHTML = '<div class="empty" style="grid-column:1/-1">No episodes found</div>';
   } else {
     body.innerHTML = eps.map(e =>
-      `<button class="ep-btn" onclick="playVodUrl('${escAttr(e.title)}','${escAttr(e.url)}')">${esc(e.label)}</button>`
+      `<button class="ep-btn" tabindex="0" onclick="playVodUrl('${escAttr(e.title)}','${escAttr(e.url)}')">${esc(e.label)}</button>`
     ).join('');
   }
   document.getElementById('epModal').style.display = 'flex';
@@ -626,7 +630,7 @@ function cwCardHtml(w){
 }
 
 function top10CardHtml(m, rank){
-  return `<div class="top10-wrap" onclick="clickVod('${escAttr(m.id)}')">
+  return `<div class=\"top10-wrap\" tabindex=\"0\" onclick="clickVod('${escAttr(m.id)}')">
     <div class="top10-num">${rank}</div>
     ${vodCardHtml(m, 'TOP '+rank)}
   </div>`;
@@ -678,7 +682,7 @@ function renderLiveCats(){
   if(!keys.includes(S.cat)) S.cat = 'All';
   const filtered = keys.filter(k => !cq || k.toLowerCase().includes(cq));
   document.getElementById('liveCats').innerHTML = filtered.map((k, i) =>
-    `<div class="cat-row${k===S.cat?' on':''}" onclick="pickCat('${escAttr(k)}')">
+    `<div class="cat-row${k===S.cat?' on':''}" tabindex="0" onclick="pickCat('${escAttr(k)}')">
       <span class="cat-idx">${i+1}</span>
       <span class="cat-lbl">${esc(k)}</span>
       ${k===S.cat ? '<span class="cat-arr">›</span>' : ''}
@@ -700,10 +704,10 @@ function renderLiveList(){
     const on = c.id === S.curId;
     const fav = S.favs.includes(c.name);
     const numStr = String(c.num).padStart(3, '0');
-    return `<div class="ch-row${on?' on':''}" onclick="clickLive('${escAttr(c.id)}')">
+    return `<div class="ch-row${on?' on':''}" tabindex="0" onclick="clickLive('${escAttr(c.id)}')">
       <div class="ch-num">${numStr}</div>
       <div class="ch-info"><div class="ch-name">${esc(c.name)}</div></div>
-      <div class="ch-star${fav?' on':''}" onclick="event.stopPropagation();Native.toggleFav('${escAttr(c.name)}')">${fav?'★':'☆'}</div>
+      <div class="ch-star${fav?' on':''}" tabindex="-1" onclick="event.stopPropagation();Native.toggleFav('${escAttr(c.name)}')">${fav?'★':'☆'}</div>
     </div>`;
   }).join('');
 }
@@ -721,7 +725,7 @@ function renderMoviePills(){
   if(!cats.includes(S.movCat)) S.movCat = 'All';
   document.getElementById('movPills').innerHTML = cats.map(c => {
     const cnt = c==='All' ? S.movies.length : (counts[c]||0);
-    return `<div class="pill${c===S.movCat?' on':''}" onclick="pickMovCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+    return `<div class="pill${c===S.movCat?' on':''}" tabindex="0" onclick="pickMovCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
 }
 function pickMovCat(c){ S.movCat = c; S.movLimit = 60; renderMoviePills(); renderMoviesGrid(); }
@@ -751,7 +755,7 @@ function renderSeriesPills(){
   if(!cats.includes(S.serCat)) S.serCat = 'All';
   document.getElementById('serPills').innerHTML = cats.map(c => {
     const cnt = c==='All' ? S.series.length : (counts[c]||0);
-    return `<div class="pill${c===S.serCat?' on':''}" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+    return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
 }
 function pickSerCat(c){ S.serCat = c; S.serLimit = 60; renderSeriesPills(); renderSeriesGrid(); }
@@ -779,6 +783,38 @@ function renderFavs(){
 
 function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+/* Android TV Remote OK / Back Handler */
+window.tvPressOk = function(){
+  const el = document.activeElement;
+  if(!el || el === document.body){
+    const first = document.querySelector(".nav-item.on, .nav-item, button, [tabindex=\"0\"]");
+    if(first){ first.focus(); first.click(); }
+    return;
+  }
+  if(el.tagName === "INPUT" || el.tagName === "TEXTAREA"){
+    if(el.id === "codeInp"){ doLogin(); return; }
+    el.focus();
+    return;
+  }
+  el.click();
+};
+window.tvPressBack = function(){
+  const ep = document.getElementById("epModal");
+  if(ep && ep.classList.contains("on")){ closeEpModal(); return; }
+  const dm = document.getElementById("detModal");
+  if(dm && dm.classList.contains("on")){ closeDetModal(); return; }
+  if(S && S.tab && S.tab !== "home"){ switchTab("home"); return; }
+};
+document.addEventListener("keydown", function(e){
+  if(e.key === "Enter" || e.keyCode === 13 || e.keyCode === 23){
+    const el = document.activeElement;
+    if(el && el !== document.body && el.tagName !== "INPUT" && el.tagName !== "TEXTAREA"){
+      e.preventDefault();
+      el.click();
+    }
+  }
+});
 </script>
 </body>
 </html>

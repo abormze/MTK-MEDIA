@@ -1607,6 +1607,17 @@ public class MainActivity extends Activity {
                 return true;
             }
         }
+        if (!isFullscreen && event.getAction() == KeyEvent.ACTION_DOWN) {
+            int code = event.getKeyCode();
+            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                evalJs("if(window.tvPressOk)tvPressOk()");
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_BACK) {
+                evalJs("if(window.tvPressBack)tvPressBack()");
+                return true;
+            }
+        }
         return super.dispatchKeyEvent(event);
     }
 
