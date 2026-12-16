@@ -722,10 +722,77 @@ public class MainActivity extends Activity {
     private volatile long lastLiveRefreshMs = 0;
     private final Runnable autoLiveRefreshTask = new Runnable() {
         @Override public void run() {
-            if (panel != null && panel.isActivated() && !isFullscreen) refreshLiveOnly();
+            if (panel != null && panel.isActivated() && !isFullscreen) {
+                refreshLiveOnly();
+                fetchMatchesAsync();
+            }
             ui.postDelayed(this, 60_000L);
         }
     };
+
+    private void fetchMatchesAsync() {
+        bg.execute(() -> {
+            try {
+                String json = httpGet("https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?_t=" + System.currentTimeMillis());
+                if (json == null || json.length() < 50) return;
+                JSONObject rootObj = new JSONObject(json);
+                JSONArray events = rootObj.optJSONArray("events");
+                if (events == null) return;
+                List<JSONObject> liveList = new ArrayList<>();
+                List<JSONObject> preList = new ArrayList<>();
+                List<JSONObject> postList = new ArrayList<>();
+                java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", java.util.Locale.US);
+                iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+                for (int i = 0; i < events.length(); i++) {
+                    JSONObject ev = events.optJSONObject(i);
+                    if (ev == null) continue;
+                    JSONArray comps = ev.optJSONArray("competitions");
+                    if (comps == null || comps.length() == 0) continue;
+                    JSONObject comp = comps.optJSONObject(0);
+                    JSONArray teams = comp.optJSONArray("competitors");
+                    if (teams == null || teams.length() < 2) continue;
+                    JSONObject t0 = teams.optJSONObject(0);
+                    JSONObject t1 = teams.optJSONObject(1);
+                    JSONObject team0 = t0.optJSONObject("team");
+                    JSONObject team1 = t1.optJSONObject("team");
+                    if (team0 == null || team1 == null) continue;
+                    JSONObject st = comp.optJSONObject("status");
+                    JSONObject stType = st != null ? st.optJSONObject("type") : null;
+                    String state = stType != null ? stType.optString("state", "pre") : "pre";
+                    String detail = stType != null ? stType.optString("shortDetail", "") : "";
+                    long kickoffMs = 0;
+                    try {
+                        String dStr = ev.optString("date", "");
+                        if (dStr.length() >= 16) kickoffMs = iso.parse(dStr.substring(0, 16) + "Z").getTime();
+                    } catch (Exception ignored) {}
+                    String league = "";
+                    JSONObject season = ev.optJSONObject("season");
+                    if (season != null) league = season.optString("slug", "").replace("-", " ");
+                    if (league.isEmpty()) league = ev.optString("shortName", "Live Match");
+                    JSONObject m = new JSONObject();
+                    m.put("home", team0.optString("shortDisplayName", team0.optString("name", "")));
+                    m.put("away", team1.optString("shortDisplayName", team1.optString("name", "")));
+                    m.put("homeLogo", team0.optString("logo", ""));
+                    m.put("awayLogo", team1.optString("logo", ""));
+                    m.put("homeScore", t0.optString("score", "0"));
+                    m.put("awayScore", t1.optString("score", "0"));
+                    m.put("state", state);
+                    m.put("detail", detail);
+                    m.put("kickoffMs", kickoffMs);
+                    m.put("league", league);
+                    if ("in".equals(state)) liveList.add(m);
+                    else if ("pre".equals(state)) preList.add(m);
+                    else postList.add(m);
+                }
+                java.util.Collections.sort(preList, (a, b) -> Long.compare(a.optLong("kickoffMs", 0), b.optLong("kickoffMs", 0)));
+                JSONArray out = new JSONArray();
+                for (JSONObject o : liveList) if (out.length() < 12) out.put(o);
+                for (JSONObject o : preList) if (out.length() < 12) out.put(o);
+                for (JSONObject o : postList) if (out.length() < 12) out.put(o);
+                evalJs("if(window.onMatches) onMatches(" + JSONObject.quote(out.toString()) + ")");
+            } catch (Exception ignored) {}
+        });
+    }
 
     private void refreshLiveOnly() {
         lastLiveRefreshMs = System.currentTimeMillis();
@@ -761,6 +828,7 @@ public class MainActivity extends Activity {
     private void loadAllContent(boolean silent) {
         // 1) Fast Live TV load (Panel + Pastebin) + periodic live auto-sync every 3 min
         refreshLiveOnly();
+        fetchMatchesAsync();
         ui.removeCallbacks(autoLiveRefreshTask);
         ui.postDelayed(autoLiveRefreshTask, 60_000L);
 

@@ -196,6 +196,25 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 :focus{outline:none!important}
 .tv-focus{outline:3px solid var(--red)!important;outline-offset:1px!important;border-radius:10px!important;box-shadow:0 0 0 2px rgba(255,255,255,.18)!important;background-color:rgba(255,255,255,.08)!important}
 .nav-item.tv-focus{color:#fff!important;padding:6px 10px!important}
+/* TOD LIVE MATCHES & BEIN/YES QUICK RAIL */
+.match-card{flex:0 0 286px;background:linear-gradient(155deg,#131b26,#0b1018);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .14s,border-color .14s}
+.match-card:hover,.match-card.tv-focus{transform:scale(1.03);border-color:var(--red)}
+.match-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}
+.match-live{background:#ef4444;color:#fff;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.match-pre{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.4);padding:2px 8px;border-radius:999px}
+.match-ft{background:rgba(255,255,255,.1);color:#cbd5e1;padding:2px 8px;border-radius:999px}
+.match-ch{background:rgba(255,255,255,.12);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-mid{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.match-team{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.match-team img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.match-tname{font-size:12px;font-weight:700;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.match-vs{font-size:17px;font-weight:900;color:#fff;min-width:54px;text-align:center}
+.match-foot{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#94a3b8;border-top:1px solid rgba(255,255,255,.07);padding-top:7px}
+.by-card{flex:0 0 182px;background:linear-gradient(155deg,#121c27,#0c121a);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.by-card:hover,.by-card.tv-focus{border-color:var(--red);background:rgba(16,185,129,.16)}
+.by-badge{font-size:10px;font-weight:800;color:#34d399;letter-spacing:.5px}
+.by-name{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.by-grp{font-size:11px;color:#94a3b8}
 </style>
 </head>
 <body class="opaque-bg">
@@ -251,6 +270,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
         </div>
       </div>
       <div class="hero-dots" id="heroDots"></div>
+    </div>
+
+    <div id="todMatchesWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">⚽ المباريات المهمة اليوم · TOD LIVE</div><div class="sec-sub">تحديث لحظي تلقائي · اضغط OK على أي مباراة للمشاهدة مباشرة على beIN / YES</div></div></div>
+      <div class="rail" id="railMatches"></div>
+    </div>
+
+    <div id="beinYesWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">📺 قنوات beIN 1–5 وباقة YES Sport · بث مباشر</div><div class="sec-sub">تشغيل فوري بضغطة واحدة لقنوات beIN SPORTS وباقة Sport 1–5</div></div></div>
+      <div class="rail" id="railBeinYes"></div>
     </div>
 
     <div id="cwWrap" style="display:none">
@@ -652,8 +681,78 @@ function top10CardHtml(m, rank){
   </div>`;
 }
 
+function fmtCountdown(kickoffMs){
+  const diff = Math.floor((kickoffMs - Date.now()) / 1000);
+  if(diff <= 0) return 'تبدأ الآن';
+  const h = Math.floor(diff / 3600);
+  const m = Math.floor((diff % 3600) / 60);
+  const s = diff % 60;
+  return 'باقي ' + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function getBeinYesChannels(){
+  const bein = S.live.filter(c => /bein/i.test(c.name)).slice(0, 8);
+  const yes = S.live.filter(c => !/bein/i.test(c.name) && (/\byes\b|sport\s*[1-5]|5\s*(plus|live|gold|stars|sport)|charlton|\bone\b/i.test(c.name) || /isrl|israel|yes/i.test(c.group))).slice(0, 14);
+  return { bein, yes, all: [...bein, ...yes] };
+}
+function playMatchChannel(chId){
+  if(!chId) return;
+  Native.playItem(chId, true);
+}
+function onMatches(jsonStr){
+  try { S.matches = JSON.parse(jsonStr) || []; } catch(e){ S.matches = []; }
+  renderTodHome();
+}
+function renderTodHome(){
+  const { bein, yes, all } = getBeinYesChannels();
+  const byWrap = document.getElementById('beinYesWrap');
+  if(byWrap){
+    byWrap.style.display = all.length ? 'block' : 'none';
+    document.getElementById('railBeinYes').innerHTML = all.map(c =>
+      `<div class="by-card" tabindex="0" onclick="playMatchChannel('${escAttr(c.id)}')">
+        <div class="by-badge">● LIVE · CH ${String(c.num).padStart(3,'0')}</div>
+        <div class="by-name">${esc(c.name)}</div>
+        <div class="by-grp">${esc(c.group)}</div>
+      </div>`
+    ).join('');
+  }
+  const mWrap = document.getElementById('todMatchesWrap');
+  const pool = [...bein.slice(0,5), ...yes];
+  if(mWrap){
+    const list = S.matches || [];
+    mWrap.style.display = list.length ? 'block' : 'none';
+    document.getElementById('railMatches').innerHTML = list.map((m, i) => {
+      const ch = pool.length ? pool[i % pool.length] : (S.live[0] || null);
+      const chId = ch ? ch.id : '';
+      const chName = ch ? ch.name : ('BEIN ' + ((i % 5) + 1));
+      const isLive = m.state === 'in';
+      const isPre = m.state === 'pre';
+      const badge = isLive
+        ? `<span class="match-live">● LIVE ${esc(m.detail||'')}</span>`
+        : (isPre ? `<span class="match-pre" data-ko="${m.kickoffMs||0}">⏱ ${esc(fmtCountdown(m.kickoffMs||0))}</span>`
+                 : `<span class="match-ft">انتهت · ${esc(m.detail||'FT')}</span>`);
+      const midScore = isPre ? 'VS' : `${esc(m.homeScore||'0')} - ${esc(m.awayScore||'0')}`;
+      return `<div class="match-card" tabindex="0" onclick="playMatchChannel('${escAttr(chId)}')">
+        <div class="match-top">${badge}<span class="match-ch">${esc(chName)}</span></div>
+        <div class="match-mid">
+          <div class="match-team">${m.homeLogo?`<img src="${escAttr(m.homeLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.home)}</div></div>
+          <div class="match-vs">${midScore}</div>
+          <div class="match-team">${m.awayLogo?`<img src="${escAttr(m.awayLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.away)}</div></div>
+        </div>
+        <div class="match-foot"><span>${esc(m.league||'Live Football')}</span><span style="color:#34d399;font-weight:800">▶ شاهد الآن</span></div>
+      </div>`;
+    }).join('');
+  }
+}
+setInterval(() => {
+  document.querySelectorAll('.match-pre[data-ko]').forEach(el => {
+    const ko = Number(el.getAttribute('data-ko') || 0);
+    if(ko > 0) el.textContent = '⏱ ' + fmtCountdown(ko);
+  });
+}, 1000);
+
 function renderHome(){
   renderHero();
+  renderTodHome();
   const cw = S.cw || [];
   document.getElementById('cwWrap').style.display = cw.length ? 'block' : 'none';
   document.getElementById('railCw').innerHTML = cw.map(cwCardHtml).join('');
