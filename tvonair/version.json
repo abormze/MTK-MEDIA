@@ -1,7 +1,7 @@
 {
-  "versionCode": 29,
-  "versionName": "4.7",
+  "versionCode": 30,
+  "versionName": "4.8",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v4.7 — منع تكرار بث Sport 5 في جدول المباريات + تنظيف شارة ● LIVE + ترتيب دائم (beIN → ثمانية → القنوات العبرية)"
+  "notes": "TVonair 3+ v4.8 — فصل قنوات Sport 5 الحقيقية بدقة (Sport 5 / 5 Plus / 5 Live / 5 Gold / 5 Stars) وإزالة تكرار قنوات Sport 1-4 و 5MAX من داخل جدول Sport 5"
 }

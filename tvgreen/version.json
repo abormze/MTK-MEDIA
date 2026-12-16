@@ -1,7 +1,7 @@
 {
-  "versionCode": 35,
-  "versionName": "5.1",
+  "versionCode": 36,
+  "versionName": "5.2",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.1 — منع تكرار بث Sport 5 في جدول المباريات + تنظيف شارة ● LIVE + ترتيب دائم (beIN → ثمانية → القنوات العبرية)"
+  "notes": "TV GREEN v5.2 — فصل قنوات Sport 5 الحقيقية بدقة (Sport 5 / 5 Plus / 5 Live / 5 Gold / 5 Stars) وإزالة تكرار قنوات Sport 1-4 و 5MAX من داخل جدول Sport 5"
 }

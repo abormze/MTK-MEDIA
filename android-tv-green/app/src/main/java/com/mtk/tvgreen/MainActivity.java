@@ -937,12 +937,14 @@ public class MainActivity extends Activity {
                     String[] sections = s5.split("<tr class=\"tr-header\">");
                     for (int i = 1; i < sections.length; i++) {
                         String sec = sections[i];
-                        String sl = sec.toLowerCase();
-                        String chKey = "5sport", chLabel = "Sport 5";
-                        if (sl.contains("5plus")) { chKey = "5plus"; chLabel = "5 Plus"; }
-                        else if (sl.contains("5live")) { chKey = "5live"; chLabel = "5 Live"; }
-                        else if (sl.contains("5gold")) { chKey = "5gold"; chLabel = "5 Gold"; }
-                        else if (sl.contains("5stars")) { chKey = "5stars"; chLabel = "5 Stars"; }
+                        String head = sec.substring(0, Math.min(sec.length(), 300)).toLowerCase();
+                        String chKey = "", chLabel = "";
+                        if (head.contains("sport5_channel")) { chKey = "5sport"; chLabel = "Sport 5"; }
+                        else if (head.contains("5plus")) { chKey = "5plus"; chLabel = "5 Plus"; }
+                        else if (head.contains("5live")) { chKey = "5live"; chLabel = "5 Live"; }
+                        else if (head.contains("5_gold") || head.contains("5gold")) { chKey = "5gold"; chLabel = "5 Gold"; }
+                        else if (head.contains("5_stars") || head.contains("5stars")) { chKey = "5stars"; chLabel = "5 Stars"; }
+                        else { continue; }
                         Matcher mr = Pattern.compile("<td class=\"date\">\\s*([0-2]\\d:[0-5]\\d)([\\s\\S]*?)<td class=\"text\">([^<]+)</td>").matcher(sec);
                         while (mr.find()) {
                             String hm = mr.group(1).trim();
