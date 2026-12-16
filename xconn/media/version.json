@@ -1,6 +1,6 @@
 {
- "versionCode": 15,
- "versionName": "2.0.4",
+ "versionCode": 16,
+ "versionName": "2.0.5",
  "url": "https://abormze.github.io/MTK-MEDIA/xconn/media/XCONN-MEDIA.apk",
- "notes": "XCONN MEDIA 2.0.4: انتقال إلى iwaatch بدون Cloudflare مع تشغيل الأفلام عبر المشغّل الأصلي السريع (ExoPlayer) بشاشة سينمائية صافية وترجمة عربية تلقائية (.vtt)"
+ "notes": "XCONN MEDIA 2.0.5: عرض الترجمة العربية تلقائياً وبخط واضح داخل المشغّل الأصلي (ExoPlayer) مع تنظيف وسوم VTT تلقائياً"
 }

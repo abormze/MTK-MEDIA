@@ -1,6 +1,6 @@
 {
- "versionCode": 21,
- "versionName": "2.0.4",
+ "versionCode": 22,
+ "versionName": "2.0.5",
  "url": "https://abormze.github.io/MTK-MEDIA/mobile/MTK-MEDIA.apk",
- "notes": "MTK MEDIA 2.0.4: تشغيل الأفلام عبر المشغّل الأصلي فائق السرعة (ExoPlayer) بشاشة سينمائية صافية مع جلب وتفعيل الترجمة العربية (.vtt) تلقائياً"
+ "notes": "MTK MEDIA 2.0.5: عرض الترجمة العربية تلقائياً وبخط واضح داخل المشغّل الأصلي (ExoPlayer) مع تنظيف وسوم VTT تلقائياً"
 }

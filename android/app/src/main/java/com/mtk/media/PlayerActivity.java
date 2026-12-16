@@ -30,7 +30,10 @@ public class PlayerActivity extends Activity {
     private int retries;
     private boolean ended, failed, upCancel, goNext;
     private String upNext;
-    private android.widget.TextView upView, skipView;
+    private android.widget.TextView upView, skipView, subView;
+    private volatile java.util.List<long[]> subTimes = java.util.Collections.emptyList();
+    private volatile java.util.List<String> subTexts = java.util.Collections.emptyList();
+    private String lastSubShown = "";
     private boolean skipDone;
     private long skipAt;
     private static final float[] RATES = {1f, 1.25f, 1.5f, 0.75f};
@@ -116,16 +119,7 @@ public class PlayerActivity extends Activity {
 
         MediaItem.Builder mb = new MediaItem.Builder().setUri(url);
         if (url.toLowerCase().contains(".m3u8")) mb.setMimeType(MimeTypes.APPLICATION_M3U8);
-        if (sub != null && !sub.isEmpty()) {
-            String subMime = sub.toLowerCase().contains(".vtt") ? MimeTypes.TEXT_VTT : MimeTypes.APPLICATION_SUBRIP;
-            mb.setSubtitleConfigurations(Collections.singletonList(
-                    new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub))
-                            .setMimeType(subMime)
-                            .setLanguage("ar")
-                            .setLabel("العربية")
-                            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
-                            .build()));
-        }
+        if (sub != null && !sub.isEmpty()) loadSubAsync(sub, hdr, ua);
 
         view = new PlayerView(this);
         view.setKeepScreenOn(true);
@@ -153,6 +147,23 @@ public class PlayerActivity extends Activity {
         upView.setOnClickListener(v -> { goNext = true; finish(); });
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.addView(view);
+        subView = new android.widget.TextView(this);
+        subView.setTextColor(0xFFFFFFFF);
+        subView.setTextSize(23);
+        subView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        subView.setGravity(android.view.Gravity.CENTER);
+        subView.setTextDirection(View.TEXT_DIRECTION_RTL);
+        subView.setShadowLayer(4f, 0f, 2f, 0xFF000000);
+        subView.setPadding((int) (18 * dp), (int) (7 * dp), (int) (18 * dp), (int) (7 * dp));
+        android.graphics.drawable.GradientDrawable subBg = new android.graphics.drawable.GradientDrawable();
+        subBg.setColor(0xB8000000);
+        subBg.setCornerRadius(10 * dp);
+        subView.setBackground(subBg);
+        subView.setVisibility(View.GONE);
+        android.widget.FrameLayout.LayoutParams slp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+        slp.setMargins((int) (36 * dp), 0, (int) (36 * dp), (int) (42 * dp));
+        root.addView(subView, slp);
+        ui.postDelayed(subTick, 200);
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.END);
         lp.setMargins(0, 0, (int) (28 * dp), (int) (90 * dp));
         root.addView(upView, lp);
@@ -266,8 +277,97 @@ public class PlayerActivity extends Activity {
         if (player != null) player.pause();
     }
 
+    private final Runnable subTick = new Runnable() {
+        @Override
+        public void run() {
+            if (player == null || subView == null) return;
+            java.util.List<long[]> times = subTimes;
+            java.util.List<String> texts = subTexts;
+            if (!times.isEmpty()) {
+                long pos = player.getCurrentPosition();
+                String found = "";
+                for (int i = 0; i < times.size(); i++) {
+                    long[] t = times.get(i);
+                    if (pos >= t[0] && pos <= t[1]) { found = texts.get(i); break; }
+                }
+                if (!found.equals(lastSubShown)) {
+                    lastSubShown = found;
+                    if (found.isEmpty()) {
+                        subView.setVisibility(View.GONE);
+                    } else {
+                        subView.setText(found);
+                        subView.setVisibility(View.VISIBLE);
+                    }
+                }
+            }
+            ui.postDelayed(this, 150);
+        }
+    };
+
+    private static long parseVttMs(String ts) {
+        String s = ts.trim().replace(',', '.');
+        String[] p = s.split(":");
+        if (p.length < 2) return -1;
+        try {
+            long h = p.length == 3 ? Long.parseLong(p[0].trim()) : 0;
+            long m = Long.parseLong(p[p.length - 2].trim());
+            String[] sec = p[p.length - 1].trim().split("\\.");
+            long sc = Long.parseLong(sec[0]);
+            long ms = sec.length > 1 ? Long.parseLong((sec[1] + "000").substring(0, 3)) : 0;
+            return ((h * 60 + m) * 60 + sc) * 1000 + ms;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private void loadSubAsync(String subUrl, Map<String, String> hdr, String ua) {
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(subUrl).openConnection();
+                c.setConnectTimeout(12000);
+                c.setReadTimeout(15000);
+                if (ua != null) c.setRequestProperty("User-Agent", ua);
+                if (hdr != null) for (Map.Entry<String, String> en : hdr.entrySet()) c.setRequestProperty(en.getKey(), en.getValue());
+                if (c.getResponseCode() != 200) return;
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                try (java.io.InputStream in = c.getInputStream()) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                }
+                String raw = bo.toString("UTF-8").replace("\uFEFF", "").replace("\r\n", "\n").replace("\r", "\n");
+                java.util.List<long[]> times = new java.util.ArrayList<>();
+                java.util.List<String> texts = new java.util.ArrayList<>();
+                String[] lines = raw.split("\n");
+                for (int i = 0; i < lines.length; i++) {
+                    String ln = lines[i];
+                    if (ln.contains("-->")) {
+                        String[] parts = ln.split("-->");
+                        long s = parseVttMs(parts[0]);
+                        long e = parseVttMs(parts[1].trim().split("\\s+")[0]);
+                        StringBuilder sb = new StringBuilder();
+                        while (++i < lines.length && !lines[i].trim().isEmpty()) {
+                            String txt = lines[i].replaceAll("<[^>]*>", "").trim();
+                            if (!txt.isEmpty()) {
+                                if (sb.length() > 0) sb.append('\n');
+                                sb.append(txt);
+                            }
+                        }
+                        if (s >= 0 && e > s && sb.length() > 0) {
+                            times.add(new long[]{s, e});
+                            texts.add(sb.toString());
+                        }
+                    }
+                }
+                subTimes = times;
+                subTexts = texts;
+            } catch (Exception ignored) {}
+        }).start();
+    }
+
     @Override
     protected void onDestroy() {
+        ui.removeCallbacks(subTick);
         ui.removeCallbacks(upTick);
         ui.removeCallbacks(skipTick);
         ui.removeCallbacks(sleepR);
