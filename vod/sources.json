@@ -8,6 +8,22 @@
     "livePages": 0
   },
   {
+    "id": "akwam_ser_tr",
+    "group": "مسلسلات تركية",
+    "kind": "series",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/akwam/series-tr.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
+    "id": "akwam_ser_ar",
+    "group": "مسلسلات عربية",
+    "kind": "series",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/akwam/series-ar.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
     "id": "kidsvip_mov",
     "group": "Kids VIP",
     "kind": "movie",
