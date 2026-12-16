@@ -600,8 +600,16 @@ function syncPreviewHole(){
 window.addEventListener('resize', syncPreviewHole);
 
 function heroPool(){
-  const withImg = S.movies.filter(m => m.backdrop || m.poster).slice(0, 5);
-  return withImg.length ? withImg : S.live.slice(0, 5);
+  const m26 = S.movies.filter(m => (m.backdrop || m.poster) && ((m.group||'').includes('2026') || (m.group||'').includes('نتفلكس') || (m.badge||'').includes('2026') || (m.badge||'').includes('جديد')));
+  const mAll = m26.length >= 4 ? m26 : S.movies.filter(m => m.backdrop || m.poster);
+  const s26 = S.series.filter(s => (s.backdrop || s.poster) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد') || (s.badge||'').includes('2026')));
+  const sAll = s26.length >= 4 ? s26 : S.series.filter(s => s.backdrop || s.poster);
+  const out = [];
+  for(let i = 0; i < 5; i++){
+    if(mAll[i]) out.push(mAll[i]);
+    if(sAll[i]) out.push(sAll[i]);
+  }
+  return out;
 }
 
 function renderHero(){
