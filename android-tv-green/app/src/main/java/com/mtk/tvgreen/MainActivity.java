@@ -1340,7 +1340,8 @@ public class MainActivity extends Activity {
                                 c.poster = it.optString("img", "");
                                 c.backdrop = c.poster;
                                 c.pageUrl = link;
-                                c.badge = "SERIES";
+                                String b = it.optString("badge", "");
+                                c.badge = !b.isEmpty() ? b : ("movie".equalsIgnoreCase(kind) ? "HD" : "SERIES");
                                 target.add(c);
                             }
                         }
@@ -1386,6 +1387,23 @@ public class MainActivity extends Activity {
                             o.put("label", "الحلقة " + (i + 1));
                             o.put("title", title + " - الحلقة " + (i + 1));
                             o.put("url", "yt:" + e.optString("id", ""));
+                            arr.put(o);
+                        }
+                    }
+                } else if (pageUrl.startsWith("json:")) {
+                    String raw = httpGet(pageUrl.substring(5));
+                    JSONObject obj = new JSONObject(raw);
+                    JSONArray eps = obj.optJSONArray("episodes");
+                    if (eps != null) {
+                        for (int i = 0; i < eps.length(); i++) {
+                            JSONObject e = eps.optJSONObject(i);
+                            if (e == null) continue;
+                            String u = e.optString("url", "");
+                            if (u.isEmpty()) continue;
+                            JSONObject o = new JSONObject();
+                            o.put("label", e.optString("label", "الحلقة " + (i + 1)));
+                            o.put("title", e.optString("title", title + " - الحلقة " + (i + 1)));
+                            o.put("url", u);
                             arr.put(o);
                         }
                     }
@@ -1559,6 +1577,19 @@ public class MainActivity extends Activity {
             }
         });
         recordVodStart(title, pageUrl);
+
+        // 0) Direct Native Video Stream (.mp4 / .mkv / .m3u8 / direct:) -> Instant Native ExoPlayer 16:9!
+        if (pageUrl.startsWith("direct:") || pageUrl.matches("(?i).*\\.(?:mp4|mkv|m3u8|m4v|webm|avi)(?:\\?.*)?$")) {
+            final String mediaUrl = pageUrl.startsWith("direct:") ? pageUrl.substring(7) : pageUrl;
+            ui.post(() -> {
+                evalJs("showToast('')");
+                currentChannel = null;
+                if (fsTitle != null) fsTitle.setText(title);
+                enterFullscreen();
+                startExoUrl(mediaUrl, WEB_UA, new HashMap<>(), "");
+            });
+            return;
+        }
 
         // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc) -> Native ExoPlayer!
         if (pageUrl.startsWith("yt:")) {

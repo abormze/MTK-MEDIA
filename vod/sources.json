@@ -1,5 +1,21 @@
 [
   {
+    "id": "kidsvip_mov",
+    "group": "Kids VIP",
+    "kind": "movie",
+    "catUrl": "https://abormze.github.io/MTK-MEDIA/kidsvip/movies.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
+    "id": "kidsvip_ser",
+    "group": "Kids VIP",
+    "kind": "series",
+    "catUrl": "https://abormze.github.io/MTK-MEDIA/kidsvip/series.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
     "id": "3isk",
     "group": "مسلسلات تركية (قصة عشق)",
     "kind": "series",
