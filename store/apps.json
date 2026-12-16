@@ -21,6 +21,13 @@
   "version": "https://abormze.github.io/MTK-MEDIA/prime/version.json"
  },
  {
+  "name": "MTK Movies",
+  "pkg": "com.mtk.movies",
+  "info": "أحدث الأفلام والمسلسلات المترجمة (EgyDead)",
+  "color": "#f59e0b",
+  "version": "https://abormze.github.io/MTK-MEDIA/movies/version.json"
+ },
+ {
   "name": "MTK KIDS",
   "pkg": "com.mtk.kids",
   "info": "كرتون وسبيستون للأطفال",
