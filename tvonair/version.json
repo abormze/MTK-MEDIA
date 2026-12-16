@@ -1,7 +1,7 @@
 {
-  "versionCode": 31,
-  "versionName": "4.9",
+  "versionCode": 32,
+  "versionName": "5.0",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v4.9 — ربط جدول المباريات بملف خارجي vod/matches.json (تعديل بدون تحديث APK مستقبلاً) + كرت واحد لكل قناة وإخفاء برامج الأخبار وإصلاح ربط ID قنوات باقة 5"
+  "notes": "TVonair 3+ v5.0 — حذف زر Load More (تحميل تلقائي سلس عند النزول) + تحديث الواجهة تلقائياً أونلاين بدون نسخة جديدة مستقبلاً"
 }

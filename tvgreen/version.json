@@ -1,7 +1,7 @@
 {
-  "versionCode": 37,
-  "versionName": "5.3",
+  "versionCode": 38,
+  "versionName": "5.4",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.3 — ربط جدول المباريات بملف خارجي vod/matches.json (تعديل بدون تحديث APK مستقبلاً) + كرت واحد لكل قناة وإخفاء برامج الأخبار وإصلاح ربط ID قنوات باقة 5"
+  "notes": "TV GREEN v5.4 — حذف زر Load More (تحميل تلقائي سلس عند النزول) + تحديث الواجهة تلقائياً أونلاين بدون نسخة جديدة مستقبلاً"
 }
