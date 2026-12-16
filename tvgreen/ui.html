@@ -600,14 +600,28 @@ function syncPreviewHole(){
 window.addEventListener('resize', syncPreviewHole);
 
 function heroPool(){
+  const isEsref = x => {
+    const n = (x.name || '').toLowerCase();
+    return n.includes('أشرف') || n.includes('اشرف') || n.includes('esref') || n.includes('eşref');
+  };
+  const pinned = S.series.filter(s => (s.backdrop || s.poster) && isEsref(s)).slice(0, 2);
   const m26 = S.movies.filter(m => (m.backdrop || m.poster) && ((m.group||'').includes('2026') || (m.group||'').includes('نتفلكس') || (m.badge||'').includes('2026') || (m.badge||'').includes('جديد')));
   const mAll = m26.length >= 4 ? m26 : S.movies.filter(m => m.backdrop || m.poster);
-  const s26 = S.series.filter(s => (s.backdrop || s.poster) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد') || (s.badge||'').includes('2026')));
-  const sAll = s26.length >= 4 ? s26 : S.series.filter(s => s.backdrop || s.poster);
+  const s26 = S.series.filter(s => (s.backdrop || s.poster) && !isEsref(s) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد') || (s.badge||'').includes('2026')));
+  const sAll = s26.length >= 4 ? s26 : S.series.filter(s => (s.backdrop || s.poster) && !isEsref(s));
   const out = [];
+  const seen = new Set();
+  const push = item => {
+    if(!item) return;
+    const k = (item.name || '').trim().toLowerCase();
+    if(!k || seen.has(k)) return;
+    seen.add(k);
+    out.push(item);
+  };
+  pinned.forEach(push);
   for(let i = 0; i < 5; i++){
-    if(mAll[i]) out.push(mAll[i]);
-    if(sAll[i]) out.push(sAll[i]);
+    push(mAll[i]);
+    push(sAll[i]);
   }
   return out;
 }
