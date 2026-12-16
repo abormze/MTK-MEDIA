@@ -273,13 +273,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
     </div>
 
     <div id="todMatchesWrap" style="display:none">
-      <div class="sec-hd"><div><div class="sec-title">⚽ المباريات المهمة اليوم · TOD LIVE</div><div class="sec-sub">تحديث لحظي تلقائي · اضغط OK على أي مباراة للمشاهدة مباشرة على beIN / YES</div></div></div>
+      <div class="sec-hd"><div><div class="sec-title">⚽ مباريات اليوم · بث مباشر</div><div class="sec-sub">تحديث لحظي تلقائي · اضغط OK على أي مباراة للمشاهدة مباشرة</div></div></div>
       <div class="rail" id="railMatches"></div>
-    </div>
-
-    <div id="beinYesWrap" style="display:none">
-      <div class="sec-hd"><div><div class="sec-title">📺 قنوات beIN 1–5 وباقة YES Sport · بث مباشر</div><div class="sec-sub">تشغيل فوري بضغطة واحدة لقنوات beIN SPORTS وباقة Sport 1–5</div></div></div>
-      <div class="rail" id="railBeinYes"></div>
     </div>
 
     <div id="cwWrap" style="display:none">
@@ -689,10 +684,12 @@ function fmtCountdown(kickoffMs){
   const s = diff % 60;
   return 'باقي ' + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
 }
-function getBeinYesChannels(){
-  const bein = S.live.filter(c => /bein/i.test(c.name)).slice(0, 8);
-  const yes = S.live.filter(c => !/bein/i.test(c.name) && (/\byes\b|sport\s*[1-5]|5\s*(plus|live|gold|stars|sport)|charlton|\bone\b/i.test(c.name) || /isrl|israel|yes/i.test(c.group))).slice(0, 14);
-  return { bein, yes, all: [...bein, ...yes] };
+function getChannelPools(){
+  const bein = S.live.filter(c => /bein/i.test(c.name)).slice(0, 5);
+  const th = S.live.filter(c => /\bth\s*[1-3]\b|^th\s*\d|thamanya|ثمانية/i.test(c.name));
+  const ad = S.live.filter(c => /\bad\s*[1-4]?\b|^ad\s*\d|abu\s*dhabi/i.test(c.name));
+  const sport = S.live.filter(c => !/bein/i.test(c.name) && (/\bsport\s*[1-5]\b|5\s*(plus|live|gold|stars|sport)|charlton|\byes\b|\bone\b/i.test(c.name) || /isrl|israel|yes/i.test(c.group)));
+  return { bein, th, ad, sport };
 }
 function playMatchChannel(chId){
   if(!chId) return;
@@ -703,45 +700,51 @@ function onMatches(jsonStr){
   renderTodHome();
 }
 function renderTodHome(){
-  const { bein, yes, all } = getBeinYesChannels();
-  const byWrap = document.getElementById('beinYesWrap');
-  if(byWrap){
-    byWrap.style.display = all.length ? 'block' : 'none';
-    document.getElementById('railBeinYes').innerHTML = all.map(c =>
-      `<div class="by-card" tabindex="0" onclick="playMatchChannel('${escAttr(c.id)}')">
-        <div class="by-badge">● LIVE · CH ${String(c.num).padStart(3,'0')}</div>
-        <div class="by-name">${esc(c.name)}</div>
-        <div class="by-grp">${esc(c.group)}</div>
-      </div>`
-    ).join('');
-  }
+  const { bein, th, ad, sport } = getChannelPools();
   const mWrap = document.getElementById('todMatchesWrap');
-  const pool = [...bein.slice(0,5), ...yes];
-  if(mWrap){
-    const list = S.matches || [];
-    mWrap.style.display = list.length ? 'block' : 'none';
-    document.getElementById('railMatches').innerHTML = list.map((m, i) => {
-      const ch = pool.length ? pool[i % pool.length] : (S.live[0] || null);
-      const chId = ch ? ch.id : '';
-      const chName = ch ? ch.name : ('BEIN ' + ((i % 5) + 1));
-      const isLive = m.state === 'in';
-      const isPre = m.state === 'pre';
-      const badge = isLive
-        ? `<span class="match-live">● LIVE ${esc(m.detail||'')}</span>`
-        : (isPre ? `<span class="match-pre" data-ko="${m.kickoffMs||0}">⏱ ${esc(fmtCountdown(m.kickoffMs||0))}</span>`
-                 : `<span class="match-ft">انتهت · ${esc(m.detail||'FT')}</span>`);
-      const midScore = isPre ? 'VS' : `${esc(m.homeScore||'0')} - ${esc(m.awayScore||'0')}`;
-      return `<div class="match-card" tabindex="0" onclick="playMatchChannel('${escAttr(chId)}')">
-        <div class="match-top">${badge}<span class="match-ch">${esc(chName)}</span></div>
-        <div class="match-mid">
-          <div class="match-team">${m.homeLogo?`<img src="${escAttr(m.homeLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.home)}</div></div>
-          <div class="match-vs">${midScore}</div>
-          <div class="match-team">${m.awayLogo?`<img src="${escAttr(m.awayLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.away)}</div></div>
-        </div>
-        <div class="match-foot"><span>${esc(m.league||'Live Football')}</span><span style="color:#34d399;font-weight:800">▶ شاهد الآن</span></div>
-      </div>`;
-    }).join('');
-  }
+  if(!mWrap) return;
+  const list = S.matches || [];
+  mWrap.style.display = list.length ? 'block' : 'none';
+  const cIdx = { bein: 0, th: 0, ad: 0, sport: 0 };
+  const pickFrom = (arr, key) => {
+    if(!arr || !arr.length) return null;
+    const ch = arr[cIdx[key] % arr.length];
+    cIdx[key]++;
+    return ch;
+  };
+  document.getElementById('railMatches').innerHTML = list.map((m) => {
+    const lg = String(m.league || '').toLowerCase();
+    let ch = null;
+    if(/saudi|roshn|ksa/.test(lg)){
+      ch = pickFrom(th, 'th') || pickFrom(bein, 'bein');
+    } else if(/serie\s*a|italian|coppa\s*italia|\bita\b/.test(lg)){
+      ch = pickFrom(ad, 'ad') || pickFrom(sport, 'sport') || pickFrom(bein, 'bein');
+    } else if(/israel|ligat|ha.?al|\bisr\b/.test(lg)){
+      ch = pickFrom(sport, 'sport') || pickFrom(bein, 'bein');
+    } else {
+      if(cIdx.bein < bein.length) ch = pickFrom(bein, 'bein');
+      else ch = pickFrom(sport, 'sport') || pickFrom(bein, 'bein');
+    }
+    if(!ch) ch = S.live[0] || null;
+    const chId = ch ? ch.id : '';
+    const chName = ch ? ch.name : 'LIVE';
+    const isLive = m.state === 'in';
+    const isPre = m.state === 'pre';
+    const badge = isLive
+      ? `<span class="match-live">● LIVE ${esc(m.detail||'')}</span>`
+      : (isPre ? `<span class="match-pre" data-ko="${m.kickoffMs||0}">⏱ ${esc(fmtCountdown(m.kickoffMs||0))}</span>`
+               : `<span class="match-ft">انتهت · ${esc(m.detail||'FT')}</span>`);
+    const midScore = isPre ? 'VS' : `${esc(m.homeScore||'0')} - ${esc(m.awayScore||'0')}`;
+    return `<div class="match-card" tabindex="0" onclick="playMatchChannel('${escAttr(chId)}')">
+      <div class="match-top">${badge}<span class="match-ch">${esc(chName)}</span></div>
+      <div class="match-mid">
+        <div class="match-team">${m.homeLogo?`<img src="${escAttr(m.homeLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.home)}</div></div>
+        <div class="match-vs">${midScore}</div>
+        <div class="match-team">${m.awayLogo?`<img src="${escAttr(m.awayLogo)}" alt=""/>`:''}<div class="match-tname">${esc(m.away)}</div></div>
+      </div>
+      <div class="match-foot"><span>${esc(m.league||'Live Football')}</span><span style="color:#34d399;font-weight:800">▶ شاهد الآن</span></div>
+    </div>`;
+  }).join('');
 }
 setInterval(() => {
   document.querySelectorAll('.match-pre[data-ko]').forEach(el => {
@@ -949,7 +952,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     const view = document.querySelector(".view.on");
     if(!view) return navItems();
-    return Array.from(view.querySelectorAll("button, .vposter, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
+    return Array.from(view.querySelectorAll("button, .match-card, .by-card, .vposter, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
   }
 
   function moveSpatial(fromEl, list, dir){

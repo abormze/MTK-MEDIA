@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "3.8",
+  "versionCode": 21,
+  "versionName": "3.9",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v3.8 — تفعيل ملء الشاشة 16:9 Full Screen فعلياً على UI Thread لكل الفيديوهات والمسلسلات ذات الشاشة الصغيرة (مثل وادي الذئاب) بدون حواف سوداء"
+  "notes": "TVonair 3+ v3.9 — صف واحد احترافي لمباريات اليوم بدون تكرار مع تحكم كامل بالريموت وربط دقيق بـ stream IDs اللوحة (TH 1–3 للسعودي · AD 1–2 للإيطالي · Sport 1–5/YES · BEIN 1–5)"
 }
