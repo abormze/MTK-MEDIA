@@ -1,5 +1,13 @@
 [
   {
+    "id": "akwam_ar",
+    "group": "أفلام عربية (أكوام)",
+    "kind": "movie",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/akwam/movies.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
     "id": "kidsvip_mov",
     "group": "Kids VIP",
     "kind": "movie",
