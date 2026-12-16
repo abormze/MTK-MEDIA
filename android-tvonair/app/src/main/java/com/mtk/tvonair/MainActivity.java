@@ -969,10 +969,21 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) {}
 
-            java.util.Collections.sort(preList, (a, b) -> Long.compare(a.optLong("kickoffMs", 0), b.optLong("kickoffMs", 0)));
+            List<JSONObject> allM = new ArrayList<>(liveList);
+            allM.addAll(preList);
+            java.util.Collections.sort(allM, (a, b) -> {
+                String ka = a.optString("chKey", "").toLowerCase();
+                String kb = b.optString("chKey", "").toLowerCase();
+                int ta = ka.startsWith("bein") ? 0 : (ka.startsWith("th") ? 1 : (ka.startsWith("ad") ? 2 : 3));
+                int tb = kb.startsWith("bein") ? 0 : (kb.startsWith("th") ? 1 : (kb.startsWith("ad") ? 2 : 3));
+                if (ta != tb) return Integer.compare(ta, tb);
+                int sa = "in".equals(a.optString("state")) ? 0 : 1;
+                int sb = "in".equals(b.optString("state")) ? 0 : 1;
+                if (sa != sb) return Integer.compare(sa, sb);
+                return Long.compare(a.optLong("kickoffMs", 0), b.optLong("kickoffMs", 0));
+            });
             JSONArray out = new JSONArray();
-            for (JSONObject o : liveList) if (out.length() < 24) out.put(o);
-            for (JSONObject o : preList) if (out.length() < 24) out.put(o);
+            for (JSONObject o : allM) if (out.length() < 36) out.put(o);
             evalJs("if(window.onMatches) onMatches(" + JSONObject.quote(out.toString()) + ")");
         });
     }
