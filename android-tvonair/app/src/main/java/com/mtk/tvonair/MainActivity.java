@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
 
     private Channel currentChannel = null;
     private boolean isFullscreen = false;
-    private int aspectIdx = 0;
+    private int aspectIdx = 1;
     private int retryCount = 0;
     private int stallCount = 0;
     private final List<String[]> currentEpisodes = new ArrayList<>();
@@ -243,7 +243,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = getSharedPreferences("tvonair_prefs", MODE_PRIVATE);
         panel = new MtkPanelClient(this);
-        aspectIdx = prefs.getInt("aspect_idx", 0);
+        aspectIdx = prefs.getInt("aspect_idx", 1);
         favNames.addAll(prefs.getStringSet("favs", Collections.emptySet()));
         String rec = prefs.getString("recents", "");
         if (!rec.isEmpty()) {
@@ -1253,7 +1253,12 @@ public class MainActivity extends Activity {
         if (currentEpisodeIdx >= 0) {
             evalJs("if(window.onActiveEp) onActiveEp(" + currentEpisodeIdx + ")");
         }
-        if (playerView != null) playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
+        ui.post(() -> {
+            if (playerView != null) {
+                playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
+                playerView.requestLayout();
+            }
+        });
         recordVodStart(title, pageUrl);
 
         // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc) -> Native ExoPlayer!
@@ -1357,6 +1362,10 @@ public class MainActivity extends Activity {
 
     private void startExoYt(String videoUrl, String audioUrl) {
         if (player == null) return;
+        if (playerView != null) {
+            playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
+            playerView.requestLayout();
+        }
         DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
                 .setUserAgent(Yt.UA)
                 .setAllowCrossProtocolRedirects(true)
@@ -1714,6 +1723,12 @@ public class MainActivity extends Activity {
         videoLayer.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         videoLayer.setVisibility(View.VISIBLE);
+        if (playerView != null && currentChannel == null) {
+            playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
+            playerView.requestLayout();
+        } else {
+            applyAspectMode();
+        }
         showFsHudBrief();
     }
 

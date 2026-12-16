@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "3.7",
+  "versionCode": 20,
+  "versionName": "3.8",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v3.7 — شريط المباريات اليومية الحيّة بنظام TOD (تحديث تلقائي كل دقيقة + عدّاد وقت لحظي + تشغيل مباشر) + صف قنوات beIN 1–5 وباقة YES Sport في الصفحة الرئيسية"
+  "notes": "TVonair 3+ v3.8 — تفعيل ملء الشاشة 16:9 Full Screen فعلياً على UI Thread لكل الفيديوهات والمسلسلات ذات الشاشة الصغيرة (مثل وادي الذئاب) بدون حواف سوداء"
 }

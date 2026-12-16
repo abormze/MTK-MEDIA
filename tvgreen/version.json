@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "4.1",
+  "versionCode": 26,
+  "versionName": "4.2",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v4.1 — شريط المباريات اليومية الحيّة بنظام TOD (تحديث تلقائي كل دقيقة + عدّاد وقت لحظي + تشغيل مباشر) + صف قنوات beIN 1–5 وباقة YES Sport في الصفحة الرئيسية"
+  "notes": "TV GREEN v4.2 — تفعيل ملء الشاشة 16:9 Full Screen فعلياً على UI Thread لكل الفيديوهات والمسلسلات ذات الشاشة الصغيرة (مثل وادي الذئاب) بدون حواف سوداء"
 }
