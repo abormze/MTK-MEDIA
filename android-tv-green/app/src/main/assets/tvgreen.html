@@ -698,7 +698,7 @@ function pickCat(k){
 }
 
 function renderLiveList(){
-  const q = (document.getElementById('liveSearch').value || '').trim().toLowerCase();
+  const q = ((document.getElementById('liveSearch')||{}).value || '').trim().toLowerCase();
   let items = S.live;
   if(S.cat === '★ Favorites') items = S.live.filter(c => S.favs.includes(c.name));
   else if(S.cat === 'Recently viewed') items = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);

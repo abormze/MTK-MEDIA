@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "3.5",
+  "versionCode": 20,
+  "versionName": "3.6",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v3.5 — حذف خانتي البحث من قوائم Live + فتح القناة شاشة كاملة بضغطة واحدة + حل تقطيع وبفر قنوات Pastebin"
+  "notes": "TV GREEN v3.6 — إصلاح عرض قائمة القنوات بعد إزالة خانتي البحث + فتح القناة شاشة كاملة بضغطة واحدة + حل تقطيع وبفر Pastebin"
 }

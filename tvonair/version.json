@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "3.1",
+  "versionCode": 14,
+  "versionName": "3.2",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v3.1 — حذف خانتي البحث من قوائم Live + فتح القناة شاشة كاملة بضغطة واحدة + حل تقطيع وبفر قنوات Pastebin"
+  "notes": "TVonair 3+ v3.2 — إصلاح عرض قائمة القنوات بعد إزالة خانتي البحث + فتح القناة شاشة كاملة بضغطة واحدة + حل تقطيع وبفر Pastebin"
 }
