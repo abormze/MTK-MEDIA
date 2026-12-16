@@ -885,28 +885,52 @@ public class MainActivity extends Activity {
                         }
                     }
                 } else {
-                    // MovizTime (vidhls onclick) or DimaKids HTML episodes
+                    // MovizTime (vidhls onclick) or DimaKids / Arabic-Toons (.episodes-grid + data-episode-id)
                     String html = httpGet(pageUrl);
-                    Matcher mv = Pattern.compile("onclick=\"[^\"]*(https?://[^'\"\\s]*vidhls\\.com/player/index\\.php\\?[^'\"\\s]+)[^\"]*\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
+                    if (html.isEmpty() && pageUrl.contains("dimakids.com/")) {
+                        html = httpGet(pageUrl.replace("https://www.dimakids.com/", "https://arabic-toons.com/"));
+                    }
+                    String baseHost = pageUrl.substring(0, pageUrl.indexOf('/', 8));
                     Set<String> seen = new HashSet<>();
                     int idx = 1;
-                    while (mv.find()) {
-                        String u = mv.group(1);
-                        if (!seen.add(u)) continue;
-                        String lbl = unescapeHtml(mv.group(2).trim());
-                        JSONObject o = new JSONObject();
-                        o.put("label", lbl.isEmpty() ? ("الحلقة " + idx) : lbl);
-                        o.put("title", title + " - " + (lbl.isEmpty() ? ("الحلقة " + idx) : lbl));
-                        o.put("url", u);
-                        arr.put(o);
-                        idx++;
+                    // 1) DimaKids / Arabic-Toons episodes-grid
+                    int gIdx = html.indexOf("episodes-grid");
+                    if (gIdx >= 0) {
+                        Matcher mk = Pattern.compile("<a[^>]+href=\"([^\"]+)\"[^>]*>.*?data-episode-id=\"(\\d+)\"", Pattern.DOTALL).matcher(html.substring(gIdx));
+                        while (mk.find()) {
+                            String rawU = mk.group(1).replaceAll("#.*$", "");
+                            String u = rawU.startsWith("http") ? rawU : (baseHost + (rawU.startsWith("/") ? rawU : ("/" + rawU)));
+                            if (!seen.add(u)) continue;
+                            JSONObject o = new JSONObject();
+                            o.put("label", "الحلقة " + idx);
+                            o.put("title", title + " - الحلقة " + idx);
+                            o.put("url", u);
+                            arr.put(o);
+                            idx++;
+                        }
                     }
+                    // 2) MovizTime vidhls onclick episodes
+                    if (arr.length() == 0) {
+                        Matcher mv = Pattern.compile("onclick=\"[^\"]*(https?://[^'\"\\s]*vidhls\\.com/player/index\\.php\\?[^'\"\\s]+)[^\"]*\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
+                        while (mv.find()) {
+                            String u = mv.group(1);
+                            if (!seen.add(u)) continue;
+                            String lbl = unescapeHtml(mv.group(2).trim());
+                            JSONObject o = new JSONObject();
+                            o.put("label", lbl.isEmpty() ? ("الحلقة " + idx) : lbl);
+                            o.put("title", title + " - " + (lbl.isEmpty() ? ("الحلقة " + idx) : lbl));
+                            o.put("url", u);
+                            arr.put(o);
+                            idx++;
+                        }
+                    }
+                    // 3) Generic fallback
                     if (arr.length() == 0) {
                         Matcher m = Pattern.compile("href=\"([^\"]+(?:episode|الحلقة|ep)[^\"]*)\"[^>]*>([^<]{1,40})<", Pattern.CASE_INSENSITIVE).matcher(html);
                         while (m.find()) {
                             String u = m.group(1);
                             if (!seen.add(u)) continue;
-                            if (!u.startsWith("http")) u = pageUrl.substring(0, pageUrl.indexOf('/', 8)) + (u.startsWith("/") ? u : ("/" + u));
+                            if (!u.startsWith("http")) u = baseHost + (u.startsWith("/") ? u : ("/" + u));
                             JSONObject o = new JSONObject();
                             String lbl = unescapeHtml(m.group(2).trim());
                             o.put("label", lbl.isEmpty() ? ("الحلقة " + idx) : lbl);
