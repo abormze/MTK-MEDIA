@@ -654,6 +654,9 @@ public class MainActivity extends Activity {
             HttpURLConnection hc = (HttpURLConnection) new URL(urlStr).openConnection();
             hc.setConnectTimeout(9000);
             hc.setReadTimeout(12000);
+            hc.setUseCaches(false);
+            hc.setRequestProperty("Cache-Control", "no-cache");
+            hc.setRequestProperty("Pragma", "no-cache");
             hc.setRequestProperty("User-Agent", WEB_UA);
             if (hc.getResponseCode() != 200) return "";
             BufferedReader br = new BufferedReader(new InputStreamReader(hc.getInputStream(), StandardCharsets.UTF_8));
@@ -667,8 +670,16 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void loadAllContent(boolean silent) {
-        // 1) Fast Live TV load (Panel + Pastebin)
+    private volatile long lastLiveRefreshMs = 0;
+    private final Runnable autoLiveRefreshTask = new Runnable() {
+        @Override public void run() {
+            if (panel != null && panel.isActivated()) refreshLiveOnly();
+            ui.postDelayed(this, 180_000L);
+        }
+    };
+
+    private void refreshLiveOnly() {
+        lastLiveRefreshMs = System.currentTimeMillis();
         bg.execute(() -> {
             panel.refreshManifest();
             MtkPanelClient.CatalogResult cat = panel.fetchCatalog();
@@ -689,12 +700,20 @@ public class MainActivity extends Activity {
                 }
             }
             live.addAll(fetchPastebinChannels(nextNum));
+            if (live.isEmpty()) return;
             ui.post(() -> {
                 allLive.clear();
                 allLive.addAll(live);
                 pushCatalogJson();
             });
         });
+    }
+
+    private void loadAllContent(boolean silent) {
+        // 1) Fast Live TV load (Panel + Pastebin) + periodic live auto-sync every 3 min
+        refreshLiveOnly();
+        ui.removeCallbacks(autoLiveRefreshTask);
+        ui.postDelayed(autoLiveRefreshTask, 180_000L);
 
         // 2) Parallel VOD & Series load — Stage 1 (instant) then Stage 2 (full verified database)
         bg.execute(() -> {
@@ -1329,29 +1348,43 @@ public class MainActivity extends Activity {
         List<Channel> out = new ArrayList<>();
         String raw = httpGet(PASTEBIN_URL);
         if (raw.isEmpty()) return out;
-        String curName = "", curGrp = "General";
+        String curName = "", explicitGrp = "", sectionGrp = "General";
+        boolean skipHeaderUrl = false;
         Pattern grpPat = Pattern.compile("group-title=\"([^\"]*)\"");
         int num = startNum, idx = 0;
         for (String line : raw.split("\n")) {
             String s = line.trim();
             if (s.isEmpty() || s.startsWith("#EXTM3U")) continue;
             if (s.startsWith("#EXTINF")) {
+                skipHeaderUrl = false;
                 Matcher m = grpPat.matcher(s);
-                curGrp = (m.find() && !m.group(1).trim().isEmpty()) ? cleanGroupName(m.group(1).trim()) : "General";
+                explicitGrp = (m.find() && !m.group(1).trim().isEmpty()) ? cleanGroupName(m.group(1).trim()) : "";
                 int comma = s.indexOf(',');
                 curName = comma >= 0 ? s.substring(comma + 1).trim() : "Channel";
+                if (curName.contains("||") || curName.contains("===") || curName.contains("***") || curName.contains("---")) {
+                    String sec = curName.replaceAll("[|=*]+", " ").replaceAll("^-+|-+$", "").replaceAll("\\s+", " ").trim();
+                    if (!sec.isEmpty()) sectionGrp = cleanGroupName(sec);
+                    skipHeaderUrl = true;
+                    curName = "";
+                }
             } else if (s.startsWith("http")) {
+                if (skipHeaderUrl) {
+                    skipHeaderUrl = false;
+                    curName = "";
+                    explicitGrp = "";
+                    continue;
+                }
                 Channel c = new Channel();
                 c.num = num++;
                 c.id = "pb_" + (idx++);
                 c.name = curName.isEmpty() ? "Channel" : curName;
-                c.group = curGrp;
+                c.group = !explicitGrp.isEmpty() ? explicitGrp : sectionGrp;
                 c.kind = "live";
                 c.directUrl = s;
                 c.fromPanel = false;
                 out.add(c);
                 curName = "";
-                curGrp = "General";
+                explicitGrp = "";
             }
         }
         return out;
@@ -1633,6 +1666,9 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (vodResolver != null) vodResolver.onResume();
+        if (panel != null && panel.isActivated() && System.currentTimeMillis() - lastLiveRefreshMs > 45_000L) {
+            refreshLiveOnly();
+        }
     }
 
     @Override

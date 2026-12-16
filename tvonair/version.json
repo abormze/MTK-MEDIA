@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "2.7",
+  "versionCode": 10,
+  "versionName": "2.8",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v2.7 — إصلاح زر OK والرجوع وإطار التركيز في ريموت Android TV بالكامل"
+  "notes": "TVonair 3+ v2.8 — تقسيم جميع باقات Pastebin واللوحة تلقائياً (news / isrl amos / Rotana / kids / Gulf / PS...) + تحديث حي تلقائي كل 3 دقائق وعند العودة للتطبيق"
 }

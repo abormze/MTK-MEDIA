@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "3.1",
+  "versionCode": 16,
+  "versionName": "3.2",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v3.1 — إصلاح زر OK والرجوع في ريموت Android TV + شعار TV GREEN الصحيح + واجهة Netflix الخضراء الكاملة"
+  "notes": "TV GREEN v3.2 — تقسيم جميع باقات Pastebin واللوحة تلقائياً (news / isrl amos / Rotana / kids / Gulf / PS...) + تحديث حي تلقائي كل 3 دقائق وعند العودة للتطبيق"
 }
