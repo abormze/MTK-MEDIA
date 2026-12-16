@@ -709,14 +709,44 @@ public class MainActivity extends Activity {
     }
 
     private String httpGet(String urlStr) {
+        return httpGetWithRef(urlStr, null);
+    }
+
+    private String httpGetWithRef(String urlStr, String referer) {
         try {
             HttpURLConnection hc = (HttpURLConnection) new URL(urlStr).openConnection();
             hc.setConnectTimeout(9000);
             hc.setReadTimeout(12000);
             hc.setUseCaches(false);
+            if (referer != null && !referer.isEmpty()) hc.setRequestProperty("Referer", referer);
             hc.setRequestProperty("Cache-Control", "no-cache");
             hc.setRequestProperty("Pragma", "no-cache");
             hc.setRequestProperty("User-Agent", WEB_UA);
+            if (hc.getResponseCode() != 200) return "";
+            BufferedReader br = new BufferedReader(new InputStreamReader(hc.getInputStream(), StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) sb.append(line).append('\n');
+            br.close();
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private String httpPostForm(String urlStr, String referer, String body) {
+        try {
+            HttpURLConnection hc = (HttpURLConnection) new URL(urlStr).openConnection();
+            hc.setRequestMethod("POST");
+            hc.setDoOutput(true);
+            hc.setConnectTimeout(9000);
+            hc.setReadTimeout(12000);
+            hc.setUseCaches(false);
+            hc.setRequestProperty("User-Agent", WEB_UA);
+            hc.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            if (referer != null && !referer.isEmpty()) hc.setRequestProperty("Referer", referer);
+            byte[] out = body.getBytes(StandardCharsets.UTF_8);
+            hc.getOutputStream().write(out);
             if (hc.getResponseCode() != 200) return "";
             BufferedReader br = new BufferedReader(new InputStreamReader(hc.getInputStream(), StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
@@ -740,67 +770,190 @@ public class MainActivity extends Activity {
         }
     };
 
+    private long parseTodayHmMs(String hm, String tzId) {
+        try {
+            String[] p = hm.trim().split(":");
+            if (p.length < 2) return 0;
+            java.util.Calendar cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(tzId));
+            cal.set(java.util.Calendar.HOUR_OF_DAY, Integer.parseInt(p[0].trim()));
+            cal.set(java.util.Calendar.MINUTE, Integer.parseInt(p[1].trim()));
+            cal.set(java.util.Calendar.SECOND, 0);
+            cal.set(java.util.Calendar.MILLISECOND, 0);
+            return cal.getTimeInMillis();
+        } catch (Exception e) { return 0; }
+    }
+
     private void fetchMatchesAsync() {
         bg.execute(() -> {
+            List<JSONObject> liveList = new ArrayList<>();
+            List<JSONObject> preList = new ArrayList<>();
+            long now = System.currentTimeMillis();
+
+            // 1) Official MENA Match Center (beIN SPORTS 1-5, Thamanya 1-3 Saudi, AD 1-2 / StarzPlay Serie A)
             try {
-                String json = httpGet("https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?_t=" + System.currentTimeMillis());
-                if (json == null || json.length() < 50) return;
-                JSONObject rootObj = new JSONObject(json);
-                JSONArray events = rootObj.optJSONArray("events");
-                if (events == null) return;
-                List<JSONObject> liveList = new ArrayList<>();
-                List<JSONObject> preList = new ArrayList<>();
-                List<JSONObject> postList = new ArrayList<>();
-                java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", java.util.Locale.US);
-                iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
-                for (int i = 0; i < events.length(); i++) {
-                    JSONObject ev = events.optJSONObject(i);
-                    if (ev == null) continue;
-                    JSONArray comps = ev.optJSONArray("competitions");
-                    if (comps == null || comps.length() == 0) continue;
-                    JSONObject comp = comps.optJSONObject(0);
-                    JSONArray teams = comp.optJSONArray("competitors");
-                    if (teams == null || teams.length() < 2) continue;
-                    JSONObject t0 = teams.optJSONObject(0);
-                    JSONObject t1 = teams.optJSONObject(1);
-                    JSONObject team0 = t0.optJSONObject("team");
-                    JSONObject team1 = t1.optJSONObject("team");
-                    if (team0 == null || team1 == null) continue;
-                    JSONObject st = comp.optJSONObject("status");
-                    JSONObject stType = st != null ? st.optJSONObject("type") : null;
-                    String state = stType != null ? stType.optString("state", "pre") : "pre";
-                    String detail = stType != null ? stType.optString("shortDetail", "") : "";
-                    long kickoffMs = 0;
-                    try {
-                        String dStr = ev.optString("date", "");
-                        if (dStr.length() >= 16) kickoffMs = iso.parse(dStr.substring(0, 16) + "Z").getTime();
-                    } catch (Exception ignored) {}
-                    String league = "";
-                    JSONObject season = ev.optJSONObject("season");
-                    if (season != null) league = season.optString("slug", "").replace("-", " ");
-                    if (league.isEmpty()) league = ev.optString("shortName", "Live Match");
-                    JSONObject m = new JSONObject();
-                    m.put("home", team0.optString("shortDisplayName", team0.optString("name", "")));
-                    m.put("away", team1.optString("shortDisplayName", team1.optString("name", "")));
-                    m.put("homeLogo", team0.optString("logo", ""));
-                    m.put("awayLogo", team1.optString("logo", ""));
-                    m.put("homeScore", t0.optString("score", "0"));
-                    m.put("awayScore", t1.optString("score", "0"));
-                    m.put("state", state);
-                    m.put("detail", detail);
-                    m.put("kickoffMs", kickoffMs);
-                    m.put("league", league);
-                    if ("in".equals(state)) liveList.add(m);
-                    else if ("pre".equals(state)) preList.add(m);
-                    else postList.add(m);
+                String yk = httpGet("https://www.yallakora.com/match-center?_t=" + now);
+                if (yk != null && yk.length() > 500) {
+                    Matcher mi = Pattern.compile("<div[^>]+liveScoreMatchId=\"\\d+\"[^>]+class=\"([^\"]+)\"[^>]*>([\\s\\S]*?)</a>\\s*</div>").matcher(yk);
+                    while (mi.find()) {
+                        String cls = mi.group(1);
+                        String blk = mi.group(2);
+                        Matcher mCh = Pattern.compile("class=\"channel[^\"]*\">([^<]+)<").matcher(blk);
+                        String rawCh = mCh.find() ? unescapeHtml(mCh.group(1)).trim() : "";
+                        String chKey = "";
+                        String chLabel = rawCh;
+                        String lc = rawCh.toLowerCase();
+                        Matcher mb = Pattern.compile("bein\\s*sports?\\s*(?:hd\\s*)?([1-5])\\b").matcher(lc);
+                        Matcher mt = Pattern.compile("(?:ثمانية|thamanya|th)\\s*([1-3])").matcher(rawCh);
+                        Matcher ma = Pattern.compile("(?:أبوظبي|ابوظبي|ad\\s*sports?|starzplay)\\s*([1-2])?").matcher(lc);
+                        if (mb.find()) {
+                            chKey = "bein" + mb.group(1);
+                            chLabel = "beIN SPORTS " + mb.group(1);
+                        } else if (mt.find()) {
+                            chKey = "th" + mt.group(1);
+                            chLabel = "TH " + mt.group(1);
+                        } else if (ma.find()) {
+                            String n = ma.group(1) != null ? ma.group(1) : "1";
+                            chKey = "ad" + n;
+                            chLabel = "AD " + n;
+                        } else {
+                            continue;
+                        }
+                        Matcher mA = Pattern.compile("class=\"teams teamA\"[\\s\\S]*?<img[^>]+src=\"([^\"]+)\"[\\s\\S]*?<p>([^<]+)</p>").matcher(blk);
+                        Matcher mB = Pattern.compile("class=\"teams teamB\"[\\s\\S]*?<img[^>]+src=\"([^\"]+)\"[\\s\\S]*?<p>([^<]+)</p>").matcher(blk);
+                        if (!mA.find() || !mB.find()) continue;
+                        String homeLogo = mA.group(1).replace("\\", "/");
+                        String home = unescapeHtml(mA.group(2)).trim();
+                        String awayLogo = mB.group(1).replace("\\", "/");
+                        String away = unescapeHtml(mB.group(2)).trim();
+                        Matcher mSc = Pattern.compile("class=\"score\">([^<]*)<").matcher(blk);
+                        String s1 = mSc.find() ? mSc.group(1).trim() : "0";
+                        String s2 = mSc.find() ? mSc.group(1).trim() : "0";
+                        if (s1.isEmpty() || "-".equals(s1)) s1 = "0";
+                        if (s2.isEmpty() || "-".equals(s2)) s2 = "0";
+                        Matcher mTm = Pattern.compile("class=\"time\">([^<]+)<").matcher(blk);
+                        String timeStr = mTm.find() ? mTm.group(1).trim() : "";
+                        Matcher mSt = Pattern.compile("class=\"matchStatus\"[\\s\\S]*?<span>([^<]+)<").matcher(blk);
+                        String detail = mSt.find() ? unescapeHtml(mSt.group(1)).trim() : "";
+                        Matcher mDt = Pattern.compile("class=\"date\">([^<]+)<").matcher(blk);
+                        String round = mDt.find() ? unescapeHtml(mDt.group(1)).trim() : "";
+                        long koMs = parseTodayHmMs(timeStr, "Asia/Jerusalem");
+                        String state = cls.contains("now") ? "in" : (cls.contains("finish") ? "post" : "pre");
+                        if ("post".equals(state)) continue;
+                        JSONObject o = new JSONObject();
+                        o.put("home", home);
+                        o.put("away", away);
+                        o.put("homeLogo", homeLogo);
+                        o.put("awayLogo", awayLogo);
+                        o.put("homeScore", s1);
+                        o.put("awayScore", s2);
+                        o.put("state", state);
+                        o.put("detail", detail.isEmpty() ? timeStr : detail);
+                        o.put("timeStr", timeStr);
+                        o.put("kickoffMs", koMs);
+                        o.put("league", round.isEmpty() ? chLabel : round);
+                        o.put("chKey", chKey);
+                        o.put("chLabel", chLabel);
+                        if ("in".equals(state)) liveList.add(o); else preList.add(o);
+                    }
                 }
-                java.util.Collections.sort(preList, (a, b) -> Long.compare(a.optLong("kickoffMs", 0), b.optLong("kickoffMs", 0)));
-                JSONArray out = new JSONArray();
-                for (JSONObject o : liveList) if (out.length() < 12) out.put(o);
-                for (JSONObject o : preList) if (out.length() < 12) out.put(o);
-                for (JSONObject o : postList) if (out.length() < 12) out.put(o);
-                evalJs("if(window.onMatches) onMatches(" + JSONObject.quote(out.toString()) + ")");
             } catch (Exception ignored) {}
+
+            // 2) Official Sport 1-4 Broadcast Schedule (sport1.maariv.co.il/broadcast-schedule/)
+            try {
+                String s1 = httpGet("https://sport1.maariv.co.il/broadcast-schedule/");
+                if (s1 != null && s1.length() > 500) {
+                    java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+                    df.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Jerusalem"));
+                    String today = df.format(new java.util.Date(now));
+                    String[][] chMap = new String[][] {
+                        {"sport1-1-channel-logo", "sport1", "Sport 1"},
+                        {"sport1-3-channel-logo", "sport2", "Sport 2"},
+                        {"sport1-4-channel-logo", "sport3", "Sport 3"},
+                        {"sport1-5-channel-logo", "sport4", "Sport 4"}
+                    };
+                    for (String[] cm : chMap) {
+                        int idx = s1.indexOf(cm[0]);
+                        if (idx < 0) continue;
+                        int dIdx = s1.indexOf("shows-container-for-" + today, idx);
+                        if (dIdx < 0 || dIdx - idx > 2500) continue;
+                        int endIdx = s1.indexOf("shows-container-for-", dIdx + 30);
+                        if (endIdx < 0 || endIdx - dIdx > 12000) endIdx = Math.min(s1.length(), dIdx + 8000);
+                        String sub = s1.substring(dIdx, endIdx);
+                        Matcher ms = Pattern.compile("show-starting-time\">\\s*([0-2]\\d:[0-5]\\d)\\s*</p>([\\s\\S]*?)show-name\">([^<]+)</p>(?:\\s*<p class=\"show-description\">([^<]*)</p>)?").matcher(sub);
+                        while (ms.find()) {
+                            String hm = ms.group(1).trim();
+                            String mid = ms.group(2);
+                            if (!mid.contains("ישיר")) continue;
+                            String title = unescapeHtml(ms.group(3)).trim();
+                            String desc = ms.group(4) != null ? unescapeHtml(ms.group(4)).trim() : cm[2];
+                            long koMs = parseTodayHmMs(hm, "Asia/Jerusalem");
+                            if (koMs == 0 || now > koMs + 125 * 60_000L) continue;
+                            boolean isLive = now >= koMs;
+                            JSONObject o = new JSONObject();
+                            String[] parts = title.split("\\s+-\\s+");
+                            if (parts.length == 2) { o.put("home", parts[0].trim()); o.put("away", parts[1].trim()); }
+                            else { o.put("home", title); o.put("away", ""); }
+                            o.put("homeLogo", ""); o.put("awayLogo", "");
+                            o.put("homeScore", ""); o.put("awayScore", "");
+                            o.put("state", isLive ? "in" : "pre");
+                            o.put("detail", isLive ? "LIVE" : hm);
+                            o.put("timeStr", hm);
+                            o.put("kickoffMs", koMs);
+                            o.put("league", desc.isEmpty() ? cm[2] : desc);
+                            o.put("chKey", cm[1]);
+                            o.put("chLabel", cm[2]);
+                            if (isLive) liveList.add(o); else preList.add(o);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+
+            // 3) Official Sport 5 Broadcast Sheet (m.sport5.co.il/Ajax/GetBroadcastSheetData.aspx)
+            try {
+                java.text.SimpleDateFormat df5 = new java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US);
+                df5.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Jerusalem"));
+                String s5 = httpGet("https://m.sport5.co.il/Ajax/GetBroadcastSheetData.aspx?date=" + df5.format(new java.util.Date(now)) + "&channel=");
+                if (s5 != null && s5.length() > 200) {
+                    String[] sections = s5.split("<tr class=\"tr-header\">");
+                    for (int i = 1; i < sections.length; i++) {
+                        String sec = sections[i];
+                        String sl = sec.toLowerCase();
+                        String chKey = "5sport", chLabel = "Sport 5";
+                        if (sl.contains("5plus")) { chKey = "5plus"; chLabel = "5 Plus"; }
+                        else if (sl.contains("5live")) { chKey = "5live"; chLabel = "5 Live"; }
+                        else if (sl.contains("5gold")) { chKey = "5gold"; chLabel = "5 Gold"; }
+                        else if (sl.contains("5stars")) { chKey = "5stars"; chLabel = "5 Stars"; }
+                        Matcher mr = Pattern.compile("<td class=\"date\">\\s*([0-2]\\d:[0-5]\\d)([\\s\\S]*?)<td class=\"text\">([^<]+)</td>").matcher(sec);
+                        while (mr.find()) {
+                            String hm = mr.group(1).trim();
+                            String mid = mr.group(2);
+                            String title = unescapeHtml(mr.group(3)).trim();
+                            if (!mid.contains("ישיר") || title.contains("מוקלט")) continue;
+                            long koMs = parseTodayHmMs(hm, "Asia/Jerusalem");
+                            if (koMs == 0 || now > koMs + 125 * 60_000L) continue;
+                            boolean isLive = now >= koMs;
+                            JSONObject o = new JSONObject();
+                            o.put("home", title); o.put("away", "");
+                            o.put("homeLogo", ""); o.put("awayLogo", "");
+                            o.put("homeScore", ""); o.put("awayScore", "");
+                            o.put("state", isLive ? "in" : "pre");
+                            o.put("detail", isLive ? "LIVE" : hm);
+                            o.put("timeStr", hm);
+                            o.put("kickoffMs", koMs);
+                            o.put("league", chLabel);
+                            o.put("chKey", chKey);
+                            o.put("chLabel", chLabel);
+                            if (isLive) liveList.add(o); else preList.add(o);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+
+            java.util.Collections.sort(preList, (a, b) -> Long.compare(a.optLong("kickoffMs", 0), b.optLong("kickoffMs", 0)));
+            JSONArray out = new JSONArray();
+            for (JSONObject o : liveList) if (out.length() < 24) out.put(o);
+            for (JSONObject o : preList) if (out.length() < 24) out.put(o);
+            evalJs("if(window.onMatches) onMatches(" + JSONObject.quote(out.toString()) + ")");
         });
     }
 
@@ -867,6 +1020,7 @@ public class MainActivity extends Activity {
             fetchGhSeries("https://abormze.github.io/MTK-MEDIA/turkish/cat.json", "turkish", "مسلسلات تركية", series, 5000);
             fetchWadiSeries(series);
             fetchGhSeries("https://abormze.github.io/MTK-MEDIA/doc/cat.json", "doc", "وثائقي", series, 5000);
+            fetchDynamicVodSources(movies, series, seenMov, seenSer);
 
             pushVodLists(new ArrayList<>(movies), new ArrayList<>(series));
 
@@ -1091,6 +1245,86 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private void fetchDynamicVodSources(List<Channel> movies, List<Channel> series, Set<String> seenMov, Set<String> seenSer) {
+        try {
+            String raw = httpGet("https://abormze.github.io/MTK-MEDIA/vod/sources.json?t=" + System.currentTimeMillis());
+            if (raw == null || raw.length() < 5) return;
+            JSONArray srcs = new JSONArray(raw);
+            for (int s = 0; s < srcs.length(); s++) {
+                JSONObject src = srcs.optJSONObject(s);
+                if (src == null) continue;
+                String idPrefix = src.optString("id", "dyn");
+                String group = src.optString("group", "مسلسلات");
+                String kind = src.optString("kind", "series");
+                List<Channel> target = "movie".equalsIgnoreCase(kind) ? movies : series;
+                Set<String> seen = "movie".equalsIgnoreCase(kind) ? seenMov : seenSer;
+
+                // 1) Live sync newest pages directly from source site (e.g. 3iskk.xyz) so new series appear immediately!
+                String liveUrl = src.optString("liveUrl", "");
+                int livePages = src.optInt("livePages", 0);
+                if (!liveUrl.isEmpty() && livePages > 0) {
+                    for (int p = 1; p <= livePages; p++) {
+                        String pageU = (p == 1) ? liveUrl : (liveUrl + "page/" + p + "/");
+                        String html = httpGet(pageU);
+                        if (html == null || html.isEmpty()) break;
+                        Matcher mb = Pattern.compile("<li class=\"type_item_box\">([\\s\\S]*?)</li>").matcher(html);
+                        while (mb.find()) {
+                            String blk = mb.group(1);
+                            Matcher mh = Pattern.compile("href=\"(https?://[^\"]+/watch/tvshows/[^\"]+)\"").matcher(blk);
+                            if (!mh.find()) continue;
+                            String link = mh.group(1);
+                            if (!seen.add(idPrefix + ":" + link)) continue;
+                            Matcher mt = Pattern.compile("title=\"([^\"]+)\"").matcher(blk);
+                            Matcher mi = Pattern.compile("data-image=\"([^\"]+)\"").matcher(blk);
+                            String title = mt.find() ? unescapeHtml(mt.group(1)).trim() : group;
+                            String img = mi.find() ? mi.group(1) : "";
+                            Channel c = new Channel();
+                            c.num = target.size() + 1;
+                            c.id = idPrefix + "_" + target.size();
+                            c.name = title;
+                            c.group = group;
+                            c.kind = kind;
+                            c.poster = img;
+                            c.backdrop = img;
+                            c.pageUrl = link;
+                            c.badge = "NEW · LIVE";
+                            target.add(c);
+                        }
+                    }
+                }
+
+                // 2) Full catalog JSON (no APK update needed when updated on GitHub Pages)
+                String catUrl = src.optString("catUrl", "");
+                if (!catUrl.isEmpty()) {
+                    String cRaw = httpGet(catUrl + "?t=" + System.currentTimeMillis());
+                    if (cRaw != null && cRaw.length() > 10) {
+                        JSONObject root = new JSONObject(cRaw);
+                        JSONArray items = root.optJSONArray("items");
+                        if (items != null) {
+                            for (int i = 0; i < items.length(); i++) {
+                                JSONObject it = items.optJSONObject(i);
+                                if (it == null) continue;
+                                String link = it.optString("url", "");
+                                if (link.isEmpty() || !seen.add(idPrefix + ":" + link)) continue;
+                                Channel c = new Channel();
+                                c.num = target.size() + 1;
+                                c.id = idPrefix + "_" + target.size();
+                                c.name = it.optString("name", group);
+                                c.group = group;
+                                c.kind = kind;
+                                c.poster = it.optString("img", "");
+                                c.backdrop = c.poster;
+                                c.pageUrl = link;
+                                c.badge = "SERIES";
+                                target.add(c);
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
     private void fetchWadiSeries(List<Channel> out) {
         String raw = httpGet("https://abormze.github.io/MTK-MEDIA/wadi/cat.json");
         if (raw.isEmpty()) return;
@@ -1154,6 +1388,36 @@ public class MainActivity extends Activity {
                                 n++;
                             }
                         }
+                    }
+                } else if (pageUrl.contains("3iskk.xyz")) {
+                    String html = httpGet(pageUrl);
+                    Set<String> seen = new HashSet<>();
+                    int n = 1;
+                    Matcher me = Pattern.compile("<a[^>]+class=['\"]ep-num['\"][^>]+href=['\"](https?://3iskk\\.xyz/watch/episodes/[^'\"]+)['\"][^>]*>([\\s\\S]*?)</a>").matcher(html);
+                    List<String[]> found = new ArrayList<>();
+                    while (me.find()) {
+                        String epU = me.group(1);
+                        if (!seen.add(epU)) continue;
+                        Matcher mn = Pattern.compile("<b>(\\d+)</b>").matcher(me.group(2));
+                        String epNum = mn.find() ? mn.group(1) : String.valueOf(n);
+                        found.add(new String[]{epNum, epU});
+                        n++;
+                    }
+                    // Reverse if descending so Episode 1 is first
+                    if (found.size() > 1) {
+                        try {
+                            if (Integer.parseInt(found.get(0)[0]) > Integer.parseInt(found.get(found.size() - 1)[0])) {
+                                Collections.reverse(found);
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                    for (int i = 0; i < found.size(); i++) {
+                        String epNum = found.get(i)[0];
+                        JSONObject o = new JSONObject();
+                        o.put("label", "الحلقة " + epNum);
+                        o.put("title", title + " - الحلقة " + epNum);
+                        o.put("url", found.get(i)[1]);
+                        arr.put(o);
                     }
                 } else {
                     // MovizTime (vidhls onclick) or DimaKids / Arabic-Toons (.episodes-grid + data-episode-id)
@@ -1286,6 +1550,74 @@ public class MainActivity extends Activity {
                     });
                 } catch (Exception e) {
                     ui.post(() -> evalJs("showToast('Stream unavailable — try another episode')"));
+                }
+            });
+            return;
+        }
+
+        // 1b) Direct Ad-Free Native HLS Extractor for 3iskk.xyz (قصة عشق) -> Native ExoPlayer 16:9!
+        if (pageUrl.contains("3iskk.xyz")) {
+            bg.execute(() -> {
+                try {
+                    String eh = httpGet(pageUrl);
+                    Matcher mw = Pattern.compile("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>\\s*<i[^>]*></i>\\s*<span>مشاهدة الحلقة</span>").matcher(eh);
+                    if (!mw.find()) {
+                        ui.post(() -> evalJs("showToast('الحلقة غير متوفرة حالياً')"));
+                        return;
+                    }
+                    String wurl = mw.group(1).replace("&amp;", "&");
+                    String wh = httpGetWithRef(wurl, pageUrl);
+                    String ph = wh;
+                    String pRef = wurl;
+                    Matcher mUrl = Pattern.compile("var\\s+myUrl\\s*=\\s*\"([^\"]+)\"").matcher(wh);
+                    Matcher mVal = Pattern.compile("myInput\\.value\\s*=\\s*\"([^\"]+)\"").matcher(wh);
+                    if (mUrl.find() && mVal.find()) {
+                        String postUrl = mUrl.group(1);
+                        String body = "news=" + java.net.URLEncoder.encode(mVal.group(1), "UTF-8") + "&u=&submit=submit";
+                        ph = httpPostForm(postUrl, wurl, body);
+                        pRef = postUrl;
+                    }
+                    Matcher mIfr = Pattern.compile("<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']").matcher(ph);
+                    String embedUrl = mIfr.find() ? mIfr.group(1) : "";
+                    if (embedUrl.contains("3iskk.xyz/embed")) {
+                        String embHtml = httpGetWithRef(embedUrl, pRef);
+                        Matcher mIn = Pattern.compile("<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']").matcher(embHtml);
+                        if (mIn.find()) embedUrl = mIn.group(1);
+                    }
+                    if (embedUrl.contains("ukrcdn")) {
+                        String uh = httpGetWithRef(embedUrl, "https://3iskk.xyz/").replace("\\/", "/");
+                        Matcher mApi = Pattern.compile("https?://[^\"'\\s<>]+/api/videos/[^\"'\\s<>]+/playback[^\"'\\s<>]*").matcher(uh);
+                        if (mApi.find()) {
+                            String pj = httpGetWithRef(mApi.group(), embedUrl);
+                            String m3u8 = new JSONObject(pj).optString("url", "");
+                            if (!m3u8.isEmpty()) {
+                                Map<String, String> hdrs = new HashMap<>();
+                                hdrs.put("Referer", "https://ukrcdn.club/");
+                                ui.post(() -> {
+                                    evalJs("showToast('')");
+                                    currentChannel = null;
+                                    if (fsTitle != null) fsTitle.setText(title);
+                                    enterFullscreen();
+                                    startExoUrl(m3u8, WEB_UA, hdrs, "");
+                                });
+                                return;
+                            }
+                        }
+                    }
+                    if (!embedUrl.isEmpty()) {
+                        final String fEmb = embedUrl;
+                        ui.post(() -> {
+                            if (player != null) player.pause();
+                            vodResolving = true;
+                            Map<String, String> h = new HashMap<>();
+                            h.put("Referer", "https://3iskk.xyz/");
+                            vodResolver.loadUrl(fEmb, h);
+                        });
+                    } else {
+                        ui.post(() -> evalJs("showToast('تعذر جلب رابط التشغيل لهذه الحلقة')"));
+                    }
+                } catch (Exception e) {
+                    ui.post(() -> evalJs("showToast('تعذر تشغيل الحلقة — جرّب حلقة أخرى')"));
                 }
             });
             return;

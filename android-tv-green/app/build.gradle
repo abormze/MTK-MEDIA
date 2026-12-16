@@ -7,8 +7,8 @@ android {
         applicationId 'com.mtk.tvgreen'
         minSdk 26
         targetSdk 35
-        versionCode 28
-        versionName '4.4'
+        versionCode 29
+        versionName '4.5'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
     }
     signingConfigs {
