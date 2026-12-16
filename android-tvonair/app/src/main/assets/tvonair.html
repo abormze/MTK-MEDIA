@@ -178,18 +178,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .set-btn.danger{background:rgba(255,30,45,.15);border-color:rgba(255,30,45,.5);color:#fca5a5}
 
 @media (max-width:780px){
-  .topbar{padding:0 12px;height:54px}
-  .nav{justify-content:flex-start;gap:16px}
-  .view{padding:14px 14px 24px}
+  .topbar{padding:0 12px;height:52px}
+  .nav{justify-content:flex-start;gap:14px}
+  .view{padding:12px 14px 20px}
   .hero{height:245px;padding:18px}
   .hero-title{font-size:24px}
-  .live-shell{flex-direction:column}
-  .live-stage{order:1;flex:0 0 auto}
-  .preview-hole{height:210px;flex:none}
-  .live-cats{order:2;width:100%;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:8px 10px;border-right:none;border-bottom:1px solid var(--line);scrollbar-width:none}
-  .live-cats::-webkit-scrollbar{display:none}
-  .cat-row{white-space:nowrap;padding:6px 12px}
-  .live-list-col{order:3;width:100%;flex:1;border-right:none}
+  .live-cats-card{width:175px}
+  .live-list-card{width:220px}
 }
 </style>
 </head>
@@ -201,7 +196,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
   <div class="splash-bar"><div class="splash-fill"></div></div>
   <div class="splash-txt">CONNECTING TO SERVERS...</div>
   <div class="splash-dot"></div>
-  <div class="splash-ver">v2.0</div>
+  <div class="splash-ver">v2.3</div>
 </div>
 
 <div id="login">
@@ -332,7 +327,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
       </div>
       <div class="set-card">
         <div class="set-lbl">Catalog &amp; App</div>
-        <div class="set-val">TVonair 3+ v2.2</div>
+        <div class="set-val">TVonair 3+ v2.3</div>
         <button class="set-btn" onclick="Native.refreshCatalog()">Refresh Channels &amp; VOD</button>
         <button class="set-btn" onclick="Native.checkUpdate()">Check for Updates</button>
         <button class="set-btn danger" onclick="Native.logout()">Logout / Switch Code</button>
