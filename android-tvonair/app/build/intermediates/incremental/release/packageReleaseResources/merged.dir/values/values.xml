@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TVOnair" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/win_bg</item>
+        <item name="android:colorBackground">#090814</item>
+        <item name="android:navigationBarColor">#090814</item>
+        <item name="android:statusBarColor">#090814</item>
+    </style>
+</resources>

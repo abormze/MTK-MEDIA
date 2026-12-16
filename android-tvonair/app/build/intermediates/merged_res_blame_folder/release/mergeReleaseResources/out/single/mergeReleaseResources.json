@@ -1,0 +1,34 @@
+[
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/drawable_win_bg.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/drawable/win_bg.xml"
+    },
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/drawable_ic_bg.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/drawable/ic_bg.xml"
+    },
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/xml_file_paths.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/drawable_ic_fg.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/drawable/ic_fg.xml"
+    },
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/xml_network_security_config.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/xml/network_security_config.xml"
+    },
+    {
+        "merged": "com.mtk.tvonair.app-release-13:/drawable_banner.xml.flat",
+        "source": "com.mtk.tvonair.app-main-14:/drawable/banner.xml"
+    }
+]

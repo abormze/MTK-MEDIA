@@ -1,0 +1,207 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:2:1-41:12
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:2:1-41:12
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:2:1-41:12
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:2:1-41:12
+MERGED from [androidx.media3:media3-ui:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/cbc2df760132df2e55ce12f07f56ddbd/transformed/media3-ui-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-extractor:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/633d430f31c78f13b491c840682afe5e/transformed/media3-extractor-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-container:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/17dca49560a2fcae87af111b1b943e0c/transformed/media3-container-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-datasource:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/90d4500465548fadbb2d0c64fb00e4b9/transformed/media3-datasource-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1] /home/ubuntu/.gradle/caches/transforms-4/506006cb3f96d976b7281001cf9992de/transformed/media3-ffmpeg-decoder-1.5.0+1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-decoder:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/f881b5d3a65913227291499d5a85e48e/transformed/media3-decoder-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-database:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/ed1f2c3b7634d9246660e1aad343abe5/transformed/media3-database-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-common:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/489ce93042b75ed2d7217183ba580b89/transformed/media3-common-1.5.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media3:media3-exoplayer-hls:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/b4f18c4bf9684798d00f212bda7a8f0d/transformed/media3-exoplayer-hls-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-exoplayer-dash:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/20175250e4e65ae8c2cfe283a080e1b4/transformed/media3-exoplayer-dash-1.5.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-exoplayer:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/d9eb0c43ffbf83afc266a2526e565f02/transformed/media3-exoplayer-1.5.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media:media:1.7.0] /home/ubuntu/.gradle/caches/transforms-4/f4dbd72abeeb63cc2af322b0e204c3dd/transformed/media-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] /home/ubuntu/.gradle/caches/transforms-4/3b281bcc8b8d936aaabac750985c6bc2/transformed/recyclerview-1.3.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview:1.0.0] /home/ubuntu/.gradle/caches/transforms-4/1a52f6c07cba32f7511408fc5dfbe681/transformed/customview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/ubuntu/.gradle/caches/transforms-4/c79f7ae19e07afaabcd99a24f26f526b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.core:core-ktx:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/b14a5ac4c688f983aa9ad97be20c908b/transformed/core-ktx-1.9.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/ubuntu/.gradle/caches/transforms-4/8283203b80fa64dcee6eceaa080698e2/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] /home/ubuntu/.gradle/caches/transforms-4/903707b27cb0ff5c6fd4007dddfaee65/transformed/exifinterface-1.3.6/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] /home/ubuntu/.gradle/caches/transforms-4/45a9c2c9a964593e07377c5572435907/transformed/lifecycle-runtime-2.3.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.arch.core:core-runtime:2.1.0] /home/ubuntu/.gradle/caches/transforms-4/ebaa3bb6eb2a505380f2287fc2631e28/transformed/core-runtime-2.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] /home/ubuntu/.gradle/caches/transforms-4/8a32381aff4d6885b198d70d3379c5df/transformed/annotation-experimental-1.3.1/AndroidManifest.xml:17:1-22:12
+	package
+		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:3:5-67
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:3:22-64
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:4:5-79
+MERGED from [androidx.media3:media3-common:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/489ce93042b75ed2d7217183ba580b89/transformed/media3-common-1.5.0/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-common:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/489ce93042b75ed2d7217183ba580b89/transformed/media3-common-1.5.0/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-exoplayer:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/d9eb0c43ffbf83afc266a2526e565f02/transformed/media3-exoplayer-1.5.0/AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-exoplayer:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/d9eb0c43ffbf83afc266a2526e565f02/transformed/media3-exoplayer-1.5.0/AndroidManifest.xml:22:5-79
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:4:22-76
+uses-permission#android.permission.REQUEST_INSTALL_PACKAGES
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:5:5-83
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:5:22-80
+uses-feature#android.software.leanback
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:6:5-87
+	android:required
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:6:60-84
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:6:19-59
+uses-feature#android.hardware.touchscreen
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:7:5-90
+	android:required
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:7:63-87
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:7:19-62
+application
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:9:5-40:19
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:9:5-40:19
+MERGED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/ubuntu/.gradle/caches/transforms-4/8283203b80fa64dcee6eceaa080698e2/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/ubuntu/.gradle/caches/transforms-4/8283203b80fa64dcee6eceaa080698e2/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+	android:extractNativeLibs
+		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:28:18-86
+	android:supportsRtl
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:18:9-35
+	android:label
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:10:9-35
+	android:hardwareAccelerated
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:16:9-43
+	android:roundIcon
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:12:9-54
+	android:largeHeap
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:17:9-33
+	android:icon
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:11:9-43
+	android:banner
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:13:9-42
+	android:theme
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:19:9-45
+	android:networkSecurityConfig
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:15:9-69
+	android:usesCleartextTraffic
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:14:9-44
+activity#com.mtk.tvonair.MainActivity
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:20:9-30:20
+	android:launchMode
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:24:13-44
+	android:exported
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:22:13-36
+	android:configChanges
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:23:13-114
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:21:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER+category:name:android.intent.category.LEANBACK_LAUNCHER
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:25:13-29:29
+action#android.intent.action.MAIN
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:26:17-69
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:26:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:27:17-77
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:27:27-74
+category#android.intent.category.LEANBACK_LAUNCHER
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:28:17-86
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:28:27-83
+provider#androidx.core.content.FileProvider
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:31:9-39:20
+	android:grantUriPermissions
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:35:13-47
+	android:authorities
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:33:13-53
+	android:exported
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:34:13-37
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:32:13-62
+meta-data#android.support.FILE_PROVIDER_PATHS
+ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:36:13-38:54
+	android:resource
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:38:17-51
+	android:name
+		ADDED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml:37:17-67
+uses-sdk
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+MERGED from [androidx.media3:media3-ui:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/cbc2df760132df2e55ce12f07f56ddbd/transformed/media3-ui-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-ui:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/cbc2df760132df2e55ce12f07f56ddbd/transformed/media3-ui-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/633d430f31c78f13b491c840682afe5e/transformed/media3-extractor-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/633d430f31c78f13b491c840682afe5e/transformed/media3-extractor-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/17dca49560a2fcae87af111b1b943e0c/transformed/media3-container-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/17dca49560a2fcae87af111b1b943e0c/transformed/media3-container-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/90d4500465548fadbb2d0c64fb00e4b9/transformed/media3-datasource-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/90d4500465548fadbb2d0c64fb00e4b9/transformed/media3-datasource-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1] /home/ubuntu/.gradle/caches/transforms-4/506006cb3f96d976b7281001cf9992de/transformed/media3-ffmpeg-decoder-1.5.0+1/AndroidManifest.xml:20:5-44
+MERGED from [org.jellyfin.media3:media3-ffmpeg-decoder:1.5.0+1] /home/ubuntu/.gradle/caches/transforms-4/506006cb3f96d976b7281001cf9992de/transformed/media3-ffmpeg-decoder-1.5.0+1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/f881b5d3a65913227291499d5a85e48e/transformed/media3-decoder-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/f881b5d3a65913227291499d5a85e48e/transformed/media3-decoder-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/ed1f2c3b7634d9246660e1aad343abe5/transformed/media3-database-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/ed1f2c3b7634d9246660e1aad343abe5/transformed/media3-database-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/489ce93042b75ed2d7217183ba580b89/transformed/media3-common-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/489ce93042b75ed2d7217183ba580b89/transformed/media3-common-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-hls:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/b4f18c4bf9684798d00f212bda7a8f0d/transformed/media3-exoplayer-hls-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-hls:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/b4f18c4bf9684798d00f212bda7a8f0d/transformed/media3-exoplayer-hls-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-dash:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/20175250e4e65ae8c2cfe283a080e1b4/transformed/media3-exoplayer-dash-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-dash:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/20175250e4e65ae8c2cfe283a080e1b4/transformed/media3-exoplayer-dash-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/d9eb0c43ffbf83afc266a2526e565f02/transformed/media3-exoplayer-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer:1.5.0] /home/ubuntu/.gradle/caches/transforms-4/d9eb0c43ffbf83afc266a2526e565f02/transformed/media3-exoplayer-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.media:media:1.7.0] /home/ubuntu/.gradle/caches/transforms-4/f4dbd72abeeb63cc2af322b0e204c3dd/transformed/media-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.media:media:1.7.0] /home/ubuntu/.gradle/caches/transforms-4/f4dbd72abeeb63cc2af322b0e204c3dd/transformed/media-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] /home/ubuntu/.gradle/caches/transforms-4/3b281bcc8b8d936aaabac750985c6bc2/transformed/recyclerview-1.3.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] /home/ubuntu/.gradle/caches/transforms-4/3b281bcc8b8d936aaabac750985c6bc2/transformed/recyclerview-1.3.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.0.0] /home/ubuntu/.gradle/caches/transforms-4/1a52f6c07cba32f7511408fc5dfbe681/transformed/customview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.0.0] /home/ubuntu/.gradle/caches/transforms-4/1a52f6c07cba32f7511408fc5dfbe681/transformed/customview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/ubuntu/.gradle/caches/transforms-4/c79f7ae19e07afaabcd99a24f26f526b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/ubuntu/.gradle/caches/transforms-4/c79f7ae19e07afaabcd99a24f26f526b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.core:core-ktx:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/b14a5ac4c688f983aa9ad97be20c908b/transformed/core-ktx-1.9.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/b14a5ac4c688f983aa9ad97be20c908b/transformed/core-ktx-1.9.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/ubuntu/.gradle/caches/transforms-4/8283203b80fa64dcee6eceaa080698e2/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/ubuntu/.gradle/caches/transforms-4/8283203b80fa64dcee6eceaa080698e2/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] /home/ubuntu/.gradle/caches/transforms-4/903707b27cb0ff5c6fd4007dddfaee65/transformed/exifinterface-1.3.6/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] /home/ubuntu/.gradle/caches/transforms-4/903707b27cb0ff5c6fd4007dddfaee65/transformed/exifinterface-1.3.6/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] /home/ubuntu/.gradle/caches/transforms-4/45a9c2c9a964593e07377c5572435907/transformed/lifecycle-runtime-2.3.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] /home/ubuntu/.gradle/caches/transforms-4/45a9c2c9a964593e07377c5572435907/transformed/lifecycle-runtime-2.3.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.1.0] /home/ubuntu/.gradle/caches/transforms-4/ebaa3bb6eb2a505380f2287fc2631e28/transformed/core-runtime-2.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.1.0] /home/ubuntu/.gradle/caches/transforms-4/ebaa3bb6eb2a505380f2287fc2631e28/transformed/core-runtime-2.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] /home/ubuntu/.gradle/caches/transforms-4/8a32381aff4d6885b198d70d3379c5df/transformed/annotation-experimental-1.3.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] /home/ubuntu/.gradle/caches/transforms-4/8a32381aff4d6885b198d70d3379c5df/transformed/annotation-experimental-1.3.1/AndroidManifest.xml:20:5-44
+	android:targetSdkVersion
+		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/ubuntu/repos/MTK-MEDIA/android-tvonair/app/src/main/AndroidManifest.xml
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:23:9-81
+permission#com.mtk.tvonair.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:26:22-94
+uses-permission#com.mtk.tvonair.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.9.0] /home/ubuntu/.gradle/caches/transforms-4/62bd5f0c933634171ed4412e7920dc4c/transformed/core-1.9.0/AndroidManifest.xml:26:22-94
