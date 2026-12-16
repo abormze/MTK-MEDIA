@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "3.4",
+  "versionCode": 19,
+  "versionName": "3.5",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v3.4 — محرّك ريموت Android TV فائق السرعة والسلاسة (استجابة فورية بدون تعليق في البحث وبدون قفز للـ Settings)"
+  "notes": "TV GREEN v3.5 — حذف خانتي البحث من قوائم Live + فتح القناة شاشة كاملة بضغطة واحدة + حل تقطيع وبفر قنوات Pastebin"
 }

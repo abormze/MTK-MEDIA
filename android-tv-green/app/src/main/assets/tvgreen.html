@@ -297,12 +297,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
     <div class="live-shell">
       <div class="live-card live-cats-card">
         <div class="lc-hd"><div class="lc-title"><span class="dot-red"></span>CATEGORIES</div></div>
-        <div class="search-wrap"><input id="catSearch" class="search-inp" placeholder="Search categories..." oninput="renderLiveCats()"/></div>
         <div class="lc-scroll" id="liveCats"></div>
       </div>
       <div class="live-card live-list-card">
         <div class="lc-hd"><div class="lc-title"><span class="dot-green"></span>LIVE CHANNELS</div><div class="lc-badge" id="liveCount">0 Streams</div></div>
-        <div class="search-wrap"><input id="liveSearch" class="search-inp" placeholder="Filter channels..." oninput="renderLiveList()"/></div>
         <div class="lc-scroll" id="liveList"></div>
       </div>
       <div class="live-stage">
@@ -725,7 +723,7 @@ function clickLive(id){
   document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
   const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
   if(row){ row.classList.add("on"); if(window.tvSetFocus) tvSetFocus(row); }
-  Native.playItem(id, false);
+  Native.playItem(id, true);
 }
 
 function renderMoviePills(){

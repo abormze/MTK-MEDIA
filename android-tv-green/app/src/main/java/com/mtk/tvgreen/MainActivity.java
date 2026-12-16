@@ -49,6 +49,7 @@ import androidx.media3.exoplayer.hls.HlsMediaSource;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.source.MergingMediaSource;
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.CaptionStyleCompat;
 import androidx.media3.ui.PlayerView;
@@ -586,7 +587,8 @@ public class MainActivity extends Activity {
                 .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
                 .setEnableDecoderFallback(true);
         DefaultLoadControl lc = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(4000, 20000, 1200, 2500)
+                .setBufferDurationsMs(15000, 50000, 1500, 3500)
+                .setPrioritizeTimeOverSizeThresholds(true)
                 .build();
         player = new ExoPlayer.Builder(this, rf)
                 .setLoadControl(lc)
@@ -1443,6 +1445,7 @@ public class MainActivity extends Activity {
                 Map<String, String> hdrs = new HashMap<>();
                 hdrs.put("User-Agent", PLAYER_UA);
                 hdrs.put("Accept", "*/*");
+                hdrs.put("Connection", "keep-alive");
                 startExoUrl(finalUrl, PLAYER_UA, hdrs, "");
             });
         });
@@ -1453,11 +1456,20 @@ public class MainActivity extends Activity {
         DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
                 .setUserAgent(ua)
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(10000)
-                .setReadTimeoutMs(15000)
+                .setConnectTimeoutMs(15000)
+                .setReadTimeoutMs(25000)
                 .setDefaultRequestProperties(hdrs);
 
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
+        if (currentChannel != null) {
+            mb.setLiveConfiguration(new MediaItem.LiveConfiguration.Builder()
+                    .setTargetOffsetMs(8000)
+                    .setMinOffsetMs(4000)
+                    .setMaxOffsetMs(20000)
+                    .setMinPlaybackSpeed(0.97f)
+                    .setMaxPlaybackSpeed(1.01f)
+                    .build());
+        }
         if (subUrl != null && !subUrl.isEmpty()) {
             android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
             String mime = subUrl.toLowerCase().contains(".srt") ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
@@ -1473,9 +1485,12 @@ public class MainActivity extends Activity {
         if ((subUrl == null || subUrl.isEmpty()) && (url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/"))) {
             player.setMediaSource(new HlsMediaSource.Factory(dsf)
                     .setAllowChunklessPreparation(true)
+                    .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(6))
                     .createMediaSource(item));
         } else {
-            player.setMediaSource(new DefaultMediaSourceFactory(dsf).createMediaSource(item));
+            player.setMediaSource(new DefaultMediaSourceFactory(dsf)
+                    .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(6))
+                    .createMediaSource(item));
         }
         SubtitleView sv = playerView != null ? playerView.getSubtitleView() : null;
         if (sv != null) {
