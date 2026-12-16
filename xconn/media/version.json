@@ -1,6 +1,6 @@
 {
- "versionCode": 16,
- "versionName": "2.0.5",
+ "versionCode": 17,
+ "versionName": "2.0.6",
  "url": "https://abormze.github.io/MTK-MEDIA/xconn/media/XCONN-MEDIA.apk",
- "notes": "XCONN MEDIA 2.0.5: عرض الترجمة العربية تلقائياً وبخط واضح داخل المشغّل الأصلي (ExoPlayer) مع تنظيف وسوم VTT تلقائياً"
+ "notes": "XCONN MEDIA 2.0.6: استبدال أول صف (أفلام مميزة) بصف (أفلام 2026) مرتبط مباشرة بـ API الموقع للتحديث التلقائي الفوري"
 }
