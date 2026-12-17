@@ -677,7 +677,7 @@ function openAny(item){
     playVodUrl(item.name, item.pageUrl);
   } else {
     switchTab('live');
-    Native.playItem(item.id, true);
+    _playLiveSmart(item.id, true);
   }
 }
 
@@ -701,7 +701,7 @@ function liveCardHtml(c){
   </div>`;
 }
 
-function openLive(id){ switchTab('live'); Native.playItem(id, true); }
+function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id){
   const item = S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
   if(item) openAny(item);
@@ -932,6 +932,67 @@ function toggleLiveZen(force){
     if(cur && window.tvSetFocus) tvSetFocus(cur);
   }
 }
+let _vip70Map = null;
+const _vip70Eps = {};
+async function _ensureVip70Map(){
+  if(_vip70Map) return _vip70Map;
+  const r = await fetch('https://abormze.github.io/MTK-MEDIA/channels/all_70.m3u');
+  const txt = await r.text();
+  const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const m = {};
+  for(let i = 0; i < lines.length; i++){
+    if(lines[i].startsWith('#EXTINF') && i + 1 < lines.length && lines[i+1].startsWith('http')){
+      const nm = (lines[i].split(',')[1] || '').trim();
+      if(nm) m[nm] = lines[i+1];
+    }
+  }
+  _vip70Map = m;
+  return m;
+}
+async function _playVip70Channel(ch){
+  try{
+    showToast('جاري تشغيل ' + ch.name + '...');
+    const m = await _ensureVip70Map();
+    const m3uUrl = m[(ch.name || '').trim()];
+    if(!m3uUrl){ Native.playItem(ch.id, false); return; }
+    let eps = _vip70Eps[m3uUrl];
+    if(!eps){
+      const r = await fetch(m3uUrl);
+      const txt = await r.text();
+      const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      eps = [];
+      for(let i = 0; i < lines.length; i++){
+        if(lines[i].startsWith('#EXTINF') && i + 1 < lines.length && lines[i+1].startsWith('http')){
+          const meta = lines[i];
+          const dm = meta.match(/^#EXTINF:([0-9.]+)/);
+          const dur = dm ? Math.max(60, Math.floor(parseFloat(dm[1]) || 1200)) : 1200;
+          const title = (meta.split(',').slice(1).join(',') || '').trim();
+          eps.push({dur, title, url: lines[i+1]});
+        }
+      }
+      _vip70Eps[m3uUrl] = eps;
+    }
+    if(!eps.length){ showToast('القناة غير متاحة حالياً'); return; }
+    const total = eps.reduce((a, e) => a + e.dur, 0) || 1;
+    let pos = Math.floor(Date.now() / 1000) % total;
+    let pick = eps[0];
+    for(const e of eps){
+      if(pos < e.dur){ pick = e; break; }
+      pos -= e.dur;
+    }
+    Native.playVod(ch.name + (pick.title ? ' · ' + pick.title.split('—')[0].trim() : ''), 'direct:' + pick.url);
+  }catch(e){
+    showToast('تعذّر تحميل القناة');
+  }
+}
+function _playLiveSmart(id, goFs){
+  const ch = S.live.find(x => x.id === id);
+  if(ch && ((ch.group || '').includes('TV (VIP)') || (ch.url || '').includes('/channels/'))){
+    _playVip70Channel(ch);
+    return;
+  }
+  Native.playItem(id, goFs);
+}
 function zapLive(delta){
   const rows = Array.from(document.querySelectorAll('#liveList .ch-row'));
   if(!rows.length) return;
@@ -942,10 +1003,19 @@ function zapLive(delta){
   S.curId = id;
   rows.forEach(x => x.classList.remove('on'));
   rows[idx].classList.add('on');
-  Native.playItem(id, false);
+  _playLiveSmart(id, false);
   flashZenHud();
 }
 function clickLive(id){
+  const ch = S.live.find(x => x.id === id);
+  if(ch && ((ch.group || '').includes('TV (VIP)') || (ch.url || '').includes('/channels/'))){
+    S.curId = id;
+    document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
+    const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
+    if(row){ row.classList.add("on"); if(window.tvSetFocus) tvSetFocus(row); }
+    _playVip70Channel(ch);
+    return;
+  }
   if(id === S.curId){ toggleLiveZen(true); return; }
   S.curId = id;
   document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
