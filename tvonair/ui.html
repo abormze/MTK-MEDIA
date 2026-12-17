@@ -952,7 +952,8 @@ async function _ensureVip70Map(){
     'https://abormze.github.io/MTK-MEDIA/channels/all_70.m3u',
     'https://abormze.github.io/MTK-MEDIA/dorous/islamic_20.m3u'
   ];
-  await Promise.all(urls.map(u => fetch(u).then(r => r.text()).then(t => _parseM3uMap(t, m)).catch(()=>{})));
+  const cb = '?_t=' + Math.floor(Date.now() / 60000);
+  await Promise.all(urls.map(u => fetch(u + cb, {cache: 'no-store'}).then(r => r.text()).then(t => _parseM3uMap(t, m)).catch(()=>{})));
   _vip70Map = m;
   return m;
 }
@@ -973,7 +974,8 @@ async function _playVip70Channel(ch){
     if(!m3uUrl){ Native.playItem(ch.id, false); return; }
     let eps = _vip70Eps[m3uUrl];
     if(!eps){
-      const r = await fetch(m3uUrl);
+      const sep = m3uUrl.includes('?') ? '&' : '?';
+      const r = await fetch(m3uUrl + sep + '_t=' + Math.floor(Date.now() / 60000), {cache: 'no-store'});
       const txt = await r.text();
       const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       eps = [];
