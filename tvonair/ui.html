@@ -368,6 +368,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
     <div class="sec-title">עברית</div>
     <div class="sec-sub">סדרות וסרטים בעברית • כאן 11 • Mako 12+ VOD</div>
     <div class="pills" id="hebPills"></div>
+    <div class="pills" id="hebGenrePills" style="margin-top:6px;opacity:.92"></div>
     <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="renderHebrewGrid()"/>
     <div class="vgrid" id="gridHebrew"></div>
   </div>
@@ -1145,10 +1146,27 @@ setInterval(function(){ try{ if(window.Native && Native.refreshCatalog) Native.r
 })();
 
 let _hebLoading = false;
+function _hebMeta(x){
+  const b = String((x && x.badge) || '');
+  const u = String((x && (x.pageUrl || x.url)) || '');
+  let src = (x && x.source) || '';
+  if(!src){
+    if(b.includes('Mako') || b.includes('12+') || u.includes('/mako_')) src = 'mako';
+    else src = 'kan';
+  }
+  let genre = (x && x.genre) || '';
+  if(!genre){
+    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('Mako') && !p.includes('12+') && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
+    genre = parts[parts.length - 1] || (x && x.kind === 'movie' ? 'סרטי דוקו' : 'כללי');
+  }
+  return {src, genre};
+}
 function _getHebrewLists(){
-  const ser = S.series.filter(x => (x.group||'').includes('עברית'));
+  const serAll = S.series.filter(x => (x.group||'').includes('עברית'));
+  const kan = serAll.filter(x => _hebMeta(x).src === 'kan');
+  const mako = serAll.filter(x => _hebMeta(x).src === 'mako');
   const mov = S.movies.filter(x => (x.group||'').includes('עברית'));
-  return {ser, mov};
+  return {kan, mako, mov, serAll};
 }
 function loadHebrewFallback(){
   if(_hebLoading) return;
@@ -1161,35 +1179,60 @@ function loadHebrewFallback(){
     const curS = new Set(S.series.map(x=>x.id));
     (sd.items||[]).forEach((x,i) => {
       const id = 'hebs_' + (x.id||i);
-      if(!curS.has(id)) S.series.push({id, name:x.name, group:'עברית · סדרות', kind:'series', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', year:x.year||''});
+      if(!curS.has(id)) S.series.push({id, name:x.name, group:'עברית · סדרות', kind:'series', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', source:x.source||'', genre:x.genre||'', year:x.year||''});
     });
     const curM = new Set(S.movies.map(x=>x.id));
     (md.items||[]).forEach((x,i) => {
       const id = 'hebm_' + (x.id||i);
-      if(!curM.has(id)) S.movies.push({id, name:x.name, group:'עברית · סרטים', kind:'movie', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', year:x.year||''});
+      if(!curM.has(id)) S.movies.push({id, name:x.name, group:'עברית · סרטים', kind:'movie', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', source:x.source||'', genre:x.genre||'', year:x.year||''});
     });
-    renderHebrewPills(); renderHebrewGrid();
+    renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid();
   }).catch(()=>{ _hebLoading = false; });
 }
+function _hebSectionPool(){
+  const {kan, mako, mov, serAll} = _getHebrewLists();
+  if(S.hebCat === 'Mako 12+ · סדרות') return mako;
+  if(S.hebCat === 'סרטים') return mov;
+  if(S.hebCat === 'הכל') return [...serAll, ...mov];
+  return kan;
+}
 function renderHebrewSection(){
-  if(!S.hebCat) S.hebCat = 'סדרות';
-  const {ser, mov} = _getHebrewLists();
-  if(!ser.length && !mov.length) loadHebrewFallback();
+  if(!S.hebCat) S.hebCat = 'כאן 11 · סדרות';
+  if(!S.hebGenre) S.hebGenre = 'הכל';
+  const {serAll, mov} = _getHebrewLists();
+  if(!serAll.length && !mov.length) loadHebrewFallback();
   renderHebrewPills();
+  renderHebrewGenres();
   renderHebrewGrid();
 }
 function renderHebrewPills(){
-  const {ser, mov} = _getHebrewLists();
+  const {kan, mako, mov, serAll} = _getHebrewLists();
   const cats = [
-    {k:'סדרות', cnt:ser.length},
+    {k:'כאן 11 · סדרות', cnt:kan.length},
+    {k:'Mako 12+ · סדרות', cnt:mako.length},
     {k:'סרטים', cnt:mov.length},
-    {k:'הכל', cnt:ser.length + mov.length}
+    {k:'הכל', cnt:serAll.length + mov.length}
   ];
   document.getElementById('hebPills').innerHTML = cats.map(c =>
     `<div class="pill${c.k===S.hebCat?' on':''}" tabindex="0" onclick="pickHebCat('${escAttr(c.k)}')">${esc(c.k)} <span style="opacity:.65;font-size:11px">(${c.cnt})</span></div>`
   ).join('');
 }
-function pickHebCat(c){ S.hebCat = c; S.hebLimit = 60; renderHebrewPills(); renderHebrewGrid(); }
+function renderHebrewGenres(){
+  const pool = _hebSectionPool();
+  const counts = {};
+  pool.forEach(x => { const g = _hebMeta(x).genre; counts[g] = (counts[g]||0) + 1; });
+  const genres = Object.keys(counts).sort((a,b) => counts[b] - counts[a]);
+  const all = ['הכל', ...genres];
+  if(!all.includes(S.hebGenre)) S.hebGenre = 'הכל';
+  const el = document.getElementById('hebGenrePills');
+  if(!el) return;
+  el.innerHTML = all.map(g => {
+    const cnt = g === 'הכל' ? pool.length : (counts[g]||0);
+    return `<div class="pill${g===S.hebGenre?' on':''}" style="font-size:12px;padding:6px 12px" tabindex="0" onclick="pickHebGenre('${escAttr(g)}')">${esc(g)} <span style="opacity:.65;font-size:10px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickHebCat(c){ S.hebCat = c; S.hebGenre = 'הכל'; S.hebLimit = 60; renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+function pickHebGenre(g){ S.hebGenre = g; S.hebLimit = 60; renderHebrewGenres(); renderHebrewGrid(); }
 function appendMoreHebrew(){
   const list = S.hebFiltered || [];
   if(!list.length || (S.hebRendered||0) >= list.length) return false;
@@ -1200,10 +1243,9 @@ function appendMoreHebrew(){
   return true;
 }
 function renderHebrewGrid(){
-  const {ser, mov} = _getHebrewLists();
+  const pool = _hebSectionPool();
   const q = (document.getElementById('hebSearch').value || '').trim().toLowerCase();
-  const pool = S.hebCat === 'סרטים' ? mov : (S.hebCat === 'הכל' ? [...ser, ...mov] : ser);
-  const list = _prioritizeNew(pool.filter(x => !q || (x.name||'').toLowerCase().includes(q)));
+  const list = _prioritizeNew(pool.filter(x => (S.hebGenre==='הכל' || _hebMeta(x).genre===S.hebGenre) && (!q || (x.name||'').toLowerCase().includes(q))));
   S.hebFiltered = list;
   const shown = list.slice(0, S.hebLimit || 60);
   S.hebRendered = shown.length;
