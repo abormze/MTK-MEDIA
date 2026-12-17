@@ -70,5 +70,21 @@
     "catUrl": "https://abormze.github.io/MTK-MEDIA/3isk/cat.json",
     "liveUrl": "",
     "livePages": 0
+  },
+  {
+    "id": "hebrew_ser",
+    "group": "עברית · סדרות",
+    "kind": "series",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/hebrew/series.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
+    "id": "hebrew_mov",
+    "group": "עברית · סרטים",
+    "kind": "movie",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/hebrew/movies.json",
+    "liveUrl": "",
+    "livePages": 0
   }
 ]

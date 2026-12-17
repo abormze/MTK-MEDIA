@@ -251,6 +251,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
+      <button class="nav-item" data-tab="hebrew" onclick="switchTab('hebrew')">עברית</button>
       <button class="nav-item" data-tab="islamic" onclick="switchTab('islamic')">Islamic</button>
       <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
       <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
@@ -360,6 +361,15 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
     <div class="pills" id="serPills"></div>
     <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="renderSeriesGrid()"/>
     <div class="vgrid" id="gridSeries"></div>
+  </div>
+
+  <!-- HEBREW -->
+  <div id="view-hebrew" class="view">
+    <div class="sec-title">עברית</div>
+    <div class="sec-sub">סדרות וסרטים בעברית • כאן 11 • Mako 12+ VOD</div>
+    <div class="pills" id="hebPills"></div>
+    <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="renderHebrewGrid()"/>
+    <div class="vgrid" id="gridHebrew"></div>
   </div>
 
   <!-- ISLAMIC -->
@@ -580,6 +590,7 @@ function switchTab(tab){
   document.getElementById('view-' + tab).classList.add('on');
   document.body.classList.toggle('opaque-bg', tab !== 'live');
   if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
+  if(tab === 'hebrew') renderHebrewSection();
   syncPreviewHole();
 }
 
@@ -1125,7 +1136,81 @@ setInterval(function(){ try{ if(window.Native && Native.refreshCatalog) Native.r
       if(vi.scrollTop + vi.clientHeight >= vi.scrollHeight - 700) appendMoreIslamic();
     }, {passive:true});
   }
+  const vh = document.getElementById('view-hebrew');
+  if(vh){
+    vh.addEventListener('scroll', function(){
+      if(vh.scrollTop + vh.clientHeight >= vh.scrollHeight - 700) appendMoreHebrew();
+    }, {passive:true});
+  }
 })();
+
+let _hebLoading = false;
+function _getHebrewLists(){
+  const ser = S.series.filter(x => (x.group||'').includes('עברית'));
+  const mov = S.movies.filter(x => (x.group||'').includes('עברית'));
+  return {ser, mov};
+}
+function loadHebrewFallback(){
+  if(_hebLoading) return;
+  _hebLoading = true;
+  Promise.all([
+    fetch('https://panel.greentv.uk/api/v1/vod/hebrew/series.json').then(r=>r.json()).catch(()=>({items:[]})),
+    fetch('https://panel.greentv.uk/api/v1/vod/hebrew/movies.json').then(r=>r.json()).catch(()=>({items:[]}))
+  ]).then(([sd, md]) => {
+    _hebLoading = false;
+    const curS = new Set(S.series.map(x=>x.id));
+    (sd.items||[]).forEach((x,i) => {
+      const id = 'hebs_' + (x.id||i);
+      if(!curS.has(id)) S.series.push({id, name:x.name, group:'עברית · סדרות', kind:'series', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', year:x.year||''});
+    });
+    const curM = new Set(S.movies.map(x=>x.id));
+    (md.items||[]).forEach((x,i) => {
+      const id = 'hebm_' + (x.id||i);
+      if(!curM.has(id)) S.movies.push({id, name:x.name, group:'עברית · סרטים', kind:'movie', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', year:x.year||''});
+    });
+    renderHebrewPills(); renderHebrewGrid();
+  }).catch(()=>{ _hebLoading = false; });
+}
+function renderHebrewSection(){
+  if(!S.hebCat) S.hebCat = 'סדרות';
+  const {ser, mov} = _getHebrewLists();
+  if(!ser.length && !mov.length) loadHebrewFallback();
+  renderHebrewPills();
+  renderHebrewGrid();
+}
+function renderHebrewPills(){
+  const {ser, mov} = _getHebrewLists();
+  const cats = [
+    {k:'סדרות', cnt:ser.length},
+    {k:'סרטים', cnt:mov.length},
+    {k:'הכל', cnt:ser.length + mov.length}
+  ];
+  document.getElementById('hebPills').innerHTML = cats.map(c =>
+    `<div class="pill${c.k===S.hebCat?' on':''}" tabindex="0" onclick="pickHebCat('${escAttr(c.k)}')">${esc(c.k)} <span style="opacity:.65;font-size:11px">(${c.cnt})</span></div>`
+  ).join('');
+}
+function pickHebCat(c){ S.hebCat = c; S.hebLimit = 60; renderHebrewPills(); renderHebrewGrid(); }
+function appendMoreHebrew(){
+  const list = S.hebFiltered || [];
+  if(!list.length || (S.hebRendered||0) >= list.length) return false;
+  const next = list.slice(S.hebRendered, S.hebRendered + 60);
+  S.hebRendered += next.length;
+  S.hebLimit = S.hebRendered;
+  document.getElementById('gridHebrew').insertAdjacentHTML('beforeend', next.map(x => vodCardHtml(x, x.kind==='movie'?'סרט':'סדרה')).join(''));
+  return true;
+}
+function renderHebrewGrid(){
+  const {ser, mov} = _getHebrewLists();
+  const q = (document.getElementById('hebSearch').value || '').trim().toLowerCase();
+  const pool = S.hebCat === 'סרטים' ? mov : (S.hebCat === 'הכל' ? [...ser, ...mov] : ser);
+  const list = _prioritizeNew(pool.filter(x => !q || (x.name||'').toLowerCase().includes(q)));
+  S.hebFiltered = list;
+  const shown = list.slice(0, S.hebLimit || 60);
+  S.hebRendered = shown.length;
+  document.getElementById('gridHebrew').innerHTML = shown.length
+    ? shown.map(x => vodCardHtml(x, x.kind==='movie'?'סרט':'סדרה')).join('')
+    : '<div class="empty">טוען תוכן בעברית...</div>';
+}
 
 function renderFavs(){
   const all = [...S.movies, ...S.series, ...S.islamic, ...S.live];
