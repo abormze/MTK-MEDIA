@@ -934,26 +934,40 @@ function toggleLiveZen(force){
 }
 let _vip70Map = null;
 const _vip70Eps = {};
-async function _ensureVip70Map(){
-  if(_vip70Map) return _vip70Map;
-  const r = await fetch('https://abormze.github.io/MTK-MEDIA/channels/all_70.m3u');
-  const txt = await r.text();
+function _parseM3uMap(txt, m){
   const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const m = {};
   for(let i = 0; i < lines.length; i++){
     if(lines[i].startsWith('#EXTINF') && i + 1 < lines.length && lines[i+1].startsWith('http')){
       const nm = (lines[i].split(',')[1] || '').trim();
       if(nm) m[nm] = lines[i+1];
     }
   }
+}
+async function _ensureVip70Map(){
+  if(_vip70Map) return _vip70Map;
+  const m = {};
+  const urls = [
+    'https://abormze.github.io/MTK-MEDIA/channels/all_70.m3u',
+    'https://abormze.github.io/MTK-MEDIA/dorous/islamic_20.m3u'
+  ];
+  await Promise.all(urls.map(u => fetch(u).then(r => r.text()).then(t => _parseM3uMap(t, m)).catch(()=>{})));
   _vip70Map = m;
   return m;
+}
+function _isPlaylistLiveCh(ch){
+  if(!ch) return false;
+  const g = (ch.group || '');
+  const n = (ch.name || '');
+  const u = (ch.url || '');
+  return g.includes('TV (VIP)') || u.includes('/channels/') || u.includes('/quran/') || u.includes('/dorous/')
+    || n.startsWith('القرآن الكريم') || n.startsWith('دروس وخطب') || n.startsWith('تفسير وخواطر') || n.startsWith('خطب ومواعظ');
 }
 async function _playVip70Channel(ch){
   try{
     showToast('جاري تشغيل ' + ch.name + '...');
     const m = await _ensureVip70Map();
-    const m3uUrl = m[(ch.name || '').trim()];
+    const keyName = (ch.name || '').trim();
+    const m3uUrl = m[keyName];
     if(!m3uUrl){ Native.playItem(ch.id, false); return; }
     let eps = _vip70Eps[m3uUrl];
     if(!eps){
@@ -964,30 +978,32 @@ async function _playVip70Channel(ch){
       for(let i = 0; i < lines.length; i++){
         if(lines[i].startsWith('#EXTINF') && i + 1 < lines.length && lines[i+1].startsWith('http')){
           const meta = lines[i];
-          const dm = meta.match(/^#EXTINF:([0-9.]+)/);
-          const dur = dm ? Math.max(60, Math.floor(parseFloat(dm[1]) || 1200)) : 1200;
           const title = (meta.split(',').slice(1).join(',') || '').trim();
-          eps.push({dur, title, url: lines[i+1]});
+          eps.push({title, url: lines[i+1]});
         }
       }
       _vip70Eps[m3uUrl] = eps;
     }
     if(!eps.length){ showToast('القناة غير متاحة حالياً'); return; }
-    const total = eps.reduce((a, e) => a + e.dur, 0) || 1;
-    let pos = Math.floor(Date.now() / 1000) % total;
-    let pick = eps[0];
-    for(const e of eps){
-      if(pos < e.dur){ pick = e; break; }
-      pos -= e.dur;
+    const storeKey = 'mtk_pl_idx_' + keyName;
+    let idx = parseInt(localStorage.getItem(storeKey) || '0', 10);
+    if(isNaN(idx) || idx < 0 || idx >= eps.length) idx = 0;
+    const curDirect = 'direct:' + eps[idx].url;
+    const cwItem = (S.cw || []).find(w => w && w.pageUrl === curDirect);
+    if(cwItem && (cwItem.pct || 0) >= 95){
+      idx = (idx + 1) % eps.length;
     }
-    Native.playVod(ch.name + (pick.title ? ' · ' + pick.title.split('—')[0].trim() : ''), 'direct:' + pick.url);
+    localStorage.setItem(storeKey, String(idx));
+    const pick = eps[idx];
+    const epLabel = pick.title ? pick.title.split('—')[0].trim() : ('#' + (idx + 1));
+    Native.playVod(ch.name + ' · ' + epLabel, 'direct:' + pick.url);
   }catch(e){
     showToast('تعذّر تحميل القناة');
   }
 }
 function _playLiveSmart(id, goFs){
   const ch = S.live.find(x => x.id === id);
-  if(ch && ((ch.group || '').includes('TV (VIP)') || (ch.url || '').includes('/channels/'))){
+  if(_isPlaylistLiveCh(ch)){
     _playVip70Channel(ch);
     return;
   }
@@ -1008,7 +1024,7 @@ function zapLive(delta){
 }
 function clickLive(id){
   const ch = S.live.find(x => x.id === id);
-  if(ch && ((ch.group || '').includes('TV (VIP)') || (ch.url || '').includes('/channels/'))){
+  if(_isPlaylistLiveCh(ch)){
     S.curId = id;
     document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
     const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
