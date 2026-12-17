@@ -1,7 +1,7 @@
 {
-  "versionCode": 38,
-  "versionName": "5.4",
+  "versionCode": 39,
+  "versionName": "5.5",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.4 — حذف زر Load More (تحميل تلقائي سلس عند النزول) + تحديث الواجهة تلقائياً أونلاين بدون نسخة جديدة مستقبلاً"
+  "notes": "TV GREEN v5.5 — دمج مفكك الصوت Mp2AudioRenderer محلياً لتشغيل صوت كل قنوات MP2 (LBC · Aljadded وغيرها) بدون حمل على السيرفر"
 }

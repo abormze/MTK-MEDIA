@@ -46,6 +46,10 @@ import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.exoplayer.audio.AudioRendererEventListener;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.hls.HlsMediaSource;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.source.MediaSource;
@@ -670,8 +674,23 @@ public class MainActivity extends Activity {
     }
 
     private void initPlayer() {
-        DefaultRenderersFactory rf = new DefaultRenderersFactory(this)
-                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+        DefaultRenderersFactory rf = new DefaultRenderersFactory(this) {
+            @Override
+            protected void buildAudioRenderers(
+                    android.content.Context context,
+                    int extensionRendererMode,
+                    MediaCodecSelector mediaCodecSelector,
+                    boolean enableDecoderFallback,
+                    AudioSink audioSink,
+                    Handler eventHandler,
+                    AudioRendererEventListener eventListener,
+                    ArrayList<Renderer> out) {
+                out.add(new Mp2AudioRenderer(eventHandler, eventListener, audioSink));
+                super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector,
+                        enableDecoderFallback, audioSink, eventHandler, eventListener, out);
+            }
+        };
+        rf.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
                 .setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf).build();
         playerView.setPlayer(player);

@@ -1,7 +1,7 @@
 {
-  "versionCode": 32,
-  "versionName": "5.0",
+  "versionCode": 33,
+  "versionName": "5.1",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v5.0 — حذف زر Load More (تحميل تلقائي سلس عند النزول) + تحديث الواجهة تلقائياً أونلاين بدون نسخة جديدة مستقبلاً"
+  "notes": "TVonair 3+ v5.1 — دمج مفكك الصوت Mp2AudioRenderer محلياً لتشغيل صوت كل قنوات MP2 (LBC · Aljadded وغيرها) بدون حمل على السيرفر"
 }
