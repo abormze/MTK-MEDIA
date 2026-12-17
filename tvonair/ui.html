@@ -366,7 +366,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
   <!-- HEBREW -->
   <div id="view-hebrew" class="view">
     <div class="sec-title">עברית</div>
-    <div class="sec-sub">סדרות וסרטים בעברית • כאן 11 • Mako 12+ VOD</div>
+    <div class="sec-sub">סדרות וסרטים בעברית • כאן 11 • Mako 12+ • רשת 13 VOD</div>
     <div class="pills" id="hebPills"></div>
     <div class="pills" id="hebGenrePills" style="margin-top:6px;opacity:.92"></div>
     <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="renderHebrewGrid()"/>
@@ -1151,12 +1151,13 @@ function _hebMeta(x){
   const u = String((x && (x.pageUrl || x.url)) || '');
   let src = (x && x.source) || '';
   if(!src){
-    if(b.includes('Mako') || b.includes('12+') || u.includes('/mako_')) src = 'mako';
+    if(b.includes('רשת 13') || u.includes('/r13_')) src = 'r13';
+    else if(b.includes('Mako') || b.includes('12+') || u.includes('/mako_')) src = 'mako';
     else src = 'kan';
   }
   let genre = (x && x.genre) || '';
   if(!genre){
-    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('Mako') && !p.includes('12+') && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
+    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('Mako') && !p.includes('12+') && !p.includes('רשת 13') && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
     genre = parts[parts.length - 1] || (x && x.kind === 'movie' ? 'סרטי דוקו' : 'כללי');
   }
   return {src, genre};
@@ -1165,8 +1166,9 @@ function _getHebrewLists(){
   const serAll = S.series.filter(x => (x.group||'').includes('עברית'));
   const kan = serAll.filter(x => _hebMeta(x).src === 'kan');
   const mako = serAll.filter(x => _hebMeta(x).src === 'mako');
+  const r13 = serAll.filter(x => _hebMeta(x).src === 'r13');
   const mov = S.movies.filter(x => (x.group||'').includes('עברית'));
-  return {kan, mako, mov, serAll};
+  return {kan, mako, r13, mov, serAll};
 }
 function loadHebrewFallback(){
   if(_hebLoading) return;
@@ -1190,8 +1192,9 @@ function loadHebrewFallback(){
   }).catch(()=>{ _hebLoading = false; });
 }
 function _hebSectionPool(){
-  const {kan, mako, mov, serAll} = _getHebrewLists();
+  const {kan, mako, r13, mov, serAll} = _getHebrewLists();
   if(S.hebCat === 'Mako 12+ · סדרות') return mako;
+  if(S.hebCat === 'רשת 13 · סדרות') return r13;
   if(S.hebCat === 'סרטים') return mov;
   if(S.hebCat === 'הכל') return [...serAll, ...mov];
   return kan;
@@ -1206,10 +1209,11 @@ function renderHebrewSection(){
   renderHebrewGrid();
 }
 function renderHebrewPills(){
-  const {kan, mako, mov, serAll} = _getHebrewLists();
+  const {kan, mako, r13, mov, serAll} = _getHebrewLists();
   const cats = [
     {k:'כאן 11 · סדרות', cnt:kan.length},
     {k:'Mako 12+ · סדרות', cnt:mako.length},
+    {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'סרטים', cnt:mov.length},
     {k:'הכל', cnt:serAll.length + mov.length}
   ];
