@@ -703,7 +703,7 @@ function liveCardHtml(c){
 
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id){
-  const item = S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+  const item = (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
   if(item) openAny(item);
 }
 
@@ -1091,9 +1091,34 @@ function renderMoviesGrid(){
     : '<div class="empty">Loading movies...</div>';
 }
 
+let _newEpsLoading = false;
+function loadNewEpisodes(){
+  if(_newEpsLoading) return;
+  _newEpsLoading = true;
+  fetch('https://panel.greentv.uk/api/v1/vod/series/new-episodes.json')
+    .then(r => r.json())
+    .then(d => {
+      const items = (d && Array.isArray(d.items)) ? d.items : [];
+      S.newEps = items.map(x => ({
+        id: x.id || ('newep_' + Math.random().toString(36).slice(2,8)),
+        name: x.name || '',
+        group: x.source || 'حلقات جديدة',
+        kind: 'movie',
+        pageUrl: x.url || '',
+        poster: x.img || '',
+        badge: x.badge || 'جديد'
+      }));
+      renderSeriesPills();
+      if(S.serCat === 'حلقات جديدة · New') renderSeriesGrid();
+    })
+    .catch(() => {})
+    .finally(() => { _newEpsLoading = false; });
+}
+
 function renderSeriesPills(){
+  if(!S.newEps) loadNewEpisodes();
   const counts = {};
-  const cats = ['All'];
+  const cats = ['حلقات جديدة · New', 'All'];
   S.series.forEach(s => {
     if(s.group){
       if(!counts[s.group]) cats.push(s.group);
@@ -1102,11 +1127,11 @@ function renderSeriesPills(){
   });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
   document.getElementById('serPills').innerHTML = cats.map(c => {
-    const cnt = c==='All' ? S.series.length : (counts[c]||0);
+    const cnt = c==='حلقات جديدة · New' ? (S.newEps ? S.newEps.length : 0) : (c==='All' ? S.series.length : (counts[c]||0));
     return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
 }
-function pickSerCat(c){ S.serCat = c; S.serLimit = 60; renderSeriesPills(); renderSeriesGrid(); }
+function pickSerCat(c){ S.serCat = c; S.serLimit = 60; if(c==='حلقات جديدة · New' && !(S.newEps && S.newEps.length)) loadNewEpisodes(); renderSeriesPills(); renderSeriesGrid(); }
 function appendMoreSeries(){
   const list = S.serFiltered || [];
   const cur = S.serRendered || 0;
@@ -1114,7 +1139,7 @@ function appendMoreSeries(){
   const next = list.slice(cur, cur + 60);
   const grid = document.getElementById('gridSeries');
   if(!grid || !next.length) return false;
-  grid.insertAdjacentHTML('beforeend', next.map(s => vodCardHtml(s, 'SERIES')).join(''));
+  grid.insertAdjacentHTML('beforeend', next.map(s => vodCardHtml(s, S.serCat==='حلقات جديدة · New' ? 'جديد' : 'SERIES')).join(''));
   S.serRendered = cur + next.length;
   S.serLimit = S.serRendered;
   return true;
@@ -1122,14 +1147,18 @@ function appendMoreSeries(){
 
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
-  const list = _prioritizeNew(S.series.filter(s => (S.serCat==='All' || s.group===S.serCat) && (!q || s.name.toLowerCase().includes(q))));
+  const isNewTab = S.serCat === 'حلقات جديدة · New';
+  const base = isNewTab ? (S.newEps || []) : S.series.filter(s => (S.serCat==='All' || s.group===S.serCat));
+  const list = isNewTab
+    ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.group||'').toLowerCase().includes(q))
+    : _prioritizeNew(base.filter(s => !q || s.name.toLowerCase().includes(q)));
   S.serFiltered = list;
   const lim = S.serLimit || 60;
   const shown = list.slice(0, lim);
   S.serRendered = shown.length;
   document.getElementById('gridSeries').innerHTML = shown.length
-    ? shown.map(s => vodCardHtml(s, 'SERIES')).join('')
-    : '<div class="empty">Loading series...</div>';
+    ? shown.map(s => vodCardHtml(s, isNewTab ? 'جديد' : 'SERIES')).join('')
+    : (isNewTab ? '<div class="empty">جاري تحميل الحلقات الجديدة...</div>' : '<div class="empty">Loading series...</div>');
 }
 
 let islLoading = false;
