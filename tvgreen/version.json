@@ -1,7 +1,7 @@
 {
-  "versionCode": 40,
-  "versionName": "5.6",
+  "versionCode": 41,
+  "versionName": "5.7",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.6 — إصلاح جذري لصوت قنوات LBC وAljadded وكل قنوات MP2/Flussonic (قراءة مسار الصوت الفعلي من TS + Mp2AudioRenderer)"
+  "notes": "TV GREEN v5.7 — استبدال مفكك JLayer بـ FfmpegAudioRenderer الأصلي (libffmpegJNI.so) لإزالة الـ Freeze وتشغيل صوت قنوات لبنان MP2 بسلاسة تامة"
 }

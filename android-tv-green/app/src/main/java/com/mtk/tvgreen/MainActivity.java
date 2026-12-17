@@ -685,12 +685,12 @@ public class MainActivity extends Activity {
                     Handler eventHandler,
                     AudioRendererEventListener eventListener,
                     ArrayList<Renderer> out) {
-                out.add(new Mp2AudioRenderer(eventHandler, eventListener, audioSink));
-                super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector,
+                super.buildAudioRenderers(context, EXTENSION_RENDERER_MODE_OFF, mediaCodecSelector,
                         enableDecoderFallback, audioSink, eventHandler, eventListener, out);
+                out.add(0, new androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer(eventHandler, eventListener, audioSink));
             }
         };
-        rf.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+        rf.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                 .setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this, rf).build();
         playerView.setPlayer(player);
