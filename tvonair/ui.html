@@ -971,9 +971,19 @@ function appendMoreMovies(){
   return true;
 }
 
+function _isNewItem(x){
+  const b = (x && x.badge ? String(x.badge) : '').toLowerCase();
+  return b.includes('جديد') || b.includes('new');
+}
+function _prioritizeNew(list){
+  if(!Array.isArray(list) || list.length < 2) return list || [];
+  const fresh = [], rest = [];
+  for(const x of list){ (_isNewItem(x) ? fresh : rest).push(x); }
+  return fresh.length ? fresh.concat(rest) : list;
+}
 function renderMoviesGrid(){
   const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
-  const list = S.movies.filter(m => (S.movCat==='All' || m.group===S.movCat) && (!q || m.name.toLowerCase().includes(q)));
+  const list = _prioritizeNew(S.movies.filter(m => (S.movCat==='All' || m.group===S.movCat) && (!q || m.name.toLowerCase().includes(q))));
   S.movFiltered = list;
   const lim = S.movLimit || 60;
   const shown = list.slice(0, lim);
@@ -1014,7 +1024,7 @@ function appendMoreSeries(){
 
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
-  const list = S.series.filter(s => (S.serCat==='All' || s.group===S.serCat) && (!q || s.name.toLowerCase().includes(q)));
+  const list = _prioritizeNew(S.series.filter(s => (S.serCat==='All' || s.group===S.serCat) && (!q || s.name.toLowerCase().includes(q))));
   S.serFiltered = list;
   const lim = S.serLimit || 60;
   const shown = list.slice(0, lim);
