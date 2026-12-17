@@ -2159,7 +2159,7 @@ public class MainActivity extends Activity {
         MediaItem item = mb.build();
         if ((subUrl == null || subUrl.isEmpty()) && (url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/"))) {
             player.setMediaSource(new HlsMediaSource.Factory(dsf)
-                    .setAllowChunklessPreparation(true)
+                    .setAllowChunklessPreparation(false)
                     .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(8))
                     .createMediaSource(item));
         } else {

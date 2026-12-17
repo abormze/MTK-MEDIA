@@ -86,5 +86,13 @@
     "catUrl": "https://panel.greentv.uk/api/v1/vod/hebrew/movies.json",
     "liveUrl": "",
     "livePages": 0
+  },
+  {
+    "id": "new_episodes",
+    "group": "حلقات جديدة · New",
+    "kind": "series",
+    "catUrl": "https://panel.greentv.uk/api/v1/vod/series/new-episodes.json",
+    "liveUrl": "",
+    "livePages": 0
   }
 ]

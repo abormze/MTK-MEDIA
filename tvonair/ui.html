@@ -670,7 +670,9 @@ function toggleCurFav(){
 }
 
 function openAny(item){
-  if(item.kind === 'series' && item.pageUrl){
+  if(item.group === 'حلقات جديدة · New' && item.pageUrl){
+    playVodUrl(item.name, item.pageUrl);
+  } else if(item.kind === 'series' && item.pageUrl){
     showToast('Loading episodes...');
     Native.openSeries(item.name, item.pageUrl);
   } else if(item.pageUrl){
@@ -1115,11 +1117,18 @@ function loadNewEpisodes(){
     .finally(() => { _newEpsLoading = false; });
 }
 
+function _getNewEpisodes(){
+  const fromCatalog = (S.series || []).filter(s => s.group === 'حلقات جديدة · New');
+  if(fromCatalog.length) return fromCatalog;
+  return S.newEps || [];
+}
 function renderSeriesPills(){
-  if(!S.newEps) loadNewEpisodes();
+  const newEps = _getNewEpisodes();
+  if(!newEps.length && !S.newEps) loadNewEpisodes();
+  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New');
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
-  S.series.forEach(s => {
+  regSer.forEach(s => {
     if(s.group){
       if(!counts[s.group]) cats.push(s.group);
       counts[s.group] = (counts[s.group]||0) + 1;
@@ -1127,11 +1136,11 @@ function renderSeriesPills(){
   });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
   document.getElementById('serPills').innerHTML = cats.map(c => {
-    const cnt = c==='حلقات جديدة · New' ? (S.newEps ? S.newEps.length : 0) : (c==='All' ? S.series.length : (counts[c]||0));
+    const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='All' ? regSer.length : (counts[c]||0));
     return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
 }
-function pickSerCat(c){ S.serCat = c; S.serLimit = 60; if(c==='حلقات جديدة · New' && !(S.newEps && S.newEps.length)) loadNewEpisodes(); renderSeriesPills(); renderSeriesGrid(); }
+function pickSerCat(c){ S.serCat = c; S.serLimit = 60; if(c==='حلقات جديدة · New' && !_getNewEpisodes().length) loadNewEpisodes(); renderSeriesPills(); renderSeriesGrid(); }
 function appendMoreSeries(){
   const list = S.serFiltered || [];
   const cur = S.serRendered || 0;
@@ -1148,7 +1157,7 @@ function appendMoreSeries(){
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
   const isNewTab = S.serCat === 'حلقات جديدة · New';
-  const base = isNewTab ? (S.newEps || []) : S.series.filter(s => (S.serCat==='All' || s.group===S.serCat));
+  const base = isNewTab ? _getNewEpisodes() : S.series.filter(s => s.group !== 'حلقات جديدة · New' && (S.serCat==='All' || s.group===S.serCat));
   const list = isNewTab
     ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.group||'').toLowerCase().includes(q))
     : _prioritizeNew(base.filter(s => !q || s.name.toLowerCase().includes(q)));

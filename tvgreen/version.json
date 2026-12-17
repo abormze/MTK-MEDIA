@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "5.5",
+  "versionCode": 40,
+  "versionName": "5.6",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.5 — دمج مفكك الصوت Mp2AudioRenderer محلياً لتشغيل صوت كل قنوات MP2 (LBC · Aljadded وغيرها) بدون حمل على السيرفر"
+  "notes": "TV GREEN v5.6 — إصلاح جذري لصوت قنوات LBC وAljadded وكل قنوات MP2/Flussonic (قراءة مسار الصوت الفعلي من TS + Mp2AudioRenderer)"
 }
