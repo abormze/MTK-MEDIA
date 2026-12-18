@@ -1,7 +1,7 @@
 {
-  "versionCode": 36,
-  "versionName": "5.4",
+  "versionCode": 37,
+  "versionName": "5.5",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v5.4 — Hard Anti-Sniffer/VPN/MITM Kill-Switch في onCreate/onResume مع حظر IP تلقائي فوري على Main و LB-1"
+  "notes": "TVonair 3+ v5.5 — تفعيل Kill-Switch والحظر التلقائي للـ IP فقط عند تشغيل VPN / Proxy / Sniffer فعلياً (بدون منع مجرد وجود التطبيق)"
 }

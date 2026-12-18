@@ -1,7 +1,7 @@
 {
-  "versionCode": 42,
-  "versionName": "5.8",
+  "versionCode": 43,
+  "versionName": "5.9",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.8 — Hard Anti-Sniffer/VPN/MITM Kill-Switch في onCreate/onResume مع حظر IP تلقائي فوري على Main و LB-1"
+  "notes": "TV GREEN v5.9 — تفعيل Kill-Switch والحظر التلقائي للـ IP فقط عند تشغيل VPN / Proxy / Sniffer فعلياً (بدون منع مجرد وجود التطبيق)"
 }
