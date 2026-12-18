@@ -1,7 +1,7 @@
 {
-  "versionCode": 41,
-  "versionName": "5.7",
+  "versionCode": 42,
+  "versionName": "5.8",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.7 — استبدال مفكك JLayer بـ FfmpegAudioRenderer الأصلي (libffmpegJNI.so) لإزالة الـ Freeze وتشغيل صوت قنوات لبنان MP2 بسلاسة تامة"
+  "notes": "TV GREEN v5.8 — Hard Anti-Sniffer/VPN/MITM Kill-Switch في onCreate/onResume مع حظر IP تلقائي فوري على Main و LB-1"
 }

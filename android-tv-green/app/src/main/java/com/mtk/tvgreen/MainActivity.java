@@ -242,10 +242,19 @@ public class MainActivity extends Activity {
         return d;
     }
 
+    private final Runnable secWatchdog = new Runnable() {
+        @Override public void run() {
+            if (SecurityGuard.enforceOrKill(MainActivity.this)) return;
+            ui.postDelayed(this, 1500);
+        }
+    };
+
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (SecurityGuard.enforceOrKill(this)) return;
+        ui.postDelayed(secWatchdog, 1500);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = getSharedPreferences("tvonair_prefs", MODE_PRIVATE);
         panel = new MtkPanelClient(this);
@@ -2388,6 +2397,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (SecurityGuard.enforceOrKill(this)) return;
         if (vodResolver != null) vodResolver.onResume();
         if (panel != null && panel.isActivated() && System.currentTimeMillis() - lastLiveRefreshMs > 15_000L) {
             refreshLiveOnly();
@@ -2396,6 +2406,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ui.removeCallbacks(secWatchdog);
         ui.removeCallbacks(hbTask);
         ui.removeCallbacks(seekTick);
         ui.removeCallbacks(hideHudTask);

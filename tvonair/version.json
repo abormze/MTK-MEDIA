@@ -1,7 +1,7 @@
 {
-  "versionCode": 35,
-  "versionName": "5.3",
+  "versionCode": 36,
+  "versionName": "5.4",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v5.3 — استبدال مفكك JLayer بـ FfmpegAudioRenderer الأصلي (libffmpegJNI.so) لإزالة الـ Freeze وتشغيل صوت قنوات لبنان MP2 بسلاسة تامة"
+  "notes": "TVonair 3+ v5.4 — Hard Anti-Sniffer/VPN/MITM Kill-Switch في onCreate/onResume مع حظر IP تلقائي فوري على Main و LB-1"
 }
