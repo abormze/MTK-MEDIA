@@ -426,7 +426,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
   <!-- HEBREW -->
   <div id="view-hebrew" class="view">
     <div class="sec-title">עברית</div>
-    <div class="sec-sub">סדרות, ילדים וסרטים בעברית • כאן 11 • Mako 12+ • רשת 13 • ערוץ 14 • כאן חינוכית</div>
+    <div class="sec-sub">סדרות, ילדים וסרטים בעברית • כאן 11 • yes • HOT • Mako 12+ • רשת 13 • ערוץ 14 • כאן חינוכית</div>
     <div class="pills" id="hebPills"></div>
     <div class="pills" id="hebGenrePills" style="margin-top:6px;opacity:.92"></div>
     <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="renderHebrewGrid()"/>
@@ -1357,7 +1357,7 @@ function _hebMeta(x){
   const u = String((x && (x.pageUrl || x.url)) || '');
   let genre = (x && x.genre) || '';
   if(!genre){
-    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('כאן חינוכית') && !p.includes('ערוץ 14') && !p.includes('Mako') && !p.includes('12+') && !p.includes('רשת 13') && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
+    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('כאן חינוכית') && !p.includes('ערוץ 14') && !p.includes('Mako') && !p.includes('12+') && !p.includes('רשת 13') && p !== 'yes' && p !== 'HOT' && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
     genre = parts[parts.length - 1] || (x && x.kind === 'movie' ? 'סרטי דוקו' : 'כללי');
   }
   let src = (x && x.source) || '';
@@ -1365,6 +1365,10 @@ function _hebMeta(x){
     src = (genre.includes('לטינית') || /rubi|pasion|betty/i.test(u)) ? 'vip_lat' : 'vip_tr';
   } else if(src === 'vip_top' || genre.includes('צפייה גבוהה') || b.includes('צפייה גבוהה')){
     src = 'vip_top';
+  } else if(src === 'yes' || u.includes('/yes_') || b.startsWith('yes ·')){
+    src = 'yes';
+  } else if(src === 'hot' || u.includes('/hot_') || b.startsWith('HOT ·')){
+    src = 'hot';
   } else if(!src){
     if(b.includes('כאן חינוכית') || u.includes('/kk_')) src = 'kankids';
     else if(b.includes('ערוץ 14') || u.includes('/c14_')) src = 'c14';
@@ -1381,12 +1385,14 @@ function _getHebrewLists(){
   const _topRe = /מנאייכ|שעת נעילה|קופה ראשית|רמזור|נבסו|חטופים|בשבילה גיבורים עפים|בלקספייס|פלפלים צהובים|טהרן|שטיסל|סרוגים/;
   const vipTop = serAll.filter(x => _hebMeta(x).src === 'vip_top' || _topRe.test(x.name || ''));
   const kan = serAll.filter(x => _hebMeta(x).src === 'kan');
+  const yes = serAll.filter(x => _hebMeta(x).src === 'yes');
+  const hot = serAll.filter(x => _hebMeta(x).src === 'hot');
   const mako = serAll.filter(x => _hebMeta(x).src === 'mako');
   const r13 = serAll.filter(x => _hebMeta(x).src === 'r13');
   const c14 = serAll.filter(x => _hebMeta(x).src === 'c14');
   const kankids = serAll.filter(x => _hebMeta(x).src === 'kankids');
   const mov = S.movies.filter(x => (x.group||'').includes('עברית'));
-  return {vipTr, vipLat, vipTop, kan, mako, r13, c14, kankids, mov, serAll};
+  return {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll};
 }
 function loadHebrewFallback(){
   if(_hebLoading) return;
@@ -1410,10 +1416,12 @@ function loadHebrewFallback(){
   }).catch(()=>{ _hebLoading = false; });
 }
 function _hebSectionPool(){
-  const {vipTr, vipLat, vipTop, kan, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   if(S.hebCat === 'דרמה טורקית VIP') return vipTr;
   if(S.hebCat === 'דרמה לטינית VIP') return vipLat;
   if(S.hebCat === 'צפייה גבוהה VIP') return vipTop;
+  if(S.hebCat === 'yes · סדרות') return yes;
+  if(S.hebCat === 'HOT · סדרות') return hot;
   if(S.hebCat === 'Mako 12+ · סדרות') return mako;
   if(S.hebCat === 'רשת 13 · סדרות') return r13;
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
@@ -1432,13 +1440,15 @@ function renderHebrewSection(){
   renderHebrewGrid();
 }
 function renderHebrewPills(){
-  const {vipTr, vipLat, vipTop, kan, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const cats = [
     {k:'דרמה טורקית VIP', cnt:vipTr.length},
     {k:'דרמה לטינית VIP', cnt:vipLat.length},
     {k:'צפייה גבוהה VIP', cnt:vipTop.length},
     {k:'סרטים', cnt:mov.length},
     {k:'כאן 11 · סדרות', cnt:kan.length},
+    {k:'yes · סדרות', cnt:yes.length},
+    {k:'HOT · סדרות', cnt:hot.length},
     {k:'Mako 12+ · סדרות', cnt:mako.length},
     {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'ערוץ 14 · C14', cnt:c14.length},
