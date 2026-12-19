@@ -1,7 +1,7 @@
 {
-  "versionCode": 43,
-  "versionName": "5.9",
+  "versionCode": 44,
+  "versionName": "5.10",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.9 — تفعيل Kill-Switch والحظر التلقائي للـ IP فقط عند تشغيل VPN / Proxy / Sniffer فعلياً (بدون منع مجرد وجود التطبيق)"
+  "notes": "TV GREEN v5.10 — تفعيل الترجمة العبرية التلقائية (.vtt بدون أي ترجمة عربية) لأفلام قسم עברית VIP + تشغيل أفلام 2026 مباشرة من السيرفر"
 }

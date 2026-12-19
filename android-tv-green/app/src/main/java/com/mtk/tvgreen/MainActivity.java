@@ -144,6 +144,7 @@ public class MainActivity extends Activity {
     private volatile String pendingVodTitle = "";
     private volatile String pendingVodSource = "";
     private volatile String pendingSubUrl = "";
+    private volatile boolean pendingVodForceHe = false;
     private volatile String currentVodUrl = "";
     private volatile String currentVodTitle = "";
     private volatile String currentVodPoster = "";
@@ -347,7 +348,13 @@ public class MainActivity extends Activity {
                 hdrs.put("Accept", "*/*");
                 String ck = CookieManager.getInstance().getCookie(videoUrl);
                 if (ck != null && !ck.isEmpty()) hdrs.put("Cookie", ck);
-                final String finalSub = pendingSubUrl;
+                String effSub = pendingSubUrl;
+                if (pendingVodForceHe && effSub != null && !effSub.isEmpty()) {
+                    try {
+                        effSub = "https://panel.greentv.uk/api/v1/subtitles/he.vtt?src=" + java.net.URLEncoder.encode(effSub, "UTF-8");
+                    } catch (Exception ignored) {}
+                }
+                final String finalSub = effSub;
                 ui.post(() -> {
                     closeVodWeb();
                     evalJs("showToast('')");
@@ -1142,8 +1149,8 @@ public class MainActivity extends Activity {
             Set<String> seenMov = new HashSet<>();
             Set<String> seenSer = new HashSet<>();
 
-            // Stage 1: Instant load — 2026 newest MovizTime movies FIRST + iWaatch newest + all MovizTime + full Classic/Kids/Arabic/Turkish/Wadi/Doc
-            fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2026/", "أحدث الأفلام 2026", "movie", movies, seenMov);
+            // Stage 1: Server-managed VOD FIRST (Akwam 2026 + MySeed/Netflix) + iWaatch clean 1080p + MovizTime fallback
+            fetchDynamicVodSources(movies, series, seenMov, seenSer);
             fetchIwaatchApiRange(movies, seenMov, 0, 200);
             fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2025/", "أفلام 2025", "movie", movies, seenMov);
             fetchMovizTime("https://moviztime.shop/category/%d8%a3%d9%81%d9%84%d8%a7%d9%85-2024/", "أفلام 2024", "movie", movies, seenMov);
@@ -1160,7 +1167,6 @@ public class MainActivity extends Activity {
             fetchGhSeries("https://abormze.github.io/MTK-MEDIA/turkish/cat.json", "turkish", "مسلسلات تركية", series, 5000);
             fetchWadiSeries(series);
             fetchGhSeries("https://abormze.github.io/MTK-MEDIA/doc/cat.json", "doc", "وثائقي", series, 5000);
-            fetchDynamicVodSources(movies, series, seenMov, seenSer);
 
             pushVodLists(new ArrayList<>(movies), new ArrayList<>(series));
 
@@ -1894,8 +1900,11 @@ public class MainActivity extends Activity {
                 ref = "https://moviztime.shop/";
             } else if (pageUrl.contains("iwaatch.com")) {
                 pendingVodSource = "iwaatch";
+                pendingVodForceHe = pageUrl.contains("#he_sub");
+                target = pageUrl.replace("#he_sub", "");
                 ref = "https://iwaatch.com/ar";
             } else if (pageUrl.contains("shoofmax.com")) {
+                pendingVodForceHe = false;
                 pendingVodSource = "shoofmax";
                 ref = "https://shoofmax.com/";
             }
