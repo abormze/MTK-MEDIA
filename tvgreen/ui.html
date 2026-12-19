@@ -653,6 +653,20 @@ function openYtOverlay(title, vid){
 function playVodUrl(title, pageUrl, keepModal){
   if(!keepModal) closeEpModal();
   let u = pageUrl || '';
+  if(u.startsWith('t123:')){
+    showToast('Loading 1080p stream...');
+    fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
+      .then(r => r.json())
+      .then(d => {
+        if(d && d.url){
+          const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
+          Native.playVod(title, 'direct:' + d.url + frag);
+        } else {
+          showToast('Stream unavailable');
+        }
+      }).catch(() => showToast('Stream unavailable'));
+    return;
+  }
   if(u.startsWith('yt:') && ((S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '')) && !u.includes('#he_sub')){
     u = u + '#he_sub';
   }
@@ -770,7 +784,17 @@ function toggleCurFav(){
 }
 
 function openAny(item){
-  if(item.group === 'حلقات جديدة · New' && item.pageUrl){
+  if(item.source === 'turkish123' && item.is_episode && item.pageUrl){
+    playVodUrl(item.name, 't123:' + item.pageUrl);
+  } else if(item.source === 'turkish123' && item.slug){
+    showToast('Loading episodes...');
+    fetch('https://panel.greentv.uk/api/v1/turkish123/series/' + encodeURIComponent(item.slug))
+      .then(r => r.json())
+      .then(d => {
+        const eps = (d.episodes || []).map(e => ({title: item.name + ' - ' + e.name, label: e.name, url: e.url}));
+        onEpisodes(item.name, JSON.stringify(eps));
+      }).catch(() => showToast('Could not load episodes'));
+  } else if(item.group === 'حلقات جديدة · New' && item.pageUrl){
     playVodUrl(item.name, item.pageUrl);
   } else if(item.kind === 'series' && item.pageUrl){
     showToast('Loading episodes...');
@@ -805,7 +829,7 @@ function liveCardHtml(c){
 
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id){
-  const item = (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+  const item = (S.t123New||[]).find(x=>x.id===id) || (S.t123Series||[]).find(x=>x.id===id) || (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
   if(item) openAny(item);
 }
 
@@ -1435,9 +1459,32 @@ function loadHebrewFallback(){
     renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid();
   }).catch(()=>{ _hebLoading = false; });
 }
+let _t123Loaded = false, _t123Loading = false;
+function loadTurkish123Catalog(){
+  if(_t123Loaded || _t123Loading) return;
+  _t123Loading = true;
+  fetch('https://panel.greentv.uk/api/v1/turkish123/catalog')
+    .then(r => r.json())
+    .then(d => {
+      _t123Loading = false; _t123Loaded = true;
+      S.t123Series = (d.series || []).map(x => ({
+        id: x.id, slug: x.slug, name: x.name, group: 'דרמה טורקית VIP',
+        kind: 'series', poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url || '', badge: x.badge || 'HD', source: 'turkish123', genre: 'דרמה'
+      }));
+      S.t123New = (d.new_episodes || []).map(x => ({
+        id: 't123ep_' + x.slug, slug: x.slug, name: x.name, group: 'חדש · פרקים חדשים',
+        kind: 'movie', is_episode: true, poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url || '', badge: 'חדש', source: 'turkish123', genre: 'חדש'
+      }));
+      if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+    }).catch(() => { _t123Loading = false; });
+}
 function _hebSectionPool(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
-  if(S.hebCat === 'דרמה טורקית VIP') return vipTr;
+  const t123S = S.t123Series || [], t123N = S.t123New || [];
+  if(S.hebCat === 'חדש · פרקים חדשים') return t123N;
+  if(S.hebCat === 'דרמה טורקית VIP') return [...t123S, ...vipTr];
   if(S.hebCat === 'דרמה לטינית VIP') return vipLat;
   if(S.hebCat === 'צפייה גבוהה VIP') return vipTop;
   if(S.hebCat === 'yes · סדרות') return yes;
@@ -1447,22 +1494,25 @@ function _hebSectionPool(){
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
   if(S.hebCat === 'כאן חינוכית · ילדים') return kankids;
   if(S.hebCat === 'סרטים') return mov;
-  if(S.hebCat === 'הכל') return [...serAll, ...mov];
+  if(S.hebCat === 'הכל') return [...t123N, ...t123S, ...serAll, ...mov];
   return kan;
 }
 function renderHebrewSection(){
-  if(!S.hebCat) S.hebCat = 'דרמה טורקית VIP';
+  if(!S.hebCat) S.hebCat = 'חדש · פרקים חדשים';
   if(!S.hebGenre) S.hebGenre = 'הכל';
   const {serAll, mov} = _getHebrewLists();
   if(!serAll.length && !mov.length) loadHebrewFallback();
+  loadTurkish123Catalog();
   renderHebrewPills();
   renderHebrewGenres();
   renderHebrewGrid();
 }
 function renderHebrewPills(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const t123S = S.t123Series || [], t123N = S.t123New || [];
   const cats = [
-    {k:'דרמה טורקית VIP', cnt:vipTr.length},
+    {k:'חדש · פרקים חדשים', cnt:t123N.length},
+    {k:'דרמה טורקית VIP', cnt:t123S.length + vipTr.length},
     {k:'דרמה לטינית VIP', cnt:vipLat.length},
     {k:'צפייה גבוהה VIP', cnt:vipTop.length},
     {k:'סרטים', cnt:mov.length},
@@ -1473,7 +1523,7 @@ function renderHebrewPills(){
     {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'ערוץ 14 · C14', cnt:c14.length},
     {k:'כאן חינוכית · ילדים', cnt:kankids.length},
-    {k:'הכל', cnt:serAll.length + mov.length}
+    {k:'הכל', cnt:t123N.length + t123S.length + serAll.length + mov.length}
   ];
   document.getElementById('hebPills').innerHTML = cats.map(c =>
     `<div class="pill${c.k===S.hebCat?' on':''}" tabindex="0" onclick="pickHebCat('${escAttr(c.k)}')">${esc(c.k)} <span style="opacity:.65;font-size:11px">(${c.cnt})</span></div>`
