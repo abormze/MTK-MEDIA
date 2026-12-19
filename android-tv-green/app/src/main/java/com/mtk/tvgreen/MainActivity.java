@@ -1726,7 +1726,7 @@ public class MainActivity extends Activity {
                     sv.setStyle(new CaptionStyleCompat(Color.WHITE, 0xFF000000, 0xFF000000,
                             CaptionStyleCompat.EDGE_TYPE_NONE, 0, Typeface.DEFAULT_BOLD));
                     sv.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.48f);
-                    sv.setBottomPaddingFraction(0.02f);
+                    sv.setBottomPaddingFraction(0.11f);
                 }
             });
             return;
@@ -1737,6 +1737,15 @@ public class MainActivity extends Activity {
             final boolean forceHe = pageUrl.contains("#he_sub") || (title != null && title.matches(".*[\\u0590-\\u05FF].*"));
             final String rawId = pageUrl.substring(3).split("#")[0];
             final String vid = rawId.replaceAll("[^A-Za-z0-9_-]", "");
+            String srvSub = "";
+            int subIdx = pageUrl.indexOf("#sub=");
+            if (subIdx >= 0) {
+                String tail = pageUrl.substring(subIdx + 5);
+                int nextHash = tail.indexOf('#');
+                if (nextHash >= 0) tail = tail.substring(0, nextHash);
+                try { srvSub = java.net.URLDecoder.decode(tail, "UTF-8"); } catch (Exception ignored) {}
+            }
+            final String serverSub = srvSub;
             String fbUrl = "";
             int fbIdx = pageUrl.indexOf("#fb=");
             if (fbIdx >= 0) {
@@ -1749,14 +1758,15 @@ public class MainActivity extends Activity {
             bg.execute(() -> {
                 try {
                     Yt.Res r = Yt.resolve(vid);
-                    final String localSub = (forceHe && r.subHe != null)
-                            ? Yt.downloadHeVtt(MainActivity.this, r.subHe) : null;
+                    final String bestSub = (serverSub != null && !serverSub.isEmpty())
+                            ? serverSub
+                            : ((forceHe && r.subHe != null) ? Yt.downloadHeVtt(MainActivity.this, r.subHe) : null);
                     ui.post(() -> {
                         evalJs("showToast('')");
                         currentChannel = null;
                         if (fsTitle != null) fsTitle.setText(title);
                         enterFullscreen();
-                        startExoYt(r.video, r.audio, localSub != null ? localSub : (forceHe ? r.subHe : null), forceHe);
+                        startExoYt(r.video, r.audio, bestSub != null ? bestSub : (forceHe ? r.subHe : null), forceHe);
                     });
                 } catch (Exception e) {
                     if (fallbackMedia != null && !fallbackMedia.isEmpty()) {
@@ -1765,7 +1775,14 @@ public class MainActivity extends Activity {
                             currentChannel = null;
                             if (fsTitle != null) fsTitle.setText(title);
                             enterFullscreen();
-                            startExoUrl(fallbackMedia, WEB_UA, new HashMap<>(), "");
+                            startExoUrl(fallbackMedia, WEB_UA, new HashMap<>(), serverSub != null ? serverSub : "");
+                            if (serverSub != null && !serverSub.isEmpty() && playerView != null && playerView.getSubtitleView() != null) {
+                                SubtitleView sv = playerView.getSubtitleView();
+                                sv.setStyle(new CaptionStyleCompat(Color.WHITE, 0xFF000000, 0xFF000000,
+                                        CaptionStyleCompat.EDGE_TYPE_NONE, 0, Typeface.DEFAULT_BOLD));
+                                sv.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.48f);
+                                sv.setBottomPaddingFraction(0.11f);
+                            }
                         });
                     } else {
                         ui.post(() -> evalJs("showToast('Stream unavailable — try another episode')"));
