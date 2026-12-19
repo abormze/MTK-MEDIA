@@ -1701,13 +1701,33 @@ public class MainActivity extends Activity {
 
         // 0) Direct Native Video Stream (.mp4 / .mkv / .m3u8 / direct:) -> Instant Native ExoPlayer 16:9!
         if (pageUrl.startsWith("direct:") || pageUrl.matches("(?i).*\\.(?:mp4|mkv|m3u8|m4v|webm|avi)(?:\\?.*)?$")) {
-            final String mediaUrl = pageUrl.startsWith("direct:") ? pageUrl.substring(7) : pageUrl;
+            String rawMedia = pageUrl.startsWith("direct:") ? pageUrl.substring(7) : pageUrl;
+            String coverSub = "";
+            boolean coverMode = false;
+            int scIdx = rawMedia.indexOf("#sub_cover=");
+            if (scIdx >= 0) {
+                coverMode = true;
+                try {
+                    coverSub = java.net.URLDecoder.decode(rawMedia.substring(scIdx + 11), "UTF-8");
+                } catch (Exception ignored) {}
+                rawMedia = rawMedia.substring(0, scIdx);
+            }
+            final String mediaUrl = rawMedia;
+            final String finalCoverSub = coverSub;
+            final boolean isCover = coverMode;
             ui.post(() -> {
                 evalJs("showToast('')");
                 currentChannel = null;
                 if (fsTitle != null) fsTitle.setText(title);
                 enterFullscreen();
-                startExoUrl(mediaUrl, WEB_UA, new HashMap<>(), "");
+                startExoUrl(mediaUrl, WEB_UA, new HashMap<>(), finalCoverSub);
+                if (isCover && playerView != null && playerView.getSubtitleView() != null) {
+                    SubtitleView sv = playerView.getSubtitleView();
+                    sv.setStyle(new CaptionStyleCompat(Color.WHITE, 0xFF000000, 0xFF000000,
+                            CaptionStyleCompat.EDGE_TYPE_NONE, 0, Typeface.DEFAULT_BOLD));
+                    sv.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.48f);
+                    sv.setBottomPaddingFraction(0.02f);
+                }
             });
             return;
         }

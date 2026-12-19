@@ -259,6 +259,13 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .md-ev-m{color:#f5c542;font-weight:800;min-width:34px}
 .md-xi{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}
 .md-xi-p{padding:5px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
+.lmd-bar{position:absolute;top:14px;right:14px;z-index:22;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(10,14,26,.86);border:1px solid rgba(245,197,66,.45);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;max-width:calc(100% - 28px)}
+.lmd-bar.show{display:flex}
+.lmd-btn{background:#f5c542;color:#0b1020;border:0;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
+.lmd-drawer{position:absolute;top:58px;right:14px;bottom:14px;width:min(390px,calc(100% - 28px));z-index:26;display:none;flex-direction:column;background:rgba(10,14,26,.94);border:1px solid rgba(255,255,255,.14);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 16px 42px rgba(0,0,0,.65);overflow:hidden}
+.lmd-drawer.open{display:flex}
+.lmd-dhd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.lmd-dbody{flex:1;overflow-y:auto;padding:12px 14px}
 
 </style>
 </head>
@@ -377,6 +384,17 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
       </div>
       <div class="live-stage">
         <div class="preview-hole" id="previewHole" onclick="toggleLiveZen()"></div>
+        <div class="lmd-bar" id="liveMdBar" onclick="event.stopPropagation()">
+          <span id="liveMdScore" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+          <button class="lmd-btn" onclick="toggleLiveMdDrawer(event)">📊 Stats</button>
+        </div>
+        <div class="lmd-drawer" id="liveMdDrawer" onclick="event.stopPropagation()">
+          <div class="lmd-dhd">
+            <span style="font-weight:900;font-size:13px;color:#f5c542">⚽ Live Match Center</span>
+            <button class="ep-close" style="padding:4px 10px;font-size:12px" onclick="toggleLiveMdDrawer(event,false)">✕</button>
+          </div>
+          <div class="lmd-dbody" id="liveMdBody"></div>
+        </div>
         <div class="float-info" onclick="toggleLiveZen()">
           <div class="fi-top"><span class="fi-pill">• LIVE</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
           <div class="fi-title" id="stageTitle">Select a channel</div>
@@ -635,6 +653,20 @@ function openYtOverlay(title, vid){
 function playVodUrl(title, pageUrl, keepModal){
   if(!keepModal) closeEpModal();
   let u = pageUrl || '';
+  if(u.startsWith('t123:')){
+    showToast('Loading 1080p stream...');
+    fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
+      .then(r => r.json())
+      .then(d => {
+        if(d && d.url){
+          const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
+          Native.playVod(title, 'direct:' + d.url + frag);
+        } else {
+          showToast('Stream unavailable');
+        }
+      }).catch(() => showToast('Stream unavailable'));
+    return;
+  }
   if(u.startsWith('yt:') && ((S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '')) && !u.includes('#he_sub')){
     u = u + '#he_sub';
   }
@@ -752,7 +784,17 @@ function toggleCurFav(){
 }
 
 function openAny(item){
-  if(item.group === 'حلقات جديدة · New' && item.pageUrl){
+  if(item.source === 'turkish123' && item.is_episode && item.pageUrl){
+    playVodUrl(item.name, 't123:' + item.pageUrl);
+  } else if(item.source === 'turkish123' && item.slug){
+    showToast('Loading episodes...');
+    fetch('https://panel.greentv.uk/api/v1/turkish123/series/' + encodeURIComponent(item.slug))
+      .then(r => r.json())
+      .then(d => {
+        const eps = (d.episodes || []).map(e => ({title: item.name + ' - ' + e.name, label: e.name, url: e.url}));
+        onEpisodes(item.name, JSON.stringify(eps));
+      }).catch(() => showToast('Could not load episodes'));
+  } else if(item.group === 'حلقات جديدة · New' && item.pageUrl){
     playVodUrl(item.name, item.pageUrl);
   } else if(item.kind === 'series' && item.pageUrl){
     showToast('Loading episodes...');
@@ -787,7 +829,7 @@ function liveCardHtml(c){
 
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id){
-  const item = (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+  const item = (S.t123New||[]).find(x=>x.id===id) || (S.t123Series||[]).find(x=>x.id===id) || (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
   if(item) openAny(item);
 }
 
@@ -1104,6 +1146,7 @@ function zapLive(delta){
   rows.forEach(x => x.classList.remove('on'));
   rows[idx].classList.add('on');
   _playLiveSmart(id, false);
+  syncLiveMatchBar(S.live.find(x => String(x.id) === String(id)));
   flashZenHud();
 }
 function clickLive(id){
@@ -1122,6 +1165,7 @@ function clickLive(id){
   const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
   if(row){ row.classList.add("on"); if(window.tvSetFocus) tvSetFocus(row); }
   Native.playItem(id, false);
+  syncLiveMatchBar(ch);
 }
 
 function renderMoviePills(){
@@ -1415,9 +1459,32 @@ function loadHebrewFallback(){
     renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid();
   }).catch(()=>{ _hebLoading = false; });
 }
+let _t123Loaded = false, _t123Loading = false;
+function loadTurkish123Catalog(){
+  if(_t123Loaded || _t123Loading) return;
+  _t123Loading = true;
+  fetch('https://panel.greentv.uk/api/v1/turkish123/catalog')
+    .then(r => r.json())
+    .then(d => {
+      _t123Loading = false; _t123Loaded = true;
+      S.t123Series = (d.series || []).map(x => ({
+        id: x.id, slug: x.slug, name: x.name, group: 'דרמה טורקית VIP',
+        kind: 'series', poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url || '', badge: x.badge || 'HD', source: 'turkish123', genre: 'דרמה'
+      }));
+      S.t123New = (d.new_episodes || []).map(x => ({
+        id: 't123ep_' + x.slug, slug: x.slug, name: x.name, group: 'חדש · פרקים חדשים',
+        kind: 'movie', is_episode: true, poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url || '', badge: 'חדש', source: 'turkish123', genre: 'חדש'
+      }));
+      if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+    }).catch(() => { _t123Loading = false; });
+}
 function _hebSectionPool(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
-  if(S.hebCat === 'דרמה טורקית VIP') return vipTr;
+  const t123S = S.t123Series || [], t123N = S.t123New || [];
+  if(S.hebCat === 'חדש · פרקים חדשים') return t123N;
+  if(S.hebCat === 'דרמה טורקית VIP') return [...t123S, ...vipTr];
   if(S.hebCat === 'דרמה לטינית VIP') return vipLat;
   if(S.hebCat === 'צפייה גבוהה VIP') return vipTop;
   if(S.hebCat === 'yes · סדרות') return yes;
@@ -1427,22 +1494,25 @@ function _hebSectionPool(){
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
   if(S.hebCat === 'כאן חינוכית · ילדים') return kankids;
   if(S.hebCat === 'סרטים') return mov;
-  if(S.hebCat === 'הכל') return [...serAll, ...mov];
+  if(S.hebCat === 'הכל') return [...t123N, ...t123S, ...serAll, ...mov];
   return kan;
 }
 function renderHebrewSection(){
-  if(!S.hebCat) S.hebCat = 'דרמה טורקית VIP';
+  if(!S.hebCat) S.hebCat = 'חדש · פרקים חדשים';
   if(!S.hebGenre) S.hebGenre = 'הכל';
   const {serAll, mov} = _getHebrewLists();
   if(!serAll.length && !mov.length) loadHebrewFallback();
+  loadTurkish123Catalog();
   renderHebrewPills();
   renderHebrewGenres();
   renderHebrewGrid();
 }
 function renderHebrewPills(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const t123S = S.t123Series || [], t123N = S.t123New || [];
   const cats = [
-    {k:'דרמה טורקית VIP', cnt:vipTr.length},
+    {k:'חדש · פרקים חדשים', cnt:t123N.length},
+    {k:'דרמה טורקית VIP', cnt:t123S.length + vipTr.length},
     {k:'דרמה לטינית VIP', cnt:vipLat.length},
     {k:'צפייה גבוהה VIP', cnt:vipTop.length},
     {k:'סרטים', cnt:mov.length},
@@ -1453,7 +1523,7 @@ function renderHebrewPills(){
     {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'ערוץ 14 · C14', cnt:c14.length},
     {k:'כאן חינוכית · ילדים', cnt:kankids.length},
-    {k:'הכל', cnt:serAll.length + mov.length}
+    {k:'הכל', cnt:t123N.length + t123S.length + serAll.length + mov.length}
   ];
   document.getElementById('hebPills').innerHTML = cats.map(c =>
     `<div class="pill${c.k===S.hebCat?' on':''}" tabindex="0" onclick="pickHebCat('${escAttr(c.k)}')">${esc(c.k)} <span style="opacity:.65;font-size:11px">(${c.cnt})</span></div>`
@@ -1768,17 +1838,34 @@ function toggleMdTeam(name, ev){
   try { localStorage.setItem('mtk_md_teams', JSON.stringify(MD.teams)); } catch(e){}
   renderMatchdayList();
 }
+function _mdNorm(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' '); }
+function _mdChMatchesHint(chName, hint){
+  const nm = _mdNorm(chName), hl = _mdNorm(hint);
+  if(!nm || !hl) return false;
+  if(nm === hl) return true;
+  const escH = hl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|\\b|\\s)' + escH + '($|\\b|\\s)', 'i').test(nm);
+}
 function _mdMatchChannels(m){
-  const hints = (m && m.hints) || ['beIN Sports', 'SPORT', 'ספורט'];
+  const baseHints = (m && m.hints && m.hints.length) ? m.hints : ['BEIN 1', 'BEIN 2', 'BEIN 3', 'SPORT 1', 'ONE'];
+  const hints = [...baseHints, 'BEIN 1', 'BEIN 2', 'BEIN 3', 'BEIN 4', 'BEIN 5'];
   const live = S.live || [];
   const res = [];
   const seen = new Set();
+  // Pass 1: exact match for each hint in order
   for(const h of hints){
-    const hl = h.toLowerCase();
+    const hl = _mdNorm(h);
     for(const ch of live){
-      const nm = (ch.name || '').toLowerCase();
-      const gp = (ch.group || '').toLowerCase();
-      if((nm.includes(hl) || gp.includes(hl)) && !seen.has(ch.id)){
+      if(_mdNorm(ch.name) === hl && !seen.has(ch.id)){
+        seen.add(ch.id); res.push(ch);
+        if(res.length >= 12) return res;
+      }
+    }
+  }
+  // Pass 2: word-boundary match
+  for(const h of hints){
+    for(const ch of live){
+      if(!seen.has(ch.id) && _mdChMatchesHint(ch.name, h)){
         seen.add(ch.id); res.push(ch);
         if(res.length >= 12) return res;
       }
@@ -1786,12 +1873,130 @@ function _mdMatchChannels(m){
   }
   return res;
 }
-function playMdChannel(chId, ev){
+function playMdChannel(chId, ev, matchId){
   if(ev) ev.stopPropagation();
   const ch = (S.live || []).find(x => String(x.id) === String(chId));
   if(!ch){ showToast('Channel not found'); return; }
+  const m = (matchId ? MD.matches.find(x => String(x.id) === String(matchId)) : null) || MD.sel || MD.activeMatch || null;
+  if(m) MD.activeMatch = m;
+  S.cat = ch.group || 'All';
   switchTab('live');
-  try { Native.playLive(ch.id); } catch(e){}
+  if(typeof renderLiveCats === 'function') renderLiveCats();
+  if(typeof renderLiveList === 'function') renderLiveList();
+  S.curId = ch.id;
+  document.querySelectorAll('#liveList .ch-row.on').forEach(x => x.classList.remove('on'));
+  const row = document.querySelector('#liveList .ch-row[data-id="' + ch.id + '"]');
+  if(row){ row.classList.add('on'); try{ row.scrollIntoView({block:'center'}); }catch(e){} }
+  const st = document.getElementById('stageTitle'); if(st) st.textContent = ch.name || '';
+  const sg = document.getElementById('stageGroup'); if(sg) sg.textContent = ch.group || '';
+  _playLiveSmart(ch.id, false);
+  syncLiveMatchBar(ch, m);
+}
+function _isSportsChannel(ch){
+  if(!ch) return false;
+  const s = ((ch.name||'') + ' ' + (ch.group||'')).toLowerCase();
+  return /bein|sport|ספורט|\bone\b|one 2|ad 1|ad 2|ad 3|solo [1-5]|th[1-3]|mbc sport/.test(s);
+}
+function _findMatchForChannel(ch){
+  if(!ch || !MD.matches.length) return null;
+  const liveFirst = [...MD.matches.filter(m => m.state === 'in'), ...MD.matches.filter(m => m.state !== 'in')];
+  for(const m of liveFirst){
+    const hints = (m.hints || []);
+    if(hints.some(h => _mdChMatchesHint(ch.name, h))) return m;
+  }
+  return liveFirst[0] || null;
+}
+function syncLiveMatchBar(ch, forcedMatch){
+  const bar = document.getElementById('liveMdBar');
+  const drw = document.getElementById('liveMdDrawer');
+  if(!bar) return;
+  if(!ch || !_isSportsChannel(ch)){
+    bar.classList.remove('show');
+    if(drw) drw.classList.remove('open');
+    return;
+  }
+  const applyMatch = (m) => {
+    if(!m){ bar.classList.remove('show'); return; }
+    MD.activeMatch = m;
+    const isLive = m.state === 'in';
+    const sc = m.state === 'pre' ? 'vs' : (m.home.score + ' - ' + m.away.score);
+    const clk = isLive ? ('🔴 ' + (m.clock || 'LIVE')) : (m.detail || 'Scheduled');
+    const lbl = document.getElementById('liveMdScore');
+    if(lbl) lbl.textContent = `⚽ ${m.home.short||m.home.name} ${sc} ${m.away.short||m.away.name} · ${clk}`;
+    bar.classList.add('show');
+    const ck = m.league + ':' + m.id;
+    fetch(`https://panel.greentv.uk/api/v1/matchday/event/${encodeURIComponent(m.league)}/${encodeURIComponent(m.id)}`)
+      .then(r => r.json())
+      .then(det => { MD.detCache[ck] = det; if(drw && drw.classList.contains('open')) renderLiveMdDrawer(); })
+      .catch(() => {});
+    if(drw && drw.classList.contains('open')) renderLiveMdDrawer();
+  };
+  if(forcedMatch){ applyMatch(forcedMatch); return; }
+  if(MD.matches.length){ applyMatch(_findMatchForChannel(ch)); return; }
+  fetch('https://panel.greentv.uk/api/v1/matchday?day=today')
+    .then(r => r.json())
+    .then(d => {
+      MD.matches = d.matches || [];
+      if(String(S.curId) === String(ch.id)) applyMatch(_findMatchForChannel(ch));
+    }).catch(() => {});
+}
+function toggleLiveMdDrawer(ev, force){
+  if(ev) ev.stopPropagation();
+  const drw = document.getElementById('liveMdDrawer');
+  if(!drw) return;
+  const open = (typeof force === 'boolean') ? force : !drw.classList.contains('open');
+  drw.classList.toggle('open', open);
+  if(open){
+    if(!MD.liveTab) MD.liveTab = 'stats';
+    renderLiveMdDrawer();
+  }
+}
+function setLiveMdTab(t, ev){
+  if(ev) ev.stopPropagation();
+  MD.liveTab = t;
+  renderLiveMdDrawer();
+}
+function renderLiveMdDrawer(){
+  const bodyEl = document.getElementById('liveMdBody');
+  const m = MD.activeMatch;
+  if(!bodyEl || !m) return;
+  const chs = _mdMatchChannels(m);
+  const det = MD.detCache[m.league + ':' + m.id] || {stats:[], events:[], lineups:{home:[], away:[]}};
+  const isLive = m.state === 'in';
+  const tabs = [
+    {k:'stats', l:'Stats'},
+    {k:'events', l:'Events'},
+    {k:'lineups', l:'Line-ups'},
+    {k:'channels', l:'Channels (' + chs.length + ')'}
+  ];
+  let inner = '';
+  if(MD.liveTab === 'stats'){
+    inner = (det.stats||[]).length ? det.stats.map(s => `<div class="md-stat">
+      <div class="md-stat-top"><span>${esc(s.home)}</span><span style="opacity:.75">${esc(s.label)}</span><span>${esc(s.away)}</span></div>
+      <div class="md-bar"><div class="md-bar-h" style="width:${s.homePct}%"></div><div class="md-bar-a" style="width:${s.awayPct}%"></div></div>
+    </div>`).join('') : '<div style="opacity:.7;text-align:center;padding:16px">Live statistics appear once the match starts</div>';
+  } else if(MD.liveTab === 'events'){
+    inner = (det.events||[]).length ? det.events.map(e => `<div class="md-ev"><span class="md-ev-m">${esc(e.minute)}</span><span><b>${esc(e.type)}</b> · ${esc(e.text)}</span></div>`).join('') : '<div style="opacity:.7;text-align:center;padding:16px">No match events yet</div>';
+  } else if(MD.liveTab === 'lineups'){
+    const hxi = (det.lineups && det.lineups.home) || [];
+    const axi = (det.lineups && det.lineups.away) || [];
+    inner = (hxi.length || axi.length) ? `<div class="md-xi">
+      <div><div style="font-weight:800;margin-bottom:6px;color:#f5c542">${esc(m.home.short||m.home.name)}</div>${hxi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+      <div><div style="font-weight:800;margin-bottom:6px;color:#22c55e">${esc(m.away.short||m.away.name)}</div>${axi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+    </div>` : '<div style="opacity:.7;text-align:center;padding:16px">Line-ups available ~1 hour before kickoff</div>';
+  } else if(MD.liveTab === 'channels'){
+    inner = chs.map(c => `<div class="md-ev" style="justify-content:space-between;cursor:pointer" onclick="playMdChannel('${escAttr(c.id)}',event,'${escAttr(m.id)}')"><span><b>${esc(c.name)}</b> <span style="opacity:.6">· ${esc(c.group||'')}</span></span><span class="md-ch-btn">${String(c.id)===String(S.curId)?'● Live':'▶ Play'}</span></div>`).join('');
+  }
+  bodyEl.innerHTML = `<div style="text-align:center;margin-bottom:10px">
+    <div style="font-size:11px;opacity:.7;margin-bottom:4px">${esc(m.league_name)}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="flex:1;font-weight:800;font-size:12px">${m.home.logo?`<img src="${escAttr(m.home.logo)}" style="width:24px;height:24px;display:block;margin:0 auto 4px"/>`:''}${esc(m.home.name)}</div>
+      <div><div style="font-size:22px;font-weight:900">${m.state==='pre'?'vs':(esc(m.home.score)+' - '+esc(m.away.score))}</div><div style="font-size:11px;font-weight:800;color:${isLive?'#ef4444':'#94a3b8'}">${esc(isLive?(m.clock||'LIVE'):(m.detail||''))}</div></div>
+      <div style="flex:1;font-weight:800;font-size:12px">${m.away.logo?`<img src="${escAttr(m.away.logo)}" style="width:24px;height:24px;display:block;margin:0 auto 4px"/>`:''}${esc(m.away.name)}</div>
+    </div>
+  </div>
+  <div class="md-det-tabs" style="margin-bottom:10px">${tabs.map(t=>`<button class="md-tab${MD.liveTab===t.k?' on':''}" onclick="setLiveMdTab('${t.k}',event)">${esc(t.l)}</button>`).join('')}</div>
+  <div>${inner}</div>`;
 }
 function setMdDay(day){
   MD.day = day; MD.league = 'ALL'; MD.sel = null;
@@ -1859,7 +2064,7 @@ function _mdRowHtml(m){
       <span>${esc(m.away.name)}</span>
       <button class="md-star${aStar?' on':''}" onclick="toggleMdTeam('${escAttr(m.away.name)}',event)">★</button>
     </div>
-    <div>${firstCh?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(firstCh.id)}',event)">▶ ${esc((firstCh.name||'').slice(0,14))}</button>`:''}</div>
+    <div>${firstCh?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(firstCh.id)}',event,'${escAttr(m.id)}')">▶ ${esc((firstCh.name||'').slice(0,14))}</button>`:''}</div>
   </div>`;
 }
 function renderMatchdayList(){
@@ -1929,11 +2134,11 @@ function renderMatchdayDetail(){
       <div><div style="font-weight:800;margin-bottom:6px;color:#22c55e">${esc(m.away.short || m.away.name)}</div>${axi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
     </div>` : '<div style="opacity:.65;text-align:center;padding:18px">Line-ups available ~1 hour before kickoff</div>';
   } else if(MD.detTab === 'channels'){
-    body = chs.length ? chs.map(c => `<div class="md-ev" style="justify-content:space-between;cursor:pointer" onclick="playMdChannel('${escAttr(c.id)}',event)"><span><b>${esc(c.name)}</b> <span style="opacity:.6">· ${esc(c.group||'')}</span></span><span class="md-ch-btn">▶ Play</span></div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">No matching sports channels found</div>';
+    body = chs.length ? chs.map(c => `<div class="md-ev" style="justify-content:space-between;cursor:pointer" onclick="playMdChannel('${escAttr(c.id)}',event,'${escAttr(m.id)}')"><span><b>${esc(c.name)}</b> <span style="opacity:.6">· ${esc(c.group||'')}</span></span><span class="md-ch-btn">▶ Play</span></div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">No matching sports channels found</div>';
   }
   el.innerHTML = `<div class="md-det-hd">
     <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px">${m.league_logo?`<img src="${escAttr(m.league_logo)}" style="width:20px;height:20px"/>`:''}<span>${esc(m.league_name)}</span></div>
-    ${chs[0]?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(chs[0].id)}',event)">▶ ${esc((chs[0].name||'Watch').slice(0,18))}</button>`:''}
+    ${chs[0]?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(chs[0].id)}',event,'${escAttr(m.id)}')">▶ ${esc((chs[0].name||'Watch').slice(0,18))}</button>`:''}
   </div>
   <div class="md-det-score">
     <div class="md-det-tm">${m.home.logo?`<img src="${escAttr(m.home.logo)}"/>`:''}<span>${esc(m.home.name)}</span></div>
