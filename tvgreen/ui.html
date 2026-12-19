@@ -555,8 +555,30 @@ function closeEpModal(){
   }, 20);
 }
 
+function closeYtOverlay(){
+  const el = document.getElementById('ytOverlay');
+  if(el){ const f = document.getElementById('ytOverlayFrame'); if(f) f.src = 'about:blank'; el.remove(); }
+}
+function openYtOverlay(title, vid){
+  closeYtOverlay();
+  const isHe = (S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '');
+  const cc = isHe ? '&cc_load_policy=1&cc_lang_pref=iw&hl=he' : '';
+  const el = document.createElement('div');
+  el.id = 'ytOverlay';
+  el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column';
+  el.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(10,14,20,.92);border-bottom:1px solid rgba(255,255,255,.1)">
+    <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78%">${esc(title||'')}</div>
+    <button tabindex="0" onclick="closeYtOverlay()" style="background:#ef4444;color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer">✕ إغلاق</button>
+  </div>
+  <iframe id="ytOverlayFrame" style="flex:1;width:100%;height:100%;border:0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&playsinline=1&rel=0&modestbranding=1${cc}"></iframe>`;
+  document.body.appendChild(el);
+}
 function playVodUrl(title, pageUrl, keepModal){
   if(!keepModal) closeEpModal();
+  if(pageUrl && pageUrl.startsWith('yt:')){
+    const vid = pageUrl.slice(3).replace(/[^A-Za-z0-9_-]/g, '');
+    if(vid){ showToast(''); openYtOverlay(title, vid); return; }
+  }
   showToast('Opening player...');
   Native.playVod(title, pageUrl);
 }
@@ -952,8 +974,7 @@ async function _ensureVip70Map(){
     'https://abormze.github.io/MTK-MEDIA/channels/all_70.m3u',
     'https://abormze.github.io/MTK-MEDIA/dorous/islamic_20.m3u'
   ];
-  const cb = '?_t=' + Math.floor(Date.now() / 60000);
-  await Promise.all(urls.map(u => fetch(u + cb, {cache: 'no-store'}).then(r => r.text()).then(t => _parseM3uMap(t, m)).catch(()=>{})));
+  await Promise.all(urls.map(u => fetch(u).then(r => r.text()).then(t => _parseM3uMap(t, m)).catch(()=>{})));
   _vip70Map = m;
   return m;
 }
@@ -974,8 +995,7 @@ async function _playVip70Channel(ch){
     if(!m3uUrl){ Native.playItem(ch.id, false); return; }
     let eps = _vip70Eps[m3uUrl];
     if(!eps){
-      const sep = m3uUrl.includes('?') ? '&' : '?';
-      const r = await fetch(m3uUrl + sep + '_t=' + Math.floor(Date.now() / 60000), {cache: 'no-store'});
+      const r = await fetch(m3uUrl);
       const txt = await r.text();
       const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       eps = [];
@@ -1275,30 +1295,37 @@ let _hebLoading = false;
 function _hebMeta(x){
   const b = String((x && x.badge) || '');
   const u = String((x && (x.pageUrl || x.url)) || '');
+  let genre = (x && x.genre) || '';
+  if(!genre){
+    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('כאן חינוכית') && !p.includes('ערוץ 14') && !p.includes('Mako') && !p.includes('12+') && !p.includes('רשת 13') && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
+    genre = parts[parts.length - 1] || (x && x.kind === 'movie' ? 'סרטי דוקו' : 'כללי');
+  }
   let src = (x && x.source) || '';
-  if(!src){
+  if(src === 'yt_vip' || u.includes('/yt_')){
+    src = (genre.includes('לטינית') || /rubi|pasion|betty/i.test(u)) ? 'vip_lat' : 'vip_tr';
+  } else if(src === 'vip_top' || genre.includes('צפייה גבוהה') || b.includes('צפייה גבוהה')){
+    src = 'vip_top';
+  } else if(!src){
     if(b.includes('כאן חינוכית') || u.includes('/kk_')) src = 'kankids';
     else if(b.includes('ערוץ 14') || u.includes('/c14_')) src = 'c14';
     else if(b.includes('רשת 13') || u.includes('/r13_')) src = 'r13';
     else if(b.includes('Mako') || b.includes('12+') || u.includes('/mako_')) src = 'mako';
     else src = 'kan';
   }
-  let genre = (x && x.genre) || '';
-  if(!genre){
-    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('כאן חינוכית') && !p.includes('ערוץ 14') && !p.includes('Mako') && !p.includes('12+') && !p.includes('רשת 13') && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
-    genre = parts[parts.length - 1] || (x && x.kind === 'movie' ? 'סרטי דוקו' : 'כללי');
-  }
   return {src, genre};
 }
 function _getHebrewLists(){
   const serAll = S.series.filter(x => (x.group||'').includes('עברית'));
+  const vipTr = serAll.filter(x => _hebMeta(x).src === 'vip_tr');
+  const vipLat = serAll.filter(x => _hebMeta(x).src === 'vip_lat');
+  const vipTop = serAll.filter(x => _hebMeta(x).src === 'vip_top');
   const kan = serAll.filter(x => _hebMeta(x).src === 'kan');
   const mako = serAll.filter(x => _hebMeta(x).src === 'mako');
   const r13 = serAll.filter(x => _hebMeta(x).src === 'r13');
   const c14 = serAll.filter(x => _hebMeta(x).src === 'c14');
   const kankids = serAll.filter(x => _hebMeta(x).src === 'kankids');
   const mov = S.movies.filter(x => (x.group||'').includes('עברית'));
-  return {kan, mako, r13, c14, kankids, mov, serAll};
+  return {vipTr, vipLat, vipTop, kan, mako, r13, c14, kankids, mov, serAll};
 }
 function loadHebrewFallback(){
   if(_hebLoading) return;
@@ -1322,7 +1349,10 @@ function loadHebrewFallback(){
   }).catch(()=>{ _hebLoading = false; });
 }
 function _hebSectionPool(){
-  const {kan, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const {vipTr, vipLat, vipTop, kan, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  if(S.hebCat === 'דרמה טורקית VIP') return vipTr;
+  if(S.hebCat === 'דרמה לטינית VIP') return vipLat;
+  if(S.hebCat === 'צפייה גבוהה VIP') return vipTop;
   if(S.hebCat === 'Mako 12+ · סדרות') return mako;
   if(S.hebCat === 'רשת 13 · סדרות') return r13;
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
@@ -1332,7 +1362,7 @@ function _hebSectionPool(){
   return kan;
 }
 function renderHebrewSection(){
-  if(!S.hebCat) S.hebCat = 'כאן 11 · סדרות';
+  if(!S.hebCat) S.hebCat = 'דרמה טורקית VIP';
   if(!S.hebGenre) S.hebGenre = 'הכל';
   const {serAll, mov} = _getHebrewLists();
   if(!serAll.length && !mov.length) loadHebrewFallback();
@@ -1341,14 +1371,17 @@ function renderHebrewSection(){
   renderHebrewGrid();
 }
 function renderHebrewPills(){
-  const {kan, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const {vipTr, vipLat, vipTop, kan, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const cats = [
+    {k:'דרמה טורקית VIP', cnt:vipTr.length},
+    {k:'דרמה לטינית VIP', cnt:vipLat.length},
+    {k:'צפייה גבוהה VIP', cnt:vipTop.length},
+    {k:'סרטים', cnt:mov.length},
     {k:'כאן 11 · סדרות', cnt:kan.length},
     {k:'Mako 12+ · סדרות', cnt:mako.length},
     {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'ערוץ 14 · C14', cnt:c14.length},
     {k:'כאן חינוכית · ילדים', cnt:kankids.length},
-    {k:'סרטים', cnt:mov.length},
     {k:'הכל', cnt:serAll.length + mov.length}
   ];
   document.getElementById('hebPills').innerHTML = cats.map(c =>
