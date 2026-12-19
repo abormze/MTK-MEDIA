@@ -574,12 +574,12 @@ function openYtOverlay(title, vid){
 }
 function playVodUrl(title, pageUrl, keepModal){
   if(!keepModal) closeEpModal();
-  if(pageUrl && pageUrl.startsWith('yt:')){
-    const vid = pageUrl.slice(3).replace(/[^A-Za-z0-9_-]/g, '');
-    if(vid){ showToast(''); openYtOverlay(title, vid); return; }
+  let u = pageUrl || '';
+  if(u.startsWith('yt:') && ((S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '')) && !u.includes('#he_sub')){
+    u = u + '#he_sub';
   }
   showToast('Opening player...');
-  Native.playVod(title, pageUrl);
+  Native.playVod(title, u);
 }
 function onActiveEp(idx){
   document.querySelectorAll('#epBody .ep-btn.on').forEach(b => b.classList.remove('on'));

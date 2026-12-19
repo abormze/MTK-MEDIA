@@ -1712,9 +1712,11 @@ public class MainActivity extends Activity {
             return;
         }
 
-        // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc) -> Native ExoPlayer!
+        // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc / Hebrew VIP) -> Native ExoPlayer!
         if (pageUrl.startsWith("yt:")) {
-            final String vid = pageUrl.substring(3).replaceAll("[^A-Za-z0-9_-]", "");
+            final boolean forceHe = pageUrl.contains("#he_sub") || (title != null && title.matches(".*[\\u0590-\\u05FF].*"));
+            final String rawId = pageUrl.substring(3).split("#")[0];
+            final String vid = rawId.replaceAll("[^A-Za-z0-9_-]", "");
             bg.execute(() -> {
                 try {
                     Yt.Res r = Yt.resolve(vid);
@@ -1723,7 +1725,7 @@ public class MainActivity extends Activity {
                         currentChannel = null;
                         if (fsTitle != null) fsTitle.setText(title);
                         enterFullscreen();
-                        startExoYt(r.video, r.audio);
+                        startExoYt(r.video, r.audio, forceHe ? r.subHe : null, forceHe);
                     });
                 } catch (Exception e) {
                     ui.post(() -> evalJs("showToast('Stream unavailable — try another episode')"));
@@ -1930,7 +1932,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void startExoYt(String videoUrl, String audioUrl) {
+    private void startExoYt(String videoUrl, String audioUrl, String subUrl, boolean isHe) {
         if (player == null) return;
         if (playerView != null) {
             playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FILL);
@@ -1943,12 +1945,40 @@ public class MainActivity extends Activity {
                 .setReadTimeoutMs(20000);
         DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(dsf);
         MediaSource vs = msf.createMediaSource(MediaItem.fromUri(Uri.parse(videoUrl)));
+        java.util.List<MediaSource> sources = new java.util.ArrayList<>();
+        sources.add(vs);
         if (audioUrl != null && !audioUrl.isEmpty()) {
-            MediaSource as = msf.createMediaSource(MediaItem.fromUri(Uri.parse(audioUrl)));
-            player.setMediaSource(new MergingMediaSource(vs, as));
-        } else {
-            player.setMediaSource(vs);
+            sources.add(msf.createMediaSource(MediaItem.fromUri(Uri.parse(audioUrl))));
         }
+        if (subUrl != null && !subUrl.isEmpty()) {
+            MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
+                    .setMimeType(MimeTypes.TEXT_VTT)
+                    .setLanguage(isHe ? "he" : "ar")
+                    .setLabel(isHe ? "עברית" : "العربية")
+                    .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
+                    .build();
+            sources.add(new androidx.media3.exoplayer.source.SingleSampleMediaSource.Factory(dsf)
+                    .setTreatLoadErrorsAsEndOfStream(true)
+                    .createMediaSource(sc, C.TIME_UNSET));
+        }
+        if (sources.size() == 1) {
+            player.setMediaSource(vs);
+        } else {
+            player.setMediaSource(new MergingMediaSource(sources.toArray(new MediaSource[0])));
+        }
+        SubtitleView sv = playerView != null ? playerView.getSubtitleView() : null;
+        if (sv != null) {
+            sv.setStyle(new CaptionStyleCompat(Color.WHITE, 0xB8000000, Color.TRANSPARENT,
+                    CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, Typeface.DEFAULT_BOLD));
+            sv.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.25f);
+            sv.setBottomPaddingFraction(0.08f);
+        }
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                .buildUpon()
+                .setPreferredTextLanguage(isHe ? "he" : "ar")
+                .setSelectUndeterminedTextLanguage(true)
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
+                .build());
         player.prepare();
         player.setPlayWhenReady(true);
     }
