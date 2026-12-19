@@ -259,9 +259,11 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .md-ev-m{color:#f5c542;font-weight:800;min-width:34px}
 .md-xi{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}
 .md-xi-p{padding:5px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
-.lmd-bar{position:absolute;top:14px;right:14px;z-index:22;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(10,14,26,.86);border:1px solid rgba(245,197,66,.45);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;max-width:calc(100% - 28px)}
+.lmd-bar{position:absolute;top:14px;right:14px;z-index:22;display:none;align-items:center;gap:8px;padding:7px 10px 7px 12px;border-radius:999px;background:rgba(10,14,26,.86);border:1px solid rgba(245,197,66,.45);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;max-width:calc(100% - 28px);transition:opacity .25s ease}
 .lmd-bar.show{display:flex}
+body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:none}
 .lmd-btn{background:#f5c542;color:#0b1020;border:0;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
+.lmd-x{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:24px;height:24px;font-size:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .lmd-drawer{position:absolute;top:58px;right:14px;bottom:14px;width:min(390px,calc(100% - 28px));z-index:26;display:none;flex-direction:column;background:rgba(10,14,26,.94);border:1px solid rgba(255,255,255,.14);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 16px 42px rgba(0,0,0,.65);overflow:hidden}
 .lmd-drawer.open{display:flex}
 .lmd-dhd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
@@ -387,6 +389,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
         <div class="lmd-bar" id="liveMdBar" onclick="event.stopPropagation()">
           <span id="liveMdScore" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
           <button class="lmd-btn" onclick="toggleLiveMdDrawer(event)">📊 Stats</button>
+          <button class="lmd-x" title="Close" onclick="dismissLiveMdBar(event)">✕</button>
         </div>
         <div class="lmd-drawer" id="liveMdDrawer" onclick="event.stopPropagation()">
           <div class="lmd-dhd">
@@ -658,12 +661,13 @@ function playVodUrl(title, pageUrl, keepModal){
     fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
       .then(r => r.json())
       .then(d => {
-        if(d && d.yt_vid){
+        if(d && d.url && d.sub_he){
+          Native.playVod(title, 'direct:' + d.url + '#sub_cover=' + encodeURIComponent(d.sub_he));
+        } else if(d && d.yt_vid){
           const fb = d.url ? ('#fb=' + encodeURIComponent(d.url)) : '';
           Native.playVod(title, 'yt:' + d.yt_vid + '#he_sub' + fb);
         } else if(d && d.url){
-          const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
-          Native.playVod(title, 'direct:' + d.url + frag);
+          Native.playVod(title, 'direct:' + d.url);
         } else {
           showToast('Stream unavailable');
         }
@@ -1043,6 +1047,8 @@ function renderLiveList(){
 let _zenTimer = null;
 function flashZenHud(){
   document.body.classList.remove('zen-quiet');
+  const b = document.getElementById('liveMdBar');
+  if(b && b.classList.contains('show') && !(window.MD && MD.dismissed)){ b.classList.remove('idle-hide'); if(typeof scheduleLiveMdAutoHide === 'function') scheduleLiveMdAutoHide(); }
   if(_zenTimer) clearTimeout(_zenTimer);
   if(document.body.classList.contains('live-zen')){
     _zenTimer = setTimeout(()=>{ document.body.classList.add('zen-quiet'); }, 4000);
@@ -1909,11 +1915,30 @@ function _findMatchForChannel(ch){
   }
   return liveFirst[0] || null;
 }
+let _lmdHideTimer = null;
+function scheduleLiveMdAutoHide(){
+  if(_lmdHideTimer) clearTimeout(_lmdHideTimer);
+  _lmdHideTimer = setTimeout(() => {
+    const b = document.getElementById('liveMdBar');
+    const drw = document.getElementById('liveMdDrawer');
+    if(b && !(drw && drw.classList.contains('open'))){ b.classList.add('idle-hide'); }
+  }, 4500);
+}
+function dismissLiveMdBar(ev){
+  if(ev) ev.stopPropagation();
+  MD.dismissed = true;
+  if(_lmdHideTimer) clearTimeout(_lmdHideTimer);
+  const b = document.getElementById('liveMdBar');
+  const drw = document.getElementById('liveMdDrawer');
+  if(b){ b.classList.remove('show'); b.classList.add('idle-hide'); }
+  if(drw) drw.classList.remove('open');
+}
 function syncLiveMatchBar(ch, forcedMatch){
   const bar = document.getElementById('liveMdBar');
   const drw = document.getElementById('liveMdDrawer');
   if(!bar) return;
-  if(!ch || !_isSportsChannel(ch)){
+  if(forcedMatch) MD.dismissed = false;
+  if(!ch || !_isSportsChannel(ch) || (MD.dismissed && !forcedMatch)){
     bar.classList.remove('show');
     if(drw) drw.classList.remove('open');
     return;
@@ -1927,6 +1952,8 @@ function syncLiveMatchBar(ch, forcedMatch){
     const lbl = document.getElementById('liveMdScore');
     if(lbl) lbl.textContent = `⚽ ${m.home.short||m.home.name} ${sc} ${m.away.short||m.away.name} · ${clk}`;
     bar.classList.add('show');
+    bar.classList.remove('idle-hide');
+    scheduleLiveMdAutoHide();
     const ck = m.league + ':' + m.id;
     fetch(`https://panel.greentv.uk/api/v1/matchday/event/${encodeURIComponent(m.league)}/${encodeURIComponent(m.id)}`)
       .then(r => r.json())
@@ -1946,12 +1973,17 @@ function syncLiveMatchBar(ch, forcedMatch){
 function toggleLiveMdDrawer(ev, force){
   if(ev) ev.stopPropagation();
   const drw = document.getElementById('liveMdDrawer');
+  const bar = document.getElementById('liveMdBar');
   if(!drw) return;
   const open = (typeof force === 'boolean') ? force : !drw.classList.contains('open');
   drw.classList.toggle('open', open);
   if(open){
+    if(_lmdHideTimer) clearTimeout(_lmdHideTimer);
+    if(bar) bar.classList.remove('idle-hide');
     if(!MD.liveTab) MD.liveTab = 'stats';
     renderLiveMdDrawer();
+  } else {
+    scheduleLiveMdAutoHide();
   }
 }
 function setLiveMdTab(t, ev){
