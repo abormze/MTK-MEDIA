@@ -1737,18 +1737,39 @@ public class MainActivity extends Activity {
             final boolean forceHe = pageUrl.contains("#he_sub") || (title != null && title.matches(".*[\\u0590-\\u05FF].*"));
             final String rawId = pageUrl.substring(3).split("#")[0];
             final String vid = rawId.replaceAll("[^A-Za-z0-9_-]", "");
+            String fbUrl = "";
+            int fbIdx = pageUrl.indexOf("#fb=");
+            if (fbIdx >= 0) {
+                String tail = pageUrl.substring(fbIdx + 4);
+                int nextHash = tail.indexOf('#');
+                if (nextHash >= 0) tail = tail.substring(0, nextHash);
+                try { fbUrl = java.net.URLDecoder.decode(tail, "UTF-8"); } catch (Exception ignored) {}
+            }
+            final String fallbackMedia = fbUrl;
             bg.execute(() -> {
                 try {
                     Yt.Res r = Yt.resolve(vid);
+                    final String localSub = (forceHe && r.subHe != null)
+                            ? Yt.downloadHeVtt(MainActivity.this, r.subHe) : null;
                     ui.post(() -> {
                         evalJs("showToast('')");
                         currentChannel = null;
                         if (fsTitle != null) fsTitle.setText(title);
                         enterFullscreen();
-                        startExoYt(r.video, r.audio, forceHe ? r.subHe : null, forceHe);
+                        startExoYt(r.video, r.audio, localSub != null ? localSub : (forceHe ? r.subHe : null), forceHe);
                     });
                 } catch (Exception e) {
-                    ui.post(() -> evalJs("showToast('Stream unavailable — try another episode')"));
+                    if (fallbackMedia != null && !fallbackMedia.isEmpty()) {
+                        ui.post(() -> {
+                            evalJs("showToast('')");
+                            currentChannel = null;
+                            if (fsTitle != null) fsTitle.setText(title);
+                            enterFullscreen();
+                            startExoUrl(fallbackMedia, WEB_UA, new HashMap<>(), "");
+                        });
+                    } else {
+                        ui.post(() -> evalJs("showToast('Stream unavailable — try another episode')"));
+                    }
                 }
             });
             return;
@@ -1963,7 +1984,8 @@ public class MainActivity extends Activity {
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(12000)
                 .setReadTimeoutMs(20000);
-        DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(dsf);
+        DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(
+                new androidx.media3.datasource.DefaultDataSource.Factory(this, dsf));
         MediaItem.Builder vb = new MediaItem.Builder().setUri(Uri.parse(videoUrl));
         if (subUrl != null && !subUrl.isEmpty()) {
             MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
@@ -1988,6 +2010,7 @@ public class MainActivity extends Activity {
             sv.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.25f);
             sv.setBottomPaddingFraction(0.08f);
         }
+        if (subUrl != null && !subUrl.isEmpty()) subsEnabled = true;
         player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                 .buildUpon()
                 .setPreferredTextLanguage(isHe ? "he" : "ar")

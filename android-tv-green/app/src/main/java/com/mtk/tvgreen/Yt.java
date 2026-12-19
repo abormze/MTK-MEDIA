@@ -108,6 +108,52 @@ final class Yt extends Downloader {
         return null;
     }
 
+    static String downloadHeVtt(android.content.Context ctx, String subUrl) {
+        if (subUrl == null || subUrl.isEmpty()) return null;
+        try {
+            String body = fetchText(subUrl);
+            boolean hasHe = body != null && body.contains("-->") && body.matches("(?s).*[\\u0590-\\u05FF].*");
+            if (!hasHe && subUrl.contains("tlang=iw")) {
+                String alt = fetchText(subUrl.replace("tlang=iw", "tlang=he"));
+                if (alt != null && alt.contains("-->") && alt.matches("(?s).*[\\u0590-\\u05FF].*")) {
+                    body = alt;
+                    hasHe = true;
+                }
+            }
+            if (!hasHe) {
+                // Fetch raw VTT and translate on our panel via POST-backed /api/v1/subtitles/he.vtt
+                String base = subUrl.replaceAll("[&?]tlang=[^&]+", "");
+                String trUrl = "https://panel.greentv.uk/api/v1/subtitles/he.vtt?src=" + java.net.URLEncoder.encode(base, "UTF-8");
+                String trBody = fetchText(trUrl);
+                if (trBody != null && trBody.contains("-->")) {
+                    body = trBody;
+                    hasHe = true;
+                }
+            }
+            if (body == null || !body.contains("-->")) return null;
+            // Clean YouTube ASR inline <00:01:02.000><c> word tags so ExoPlayer renders crisp Hebrew lines
+            body = body.replaceAll("<\\d{2}:\\d{2}:\\d{2}\\.\\d{3}>", "").replaceAll("</?c(?:\\.[^>]*)?>", "");
+            if (!body.trim().startsWith("WEBVTT")) body = "WEBVTT\n\n" + body;
+            java.io.File f = new java.io.File(ctx.getCacheDir(), "yt_he_" + Math.abs(subUrl.hashCode()) + ".vtt");
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(f)) {
+                fos.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            return android.net.Uri.fromFile(f).toString();
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static String fetchText(String url) {
+        try {
+            okhttp3.Request req = new okhttp3.Request.Builder().url(url).header("User-Agent", UA).build();
+            try (okhttp3.Response res = client.newCall(req).execute()) {
+                if (res.isSuccessful() && res.body() != null) return res.body().string();
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
     static Res resolve(String id) throws Exception {
         init();
         StreamInfo i = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);

@@ -659,7 +659,8 @@ function playVodUrl(title, pageUrl, keepModal){
       .then(r => r.json())
       .then(d => {
         if(d && d.yt_vid){
-          Native.playVod(title, 'yt:' + d.yt_vid + '#he_sub');
+          const fb = d.url ? ('#fb=' + encodeURIComponent(d.url)) : '';
+          Native.playVod(title, 'yt:' + d.yt_vid + '#he_sub' + fb);
         } else if(d && d.url){
           const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
           Native.playVod(title, 'direct:' + d.url + frag);
