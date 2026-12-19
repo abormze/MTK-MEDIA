@@ -1,7 +1,7 @@
 {
-  "versionCode": 48,
-  "versionName": "5.14",
+  "versionCode": 49,
+  "versionName": "5.15",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.14 — تشغيل مسلسلات يوتيوب التركية واللاتينية داخل مشغّل التطبيق الأصلي ExoPlayer (نفس وادي الذئاب بدون أي واجهة يوتيوب) بجودة 720p سريعة + ترجمة عبرية .vtt تلقائية 100%"
+  "notes": "TV GREEN v5.15 — إضافة قسم Matchday المباشر (نتائج وإحصائيات وأحداث وتشكيلات ومتابعة الفرق وتشغيل القناة الناقلة) + إصلاح تشغيل حلقات يوتيوب في ExoPlayer"
 }

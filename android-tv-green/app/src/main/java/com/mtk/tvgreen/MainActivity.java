@@ -1944,12 +1944,7 @@ public class MainActivity extends Activity {
                 .setConnectTimeoutMs(12000)
                 .setReadTimeoutMs(20000);
         DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(dsf);
-        MediaSource vs = msf.createMediaSource(MediaItem.fromUri(Uri.parse(videoUrl)));
-        java.util.List<MediaSource> sources = new java.util.ArrayList<>();
-        sources.add(vs);
-        if (audioUrl != null && !audioUrl.isEmpty()) {
-            sources.add(msf.createMediaSource(MediaItem.fromUri(Uri.parse(audioUrl))));
-        }
+        MediaItem.Builder vb = new MediaItem.Builder().setUri(Uri.parse(videoUrl));
         if (subUrl != null && !subUrl.isEmpty()) {
             MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
                     .setMimeType(MimeTypes.TEXT_VTT)
@@ -1957,14 +1952,14 @@ public class MainActivity extends Activity {
                     .setLabel(isHe ? "עברית" : "العربية")
                     .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
                     .build();
-            sources.add(new androidx.media3.exoplayer.source.SingleSampleMediaSource.Factory(dsf)
-                    .setTreatLoadErrorsAsEndOfStream(true)
-                    .createMediaSource(sc, C.TIME_UNSET));
+            vb.setSubtitleConfigurations(Collections.singletonList(sc));
         }
-        if (sources.size() == 1) {
-            player.setMediaSource(vs);
+        MediaSource vs = msf.createMediaSource(vb.build());
+        if (audioUrl != null && !audioUrl.isEmpty()) {
+            MediaSource as = msf.createMediaSource(MediaItem.fromUri(Uri.parse(audioUrl)));
+            player.setMediaSource(new MergingMediaSource(vs, as));
         } else {
-            player.setMediaSource(new MergingMediaSource(sources.toArray(new MediaSource[0])));
+            player.setMediaSource(vs);
         }
         SubtitleView sv = playerView != null ? playerView.getSubtitleView() : null;
         if (sv != null) {

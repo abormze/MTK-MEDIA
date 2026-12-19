@@ -220,6 +220,46 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .by-badge{font-size:10px;font-weight:800;color:#ff6b74;letter-spacing:.5px}
 .by-name{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .by-grp{font-size:11px;color:#94a3b8}
+
+/* === MATCHDAY LIVE SPORTS HUB === */
+.md-wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.md-wrap{grid-template-columns:1fr}}
+.md-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.md-pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e5e7eb;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.md-pill.on{background:#f5c542;color:#0b1220;border-color:#f5c542}
+.md-sec{background:#f5c542;color:#0b1220;font-weight:800;font-size:13px;padding:7px 14px;border-radius:10px;margin:10px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.md-row{display:grid;grid-template-columns:56px 1fr 56px 1fr auto;gap:8px;align-items:center;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-bottom:7px;cursor:pointer;transition:border-color .15s,background .15s}
+.md-row:hover,.md-row.on{border-color:#22c55e;background:rgba(34,197,94,.12)}
+.md-clk{font-size:12px;font-weight:800;color:#94a3b8;text-align:center}
+.md-clk.live{color:#ef4444}
+.md-tm{display:flex;align-items:center;gap:7px;min-width:0}
+.md-tm.r{justify-content:flex-end;text-align:right}
+.md-tm img{width:22px;height:22px;object-fit:contain;flex-shrink:0}
+.md-tm span{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-sc{font-size:15px;font-weight:900;text-align:center;color:#f8fafc;background:rgba(255,255,255,.06);border-radius:8px;padding:3px 6px}
+.md-sc.live{color:#fbbf24;background:rgba(239,68,68,.18)}
+.md-ch-btn{background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.45);color:#4ade80;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.md-star{background:transparent;border:0;color:#64748b;font-size:14px;cursor:pointer;padding:0 2px}
+.md-star.on{color:#f5c542}
+.md-det{background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;position:sticky;top:12px}
+.md-det-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.md-det-score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.04);border-radius:14px;padding:14px 10px;margin-bottom:12px}
+.md-det-tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.md-det-tm img{width:42px;height:42px;object-fit:contain}
+.md-det-tm span{font-size:13px;font-weight:800}
+.md-det-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:10px;margin-bottom:12px}
+.md-tab{background:transparent;border:0;color:#94a3b8;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer}
+.md-tab.on{background:#f5c542;color:#0b1220}
+.md-stat{margin-bottom:12px}
+.md-stat-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;color:#e5e7eb}
+.md-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);gap:3px}
+.md-bar-h{background:#f5c542;border-radius:99px}
+.md-bar-a{background:#22c55e;border-radius:99px}
+.md-ev{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:6px;font-size:12px}
+.md-ev-m{color:#f5c542;font-weight:800;min-width:34px}
+.md-xi{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}
+.md-xi-p{padding:5px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
+
 </style>
 </head>
 <body class="opaque-bg">
@@ -249,6 +289,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
     <div class="nav">
       <button class="nav-item on" data-tab="home" onclick="switchTab('home')">Home</button>
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
+      <button class="nav-item" data-tab="matchday" onclick="switchTab('matchday')">⚽ Matchday</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
       <button class="nav-item" data-tab="hebrew" onclick="switchTab('hebrew')">עברית</button>
@@ -342,6 +383,25 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
           <div class="fi-sub" id="stageGroup">Tap any channel to watch</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  
+  <!-- MATCHDAY -->
+  <div id="view-matchday" class="view">
+    <div class="sec-hd">
+      <div><div class="sec-title">⚽ Matchday</div><div class="sec-sub">Live scores, match stats, line-ups, events &amp; instant channel playback</div></div>
+    </div>
+    <div class="md-top">
+      <button class="md-pill" id="mdDay-yesterday" onclick="setMdDay('yesterday')">Yesterday</button>
+      <button class="md-pill on" id="mdDay-today" onclick="setMdDay('today')">Today</button>
+      <button class="md-pill" id="mdDay-tomorrow" onclick="setMdDay('tomorrow')">Tomorrow</button>
+      <button class="md-pill" onclick="loadMatchday(true)">↻ Refresh</button>
+    </div>
+    <div class="pills" id="mdLeagues" style="margin-bottom:10px"></div>
+    <div class="md-wrap">
+      <div id="mdList"><div style="opacity:.7;padding:24px">Loading live matches...</div></div>
+      <div id="mdDetail" class="md-det"><div style="opacity:.7;padding:24px;text-align:center">Select any match to view live stats, events, line-ups &amp; channels</div></div>
     </div>
   </div>
 
@@ -613,6 +673,7 @@ function switchTab(tab){
   document.body.classList.toggle('opaque-bg', tab !== 'live');
   if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
   if(tab === 'hebrew') renderHebrewSection();
+  if(tab === 'matchday') loadMatchday(!MD.matches.length);
   syncPreviewHole();
 }
 
@@ -1317,7 +1378,8 @@ function _getHebrewLists(){
   const serAll = S.series.filter(x => (x.group||'').includes('עברית'));
   const vipTr = serAll.filter(x => _hebMeta(x).src === 'vip_tr');
   const vipLat = serAll.filter(x => _hebMeta(x).src === 'vip_lat');
-  const vipTop = serAll.filter(x => _hebMeta(x).src === 'vip_top');
+  const _topRe = /מנאייכ|שעת נעילה|קופה ראשית|רמזור|נבסו|חטופים|בשבילה גיבורים עפים|בלקספייס|פלפלים צהובים|טהרן|שטיסל|סרוגים/;
+  const vipTop = serAll.filter(x => _hebMeta(x).src === 'vip_top' || _topRe.test(x.name || ''));
   const kan = serAll.filter(x => _hebMeta(x).src === 'kan');
   const mako = serAll.filter(x => _hebMeta(x).src === 'mako');
   const r13 = serAll.filter(x => _hebMeta(x).src === 'r13');
@@ -1676,6 +1738,201 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     if(t) setFocus(t);
   }, true);
 })();
+
+
+
+const MD = {
+  day: 'today',
+  league: 'ALL',
+  matches: [],
+  sel: null,
+  detTab: 'overview',
+  detCache: {},
+  timer: null,
+  teams: (() => { try { return JSON.parse(localStorage.getItem('mtk_md_teams') || '[]'); } catch(e){ return []; } })()
+};
+function toggleMdTeam(name, ev){
+  if(ev) ev.stopPropagation();
+  const i = MD.teams.indexOf(name);
+  if(i >= 0) MD.teams.splice(i, 1); else MD.teams.push(name);
+  try { localStorage.setItem('mtk_md_teams', JSON.stringify(MD.teams)); } catch(e){}
+  renderMatchdayList();
+}
+function _mdMatchChannels(m){
+  const hints = (m && m.hints) || ['beIN Sports', 'SPORT', 'ספורט'];
+  const live = S.live || [];
+  const res = [];
+  const seen = new Set();
+  for(const h of hints){
+    const hl = h.toLowerCase();
+    for(const ch of live){
+      const nm = (ch.name || '').toLowerCase();
+      const gp = (ch.group || '').toLowerCase();
+      if((nm.includes(hl) || gp.includes(hl)) && !seen.has(ch.id)){
+        seen.add(ch.id); res.push(ch);
+        if(res.length >= 12) return res;
+      }
+    }
+  }
+  return res;
+}
+function playMdChannel(chId, ev){
+  if(ev) ev.stopPropagation();
+  const ch = (S.live || []).find(x => String(x.id) === String(chId));
+  if(!ch){ showToast('Channel not found'); return; }
+  switchTab('live');
+  try { Native.playLive(ch.id); } catch(e){}
+}
+function setMdDay(day){
+  MD.day = day; MD.league = 'ALL'; MD.sel = null;
+  ['yesterday','today','tomorrow'].forEach(d => {
+    const b = document.getElementById('mdDay-' + d);
+    if(b) b.classList.toggle('on', d === day);
+  });
+  loadMatchday(true);
+}
+function setMdLeague(lg){
+  MD.league = lg;
+  renderMatchdayLeagues();
+  renderMatchdayList();
+}
+function setMdDetTab(t){
+  MD.detTab = t;
+  renderMatchdayDetail();
+}
+function loadMatchday(force){
+  const el = document.getElementById('mdList');
+  if(force && el && !MD.matches.length) el.innerHTML = '<div style="opacity:.7;padding:24px">Loading live matches...</div>';
+  fetch('https://panel.greentv.uk/api/v1/matchday?day=' + encodeURIComponent(MD.day))
+    .then(r => r.json())
+    .then(d => {
+      MD.matches = d.matches || [];
+      renderMatchdayLeagues();
+      renderMatchdayList();
+      if(!MD.sel && MD.matches.length) selectMdMatch(MD.matches[0].id);
+      else if(MD.sel) renderMatchdayDetail();
+    })
+    .catch(() => { if(el) el.innerHTML = '<div style="opacity:.7;padding:24px">Could not load matches right now</div>'; });
+  if(MD.timer) clearInterval(MD.timer);
+  MD.timer = setInterval(() => { if(S.tab === 'matchday') loadMatchday(false); }, 30000);
+}
+function renderMatchdayLeagues(){
+  const el = document.getElementById('mdLeagues');
+  if(!el) return;
+  const counts = {};
+  MD.matches.forEach(m => { counts[m.league_name] = (counts[m.league_name]||0) + 1; });
+  const lgs = ['ALL', ...Object.keys(counts)];
+  el.innerHTML = lgs.map(lg => {
+    const cnt = lg === 'ALL' ? MD.matches.length : counts[lg];
+    const lbl = lg === 'ALL' ? 'All Competitions' : lg;
+    return `<div class="pill${MD.league===lg?' on':''}" tabindex="0" onclick="setMdLeague('${escAttr(lg)}')">${esc(lbl)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+}
+function _mdRowHtml(m){
+  const isLive = m.state === 'in';
+  const chs = _mdMatchChannels(m);
+  const firstCh = chs[0];
+  const clk = isLive ? (m.clock || 'LIVE') : (m.state === 'post' ? (m.detail || 'FT') : (m.start ? new Date(m.start).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : 'Soon'));
+  const hStar = MD.teams.includes(m.home.name);
+  const aStar = MD.teams.includes(m.away.name);
+  const on = MD.sel && MD.sel.id === m.id;
+  return `<div class="md-row${on?' on':''}" onclick="selectMdMatch('${escAttr(m.id)}')">
+    <div class="md-clk${isLive?' live':''}">${esc(clk)}</div>
+    <div class="md-tm r">
+      <button class="md-star${hStar?' on':''}" onclick="toggleMdTeam('${escAttr(m.home.name)}',event)">★</button>
+      <span>${esc(m.home.name)}</span>
+      ${m.home.logo?`<img src="${escAttr(m.home.logo)}" alt=""/>`:''}
+    </div>
+    <div class="md-sc${isLive?' live':''}">${m.state==='pre'?'vs':(esc(m.home.score)+' - '+esc(m.away.score))}</div>
+    <div class="md-tm">
+      ${m.away.logo?`<img src="${escAttr(m.away.logo)}" alt=""/>`:''}
+      <span>${esc(m.away.name)}</span>
+      <button class="md-star${aStar?' on':''}" onclick="toggleMdTeam('${escAttr(m.away.name)}',event)">★</button>
+    </div>
+    <div>${firstCh?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(firstCh.id)}',event)">▶ ${esc((firstCh.name||'').slice(0,14))}</button>`:''}</div>
+  </div>`;
+}
+function renderMatchdayList(){
+  const el = document.getElementById('mdList');
+  if(!el) return;
+  let pool = MD.league === 'ALL' ? MD.matches : MD.matches.filter(m => m.league_name === MD.league);
+  if(!pool.length){ el.innerHTML = '<div style="opacity:.7;padding:24px">No matches scheduled for this filter</div>'; return; }
+  const liveM = pool.filter(m => m.state === 'in');
+  const myM = pool.filter(m => MD.teams.includes(m.home.name) || MD.teams.includes(m.away.name));
+  const otherM = pool.filter(m => m.state !== 'in');
+  let html = '';
+  if(liveM.length){
+    html += `<div class="md-sec"><span>🔴 Live matches (${liveM.length})</span><span>LIVE</span></div>` + liveM.map(_mdRowHtml).join('');
+  }
+  if(myM.length){
+    html += `<div class="md-sec"><span>★ My teams (${myM.length})</span><span>FOLLOWED</span></div>` + myM.map(_mdRowHtml).join('');
+  }
+  if(otherM.length){
+    html += `<div class="md-sec" style="background:rgba(255,255,255,.1);color:#f8fafc"><span>⚽ Matches (${otherM.length})</span><span>${esc(MD.day.toUpperCase())}</span></div>` + otherM.map(_mdRowHtml).join('');
+  }
+  el.innerHTML = html;
+}
+function selectMdMatch(id){
+  const m = MD.matches.find(x => x.id === id);
+  if(!m) return;
+  MD.sel = m;
+  renderMatchdayList();
+  renderMatchdayDetail();
+  const ck = m.league + ':' + m.id;
+  fetch(`https://panel.greentv.uk/api/v1/matchday/event/${encodeURIComponent(m.league)}/${encodeURIComponent(m.id)}`)
+    .then(r => r.json())
+    .then(det => { MD.detCache[ck] = det; if(MD.sel && MD.sel.id === m.id) renderMatchdayDetail(); })
+    .catch(() => {});
+}
+function renderMatchdayDetail(){
+  const el = document.getElementById('mdDetail');
+  const m = MD.sel;
+  if(!el || !m) return;
+  const chs = _mdMatchChannels(m);
+  const det = MD.detCache[m.league + ':' + m.id] || {stats:[], events:[], lineups:{home:[], away:[]}};
+  const isLive = m.state === 'in';
+  const tabs = [
+    {k:'overview', l:'Overview'},
+    {k:'stats', l:'Stats'},
+    {k:'events', l:'Events'},
+    {k:'lineups', l:'Line-ups'},
+    {k:'channels', l:'Channels (' + chs.length + ')'}
+  ];
+  let body = '';
+  if(MD.detTab === 'overview' || MD.detTab === 'stats'){
+    const list = MD.detTab === 'overview' ? (det.stats || []).slice(0, 4) : (det.stats || []);
+    body = list.length ? list.map(s => `<div class="md-stat">
+      <div class="md-stat-top"><span>${esc(s.home)}</span><span style="opacity:.75">${esc(s.label)}</span><span>${esc(s.away)}</span></div>
+      <div class="md-bar"><div class="md-bar-h" style="width:${s.homePct}%"></div><div class="md-bar-a" style="width:${s.awayPct}%"></div></div>
+    </div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">Live statistics will appear once the match starts</div>';
+    if(MD.detTab === 'overview' && (det.events || []).length){
+      body += '<div style="font-size:12px;font-weight:800;color:#94a3b8;margin:12px 0 6px">Latest events</div>' +
+        det.events.slice(0, 5).map(e => `<div class="md-ev"><span class="md-ev-m">${esc(e.minute)}</span><span><b>${esc(e.type)}</b> · ${esc(e.text)}</span></div>`).join('');
+    }
+  } else if(MD.detTab === 'events'){
+    body = (det.events || []).length ? det.events.map(e => `<div class="md-ev"><span class="md-ev-m">${esc(e.minute)}</span><span><b>${esc(e.type)}</b> · ${esc(e.text)}</span></div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">No match events yet</div>';
+  } else if(MD.detTab === 'lineups'){
+    const hxi = (det.lineups && det.lineups.home) || [];
+    const axi = (det.lineups && det.lineups.away) || [];
+    body = (hxi.length || axi.length) ? `<div class="md-xi">
+      <div><div style="font-weight:800;margin-bottom:6px;color:#f5c542">${esc(m.home.short || m.home.name)}</div>${hxi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+      <div><div style="font-weight:800;margin-bottom:6px;color:#22c55e">${esc(m.away.short || m.away.name)}</div>${axi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+    </div>` : '<div style="opacity:.65;text-align:center;padding:18px">Line-ups available ~1 hour before kickoff</div>';
+  } else if(MD.detTab === 'channels'){
+    body = chs.length ? chs.map(c => `<div class="md-ev" style="justify-content:space-between;cursor:pointer" onclick="playMdChannel('${escAttr(c.id)}',event)"><span><b>${esc(c.name)}</b> <span style="opacity:.6">· ${esc(c.group||'')}</span></span><span class="md-ch-btn">▶ Play</span></div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">No matching sports channels found</div>';
+  }
+  el.innerHTML = `<div class="md-det-hd">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px">${m.league_logo?`<img src="${escAttr(m.league_logo)}" style="width:20px;height:20px"/>`:''}<span>${esc(m.league_name)}</span></div>
+    ${chs[0]?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(chs[0].id)}',event)">▶ ${esc((chs[0].name||'Watch').slice(0,18))}</button>`:''}
+  </div>
+  <div class="md-det-score">
+    <div class="md-det-tm">${m.home.logo?`<img src="${escAttr(m.home.logo)}"/>`:''}<span>${esc(m.home.name)}</span></div>
+    <div style="text-align:center"><div style="font-size:26px;font-weight:900">${m.state==='pre'?'vs':(esc(m.home.score)+' - '+esc(m.away.score))}</div><div style="font-size:12px;font-weight:800;color:${isLive?'#ef4444':'#94a3b8'}">${esc(isLive?(m.clock||'LIVE'):(m.detail||''))}</div></div>
+    <div class="md-det-tm">${m.away.logo?`<img src="${escAttr(m.away.logo)}"/>`:''}<span>${esc(m.away.name)}</span></div>
+  </div>
+  <div class="md-det-tabs">${tabs.map(t=>`<button class="md-tab${MD.detTab===t.k?' on':''}" onclick="setMdDetTab('${t.k}')">${esc(t.l)}</button>`).join('')}</div>
+  <div>${body}</div>`;
+}
 
 </script>
 </body>

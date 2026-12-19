@@ -1,7 +1,7 @@
 {
-  "versionCode": 42,
-  "versionName": "5.10",
+  "versionCode": 43,
+  "versionName": "5.11",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v5.10 — تشغيل مسلسلات يوتيوب التركية واللاتينية داخل مشغّل التطبيق الأصلي ExoPlayer (نفس وادي الذئاب بدون أي واجهة يوتيوب) بجودة 720p سريعة + ترجمة عبرية .vtt تلقائية 100%"
+  "notes": "TVonair 3+ v5.11 — إضافة قسم Matchday المباشر (نتائج وإحصائيات وأحداث وتشكيلات ومتابعة الفرق وتشغيل القناة الناقلة) + إصلاح تشغيل حلقات يوتيوب في ExoPlayer"
 }
