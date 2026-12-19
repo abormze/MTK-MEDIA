@@ -1,7 +1,7 @@
 {
-  "versionCode": 45,
-  "versionName": "5.11",
+  "versionCode": 46,
+  "versionName": "5.12",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.11 — تشغيل 100% مضمون لحلقات يوتيوب التركية واللاتينية في قسم עברית مع ترجمة عبرية تلقائية + 1,679 فيلماً عبرياً"
+  "notes": "TV GREEN v5.12 — إجبار الترجمة العبرية فقط (עברית .vtt بدون أي ترجمة عربية) في جميع مسارات تشغيل أفلام עברית VIP"
 }

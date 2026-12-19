@@ -2159,17 +2159,23 @@ public class MainActivity extends Activity {
                 .setUserAgent(ua)
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(10000)
-                .setReadTimeoutMs(12000)
+                .setReadTimeoutMs(25000)
                 .setDefaultRequestProperties(hdrs);
 
+        if (pendingVodForceHe && subUrl != null && !subUrl.isEmpty() && !subUrl.contains("/subtitles/he.vtt")) {
+            try {
+                subUrl = "https://panel.greentv.uk/api/v1/subtitles/he.vtt?src=" + java.net.URLEncoder.encode(subUrl, "UTF-8");
+            } catch (Exception ignored) {}
+        }
+        boolean isHeSub = pendingVodForceHe || (subUrl != null && subUrl.contains("/subtitles/he.vtt"));
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
         if (subUrl != null && !subUrl.isEmpty()) {
             android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
-            String mime = subUrl.toLowerCase().contains(".srt") ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
+            String mime = (!isHeSub && subUrl.toLowerCase().contains(".srt")) ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
             MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
                     .setMimeType(mime)
-                    .setLanguage("ar")
-                    .setLabel("العربية")
+                    .setLanguage(isHeSub ? "he" : "ar")
+                    .setLabel(isHeSub ? "עברית" : "العربية")
                     .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
                     .build();
             mb.setSubtitleConfigurations(Collections.singletonList(sc));
@@ -2194,7 +2200,7 @@ public class MainActivity extends Activity {
         }
         player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                 .buildUpon()
-                .setPreferredTextLanguage("ar")
+                .setPreferredTextLanguage(isHeSub ? "he" : "ar")
                 .setSelectUndeterminedTextLanguage(true)
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
                 .build());

@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "5.7",
+  "versionCode": 40,
+  "versionName": "5.8",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvonair/TVONAIR.apk",
-  "notes": "TVonair 3+ v5.7 — تشغيل 100% مضمون لحلقات يوتيوب التركية واللاتينية في قسم עברית مع ترجمة عبرية تلقائية + 1,679 فيلماً عبرياً"
+  "notes": "TVonair 3+ v5.8 — إجبار الترجمة العبرية فقط (עברית .vtt بدون أي ترجمة عربية) في جميع مسارات تشغيل أفلام עברית VIP"
 }
