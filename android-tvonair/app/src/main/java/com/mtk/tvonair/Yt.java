@@ -130,7 +130,9 @@ final class Yt extends Downloader {
                 }
             }
             if (body == null || !body.contains("-->")) return null;
-            body = body.replaceAll("<\\d{2}:\\d{2}:\\d{2}\\.\\d{3}>", "").replaceAll("</?c(?:\\.[^>]*)?>", "");
+            body = body.replaceAll("<\\d{2}:\\d{2}:\\d{2}\\.\\d{3}>", "")
+                       .replaceAll("</?c(?:\\.[^>]*)?>", "")
+                       .replaceAll("(-->\\s*\\d{2}:\\d{2}:\\d{2}\\.\\d{3})[^\\r\\n]*", "$1");
             if (!body.trim().startsWith("WEBVTT")) body = "WEBVTT\n\n" + body;
             java.io.File f = new java.io.File(ctx.getCacheDir(), "yt_he_" + Math.abs(subUrl.hashCode()) + ".vtt");
             try (java.io.FileOutputStream fos = new java.io.FileOutputStream(f)) {
@@ -140,6 +142,44 @@ final class Yt extends Downloader {
         } catch (Exception ignored) {
             return null;
         }
+    }
+
+    private static String fetchWatchCaptionHeUrl(String vid) {
+        try {
+            String html = fetchText("https://www.youtube.com/watch?v=" + vid + "&hl=en");
+            if (html == null || html.isEmpty()) return null;
+            int idx = html.indexOf("\"captionTracks\":");
+            if (idx < 0) return null;
+            int arrStart = html.indexOf('[', idx);
+            if (arrStart < 0) return null;
+            int depth = 0, arrEnd = -1;
+            for (int k = arrStart; k < html.length() && k < arrStart + 40000; k++) {
+                char c = html.charAt(k);
+                if (c == '[') depth++;
+                else if (c == ']') {
+                    depth--;
+                    if (depth == 0) { arrEnd = k; break; }
+                }
+            }
+            if (arrEnd < 0) return null;
+            org.json.JSONArray arr = new org.json.JSONArray(html.substring(arrStart, arrEnd + 1));
+            String heUrl = null, enUrl = null, trUrl = null, anyUrl = null;
+            for (int j = 0; j < arr.length(); j++) {
+                org.json.JSONObject o = arr.optJSONObject(j);
+                if (o == null) continue;
+                String base = o.optString("baseUrl", "").replace("\\u0026", "&");
+                if (base.isEmpty()) continue;
+                String lang = o.optString("languageCode", "").toLowerCase();
+                if (lang.equals("iw") || lang.equals("he")) heUrl = base;
+                else if (lang.startsWith("en") && enUrl == null) enUrl = base;
+                else if (lang.startsWith("tr") && trUrl == null) trUrl = base;
+                if (anyUrl == null) anyUrl = base;
+            }
+            if (heUrl != null) return toHeVttUrl(heUrl, true);
+            String pick = trUrl != null ? trUrl : (enUrl != null ? enUrl : anyUrl);
+            if (pick != null) return toHeVttUrl(pick, false);
+        } catch (Exception ignored) {}
+        return null;
     }
 
     private static String fetchText(String url) {
@@ -157,6 +197,9 @@ final class Yt extends Downloader {
         StreamInfo i = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);
         Res r = new Res();
         r.subHe = pickHebrewSub(i);
+        if (r.subHe == null || r.subHe.isEmpty()) {
+            r.subHe = fetchWatchCaptionHeUrl(id);
+        }
         VideoStream bv = null;
         for (VideoStream v : i.getVideoOnlyStreams()) {
             if (v.getDeliveryMethod() != DeliveryMethod.PROGRESSIVE_HTTP || !v.isUrl()) continue;
