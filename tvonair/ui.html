@@ -658,7 +658,9 @@ function playVodUrl(title, pageUrl, keepModal){
     fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
       .then(r => r.json())
       .then(d => {
-        if(d && d.url){
+        if(d && d.yt_vid){
+          Native.playVod(title, 'yt:' + d.yt_vid + '#he_sub');
+        } else if(d && d.url){
           const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
           Native.playVod(title, 'direct:' + d.url + frag);
         } else {
