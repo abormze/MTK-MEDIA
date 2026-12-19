@@ -659,7 +659,7 @@ function playVodUrl(title, pageUrl, keepModal){
   if(u.startsWith('heben:')){
     showToast('Loading Hebrew subtitles...');
     let p = {};
-    try{ p = JSON.parse(u.slice(6)); }catch(e){}
+    try{ p = JSON.parse(decodeURIComponent(u.slice(6))); }catch(e){ try{ p = JSON.parse(u.slice(6)); }catch(e2){} }
     const qs = 'url=' + encodeURIComponent(p.url||'') + '&show=' + encodeURIComponent(p.show||'') + '&season=' + (p.season||1) + '&ep=' + (p.ep||1);
     fetch('https://panel.greentv.uk/api/v1/hebrew_en/play?' + qs)
       .then(r => r.json())
@@ -809,13 +809,13 @@ function toggleCurFav(){
 
 function openAny(item){
   if(item.source === 'hebrew_en' && item.is_episode && item.pageUrl){
-    playVodUrl(item.name, 'heben:' + JSON.stringify({url: item.pageUrl, show: item.show, season: item.season, ep: item.ep}));
+    playVodUrl(item.name, 'heben:' + encodeURIComponent(JSON.stringify({url: item.pageUrl, show: item.show, season: item.season, ep: item.ep})));
   } else if(item.source === 'hebrew_en' && item.sid){
     showToast('Loading episodes...');
     fetch('https://panel.greentv.uk/api/v1/hebrew_en/series/' + encodeURIComponent(item.sid))
       .then(r => r.json())
       .then(d => {
-        const eps = (d.episodes || []).map(e => ({title: e.title || (item.name + ' - ' + e.name), label: e.name, url: 'heben:' + JSON.stringify({url: e.url, show: e.show || item.show, season: e.season || item.season, ep: e.num})}));
+        const eps = (d.episodes || []).map(e => ({title: e.title || (item.name + ' - ' + e.name), label: e.name, url: 'heben:' + encodeURIComponent(JSON.stringify({url: e.url, show: e.show || item.show, season: e.season || item.season, ep: e.num}))}));
         onEpisodes(item.name, JSON.stringify(eps));
       }).catch(() => showToast('Could not load episodes'));
   } else if(item.source === 'turkish123' && item.is_episode && item.pageUrl){
