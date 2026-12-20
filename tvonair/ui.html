@@ -653,20 +653,24 @@ function closeEpModal(){
   }, 20);
 }
 
-function closeYtOverlay(){
+function closeYtOverlay(fromPop){
   const el = document.getElementById('ytOverlay');
-  if(el){ const f = document.getElementById('ytOverlayFrame'); if(f) f.src = 'about:blank'; el.remove(); }
+  if(el){
+    const f = document.getElementById('ytOverlayFrame');
+    if(f) f.src = 'about:blank';
+    el.remove();
+    if(!fromPop && history.state && history.state.ytOverlay){ try{ history.back(); }catch(e){} }
+  }
 }
+window.addEventListener('popstate', () => { if(document.getElementById('ytOverlay')) closeYtOverlay(true); });
+window.addEventListener('keydown', e => { if((e.key === 'Escape' || e.key === 'Backspace') && document.getElementById('ytOverlay')){ e.preventDefault(); closeYtOverlay(); } });
 function openEmbedOverlay(title, embedUrl){
-  closeYtOverlay();
+  closeYtOverlay(true);
+  try{ history.pushState({ytOverlay:1}, ''); }catch(e){}
   const el = document.createElement('div');
   el.id = 'ytOverlay';
-  el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column';
-  el.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(10,14,20,.92);border-bottom:1px solid rgba(255,255,255,.1)">
-    <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78%">${esc(title||'')}</div>
-    <button tabindex="0" onclick="closeYtOverlay()" style="background:#ef4444;color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer">✕ إغلاق</button>
-  </div>
-  <iframe id="ytOverlayFrame" style="flex:1;width:100%;height:100%;border:0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
+  el.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;background:#000';
+  el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
   document.body.appendChild(el);
 }
 function openYtOverlay(title, vid){
@@ -762,7 +766,7 @@ function switchTab(tab){
   syncPreviewHole();
 }
 
-const HL = {loaded:false, loading:false, cat:'all', categories:[], highlights:[], fullMatches:[]};
+const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[]};
 function loadHighlights(force){
   if(HL.loading) return;
   if(HL.loaded && !force){ renderHighlights(); return; }
@@ -807,11 +811,11 @@ function renderHighlights(){
     ).join('');
   }
   const showHl = HL.cat !== 'full';
-  const showFm = HL.cat === 'all' || HL.cat === 'full';
+  const showFm = HL.cat === 'btolat' || HL.cat === 'full';
   if(hg){
     hg.style.display = showHl ? '' : 'none';
     if(showHl){
-      const list = HL.cat === 'all' ? HL.highlights : HL.highlights.filter(x => (x.cats||[]).includes(HL.cat));
+      const list = HL.highlights.filter(x => (x.cats||[]).includes(HL.cat));
       hg.innerHTML = list.length ? list.map(x =>
         `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(x.title)}','${escAttr(x.url)}')">
           ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" alt=""/>` : ''}
