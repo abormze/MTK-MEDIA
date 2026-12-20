@@ -299,7 +299,6 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="nav">
       <button class="nav-item on" data-tab="home" onclick="switchTab('home')">Home</button>
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
-      <button class="nav-item" data-tab="matchday" onclick="switchTab('matchday')">⚽ Matchday</button>
       <button class="nav-item" data-tab="highlights" onclick="switchTab('highlights')">أهداف وملخصات</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
@@ -1089,14 +1088,7 @@ function _isIsraeliChannelKey(k){
   return /^(5sport|5live|5plus|5stars|5gold|sport[1-4]|one[12]?|il_)/.test(v) || /sport\s*5|5\s*(live|plus|stars|gold)|ligat/i.test(v);
 }
 function onMatches(jsonStr){
-  try {
-    const raw = JSON.parse(jsonStr) || [];
-    S.matches = raw.filter(m =>
-      !_isIsraeliChannelKey(m.chKey) &&
-      !_isIsraeliChannelKey(m.chLabel) &&
-      !_isHebrewText((m.home||'') + (m.away||'') + (m.title||'') + (m.league||'') + (m.chLabel||''))
-    );
-  } catch(e){ S.matches = []; }
+  S.matches = [];
   renderTodHome();
 }
 function channelLogoBadge(chKey, chLabel){
