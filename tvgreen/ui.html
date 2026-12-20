@@ -636,8 +636,14 @@ function loadPlatformsMap(){
       }
     }).catch(() => {});
 }
+function _isHebItem(s){
+  if(!s) return false;
+  const g = String(s.group || '');
+  const id = String(s.id || '');
+  return g.includes('עברית') || id.startsWith('hebs_') || id.startsWith('hebm_');
+}
 function renderPlatformBars(){
-  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New');
+  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
   regSer.forEach(s => {
     const pid = _serPlatform(s);
@@ -646,14 +652,14 @@ function renderPlatformBars(){
   const avail = PLAT_DEFS.filter(p => (counts[p.id] || 0) > 0);
   const mkHtml = (fromHome) => {
     const allBtn = fromHome ? '' : `<div class="plat-item${!S.serPlat?' on':''}" tabindex="0" onclick="pickSerPlatform('')">
-      <div class="plat-circle" style="background:linear-gradient(145deg,#1f2937,#0f172a)"><span style="color:#34D399;font-size:15px;font-weight:900">الكل</span><span class="plat-cnt">${regSer.length}</span></div>
+      <div class="plat-circle" style="background:linear-gradient(145deg,#1f2937,#0f172a)"><span style="color:#34D399;font-size:15px;font-weight:900">الكل</span></div>
       <div class="plat-lbl">All Platforms</div>
     </div>`;
     return allBtn + avail.map(p => {
       const on = !fromHome && S.serPlat === p.id;
       const fn = fromHome ? `openHomePlatform('${p.id}')` : `pickSerPlatform('${p.id}')`;
       return `<div class="plat-item${on?' on':''}" tabindex="0" onclick="${fn}">
-        <div class="plat-circle" style="background:${p.bg}">${p.html}<span class="plat-cnt">${counts[p.id]}</span></div>
+        <div class="plat-circle" style="background:${p.bg}">${p.html}</div>
         <div class="plat-lbl">${p.name}</div>
       </div>`;
     }).join('');
@@ -1673,7 +1679,7 @@ function renderSeriesPills(){
   renderPlatformBars();
   const newEps = _getNewEpisodes();
   if(!S.newEps) loadNewEpisodes();
-  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New');
+  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
   regSer.forEach(s => {
@@ -1711,9 +1717,9 @@ function renderSeriesGrid(){
     const allNew = _getNewEpisodes();
     base = (!S.serNewSub || S.serNewSub === 'الكل') ? allNew : allNew.filter(x => _newEpBucket(x) === S.serNewSub);
   } else if(S.serPlat){
-    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && _serPlatform(s) === S.serPlat);
+    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === S.serPlat);
   } else {
-    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && (S.serCat==='All' || s.group===S.serCat));
+    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && (S.serCat==='All' || s.group===S.serCat));
   }
   const list = isNewTab
     ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
