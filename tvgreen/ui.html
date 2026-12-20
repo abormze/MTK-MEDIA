@@ -419,7 +419,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
           <div class="lmd-dbody" id="liveMdBody"></div>
         </div>
         <div class="float-info" onclick="toggleLiveZen()">
-          <div class="fi-top"><span class="fi-pill">• LIVE</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
+          <div class="fi-top"><span class="fi-pill">• LIVE</span><span class="fi-pill" id="stageP2p" style="display:none;background:rgba(16,185,129,.22);border:1px solid #34d399;color:#34d399">● P2P</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
           <div class="fi-title" id="stageTitle">Select a channel</div>
           <div class="fi-sub" id="stageGroup">Tap any channel to watch</div>
         </div>
@@ -810,10 +810,22 @@ function onP2pStats(jsonStr){
   try {
     const p = JSON.parse(jsonStr || '{}');
     const el = document.getElementById('setP2p');
-    if(!el) return;
-    if(!p.enabled){ el.textContent = 'P2P Boost: OFF (Direct HTTP)'; el.style.color = '#9ca3af'; return; }
-    el.style.color = '#34D399';
-    el.textContent = 'P2P Boost: ON · ' + (p.peers||1) + ' Peers · ' + (p.savedPct||0) + '% Saved (' + (p.p2pMB||0) + ' MB)';
+    const sp = document.getElementById('stageP2p');
+    if(!p.enabled){
+      if(el){ el.textContent = 'P2P Boost: OFF (Direct HTTP)'; el.style.color = '#9ca3af'; }
+      if(sp){ sp.style.display = 'none'; }
+      return;
+    }
+    const peers = p.peers || 1;
+    const pct = p.savedPct || 0;
+    if(el){
+      el.style.color = '#34D399';
+      el.textContent = 'P2P Boost: ON · ' + peers + ' Peers · ' + pct + '% Saved (' + (p.p2pMB||0) + ' MB)';
+    }
+    if(sp){
+      sp.style.display = 'inline-flex';
+      sp.textContent = pct > 0 ? ('● P2P · ' + peers + 'P · ' + pct + '%') : (peers > 1 ? ('● P2P · ' + peers + 'P') : '● P2P');
+    }
   } catch(e){}
 }
 setTimeout(()=>{ try{ if(window.Native && Native.getP2pStats) onP2pStats(Native.getP2pStats()); }catch(e){} }, 1200);
