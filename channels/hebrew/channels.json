@@ -1,0 +1,155 @@
+{
+  "count": 15,
+  "channels": [
+    {
+      "num": 1,
+      "slug": "tv_drama_israel_1",
+      "name": "TV Drama Israel Plus 1 · דרמה ישראלית 1",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_1.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_1.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_1.m3u8",
+      "series_count": 90,
+      "episodes_count": 150
+    },
+    {
+      "num": 2,
+      "slug": "tv_drama_israel_2",
+      "name": "TV Drama Israel Plus 2 · דרמה ישראלית 2",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_2.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_2.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_2.m3u8",
+      "series_count": 90,
+      "episodes_count": 150
+    },
+    {
+      "num": 3,
+      "slug": "tv_thriller_plus",
+      "name": "TV Thriller & Crime Plus · מתח ופשע",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_thriller_plus.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_thriller_plus.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_thriller_plus.m3u8",
+      "series_count": 22,
+      "episodes_count": 134
+    },
+    {
+      "num": 4,
+      "slug": "tv_turkish_plus_1",
+      "name": "TV Turkish Plus 1 · דרמה טורקית VIP",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_turkish_plus_1.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_1.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_1.m3u8",
+      "series_count": 8,
+      "episodes_count": 150
+    },
+    {
+      "num": 5,
+      "slug": "tv_turkish_plus_2",
+      "name": "TV Turkish Plus 2 · סדרות טורקיות 24/7",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_turkish_plus_2.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_2.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_2.m3u8",
+      "series_count": 7,
+      "episodes_count": 150
+    },
+    {
+      "num": 6,
+      "slug": "tv_reality_plus",
+      "name": "TV Reality Plus · ריאליטי ישראלי",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_reality_plus.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_reality_plus.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_reality_plus.m3u8",
+      "series_count": 49,
+      "episodes_count": 150
+    },
+    {
+      "num": 7,
+      "slug": "tv_comedy_plus",
+      "name": "TV Comedy Plus · קומדיה ישראלית",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_comedy_plus.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_comedy_plus.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_comedy_plus.m3u8",
+      "series_count": 48,
+      "episodes_count": 150
+    },
+    {
+      "num": 8,
+      "slug": "tv_entertainment",
+      "name": "TV Entertainment Plus · בידור ואירוח",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_entertainment.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_entertainment.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_entertainment.m3u8",
+      "series_count": 25,
+      "episodes_count": 150
+    },
+    {
+      "num": 9,
+      "slug": "tv_docu_plus",
+      "name": "TV Docu Plus · דוקומנטרי ותחקירים",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_docu_plus.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_docu_plus.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_docu_plus.m3u8",
+      "series_count": 81,
+      "episodes_count": 150
+    },
+    {
+      "num": 10,
+      "slug": "tv_history_plus",
+      "name": "TV History & Docu Plus · היסטוריה ומורשת",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_history_plus.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_history_plus.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_history_plus.m3u8",
+      "series_count": 40,
+      "episodes_count": 150
+    },
+    {
+      "num": 11,
+      "slug": "tv_music_culture",
+      "name": "TV Music & Culture Plus · מוזיקה ותרבות",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_music_culture.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_music_culture.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_music_culture.m3u8",
+      "series_count": 31,
+      "episodes_count": 150
+    },
+    {
+      "num": 12,
+      "slug": "tv_kids_plus",
+      "name": "TV Kids Plus · ילדים ונוער 1",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_kids_plus.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_kids_plus.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_kids_plus.m3u8",
+      "series_count": 96,
+      "episodes_count": 150
+    },
+    {
+      "num": 13,
+      "slug": "tv_youth_drama",
+      "name": "TV Youth Plus · נוער ודרמה 2",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_youth_drama.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_youth_drama.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_youth_drama.m3u8",
+      "series_count": 96,
+      "episodes_count": 150
+    },
+    {
+      "num": 14,
+      "slug": "tv_tiny_plus",
+      "name": "TV Tiny Plus · קטנטנים וחינוכית",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_tiny_plus.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_tiny_plus.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_tiny_plus.m3u8",
+      "series_count": 15,
+      "episodes_count": 150
+    },
+    {
+      "num": 15,
+      "slug": "tv_latin_foreign",
+      "name": "TV Latin & Foreign Plus · טלנובלות וחו\"ל",
+      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_latin_foreign.png",
+      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_latin_foreign.m3u",
+      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_latin_foreign.m3u8",
+      "series_count": 17,
+      "episodes_count": 150
+    }
+  ]
+}
