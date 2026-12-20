@@ -697,10 +697,6 @@ function playVodUrl(title, pageUrl, keepModal){
     openEmbedOverlay(title, 'https://geo.dailymotion.com/player.html?video=' + encodeURIComponent(u.slice(6)) + '&autoplay=1');
     return;
   }
-  if(u.startsWith('yt:') && S.tab === 'highlights'){
-    openYtOverlay(title, u.slice(3).split('#')[0]);
-    return;
-  }
   if(u.startsWith('t123:')){
     showToast('Loading 1080p stream...');
     fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
