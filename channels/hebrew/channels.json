@@ -4,22 +4,30 @@
     {
       "num": 1,
       "slug": "tv_drama_israel_1",
-      "name": "TV Drama Israel Plus 1 · דרמה ישראלית 1",
+      "name": "TV Drama Israel Plus 1 · דרמה yes",
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_1.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_1.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_1.m3u8",
-      "series_count": 90,
-      "episodes_count": 150
+      "series_count": 66,
+      "episodes_count": 125,
+      "sources": {
+        "yes": 125
+      }
     },
     {
       "num": 2,
       "slug": "tv_drama_israel_2",
-      "name": "TV Drama Israel Plus 2 · דרמה ישראלית 2",
+      "name": "TV Drama Israel Plus 2 · דרמה HOT",
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_2.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_2.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_2.m3u8",
-      "series_count": 90,
-      "episodes_count": 150
+      "series_count": 114,
+      "episodes_count": 150,
+      "sources": {
+        "hot": 94,
+        "kan": 42,
+        "c14": 14
+      }
     },
     {
       "num": 3,
@@ -29,7 +37,12 @@
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_thriller_plus.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_thriller_plus.m3u8",
       "series_count": 22,
-      "episodes_count": 134
+      "episodes_count": 134,
+      "sources": {
+        "yes": 71,
+        "hot": 16,
+        "kan": 47
+      }
     },
     {
       "num": 4,
@@ -39,7 +52,10 @@
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_1.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_1.m3u8",
       "series_count": 8,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "yt": 150
+      }
     },
     {
       "num": 5,
@@ -49,27 +65,40 @@
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_2.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_2.m3u8",
       "series_count": 7,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "yt": 150
+      }
     },
     {
       "num": 6,
       "slug": "tv_reality_plus",
-      "name": "TV Reality Plus · ריאליטי ישראלי",
+      "name": "TV Reality Plus · ריאליטי yes & HOT",
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_reality_plus.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_reality_plus.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_reality_plus.m3u8",
       "series_count": 49,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "yes": 61,
+        "hot": 34,
+        "kan": 55
+      }
     },
     {
       "num": 7,
       "slug": "tv_comedy_plus",
-      "name": "TV Comedy Plus · קומדיה ישראלית",
+      "name": "TV Comedy Plus · קומדיה yes & HOT",
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_comedy_plus.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_comedy_plus.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_comedy_plus.m3u8",
       "series_count": 48,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "yes": 35,
+        "hot": 19,
+        "kan": 96
+      }
     },
     {
       "num": 8,
@@ -79,7 +108,11 @@
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_entertainment.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_entertainment.m3u8",
       "series_count": 25,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "kan": 147,
+        "c14": 3
+      }
     },
     {
       "num": 9,
@@ -88,8 +121,13 @@
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_docu_plus.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_docu_plus.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_docu_plus.m3u8",
-      "series_count": 81,
-      "episodes_count": 150
+      "series_count": 92,
+      "episodes_count": 150,
+      "sources": {
+        "yes": 10,
+        "hot": 30,
+        "kan": 110
+      }
     },
     {
       "num": 10,
@@ -98,8 +136,12 @@
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_history_plus.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_history_plus.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_history_plus.m3u8",
-      "series_count": 40,
-      "episodes_count": 150
+      "series_count": 29,
+      "episodes_count": 146,
+      "sources": {
+        "kan": 108,
+        "c14": 38
+      }
     },
     {
       "num": 11,
@@ -109,27 +151,36 @@
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_music_culture.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_music_culture.m3u8",
       "series_count": 31,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "kan": 150
+      }
     },
     {
       "num": 12,
       "slug": "tv_kids_plus",
-      "name": "TV Kids Plus · ילדים ונוער 1",
+      "name": "TV Kids Plus · ילדים ונוער yes",
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_kids_plus.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_kids_plus.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_kids_plus.m3u8",
-      "series_count": 96,
-      "episodes_count": 150
+      "series_count": 97,
+      "episodes_count": 150,
+      "sources": {
+        "yes": 150
+      }
     },
     {
       "num": 13,
       "slug": "tv_youth_drama",
-      "name": "TV Youth Plus · נוער ודרמה 2",
+      "name": "TV Youth Plus · נוער ודרמה HOT",
       "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_youth_drama.png",
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_youth_drama.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_youth_drama.m3u8",
-      "series_count": 96,
-      "episodes_count": 150
+      "series_count": 95,
+      "episodes_count": 150,
+      "sources": {
+        "hot": 150
+      }
     },
     {
       "num": 14,
@@ -139,7 +190,10 @@
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_tiny_plus.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_tiny_plus.m3u8",
       "series_count": 15,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "kankids": 150
+      }
     },
     {
       "num": 15,
@@ -149,7 +203,10 @@
       "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_latin_foreign.m3u",
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_latin_foreign.m3u8",
       "series_count": 17,
-      "episodes_count": 150
+      "episodes_count": 150,
+      "sources": {
+        "kan": 150
+      }
     }
   ]
 }

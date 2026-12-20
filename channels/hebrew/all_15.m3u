@@ -1,7 +1,7 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="tv_drama_israel_1" tvg-name="TV Drama Israel Plus 1 · דרמה ישראלית 1" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_1.png" group-title="TV Plus · עברית",TV Drama Israel Plus 1 · דרמה ישראלית 1
+#EXTINF:-1 tvg-id="tv_drama_israel_1" tvg-name="TV Drama Israel Plus 1 · דרמה yes" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_1.png" group-title="TV Plus · עברית",TV Drama Israel Plus 1 · דרמה yes
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_1.m3u
-#EXTINF:-1 tvg-id="tv_drama_israel_2" tvg-name="TV Drama Israel Plus 2 · דרמה ישראלית 2" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_2.png" group-title="TV Plus · עברית",TV Drama Israel Plus 2 · דרמה ישראלית 2
+#EXTINF:-1 tvg-id="tv_drama_israel_2" tvg-name="TV Drama Israel Plus 2 · דרמה HOT" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_drama_israel_2.png" group-title="TV Plus · עברית",TV Drama Israel Plus 2 · דרמה HOT
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_drama_israel_2.m3u
 #EXTINF:-1 tvg-id="tv_thriller_plus" tvg-name="TV Thriller & Crime Plus · מתח ופשע" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_thriller_plus.png" group-title="TV Plus · עברית",TV Thriller & Crime Plus · מתח ופשע
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_thriller_plus.m3u
@@ -9,9 +9,9 @@ https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_thriller_plus.m3u
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_1.m3u
 #EXTINF:-1 tvg-id="tv_turkish_plus_2" tvg-name="TV Turkish Plus 2 · סדרות טורקיות 24/7" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_turkish_plus_2.png" group-title="TV Plus · עברית",TV Turkish Plus 2 · סדרות טורקיות 24/7
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_turkish_plus_2.m3u
-#EXTINF:-1 tvg-id="tv_reality_plus" tvg-name="TV Reality Plus · ריאליטי ישראלי" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_reality_plus.png" group-title="TV Plus · עברית",TV Reality Plus · ריאליטי ישראלי
+#EXTINF:-1 tvg-id="tv_reality_plus" tvg-name="TV Reality Plus · ריאליטי yes & HOT" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_reality_plus.png" group-title="TV Plus · עברית",TV Reality Plus · ריאליטי yes & HOT
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_reality_plus.m3u
-#EXTINF:-1 tvg-id="tv_comedy_plus" tvg-name="TV Comedy Plus · קומדיה ישראלית" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_comedy_plus.png" group-title="TV Plus · עברית",TV Comedy Plus · קומדיה ישראלית
+#EXTINF:-1 tvg-id="tv_comedy_plus" tvg-name="TV Comedy Plus · קומדיה yes & HOT" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_comedy_plus.png" group-title="TV Plus · עברית",TV Comedy Plus · קומדיה yes & HOT
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_comedy_plus.m3u
 #EXTINF:-1 tvg-id="tv_entertainment" tvg-name="TV Entertainment Plus · בידור ואירוח" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_entertainment.png" group-title="TV Plus · עברית",TV Entertainment Plus · בידור ואירוח
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_entertainment.m3u
@@ -21,9 +21,9 @@ https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_docu_plus.m3u
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_history_plus.m3u
 #EXTINF:-1 tvg-id="tv_music_culture" tvg-name="TV Music & Culture Plus · מוזיקה ותרבות" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_music_culture.png" group-title="TV Plus · עברית",TV Music & Culture Plus · מוזיקה ותרבות
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_music_culture.m3u
-#EXTINF:-1 tvg-id="tv_kids_plus" tvg-name="TV Kids Plus · ילדים ונוער 1" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_kids_plus.png" group-title="TV Plus · עברית",TV Kids Plus · ילדים ונוער 1
+#EXTINF:-1 tvg-id="tv_kids_plus" tvg-name="TV Kids Plus · ילדים ונוער yes" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_kids_plus.png" group-title="TV Plus · עברית",TV Kids Plus · ילדים ונוער yes
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_kids_plus.m3u
-#EXTINF:-1 tvg-id="tv_youth_drama" tvg-name="TV Youth Plus · נוער ודרמה 2" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_youth_drama.png" group-title="TV Plus · עברית",TV Youth Plus · נוער ודרמה 2
+#EXTINF:-1 tvg-id="tv_youth_drama" tvg-name="TV Youth Plus · נוער ודרמה HOT" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_youth_drama.png" group-title="TV Plus · עברית",TV Youth Plus · נוער ודרמה HOT
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_youth_drama.m3u
 #EXTINF:-1 tvg-id="tv_tiny_plus" tvg-name="TV Tiny Plus · קטנטנים וחינוכית" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_tiny_plus.png" group-title="TV Plus · עברית",TV Tiny Plus · קטנטנים וחינוכית
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_tiny_plus.m3u
