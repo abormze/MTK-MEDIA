@@ -419,7 +419,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
           <div class="lmd-dbody" id="liveMdBody"></div>
         </div>
         <div class="float-info" onclick="toggleLiveZen()">
-          <div class="fi-top"><span class="fi-pill">• LIVE</span><span class="fi-pill" id="stageP2p" style="display:none;background:rgba(16,185,129,.22);border:1px solid #34d399;color:#34d399">● P2P</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
+          <div class="fi-top"><span class="fi-pill">• LIVE</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
           <div class="fi-title" id="stageTitle">Select a channel</div>
           <div class="fi-sub" id="stageGroup">Tap any channel to watch</div>
         </div>
@@ -517,11 +517,9 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
         <div style="font-size:13px;color:var(--muted);margin-top:6px" id="setExp">Active</div>
       </div>
       <div class="set-card">
-        <div class="set-lbl">Playback &amp; P2P Mesh</div>
+        <div class="set-lbl">Playback</div>
         <div class="set-val" id="setAspect">Aspect: Fit</div>
-        <div style="font-size:13px;color:#34D399;margin-top:6px;font-weight:700" id="setP2p">P2P Boost: ON · Ready</div>
         <button class="set-btn" onclick="Native.cycleAspect()">Change Aspect Ratio</button>
-        <button class="set-btn" onclick="if(Native.toggleP2p)Native.toggleP2p()">Toggle P2P Boost</button>
       </div>
       <div class="set-card">
         <div class="set-lbl">Catalog &amp; App</div>
@@ -806,51 +804,6 @@ function onFavs(jsonStr){
   renderFavs(); renderLiveList(); renderHero();
 }
 function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspect: ' + lbl; }
-function onP2pStats(jsonStr){
-  try {
-    const p = JSON.parse(jsonStr || '{}');
-    const el = document.getElementById('setP2p');
-    const sp = document.getElementById('stageP2p');
-    if(!p.enabled){
-      if(el){ el.textContent = 'P2P Boost: OFF (Direct HTTP)'; el.style.color = '#f87171'; }
-      if(sp){
-        sp.style.display = 'inline-flex';
-        sp.style.background = 'rgba(239,68,68,.22)';
-        sp.style.border = '1px solid #ef4444';
-        sp.style.color = '#f87171';
-        sp.textContent = '● P2P OFF · 0%';
-      }
-      return;
-    }
-    const peers = Number(p.peers || 0);
-    const pct = Number(p.savedPct || 0);
-    if(el){
-      el.style.color = (peers >= 2 || pct > 0) ? '#34D399' : '#fbbf24';
-      el.textContent = 'P2P Boost: ON · ' + Math.max(1, peers) + ' Peers · ' + pct + '% Saved (' + (p.p2pMB||0) + ' MB)';
-    }
-    if(sp){
-      sp.style.display = 'inline-flex';
-      if(peers >= 2 || pct > 0){
-        sp.style.background = 'rgba(16,185,129,.22)';
-        sp.style.border = '1px solid #10b981';
-        sp.style.color = '#34d399';
-        sp.textContent = '● P2P · ' + Math.max(1, peers) + ' Peers · ' + pct + '%';
-      } else if(peers === 1 || p.channel){
-        sp.style.background = 'rgba(245,158,11,.22)';
-        sp.style.border = '1px solid #f59e0b';
-        sp.style.color = '#fbbf24';
-        sp.textContent = '● P2P · 1 Peer · ' + pct + '%';
-      } else {
-        sp.style.background = 'rgba(239,68,68,.22)';
-        sp.style.border = '1px solid #ef4444';
-        sp.style.color = '#f87171';
-        sp.textContent = '● P2P · 0 Peers · 0%';
-      }
-    }
-  } catch(e){}
-}
-setTimeout(()=>{ try{ if(window.Native && Native.getP2pStats) onP2pStats(Native.getP2pStats()); }catch(e){} }, 1200);
-setInterval(()=>{ try{ if(S.tab === 'live' && window.Native && Native.getP2pStats) onP2pStats(Native.getP2pStats()); }catch(e){} }, 3000);
 
 function switchTab(tab){
   S.tab = tab;

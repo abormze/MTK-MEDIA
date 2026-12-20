@@ -152,7 +152,6 @@ public class MainActivity extends Activity {
     private volatile long pendingResumeMs = 0;
     private int cwTickCount = 0;
     private boolean subsEnabled = true;
-    private final P2pHlsProxy p2pProxy = new P2pHlsProxy();
 
     private FrameLayout root;
     private FrameLayout videoLayer;
@@ -260,10 +259,6 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = getSharedPreferences("tvonair_prefs", MODE_PRIVATE);
         panel = new MtkPanelClient(this);
-        p2pProxy.setEnabled(prefs.getBoolean("p2p_enabled", true));
-        p2pProxy.setStatsListener((en, peers, p2pB, httpB, pct) ->
-                ui.post(() -> evalJs("if(window.onP2pStats)onP2pStats(" + JSONObject.quote(p2pProxy.getStatsJson()) + ")")));
-        p2pProxy.start();
         aspectIdx = prefs.getInt("aspect_idx", 1);
         favNames.addAll(prefs.getStringSet("favs", Collections.emptySet()));
         String rec = prefs.getString("recents", "");
@@ -2260,16 +2255,7 @@ public class MainActivity extends Activity {
         boolean isHeSub = pendingVodForceHe || (subUrl != null && subUrl.contains("/subtitles/he.vtt"));
         boolean isHlsLive = (subUrl == null || subUrl.isEmpty())
                 && (url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/"));
-        String playUrl = url;
-        if (isHlsLive && p2pProxy.isEnabled() && !url.startsWith("http://127.0.0.1")) {
-            String chKey = (currentChannel != null && currentChannel.id != null && !currentChannel.id.isEmpty())
-                    ? currentChannel.id
-                    : (currentChannel != null ? currentChannel.name : "");
-            playUrl = p2pProxy.wrapHlsUrl(chKey, url, ua, hdrs);
-        } else if (!isHlsLive) {
-            p2pProxy.leaveSwarm();
-        }
-        MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(playUrl));
+        MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
         if (subUrl != null && !subUrl.isEmpty()) {
             android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
             String mime = (!isHeSub && subUrl.toLowerCase().contains(".srt")) ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
@@ -2530,7 +2516,6 @@ public class MainActivity extends Activity {
             player.release();
             player = null;
         }
-        p2pProxy.shutdown();
         bg.shutdownNow();
         super.onDestroy();
     }
@@ -2584,20 +2569,6 @@ public class MainActivity extends Activity {
             ui.post(MainActivity.this::cycleAspect);
         }
 
-        @JavascriptInterface public void toggleP2p() {
-            ui.post(() -> {
-                boolean next = !p2pProxy.isEnabled();
-                prefs.edit().putBoolean("p2p_enabled", next).apply();
-                p2pProxy.setEnabled(next);
-                evalJs("if(window.onP2pStats)onP2pStats(" + JSONObject.quote(p2pProxy.getStatsJson()) + ")");
-                Toast.makeText(MainActivity.this, next ? "P2P Boost: ON" : "P2P Boost: OFF", Toast.LENGTH_SHORT).show();
-            });
-        }
-
-        @JavascriptInterface public String getP2pStats() {
-            return p2pProxy.getStatsJson();
-        }
-
         @JavascriptInterface public void refreshCatalog() {
             ui.post(() -> {
                 Toast.makeText(MainActivity.this, "Refreshing catalog...", Toast.LENGTH_SHORT).show();
@@ -2615,7 +2586,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void logout() {
             ui.post(() -> {
                 if (player != null) player.stop();
-                p2pProxy.leaveSwarm();
                 panel.clearActivation();
                 currentChannel = null;
                 allLive.clear();

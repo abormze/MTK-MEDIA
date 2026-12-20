@@ -1,7 +1,7 @@
 {
-  "versionCode": 56,
-  "versionName": "5.22",
+  "versionCode": 57,
+  "versionName": "5.23",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.22 — إزالة شارة P2P العلوية والإبقاء على مؤشر P2P بالألوان (أخضر/أصفر/أحمر) مع عدد المتصلين ونسبة التوفير داخل المربع الأسود السفلي فقط"
+  "notes": "TV GREEN v5.23 — إزالة تقنية P2P نهائياً والعودة للبث المباشر HTTP/HLS + إصلاح ثبات شريط القوائم العلوي على بوكسات أندرويد 12"
 }
