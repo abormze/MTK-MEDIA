@@ -295,7 +295,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
 
 <div id="app">
   <div class="topbar">
-    <div class="top-brand"><div class="top-emblem">TV</div><div class="top-name">onair<span>3+</span></div></div>
+    <div class="top-brand"><div class="top-emblem">TV</div><div class="top-name">On Air<span>Plus</span></div></div>
     <div class="nav">
       <button class="nav-item on" data-tab="home" onclick="switchTab('home')">Home</button>
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
@@ -1083,8 +1083,20 @@ function playMatchChannel(chId){
   if(!chId){ showToast('القناة غير متوفرة في باقتك حالياً'); return; }
   Native.playItem(chId, true);
 }
+function _isHebrewText(s){ return /[\u0590-\u05FF]/.test(String(s||'')); }
+function _isIsraeliChannelKey(k){
+  const v = String(k||'').toLowerCase();
+  return /^(5sport|5live|5plus|5stars|5gold|sport[1-4]|one[12]?|il_)/.test(v) || /sport\s*5|5\s*(live|plus|stars|gold)|ligat/i.test(v);
+}
 function onMatches(jsonStr){
-  try { S.matches = JSON.parse(jsonStr) || []; } catch(e){ S.matches = []; }
+  try {
+    const raw = JSON.parse(jsonStr) || [];
+    S.matches = raw.filter(m =>
+      !_isIsraeliChannelKey(m.chKey) &&
+      !_isIsraeliChannelKey(m.chLabel) &&
+      !_isHebrewText((m.home||'') + (m.away||'') + (m.title||'') + (m.league||'') + (m.chLabel||''))
+    );
+  } catch(e){ S.matches = []; }
   renderTodHome();
 }
 function channelLogoBadge(chKey, chLabel){
@@ -2233,7 +2245,10 @@ function syncLiveMatchBar(ch, forcedMatch){
   fetch('https://panel.greentv.uk/api/v1/matchday?day=today')
     .then(r => r.json())
     .then(d => {
-      MD.matches = d.matches || [];
+      MD.matches = (d.matches || []).filter(m =>
+        !_isHebrewText((m.league_name||'') + (m.home&&m.home.name||'') + (m.away&&m.away.name||'')) &&
+        !/israel|ligat|ha.?al/i.test((m.league||'') + ' ' + (m.league_name||''))
+      );
       if(String(S.curId) === String(ch.id)) applyMatch(_findMatchForChannel(ch));
     }).catch(() => {});
 }
@@ -2323,7 +2338,10 @@ function loadMatchday(force){
   fetch('https://panel.greentv.uk/api/v1/matchday?day=' + encodeURIComponent(MD.day))
     .then(r => r.json())
     .then(d => {
-      MD.matches = d.matches || [];
+      MD.matches = (d.matches || []).filter(m =>
+        !_isHebrewText((m.league_name||'') + (m.home&&m.home.name||'') + (m.away&&m.away.name||'')) &&
+        !/israel|ligat|ha.?al/i.test((m.league||'') + ' ' + (m.league_name||''))
+      );
       renderMatchdayLeagues();
       renderMatchdayList();
       if(!MD.sel && MD.matches.length) selectMdMatch(MD.matches[0].id);

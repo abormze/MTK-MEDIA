@@ -1702,6 +1702,34 @@ public class MainActivity extends Activity {
         });
         recordVodStart(title, pageUrl);
 
+        // 0a) XUI MAG VOD Movie / Series Episode -> Stalker Portal signed play URL
+        if (pageUrl.startsWith("xui_vod:") || pageUrl.startsWith("xui_ep:")) {
+            final boolean isEp = pageUrl.startsWith("xui_ep:");
+            final String rest = pageUrl.substring(isEp ? 7 : 8);
+            final String[] parts = rest.split(":", 2);
+            final String sid = parts[0];
+            final String ext = parts.length > 1 ? parts[1] : "mp4";
+            ui.post(() -> evalJs("showToast('جاري تجهيز البث...')"));
+            bg.execute(() -> {
+                String resolved = panel.createStalkerVodUrl(isEp ? "series" : "movie", sid, ext);
+                ui.post(() -> {
+                    if (resolved == null || resolved.isEmpty()) {
+                        evalJs("showToast('تعذّر تشغيل هذا المحتوى حالياً')");
+                        return;
+                    }
+                    evalJs("showToast('')");
+                    currentChannel = null;
+                    if (fsTitle != null) fsTitle.setText(title);
+                    enterFullscreen();
+                    Map<String, String> hdrs = new HashMap<>();
+                    hdrs.put("User-Agent", MtkPanelClient.MAG_UA);
+                    hdrs.put("Accept", "*/*");
+                    startExoUrl(resolved, MtkPanelClient.MAG_UA, hdrs, "");
+                });
+            });
+            return;
+        }
+
         // 0) Direct Native Video Stream (.mp4 / .mkv / .m3u8 / direct:) -> Instant Native ExoPlayer 16:9!
         if (pageUrl.startsWith("direct:") || pageUrl.matches("(?i).*\\.(?:mp4|mkv|m3u8|m4v|webm|avi)(?:\\?.*)?$")) {
             String rawMedia = pageUrl.startsWith("direct:") ? pageUrl.substring(7) : pageUrl;
@@ -2232,11 +2260,12 @@ public class MainActivity extends Activity {
                     pushStatus("Stream unavailable");
                     return;
                 }
+                String ua = c.fromPanel ? MtkPanelClient.MAG_UA : PLAYER_UA;
                 Map<String, String> hdrs = new HashMap<>();
-                hdrs.put("User-Agent", PLAYER_UA);
+                hdrs.put("User-Agent", ua);
                 hdrs.put("Accept", "*/*");
                 hdrs.put("Connection", "keep-alive");
-                startExoUrl(finalUrl, PLAYER_UA, hdrs, "");
+                startExoUrl(finalUrl, ua, hdrs, "");
             });
         });
     }

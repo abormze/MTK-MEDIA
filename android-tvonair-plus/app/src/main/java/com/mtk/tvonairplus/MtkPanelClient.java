@@ -3,6 +3,7 @@ package com.mtk.tvonairplus;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.provider.Settings;
+import android.util.Base64;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -36,6 +37,10 @@ public class MtkPanelClient {
     private static final String DEFAULT_HTTP = "http://181.233.126.15";
     private static final String DEFAULT_HTTPS = "https://shtvott.com";
     private static final String UA = "TVOnAirPlus/1.0 (Android)";
+    public static final String MAG_UA = "Mozilla/5.0 (Unknown; Linux) AppleWebKit/538.1 (KHTML, like Gecko) MAG200 stbapp ver: 4 rev: 734 Mobile Safari/538.1";
+
+    private volatile String stalkerToken = "";
+    private volatile long stalkerTokenTs = 0L;
 
     public static final class PanelItem {
         public String opaqueId;
@@ -312,7 +317,7 @@ public class MtkPanelClient {
                 it.name = name;
                 it.group = grp;
                 it.poster = o.optString("stream_icon", "");
-                it.url = base + sid + "." + ext;
+                it.url = "xui_vod:" + sid + ":" + ext;
                 it.kind = "movie";
                 it.badge = "VOD HD";
                 out.add(it);
@@ -386,7 +391,7 @@ public class MtkPanelClient {
                     JSONObject eo = new JSONObject();
                     eo.put("label", label);
                     eo.put("title", epTitle.isEmpty() ? (title + " - " + label) : epTitle);
-                    eo.put("url", base + eid + "." + ext);
+                    eo.put("url", "xui_ep:" + eid + ":" + ext);
                     out.put(eo);
                 }
             }
@@ -394,9 +399,102 @@ public class MtkPanelClient {
         return out;
     }
 
+    private String stalkerGet(String query, String bearer) {
+        String mac = getMac();
+        if (mac == null || mac.isEmpty()) return "";
+        String cookie = "mac=" + mac.replace(":", "%3A") + "; stb_lang=en; timezone=GMT";
+        for (String base : new String[]{getServerHttps(), getServerHttp()}) {
+            HttpURLConnection hc = null;
+            try {
+                hc = (HttpURLConnection) new URL(base + "/server/load.php?" + query).openConnection();
+                hc.setConnectTimeout(10000);
+                hc.setReadTimeout(12000);
+                hc.setInstanceFollowRedirects(true);
+                hc.setUseCaches(false);
+                hc.setRequestProperty("User-Agent", MAG_UA);
+                hc.setRequestProperty("Cookie", cookie);
+                if (bearer != null && !bearer.isEmpty()) {
+                    hc.setRequestProperty("Authorization", "Bearer " + bearer);
+                }
+                if (hc.getResponseCode() != 200) continue;
+                BufferedReader br = new BufferedReader(new InputStreamReader(hc.getInputStream(), StandardCharsets.UTF_8));
+                StringBuilder sb = new StringBuilder();
+                String ln;
+                while ((ln = br.readLine()) != null) sb.append(ln);
+                br.close();
+                String s = sb.toString().trim();
+                if (s.startsWith("{")) return s;
+            } catch (Exception ignored) {
+            } finally {
+                if (hc != null) hc.disconnect();
+            }
+        }
+        return "";
+    }
+
+    private synchronized String ensureStalkerToken(boolean force) {
+        long now = System.currentTimeMillis();
+        if (!force && !stalkerToken.isEmpty() && (now - stalkerTokenTs) < 20 * 60 * 1000L) {
+            return stalkerToken;
+        }
+        String raw = stalkerGet("type=stb&action=handshake&token=&JsHttpRequest=1-xml", "");
+        if (!raw.isEmpty()) {
+            try {
+                JSONObject js = new JSONObject(raw).optJSONObject("js");
+                String tok = js != null ? js.optString("token", "") : "";
+                if (!tok.isEmpty()) {
+                    stalkerToken = tok;
+                    stalkerTokenTs = now;
+                    return tok;
+                }
+            } catch (Exception ignored) {}
+        }
+        return "";
+    }
+
+    private String createStalkerLink(String portalType, String rawCmd) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            String tok = ensureStalkerToken(attempt > 0);
+            if (tok.isEmpty()) continue;
+            try {
+                String q = "type=" + portalType + "&action=create_link&cmd="
+                        + URLEncoder.encode(rawCmd, "UTF-8") + "&JsHttpRequest=1-xml";
+                String raw = stalkerGet(q, tok);
+                if (raw.isEmpty()) continue;
+                JSONObject js = new JSONObject(raw).optJSONObject("js");
+                String cmd = js != null ? js.optString("cmd", "").trim() : "";
+                if (cmd.startsWith("ffmpeg ")) cmd = cmd.substring(7).trim();
+                if (cmd.startsWith("http://") || cmd.startsWith("https://")) {
+                    return cmd;
+                }
+            } catch (Exception ignored) {}
+        }
+        return "";
+    }
+
+    /** Creates a signed XUI MAG Live playback URL via Stalker Portal create_link. */
     public String requestTicketUrl(String opaqueId, String kind) {
         if (!isActivated() || opaqueId == null || opaqueId.isEmpty()) return "";
-        return getServerHttp() + "/live/" + getUsername() + "/" + getPassword() + "/" + opaqueId + ".m3u8";
+        String url = createStalkerLink("itv", "ffmpeg http://localhost/ch/" + opaqueId + "_");
+        if (!url.isEmpty()) return url;
+        return getServerHttp() + "/live/" + getUsername() + "/" + getPassword() + "/" + opaqueId + ".ts";
+    }
+
+    /** Creates a signed XUI MAG VOD Movie or Series Episode playback URL via Stalker Portal create_link. */
+    public String createStalkerVodUrl(String type, String streamId, String ext) {
+        if (!isActivated() || streamId == null || streamId.isEmpty()) return "";
+        String e = (ext == null || ext.isEmpty()) ? "mp4" : ext;
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("type", type);
+            payload.put("stream_id", streamId);
+            payload.put("target_container", e);
+            String b64 = Base64.encodeToString(payload.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+            String url = createStalkerLink("vod", b64);
+            if (!url.isEmpty()) return url;
+        } catch (Exception ignored) {}
+        String path = "series".equals(type) ? "/series/" : "/movie/";
+        return getServerHttp() + path + getUsername() + "/" + getPassword() + "/" + streamId + "." + e;
     }
 
     public FingerprintMsg sendHeartbeat(String op) {
