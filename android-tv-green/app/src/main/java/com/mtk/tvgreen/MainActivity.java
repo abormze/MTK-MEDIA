@@ -153,8 +153,6 @@ public class MainActivity extends Activity {
     private int cwTickCount = 0;
     private boolean subsEnabled = true;
     private final P2pHlsProxy p2pProxy = new P2pHlsProxy();
-    private TextView p2pBadge;
-    private boolean p2pStreamActive = false;
 
     private FrameLayout root;
     private FrameLayout videoLayer;
@@ -264,10 +262,7 @@ public class MainActivity extends Activity {
         panel = new MtkPanelClient(this);
         p2pProxy.setEnabled(prefs.getBoolean("p2p_enabled", true));
         p2pProxy.setStatsListener((en, peers, p2pB, httpB, pct) ->
-                ui.post(() -> {
-                    updateP2pBadge(peers, pct);
-                    evalJs("if(window.onP2pStats)onP2pStats(" + JSONObject.quote(p2pProxy.getStatsJson()) + ")");
-                }));
+                ui.post(() -> evalJs("if(window.onP2pStats)onP2pStats(" + JSONObject.quote(p2pProxy.getStatsJson()) + ")")));
         p2pProxy.start();
         aspectIdx = prefs.getInt("aspect_idx", 1);
         favNames.addAll(prefs.getStringSet("favs", Collections.emptySet()));
@@ -294,24 +289,6 @@ public class MainActivity extends Activity {
         });
         videoLayer.addView(playerView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        // Live P2P status pill badge (top-right of video layer — visible in both mini-player & fullscreen)
-        p2pBadge = new TextView(this);
-        p2pBadge.setText("● P2P LIVE");
-        p2pBadge.setTextColor(0xFF34D399);
-        p2pBadge.setTextSize(11);
-        p2pBadge.setTypeface(Typeface.DEFAULT_BOLD);
-        p2pBadge.setBackground(box(0xCC06281A, 0xFF10B981, 14));
-        p2pBadge.setPadding(dp(10), dp(4), dp(10), dp(4));
-        p2pBadge.setElevation(dp(8));
-        p2pBadge.setVisibility(View.GONE);
-        FrameLayout.LayoutParams p2pLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        p2pLp.gravity = Gravity.TOP | Gravity.END;
-        p2pLp.topMargin = dp(12);
-        p2pLp.rightMargin = dp(14);
-        videoLayer.addView(p2pBadge, p2pLp);
-
         root.addView(videoLayer, new FrameLayout.LayoutParams(0, 0));
 
         // 2) Transparent Hardware-Accelerated Riva/Netflix WebView
@@ -2289,12 +2266,8 @@ public class MainActivity extends Activity {
                     ? currentChannel.id
                     : (currentChannel != null ? currentChannel.name : "");
             playUrl = p2pProxy.wrapHlsUrl(chKey, url, ua, hdrs);
-            p2pStreamActive = true;
-            updateP2pBadge(1, 0);
-        } else {
-            p2pStreamActive = false;
-            updateP2pBadge(0, 0);
-            if (!isHlsLive) p2pProxy.leaveSwarm();
+        } else if (!isHlsLive) {
+            p2pProxy.leaveSwarm();
         }
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(playUrl));
         if (subUrl != null && !subUrl.isEmpty()) {
@@ -2616,7 +2589,6 @@ public class MainActivity extends Activity {
                 boolean next = !p2pProxy.isEnabled();
                 prefs.edit().putBoolean("p2p_enabled", next).apply();
                 p2pProxy.setEnabled(next);
-                updateP2pBadge(1, 0);
                 evalJs("if(window.onP2pStats)onP2pStats(" + JSONObject.quote(p2pProxy.getStatsJson()) + ")");
                 Toast.makeText(MainActivity.this, next ? "P2P Boost: ON" : "P2P Boost: OFF", Toast.LENGTH_SHORT).show();
             });
@@ -2643,8 +2615,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void logout() {
             ui.post(() -> {
                 if (player != null) player.stop();
-                p2pStreamActive = false;
-                updateP2pBadge(0, 0);
                 p2pProxy.leaveSwarm();
                 panel.clearActivation();
                 currentChannel = null;
@@ -2655,23 +2625,5 @@ public class MainActivity extends Activity {
                 pushInitState();
             });
         }
-    }
-
-    private void updateP2pBadge(int peers, int savedPct) {
-        if (p2pBadge == null) return;
-        if (!p2pStreamActive || !p2pProxy.isEnabled()) {
-            p2pBadge.setVisibility(View.GONE);
-            return;
-        }
-        String label;
-        if (savedPct > 0) {
-            label = "● P2P · " + Math.max(1, peers) + "P · " + savedPct + "%";
-        } else if (peers > 1) {
-            label = "● P2P · " + peers + " Peers";
-        } else {
-            label = "● P2P LIVE";
-        }
-        p2pBadge.setText(label);
-        p2pBadge.setVisibility(View.VISIBLE);
     }
 }

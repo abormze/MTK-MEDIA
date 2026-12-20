@@ -1,7 +1,7 @@
 {
-  "versionCode": 55,
-  "versionName": "5.21",
+  "versionCode": 56,
+  "versionName": "5.22",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.21 — إظهار شارة P2P LIVE مباشرة على شاشة المشغّل عند تشغيل القناة مع عدد المشاهدين ونسبة التوفير"
+  "notes": "TV GREEN v5.22 — إزالة شارة P2P العلوية والإبقاء على مؤشر P2P بالألوان (أخضر/أصفر/أحمر) مع عدد المتصلين ونسبة التوفير داخل المربع الأسود السفلي فقط"
 }
