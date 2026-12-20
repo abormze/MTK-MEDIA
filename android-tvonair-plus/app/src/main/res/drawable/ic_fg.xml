@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left Antenna -->
+    <path
+        android:strokeColor="#A855F7"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M31,34 L35.5,40.5" />
+    <!-- Right Antenna -->
+    <path
+        android:strokeColor="#A855F7"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M43,34 L38.5,40.5" />
+    <!-- Glowing Purple TV Badge -->
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M24,41 C24,38.8 25.8,37 28,37 L46,37 C48.2,37 50,38.8 50,41 L50,55 C50,57.2 48.2,59 46,59 L28,59 C25.8,59 24,57.2 24,55 Z" />
+    <!-- Inner subtle highlight -->
+    <path
+        android:fillColor="#7C3AED"
+        android:pathData="M26,42.5 C26,40.8 27.3,39.5 29,39.5 L45,39.5 C46.7,39.5 48,40.8 48,42.5 L48,53.5 C48,55.2 46.7,56.5 45,56.5 L29,56.5 C27.3,56.5 26,55.2 26,53.5 Z" />
+    <!-- White 'T' inside TV -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29,44 L36.5,44 L36.5,46.3 L34,46.3 L34,53.2 L31.5,53.2 L31.5,46.3 L29,46.3 Z" />
+    <!-- White 'V' inside TV -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37.4,44 L39.9,44 L41.5,50.1 L43.1,44 L45.5,44 L42.7,53.2 L40.2,53.2 Z" />
+    <!-- Bold white 'o' -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M56.5,47.5 A4.2,4.2 0 1,0 64.9,47.5 A4.2,4.2 0 1,0 56.5,47.5 Z" />
+    <!-- Bold white 'n' -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M68,52 L68,43.5 C68,43.5 70,42.6 72.2,43.5 C73.6,44.1 74,45.4 74,47 L74,52" />
+    <!-- Bold white 'a' -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.3"
+        android:strokeLineCap="round"
+        android:pathData="M81.5,44.2 L81.5,52 M81.5,47.8 A3.1,3.3 0 1,0 75.5,47.8 A3.1,3.3 0 1,0 81.5,47.8 Z" />
+    <!-- Accent purple glow bar underneath -->
+    <path
+        android:fillColor="#A855F7"
+        android:pathData="M24,65 C24,63.9 24.9,63 26,63 L82,63 C83.1,63 84,63.9 84,65 C84,66.1 83.1,67 82,67 L26,67 C24.9,67 24,66.1 24,65 Z" />
+    <!-- Small '3+' pill accent on top right -->
+    <path
+        android:fillColor="#2E1065"
+        android:strokeColor="#C084FC"
+        android:strokeWidth="1.2"
+        android:pathData="M72,33 L84,33 C85.7,33 87,34.3 87,36 C87,37.7 85.7,39 84,39 L72,39 C70.3,39 69,37.7 69,36 C69,34.3 70.3,33 72,33 Z" />
+    <path
+        android:strokeColor="#E9D5FF"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round"
+        android:pathData="M73.5,34.7 L76,34.7 L74.7,36 L76.1,36.8 L73.5,37.4 M79.8,34.5 L79.8,37.5 M78.3,36 L81.3,36" />
+</vector>

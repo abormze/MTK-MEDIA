@@ -1,0 +1,2456 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>TV On Air Plus</title>
+<style>
+@font-face{font-family:'Outfit';src:url('fonts/outfit_regular.ttf');font-weight:400}
+@font-face{font-family:'Outfit';src:url('fonts/outfit_semibold.ttf');font-weight:600}
+@font-face{font-family:'Outfit';src:url('fonts/outfit_extrabold.ttf');font-weight:800}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal_regular.ttf');font-weight:400}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal_bold.ttf');font-weight:700}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal_extrabold.ttf');font-weight:800}
+:root{
+  --bg:#0A0B0E;
+  --surf:#121319;
+  --card:#161821;
+  --red:#FF1E2D;
+  --red2:#D90F1E;
+  --txt:#FFFFFF;
+  --muted:#9CA3AF;
+  --line:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:var(--txt);font-family:'Outfit','Tajawal',sans-serif}
+.opaque-bg{background:var(--bg)!important}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 48%,rgba(185,16,28,.34) 0%,rgba(10,11,14,.97) 58%,#0A0B0E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.brand-mark{display:flex;align-items:center;gap:10px}
+.tv-emblem{background:linear-gradient(135deg,#FF1E2D,#B91C1C);color:#fff;font-weight:800;font-size:20px;padding:7px 13px;border-radius:11px;box-shadow:0 8px 28px rgba(255,30,45,.45)}
+.brand-word{font-size:28px;font-weight:800;letter-spacing:4px;color:#fff}
+.brand-sub{font-size:11px;letter-spacing:5px;color:#cbd5e1;margin-top:6px;opacity:.82}
+.splash-bar{width:220px;height:2px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin-top:46px}
+.splash-fill{width:45%;height:100%;background:linear-gradient(90deg,transparent,var(--red),#fff);animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.splash-txt{margin-top:12px;font-size:11px;letter-spacing:2.5px;color:var(--muted)}
+.splash-ver{position:fixed;right:20px;bottom:16px;font-size:11px;color:rgba(255,255,255,.35)}
+.splash-dot{position:fixed;left:20px;bottom:18px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+
+/* LOGIN */
+#login{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 50% 42%,rgba(175,14,26,.28) 0%,rgba(10,11,14,.98) 60%,#0A0B0E 100%)}
+.login-box{width:100%;max-width:410px;display:flex;flex-direction:column;align-items:center}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.login-inp{width:100%;height:52px;border-radius:12px;border:2px solid transparent;background:#FFFFFF;color:#111827;font-size:19px;font-weight:600;text-align:center;letter-spacing:2px;outline:none;font-family:'Outfit',sans-serif}
+.login-inp:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(255,30,45,.25)}
+.login-btn{width:100%;height:52px;margin-top:14px;border:none;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(255,30,45,.38);font-family:'Outfit','Tajawal',sans-serif}
+.login-btn:active{transform:scale(.985);background:var(--red2)}
+.login-btn:disabled{opacity:.6}
+.login-err{min-height:22px;margin-top:12px;font-size:13px;color:#fca5a5;text-align:center}
+.login-meta{margin-top:26px;font-size:11px;color:rgba(255,255,255,.34);text-align:center;line-height:1.7;letter-spacing:.7px}
+
+/* APP SHELL */
+#app{position:fixed;inset:0;display:none;flex-direction:column}
+.topbar{height:58px;flex-shrink:0;background:rgba(10,11,14,.95);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 22px;gap:16px;z-index:10}
+.top-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.top-emblem{background:linear-gradient(135deg,#FF1E2D,#B91C1C);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:7px}
+.top-name{font-size:16px;font-weight:800;letter-spacing:.6px;color:#fff}
+.top-name span{font-size:11px;color:#fca5a5;font-weight:700;margin-left:2px}
+.nav{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-item{position:relative;color:var(--muted);font-size:14px;font-weight:600;padding:10px 4px;cursor:pointer;white-space:nowrap;border:none;background:none;font-family:'Outfit','Tajawal',sans-serif}
+.nav-item.on{color:#fff}
+.nav-item.on::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2.5px;border-radius:2px;background:var(--red);box-shadow:0 0 10px rgba(255,30,45,.7)}
+
+.view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);padding:18px 24px 32px;display:none}
+.view.on{display:block}
+#view-live{padding:0;overflow:hidden;background:transparent}
+#view-live.on{display:flex}
+
+/* NETFLIX / RIVA HERO */
+.hero{position:relative;width:100%;height:345px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);
+  background:#121319;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 30px}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.82;transition:opacity .35s}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.62) 48%,rgba(10,11,14,.15) 100%),linear-gradient(0deg,rgba(10,11,14,.95) 0%,rgba(10,11,14,.25) 55%,transparent 100%)}
+.hero-content{position:relative;z-index:2;max-width:620px}
+.hero-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700}
+.pill-red{background:var(--red);color:#fff;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.6px}
+.hero-star{color:#fbbf24}
+.hero-title{font-size:36px;font-weight:800;line-height:1.12;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-desc{font-size:13.5px;color:#d1d5db;line-height:1.5;margin-bottom:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero-btns{display:flex;align-items:center;gap:12px}
+.btn-watch{background:var(--red);color:#fff;border:none;border-radius:999px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 22px rgba(255,30,45,.45);font-family:'Outfit','Tajawal',sans-serif}
+.btn-list{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Outfit','Tajawal',sans-serif}
+.hero-dots{position:absolute;right:20px;bottom:16px;z-index:3;display:flex;gap:6px;background:rgba(0,0,0,.5);padding:5px 9px;border-radius:999px}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}
+.hero-dot.on{width:16px;border-radius:4px;background:var(--red)}
+
+/* CAROUSELS & POSTER CARDS */
+.sec-hd{margin-top:24px;margin-bottom:12px;display:flex;align-items:flex-end;justify-content:space-between}
+.sec-title{font-size:19px;font-weight:800;color:#fff}
+.sec-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.rail{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+
+/* 2:3 Vertical Netflix Movie/Series Poster */
+.vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;transition:.16s}
+.vposter:hover,.vposter:focus{border-color:var(--red);transform:translateY(-3px);box-shadow:0 10px 26px rgba(255,30,45,.26);outline:none}
+.vposter img{width:100%;height:100%;object-fit:cover;display:block}
+.vposter-grad{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
+.vposter-badge{position:absolute;left:9px;top:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
+.vposter-info{position:absolute;left:10px;right:10px;bottom:10px}
+.vposter-title{font-size:13px;font-weight:700;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vposter-sub{font-size:10.5px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.22);z-index:4}
+.cw-fill{height:100%;background:var(--red)}
+.top10-wrap{display:flex;align-items:flex-end;flex:0 0 auto;cursor:pointer}
+.top10-num{font-size:96px;font-weight:900;line-height:.82;color:#0a0b0e;-webkit-text-stroke:3px rgba(255,255,255,.45);margin-right:-16px;z-index:1;user-select:none}
+.top10-wrap .vposter{z-index:2;width:155px;height:225px}
+
+/* Live Channel Card */
+.lcard{flex:0 0 178px;height:112px;border-radius:12px;background:linear-gradient(155deg,#1b1d29,#111218);border:1px solid var(--line);position:relative;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.lcard:hover{border-color:var(--red)}
+.lcard-num{position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;color:rgba(255,255,255,.45)}
+
+/* LIVE TV FULLSCREEN GLASS OVERLAY (RIVA 1:1) */
+body:not(.opaque-bg) .topbar{background:linear-gradient(180deg,rgba(10,11,14,.86) 0%,rgba(10,11,14,.42) 100%);border-bottom-color:rgba(255,255,255,.06);backdrop-filter:blur(8px);transition:opacity .22s ease,transform .22s ease}
+.live-shell{display:flex;width:100%;height:100%;min-height:0;padding:12px 14px;gap:12px;background:transparent}
+.live-card{background:rgba(13,14,19,.80);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:opacity .22s ease,transform .22s ease}
+body.live-zen .topbar{opacity:0;pointer-events:none;transform:translateY(-14px)}
+body.live-zen .live-card{opacity:0;pointer-events:none;transform:translateX(-22px)}
+body.live-zen .live-stage{position:fixed;inset:0;padding:18px 24px;z-index:20}
+body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
+.live-cats-card{width:235px;flex-shrink:0}
+.live-list-card{width:305px;flex-shrink:0}
+.lc-hd{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lc-title{font-size:12px;font-weight:800;letter-spacing:.7px;color:#fff;display:flex;align-items:center;gap:7px;text-transform:uppercase}
+.dot-red{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+.dot-green{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
+.lc-badge{background:rgba(255,255,255,.08);color:#d1d5db;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.search-wrap{padding:4px 12px 10px}
+.search-inp{width:100%;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.10);background:#12131B;color:#fff;padding:0 12px;font-size:12.5px;outline:none;font-family:'Outfit','Tajawal',sans-serif}
+.search-inp:focus{border-color:var(--red)}
+.lc-scroll{flex:1;overflow-y:auto;padding:2px 8px 14px;display:flex;flex-direction:column;gap:4px}
+.cat-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;color:#cbd5e1;font-size:13px;font-weight:600;cursor:pointer;border-left:3px solid transparent;transition:.12s}
+.cat-row.on{background:#24262F;color:#fff;border-left-color:var(--red)}
+.cat-idx{min-width:20px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.40);text-align:center}
+.cat-row.on .cat-idx{color:var(--red)}
+.cat-lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-arr{color:rgba(255,255,255,.45);font-size:13px}
+.ch-row{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;background:transparent;border:1px solid transparent;cursor:pointer}
+.ch-row.on{background:rgba(255,30,45,.14);border-color:transparent;border-left:3px solid var(--red)}
+.ch-num{min-width:30px;font-size:12px;font-weight:700;color:rgba(255,255,255,.45)}
+.ch-row.on .ch-num{color:var(--red)}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:13.5px;font-weight:700;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-row.on .ch-name{color:#fff}
+.ch-star{color:rgba(255,255,255,.35);font-size:15px;padding:2px 4px;cursor:pointer}
+.ch-star.on{color:#fbbf24}
+
+.live-stage{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:10px;background:transparent}
+.preview-hole{flex:1;width:100%;background:transparent;border:none;cursor:pointer}
+.float-info{position:relative;width:min(360px,100%);background:rgba(13,14,19,.84);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 16px;backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.5);cursor:pointer}
+.fi-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#cbd5e1;margin-bottom:4px}
+.fi-pill{background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.5px}
+.fi-title{font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi-sub{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* CATEGORY PILLS + GRID */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{background:#161821;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pill.on{background:var(--red);color:#fff;border-color:var(--red)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:14px;margin-top:12px}
+.vgrid .vposter{flex:none;width:100%;height:224px;contain:layout style paint}
+.empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
+
+/* EPISODES MODAL */
+#epModal{position:fixed;inset:0;z-index:60;background:rgba(6,7,10,.92);display:none;align-items:center;justify-content:center;padding:18px}
+.ep-card{width:100%;max-width:560px;max-height:82vh;background:#121319;border:1px solid rgba(255,255,255,.14);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;contain:layout style paint}
+.ep-hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ep-title{font-size:17px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-close{background:#1E202B;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
+.ep-body{flex:1;overflow-y:auto;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.ep-btn{background:#1A1C26;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 10px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;font-family:'Outfit','Tajawal',sans-serif}
+.ep-btn:hover{border-color:var(--red);background:rgba(255,30,45,.16)}
+
+/* TOAST */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;background:rgba(15,16,22,.94);border:1px solid var(--red);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+
+/* SETTINGS */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;max-width:960px}
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.set-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.set-val{font-size:17px;font-weight:700;color:#fff;margin-top:6px}
+.set-btn{width:100%;margin-top:12px;background:#1F2230;color:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;font-family:'Outfit','Tajawal',sans-serif}
+.set-btn.danger{background:rgba(255,30,45,.15);border-color:rgba(255,30,45,.5);color:#fca5a5}
+
+@media (max-width:780px){
+  .topbar{padding:0 12px;height:52px}
+  .nav{justify-content:flex-start;gap:14px}
+  .view{padding:12px 14px 20px}
+  .hero{height:245px;padding:18px}
+  .hero-title{font-size:24px}
+  .live-cats-card{width:175px}
+  .live-list-card{width:220px}
+}
+
+/* Android TV Remote Focus Ring (Zero-Lag) */
+:focus{outline:none!important}
+.tv-focus{outline:3px solid var(--red)!important;outline-offset:1px!important;border-radius:10px!important;box-shadow:0 0 0 2px rgba(255,255,255,.18)!important;background-color:rgba(255,255,255,.08)!important}
+.nav-item.tv-focus{color:#fff!important;padding:6px 10px!important}
+/* TOD LIVE MATCHES & BEIN/YES QUICK RAIL */
+.match-card{flex:0 0 286px;background:linear-gradient(155deg,#1b1418,#100b0e);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .14s,border-color .14s}
+.match-card:hover,.match-card.tv-focus{transform:scale(1.03);border-color:var(--red)}
+.match-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}
+.match-live{background:#ef4444;color:#fff;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.match-pre{background:rgba(255,30,45,.18);color:#ff6b74;border:1px solid rgba(255,30,45,.4);padding:2px 8px;border-radius:999px}
+.match-ft{background:rgba(255,255,255,.1);color:#cbd5e1;padding:2px 8px;border-radius:999px}
+.match-ch{background:rgba(255,255,255,.12);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-mid{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.match-team{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.match-team img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.match-tname{font-size:12px;font-weight:700;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.match-vs{font-size:17px;font-weight:900;color:#fff;min-width:54px;text-align:center}
+.match-foot{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#94a3b8;border-top:1px solid rgba(255,255,255,.07);padding-top:7px}
+.by-card{flex:0 0 182px;background:linear-gradient(155deg,#1d1419,#110c0f);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.by-card:hover,.by-card.tv-focus{border-color:var(--red);background:rgba(255,30,45,.16)}
+.by-badge{font-size:10px;font-weight:800;color:#ff6b74;letter-spacing:.5px}
+.by-name{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.by-grp{font-size:11px;color:#94a3b8}
+
+/* === MATCHDAY LIVE SPORTS HUB === */
+.md-wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.md-wrap{grid-template-columns:1fr}}
+.md-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.md-pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e5e7eb;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.md-pill.on{background:#f5c542;color:#0b1220;border-color:#f5c542}
+.md-sec{background:#f5c542;color:#0b1220;font-weight:800;font-size:13px;padding:7px 14px;border-radius:10px;margin:10px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.md-row{display:grid;grid-template-columns:56px 1fr 56px 1fr auto;gap:8px;align-items:center;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-bottom:7px;cursor:pointer;transition:border-color .15s,background .15s}
+.md-row:hover,.md-row.on{border-color:#22c55e;background:rgba(34,197,94,.12)}
+.md-clk{font-size:12px;font-weight:800;color:#94a3b8;text-align:center}
+.md-clk.live{color:#ef4444}
+.md-tm{display:flex;align-items:center;gap:7px;min-width:0}
+.md-tm.r{justify-content:flex-end;text-align:right}
+.md-tm img{width:22px;height:22px;object-fit:contain;flex-shrink:0}
+.md-tm span{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-sc{font-size:15px;font-weight:900;text-align:center;color:#f8fafc;background:rgba(255,255,255,.06);border-radius:8px;padding:3px 6px}
+.md-sc.live{color:#fbbf24;background:rgba(239,68,68,.18)}
+.md-ch-btn{background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.45);color:#4ade80;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.md-star{background:transparent;border:0;color:#64748b;font-size:14px;cursor:pointer;padding:0 2px}
+.md-star.on{color:#f5c542}
+.md-det{background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;position:sticky;top:12px}
+.md-det-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.md-det-score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.04);border-radius:14px;padding:14px 10px;margin-bottom:12px}
+.md-det-tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.md-det-tm img{width:42px;height:42px;object-fit:contain}
+.md-det-tm span{font-size:13px;font-weight:800}
+.md-det-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:10px;margin-bottom:12px}
+.md-tab{background:transparent;border:0;color:#94a3b8;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer}
+.md-tab.on{background:#f5c542;color:#0b1220}
+.md-stat{margin-bottom:12px}
+.md-stat-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;color:#e5e7eb}
+.md-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);gap:3px}
+.md-bar-h{background:#f5c542;border-radius:99px}
+.md-bar-a{background:#22c55e;border-radius:99px}
+.md-ev{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:6px;font-size:12px}
+.md-ev-m{color:#f5c542;font-weight:800;min-width:34px}
+.md-xi{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}
+.md-xi-p{padding:5px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
+.lmd-bar{position:absolute;top:14px;right:14px;z-index:22;display:none;align-items:center;gap:8px;padding:7px 10px 7px 12px;border-radius:999px;background:rgba(10,14,26,.86);border:1px solid rgba(245,197,66,.45);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;max-width:calc(100% - 28px);transition:opacity .25s ease}
+.lmd-bar.show{display:flex}
+body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:none}
+.lmd-btn{background:#f5c542;color:#0b1020;border:0;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
+.lmd-x{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:24px;height:24px;font-size:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lmd-drawer{position:absolute;top:58px;right:14px;bottom:14px;width:min(390px,calc(100% - 28px));z-index:26;display:none;flex-direction:column;background:rgba(10,14,26,.94);border:1px solid rgba(255,255,255,.14);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 16px 42px rgba(0,0,0,.65);overflow:hidden}
+.lmd-drawer.open{display:flex}
+.lmd-dhd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.lmd-dbody{flex:1;overflow-y:auto;padding:12px 14px}
+
+</style>
+</head>
+<body class="opaque-bg">
+
+<div id="splash">
+  <div class="brand-mark"><div class="tv-emblem">TV</div><div class="brand-word">ON AIR PLUS</div></div>
+  <div class="brand-sub">ENTERTAINMENT</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+  <div class="splash-txt">CONNECTING TO SERVERS...</div>
+  <div class="splash-dot"></div>
+  <div class="splash-ver" id="splashVer">v4.0</div>
+</div>
+
+<div id="login">
+  <div class="login-box">
+    <div class="login-logo"><div class="tv-emblem">TV</div><div class="brand-word">ON AIR PLUS</div></div>
+    <div style="font-size:12px;color:rgba(255,255,255,.7);margin-bottom:8px;text-align:center">تفعيل الجهاز عبر عنوان الماك (MAC Address)</div>
+    <input id="codeInp" class="login-inp" type="text" placeholder="00:1A:79:XX:XX:XX" autocomplete="off" style="text-transform:uppercase;letter-spacing:1.5px;font-size:17px"/>
+    <button id="loginBtn" class="login-btn" onclick="doLogin()">تفعيل / Activate MAC</button>
+    <div id="loginErr" class="login-err"></div>
+    <div id="loginMeta" class="login-meta"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="top-brand"><div class="top-emblem">TV</div><div class="top-name">onair<span>3+</span></div></div>
+    <div class="nav">
+      <button class="nav-item on" data-tab="home" onclick="switchTab('home')">Home</button>
+      <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
+      <button class="nav-item" data-tab="matchday" onclick="switchTab('matchday')">⚽ Matchday</button>
+      <button class="nav-item" data-tab="highlights" onclick="switchTab('highlights')">أهداف وملخصات</button>
+      <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
+      <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
+      <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
+      <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="view-home" class="view on">
+    <div class="hero">
+      <img id="heroImg" class="hero-img" src="" alt="" style="display:none"/>
+      <div class="hero-grad"></div>
+      <div class="hero-content">
+        <div class="hero-meta">
+          <span class="pill-red" id="heroBadge">TRENDING #1</span>
+          <span class="hero-star">★ 5.0</span>
+          <span id="heroGroup" style="color:#d1d5db">Cinema &amp; Live TV</span>
+        </div>
+        <div class="hero-title" id="heroTitle">TV On Air Plus</div>
+        <div class="hero-desc" id="heroDesc">Ultra-fast HD &amp; HEVC live channels, latest 2026 movies, and top series in one cinema experience.</div>
+        <div class="hero-btns">
+          <button class="btn-watch" onclick="watchHero()">▶ Watch Now</button>
+          <button class="btn-list" id="heroFavBtn" onclick="toggleHeroFav()">+ Watchlist</button>
+        </div>
+      </div>
+      <div class="hero-dots" id="heroDots"></div>
+    </div>
+
+    <div id="todMatchesWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">⚽ مباريات اليوم · بث مباشر</div><div class="sec-sub">تحديث لحظي تلقائي · اضغط OK على أي مباراة للمشاهدة مباشرة</div></div></div>
+      <div class="rail" id="railMatches"></div>
+    </div>
+
+    <div id="cwWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">متابعة المشاهدة · Continue Watching</div><div class="sec-sub">يرجعك تلقائياً إلى نفس الثانية التي توقفت عندها</div></div></div>
+      <div class="rail" id="railCw"></div>
+    </div>
+
+    <div id="recForYouWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title" id="recForYouTitle">مقترح لك · Recommended For You</div><div class="sec-sub" id="recForYouSub">اختيارات ذكية بناءً على ميولك وتصنيفاتك المفضلة</div></div></div>
+      <div class="rail" id="railForYou"></div>
+    </div>
+
+    <div id="top10Wrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Top 10 في TV On Air Plus اليوم</div><div class="sec-sub">الأكثر مشاهدة وتميّزاً بتقييم عالٍ وترجمة عربية</div></div></div>
+      <div class="rail" id="railTop10"></div>
+    </div>
+
+    <div id="watchlistHomeWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">قائمتي · My Watchlist</div><div class="sec-sub">أفلامك ومسلسلاتك المحفوظة</div></div></div>
+      <div class="rail" id="railWatchlistHome"></div>
+    </div>
+
+    <div id="moviesWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Last Movies</div><div class="sec-sub">Recently added cinematic theatrical releases</div></div></div>
+      <div class="rail" id="railMovies"></div>
+    </div>
+
+    <div class="sec-hd"><div><div class="sec-title">Featured Live Channels</div><div class="sec-sub">Instant HD &amp; HEVC sports and live broadcasts</div></div></div>
+    <div class="rail" id="railLive"></div>
+
+    <div id="seriesWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Popular Series</div><div class="sec-sub">Top seasons and latest episodes</div></div></div>
+      <div class="rail" id="railSeries"></div>
+    </div>
+
+    <div id="recentWrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">Continue Watching</div><div class="sec-sub">Pick up right where you left off</div></div></div>
+      <div class="rail" id="railRecent"></div>
+    </div>
+  </div>
+
+  <!-- LIVE -->
+  <div id="view-live" class="view">
+    <div class="live-shell">
+      <div class="live-card live-cats-card">
+        <div class="lc-hd"><div class="lc-title"><span class="dot-red"></span>CATEGORIES</div></div>
+        <div class="lc-scroll" id="liveCats"></div>
+      </div>
+      <div class="live-card live-list-card">
+        <div class="lc-hd"><div class="lc-title"><span class="dot-green"></span>LIVE CHANNELS</div><div class="lc-badge" id="liveCount">0 Streams</div></div>
+        <div class="lc-scroll" id="liveList"></div>
+      </div>
+      <div class="live-stage">
+        <div class="preview-hole" id="previewHole" onclick="toggleLiveZen()"></div>
+        <div class="lmd-bar" id="liveMdBar" onclick="event.stopPropagation()">
+          <span id="liveMdScore" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+          <button class="lmd-btn" onclick="toggleLiveMdDrawer(event)">📊 Stats</button>
+          <button class="lmd-x" title="Close" onclick="dismissLiveMdBar(event)">✕</button>
+        </div>
+        <div class="lmd-drawer" id="liveMdDrawer" onclick="event.stopPropagation()">
+          <div class="lmd-dhd">
+            <span style="font-weight:900;font-size:13px;color:#f5c542">⚽ Live Match Center</span>
+            <button class="ep-close" style="padding:4px 10px;font-size:12px" onclick="toggleLiveMdDrawer(event,false)">✕</button>
+          </div>
+          <div class="lmd-dbody" id="liveMdBody"></div>
+        </div>
+        <div class="float-info" onclick="toggleLiveZen()">
+          <div class="fi-top"><span class="fi-pill">• LIVE</span><span id="stageNum">CH --</span><span>•</span><span id="stageStatus" style="color:#fbbf24">Ready</span></div>
+          <div class="fi-title" id="stageTitle">Select a channel</div>
+          <div class="fi-sub" id="stageGroup">Tap any channel to watch</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- MATCHDAY -->
+  <div id="view-matchday" class="view">
+    <div class="sec-hd">
+      <div><div class="sec-title">⚽ Matchday</div><div class="sec-sub">Live scores, match stats, line-ups, events &amp; instant channel playback</div></div>
+    </div>
+    <div class="md-top">
+      <button class="md-pill" id="mdDay-yesterday" onclick="setMdDay('yesterday')">Yesterday</button>
+      <button class="md-pill on" id="mdDay-today" onclick="setMdDay('today')">Today</button>
+      <button class="md-pill" id="mdDay-tomorrow" onclick="setMdDay('tomorrow')">Tomorrow</button>
+      <button class="md-pill" onclick="loadMatchday(true)">↻ Refresh</button>
+    </div>
+    <div class="pills" id="mdLeagues" style="margin-bottom:10px"></div>
+    <div class="md-wrap">
+      <div id="mdList"><div style="opacity:.7;padding:24px">Loading live matches...</div></div>
+      <div id="mdDetail" class="md-det"><div style="opacity:.7;padding:24px;text-align:center">Select any match to view live stats, events, line-ups &amp; channels</div></div>
+    </div>
+  </div>
+
+  <!-- HIGHLIGHTS & FULL MATCHES -->
+  <div id="view-highlights" class="view">
+    <div class="sec-hd">
+      <div><div class="sec-title">أهداف وملخصات</div><div class="sec-sub">ملخصات وأهداف المباريات اليومية · كأس العالم · أفريقيا · آسيا · أوروبا · الدوريات العالمية + مباريات كاملة</div></div>
+      <button class="md-pill" onclick="loadHighlights(true)">↻ تحديث</button>
+    </div>
+    <div class="pills" id="hlPills" style="margin-bottom:14px"></div>
+    <div class="vgrid" id="hlGrid"><div style="opacity:.7;padding:24px">جاري تحميل الأهداف والملخصات...</div></div>
+    <div id="fmBox" style="margin-top:26px;padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
+      <div class="sec-hd" style="margin-bottom:12px">
+        <div><div class="sec-title" style="font-size:20px">مباريات كاملة</div><div class="sec-sub">أرشيف المباريات الكاملة (الشوط الأول والثاني)</div></div>
+      </div>
+      <div class="vgrid" id="fmGrid"><div style="opacity:.7;padding:18px">جاري تحميل المباريات الكاملة...</div></div>
+    </div>
+  </div>
+
+  <!-- MOVIES -->
+  <div id="view-movies" class="view">
+    <div class="sec-title">Movies</div>
+    <div class="sec-sub">HD Movies • Arabic &amp; Foreign Cinema</div>
+    <div class="pills" id="movPills"></div>
+    <input id="movSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search movies..." oninput="renderMoviesGrid()"/>
+    <div class="vgrid" id="gridMovies"></div>
+  </div>
+
+  <!-- SERIES -->
+  <div id="view-series" class="view">
+    <div class="sec-title">Series</div>
+    <div class="sec-sub">Foreign, Arabic, Turkish, Wadi, Kids &amp; Documentaries</div>
+    <div class="pills" id="serPills"></div>
+    <div class="pills" id="serNewSubPills" style="margin-top:6px;display:none"></div>
+    <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="renderSeriesGrid()"/>
+    <div class="vgrid" id="gridSeries"></div>
+  </div>
+
+  <!-- HEBREW -->
+  
+  <div id="view-islamic" class="view">
+    <div class="sec-title">Islamic</div>
+    <div class="sec-sub">القرآن الكريم • تلاوات خاشعة • تفسير • محاضرات ودروس • سيرة وأذكار</div>
+    <div class="pills" id="islPills"></div>
+    <input id="islSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search Islamic content..." oninput="renderIslamicGrid()"/>
+    <div class="vgrid" id="gridIslamic"></div>
+  </div>
+
+  <!-- FAVORITE -->
+  <div id="view-fav" class="view">
+    <div class="sec-title">Favorite</div>
+    <div class="sec-sub">Your saved channels, movies, and series</div>
+    <div class="vgrid" id="gridFav"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="view-settings" class="view">
+    <div class="sec-title" style="margin-bottom:14px">Settings</div>
+    <div class="set-grid">
+      <div class="set-card">
+        <div class="set-lbl">Subscription</div>
+        <div class="set-val" id="setCode">-</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px" id="setExp">Active</div>
+      </div>
+      <div class="set-card">
+        <div class="set-lbl">Playback</div>
+        <div class="set-val" id="setAspect">Aspect: Fit</div>
+        <button class="set-btn" onclick="Native.cycleAspect()">Change Aspect Ratio</button>
+      </div>
+      <div class="set-card">
+        <div class="set-lbl">Catalog &amp; App</div>
+        <div class="set-val" id="setAppVer">TV On Air Plus v1.0</div>
+        <button class="set-btn" onclick="Native.refreshCatalog()">Refresh Channels &amp; VOD</button>
+        <button class="set-btn" onclick="Native.checkUpdate()">Check for Updates</button>
+        <button class="set-btn danger" onclick="Native.logout()">Logout / Switch Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SERIES EPISODES MODAL -->
+<div id="epModal" onclick="if(event.target===this)closeEpModal()">
+  <div class="ep-card">
+    <div class="ep-hd">
+      <div class="ep-title" id="epTitle">Episodes</div>
+      <button class="ep-close" onclick="closeEpModal()">✕</button>
+    </div>
+    <div class="ep-body" id="epBody"></div>
+  </div>
+</div>
+
+<div id="ytModal" style="position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column">
+  <div style="height:48px;background:#0A0B0E;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.1)">
+    <div id="ytTitle" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+    <button class="ep-close" onclick="closeYtModal()">✕ Close</button>
+  </div>
+  <iframe id="ytFrame" style="flex:1;width:100%;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let S = {live:[], movies:[], series:[], islamic:[], favs:[], recents:[], curId:'', tab:'home', cat:'All', movCat:'All', serCat:'All', islCat:'All', heroIdx:0, info:{}};
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  if(!msg){ t.style.display='none'; return; }
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>{ t.style.display='none'; }, 4500);
+}
+
+function onInit(jsonStr){
+  try{ S.info = JSON.parse(jsonStr); }catch(e){}
+  document.getElementById('loginMeta').innerHTML = 'Device MAC: <b style="color:#fff">' + (S.info.mac||'') + '</b><br>SN ' + (S.info.sn||'');
+  const _ci = document.getElementById('codeInp'); if(_ci && !_ci.value && S.info.mac){ _ci.value = S.info.mac; }
+  document.getElementById('setCode').textContent = 'Code: ' + (S.info.code||'-');
+  document.getElementById('setExp').textContent = 'Expires: ' + (S.info.expires||'Active');
+  document.getElementById('setAspect').textContent = 'Aspect: ' + (S.info.aspect||'Fit');
+  if(S.info.ver){
+    const sv = document.getElementById('setAppVer'); if(sv) sv.textContent = 'TV On Air Plus v' + S.info.ver;
+    const spv = document.getElementById('splashVer'); if(spv) spv.textContent = 'v' + S.info.ver;
+  }
+  setTimeout(()=>{
+    document.getElementById('splash').style.display = 'none';
+    if(S.info.activated){
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      syncPreviewHole();
+    } else {
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login').style.display = 'flex';
+      document.getElementById('codeInp').focus();
+    }
+  }, 600);
+}
+
+function doLogin(){
+  const c = document.getElementById('codeInp').value.trim();
+  if(!c){ document.getElementById('loginErr').textContent = 'الرجاء إدخال عنوان الماك (MAC Address)'; return; }
+  document.getElementById('loginBtn').disabled = true;
+  document.getElementById('loginErr').textContent = 'Connecting...';
+  Native.activate(c);
+}
+document.getElementById('codeInp').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function onActivateResult(ok, msg){
+  document.getElementById('loginBtn').disabled = false;
+  if(ok){
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('loginErr').textContent = '';
+    syncPreviewHole();
+  } else {
+    document.getElementById('loginErr').textContent = msg || 'Activation failed';
+  }
+}
+
+function onCatalog(jsonStr){
+  const d = JSON.parse(jsonStr);
+  S.live = d.live || [];
+  S.movies = (d.movies || []).filter(m => !/[֐-׿]/.test((m.group||'') + (m.name||'')));
+  S.series = (d.series || []).filter(s => !/[֐-׿]/.test((s.group||'') + (s.name||'')));
+  S.favs = d.favs || [];
+  S.recents = d.recents || [];
+  S.cw = d.cw || [];
+  S.taste = d.taste || {};
+  if(d.code) document.getElementById('setCode').textContent = 'Code: ' + d.code;
+  if(d.expires) document.getElementById('setExp').textContent = 'Expires: ' + d.expires;
+  renderHome();
+  renderLiveCats();
+  renderLiveList();
+  renderMoviePills();
+  renderMoviesGrid();
+  renderSeriesGrid();
+  renderFavs();
+}
+
+function onVodLoaded(jsonStr){
+  const d = JSON.parse(jsonStr);
+  if(d.movies && d.movies.length) S.movies = d.movies;
+  if(d.series && d.series.length) S.series = d.series;
+  renderHome();
+  renderMoviePills();
+  renderMoviesGrid();
+  renderSeriesPills();
+  renderSeriesGrid();
+  renderFavs();
+}
+
+function onWatchState(cwStr, tasteStr){
+  try { S.cw = JSON.parse(cwStr) || []; } catch(e){}
+  try { S.taste = JSON.parse(tasteStr) || {}; } catch(e){}
+  renderHome();
+}
+
+function onEpisodes(title, jsonStr){
+  const eps = JSON.parse(jsonStr) || [];
+  document.getElementById('epTitle').textContent = title;
+  const body = document.getElementById('epBody');
+  if(!eps.length){
+    body.innerHTML = '<div class="empty" style="grid-column:1/-1">No episodes found</div>';
+  } else {
+    body.innerHTML = eps.map((e, i) =>
+      `<button class="ep-btn" data-ep="${i}" tabindex="0" onclick="playVodUrl('${escAttr(e.title)}','${escAttr(e.url)}',true)">${esc(e.label)}</button>`
+    ).join('');
+  }
+  document.getElementById('epModal').style.display = 'flex';
+  setTimeout(() => {
+    const first = document.querySelector('#epBody .ep-btn') || document.querySelector('#epModal .ep-close');
+    if(first && window.tvSetFocus) tvSetFocus(first);
+  }, 20);
+}
+function closeEpModal(){
+  document.getElementById('epModal').style.display = 'none';
+  setTimeout(() => {
+    const first = document.querySelector('.view.on .vposter, .view.on .pill, .nav-item.on');
+    if(first && window.tvSetFocus) tvSetFocus(first);
+  }, 20);
+}
+
+function closeYtOverlay(fromPop){
+  const el = document.getElementById('ytOverlay');
+  if(el){
+    const f = document.getElementById('ytOverlayFrame');
+    if(f) f.src = 'about:blank';
+    el.remove();
+    if(!fromPop && history.state && history.state.ytOverlay){ try{ history.back(); }catch(e){} }
+  }
+}
+window.addEventListener('popstate', () => { if(document.getElementById('ytOverlay')) closeYtOverlay(true); });
+window.addEventListener('keydown', e => { if((e.key === 'Escape' || e.key === 'Backspace') && document.getElementById('ytOverlay')){ e.preventDefault(); closeYtOverlay(); } });
+function openEmbedOverlay(title, embedUrl){
+  closeYtOverlay(true);
+  try{ history.pushState({ytOverlay:1}, ''); }catch(e){}
+  const el = document.createElement('div');
+  el.id = 'ytOverlay';
+  el.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;background:#000';
+  el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
+  document.body.appendChild(el);
+}
+function openYtOverlay(title, vid){
+  const isHe = (S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '');
+  openEmbedOverlay(title, `https://panel.greentv.uk/yt/${encodeURIComponent(vid)}?he=${isHe?1:0}`);
+}
+function playVodUrl(title, pageUrl, keepModal){
+  if(!keepModal) closeEpModal();
+  let u = pageUrl || '';
+  if(u.startsWith('heben:')){
+    showToast('Loading Hebrew subtitles...');
+    let p = {};
+    try{ p = JSON.parse(decodeURIComponent(u.slice(6))); }catch(e){ try{ p = JSON.parse(u.slice(6)); }catch(e2){} }
+    const qs = 'url=' + encodeURIComponent(p.url||'') + '&show=' + encodeURIComponent(p.show||'') + '&season=' + (p.season||1) + '&ep=' + (p.ep||1);
+    fetch('https://panel.greentv.uk/api/v1/hebrew_en/play?' + qs)
+      .then(r => r.json())
+      .then(d => {
+        if(d && d.url){
+          const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
+          Native.playVod(title, 'direct:' + d.url + frag);
+        } else {
+          showToast('Stream unavailable');
+        }
+      }).catch(() => showToast('Stream unavailable'));
+    return;
+  }
+  if(u.startsWith('btolat:')){
+    showToast('جاري تحميل الملخص...');
+    fetch('https://panel.greentv.uk/api/v1/highlights/btolat_resolve?bid=' + encodeURIComponent(u.slice(7)))
+      .then(r => r.json())
+      .then(d => {
+        if(d && d.url){
+          Native.playVod(title, 'direct:' + d.url);
+        } else {
+          showToast('Stream unavailable');
+        }
+      }).catch(() => showToast('Stream unavailable'));
+    return;
+  }
+  if(u.startsWith('hl_embed:')){
+    openEmbedOverlay(title, u.slice(9));
+    return;
+  }
+  if(u.startsWith('hl_dm:')){
+    openEmbedOverlay(title, 'https://geo.dailymotion.com/player/xaikw.html?video=' + encodeURIComponent(u.slice(6)));
+    return;
+  }
+  if(u.startsWith('t123:')){
+    showToast('Loading 1080p stream...');
+    fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
+      .then(r => r.json())
+      .then(d => {
+        if(d && d.yt_vid){
+          const sub = d.sub_he ? ('#sub=' + encodeURIComponent(d.sub_he)) : '';
+          const fb = d.url ? ('#fb=' + encodeURIComponent(d.url)) : '';
+          Native.playVod(title, 'yt:' + d.yt_vid + '#he_sub' + sub + fb);
+        } else if(d && d.url){
+          const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
+          Native.playVod(title, 'direct:' + d.url + frag);
+        } else {
+          showToast('Stream unavailable');
+        }
+      }).catch(() => showToast('Stream unavailable'));
+    return;
+  }
+  if(u.startsWith('yt:') && ((S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '')) && !u.includes('#he_sub')){
+    u = u + '#he_sub';
+  }
+  showToast('Opening player...');
+  Native.playVod(title, u);
+}
+function onActiveEp(idx){
+  document.querySelectorAll('#epBody .ep-btn.on').forEach(b => b.classList.remove('on'));
+  const btn = document.querySelector('#epBody .ep-btn[data-ep="' + idx + '"]');
+  if(btn) btn.classList.add('on');
+}
+
+function onNowPlaying(id, title, status, isFav){
+  S.curId = id;
+  const cur = S.live.find(c => c.id === id);
+  document.getElementById('stageTitle').textContent = cur ? cur.name : (title || 'Select a channel');
+  document.getElementById('stageNum').textContent = cur ? ('CH ' + String(cur.num).padStart(3, '0')) : 'CH --';
+  document.getElementById('stageGroup').textContent = cur ? cur.group : '';
+  document.getElementById('stageStatus').textContent = status || 'LIVE';
+  document.querySelectorAll('#liveList .ch-row.on').forEach(x => x.classList.remove('on'));
+  const row = document.querySelector('#liveList .ch-row[data-id="' + id + '"]');
+  if(row) row.classList.add('on');
+}
+function onStatus(status){ document.getElementById('stageStatus').textContent = status; }
+function onFavs(jsonStr){
+  S.favs = JSON.parse(jsonStr) || [];
+  renderFavs(); renderLiveList(); renderHero();
+}
+function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspect: ' + lbl; }
+
+function switchTab(tab){
+  S.tab = tab;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.getElementById('view-' + tab).classList.add('on');
+  document.body.classList.toggle('opaque-bg', tab !== 'live');
+  if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
+  if(tab === 'hebrew') renderHebrewSection();
+  if(tab === 'matchday') loadMatchday(!MD.matches.length);
+  if(tab === 'highlights') loadHighlights(!HL.loaded);
+  syncPreviewHole();
+}
+
+const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[]};
+function loadHighlights(force){
+  if(HL.loading) return;
+  if(HL.loaded && !force){ renderHighlights(); return; }
+  HL.loading = true;
+  const q = force ? '?refresh=1' : '';
+  fetch('https://panel.greentv.uk/api/v1/highlights/catalog' + q)
+    .then(r => r.json())
+    .then(d => {
+      HL.loading = false; HL.loaded = true;
+      HL.categories = (d.categories || []).filter(c => !/[\u0590-\u05FF]/.test(c.name || '') && !String(c.id||'').startsWith('il_'));
+      HL.highlights = (d.highlights || []).filter(x => !/[\u0590-\u05FF]/.test(x.title || ''));
+      HL.fullMatches = d.full_matches || [];
+      renderHighlights();
+    }).catch(() => { HL.loading = false; });
+}
+function pickHlCat(cid){
+  HL.cat = cid;
+  renderHighlights();
+}
+function openFullMatch(idx){
+  const m = HL.fullMatches[idx];
+  if(!m) return;
+  const parts = (m.parts || []).map(p => ({label: p.label || p.title || 'تشغيل', title: m.title + ' - ' + (p.label || p.title || ''), url: p.url}));
+  if(parts.length === 1){
+    playVodUrl(m.title, parts[0].url);
+  } else if(parts.length > 1){
+    onEpisodes(m.title, JSON.stringify(parts));
+  }
+}
+function renderHighlights(){
+  const hp = document.getElementById('hlPills');
+  const hg = document.getElementById('hlGrid');
+  const fg = document.getElementById('fmGrid');
+  const fb = document.getElementById('fmBox');
+  if(hp){
+    const cats = HL.categories.length ? HL.categories : [
+      {id:'all',name:'الكل',count:HL.highlights.length},
+      {id:'full',name:'مباريات كاملة',count:HL.fullMatches.length}
+    ];
+    hp.innerHTML = cats.map(c =>
+      `<button class="pill${HL.cat===c.id?' on':''}" tabindex="0" onclick="pickHlCat('${escAttr(c.id)}')">${esc(c.name)}${c.count?` (${c.count})`:''}</button>`
+    ).join('');
+  }
+  const showHl = HL.cat !== 'full';
+  const showFm = HL.cat === 'btolat' || HL.cat === 'full';
+  if(hg){
+    hg.style.display = showHl ? '' : 'none';
+    if(showHl){
+      const list = HL.highlights.filter(x => (x.cats||[]).includes(HL.cat));
+      hg.innerHTML = list.length ? list.map(x =>
+        `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(x.title)}','${escAttr(x.url)}')">
+          ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" alt=""/>` : ''}
+          <div class="vposter-grad"></div>
+          <span class="vposter-badge">${esc(x.badge||'HD')}</span>
+          <div class="vposter-info">
+            <div class="vposter-title">${esc(x.title)}</div>
+            <div class="vposter-sub">${esc(x.published||'')}</div>
+          </div>
+        </div>`
+      ).join('') : '<div class="empty">لا توجد ملخصات في هذا القسم حالياً</div>';
+    }
+  }
+  if(fb) fb.style.display = showFm ? '' : 'none';
+  if(fg && showFm){
+    fg.innerHTML = HL.fullMatches.length ? HL.fullMatches.map((m, i) =>
+      `<div class="vposter" tabindex="0" onclick="openFullMatch(${i})">
+        ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt=""/>` : ''}
+        <div class="vposter-grad"></div>
+        <span class="vposter-badge">${esc(m.badge||'كاملة')}</span>
+        <div class="vposter-info">
+          <div class="vposter-title">${esc(m.title)}</div>
+          <div class="vposter-sub">${esc(m.published||'')}</div>
+        </div>
+      </div>`
+    ).join('') : '<div class="empty">لا توجد مباريات كاملة حالياً</div>';
+  }
+}
+
+function syncPreviewHole(){
+  if(S.tab === 'live' && document.getElementById('app').style.display === 'flex'){
+    requestAnimationFrame(()=>{
+      Native.setPreviewRect(0, 0, Math.round(window.innerWidth), Math.round(window.innerHeight));
+    });
+  } else {
+    Native.setPreviewRect(0, 0, 0, 0);
+  }
+}
+window.addEventListener('resize', syncPreviewHole);
+
+function heroPool(){
+  const isEsref = x => {
+    const n = (x.name || '').toLowerCase();
+    return n.includes('أشرف') || n.includes('اشرف') || n.includes('esref') || n.includes('eşref');
+  };
+  const pinned = S.series.filter(s => (s.backdrop || s.poster) && isEsref(s)).slice(0, 2);
+  const m26 = S.movies.filter(m => (m.backdrop || m.poster) && ((m.group||'').includes('2026') || (m.group||'').includes('نتفلكس') || (m.badge||'').includes('2026') || (m.badge||'').includes('جديد')));
+  const mAll = m26.length >= 4 ? m26 : S.movies.filter(m => m.backdrop || m.poster);
+  const s26 = S.series.filter(s => (s.backdrop || s.poster) && !isEsref(s) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد') || (s.badge||'').includes('2026')));
+  const sAll = s26.length >= 4 ? s26 : S.series.filter(s => (s.backdrop || s.poster) && !isEsref(s));
+  const out = [];
+  const seen = new Set();
+  const push = item => {
+    if(!item) return;
+    const k = (item.name || '').trim().toLowerCase();
+    if(!k || seen.has(k)) return;
+    seen.add(k);
+    out.push(item);
+  };
+  pinned.forEach(push);
+  for(let i = 0; i < 5; i++){
+    push(mAll[i]);
+    push(sAll[i]);
+  }
+  return out;
+}
+
+function renderHero(){
+  const pool = heroPool();
+  if(!pool.length) return;
+  const item = pool[S.heroIdx % pool.length];
+  const imgEl = document.getElementById('heroImg');
+  const bg = item.backdrop || item.poster || '';
+  if(bg){ imgEl.src = bg; imgEl.style.display = 'block'; } else { imgEl.style.display = 'none'; }
+  document.getElementById('heroBadge').textContent = 'TRENDING #' + ((S.heroIdx % pool.length) + 1);
+  document.getElementById('heroGroup').textContent = item.group || 'Featured';
+  document.getElementById('heroTitle').textContent = item.name;
+  document.getElementById('heroDesc').textContent = item.pageUrl
+    ? (item.group + ' • Full HD theatrical streaming directly in TV On Air Plus.')
+    : ('Channel #' + item.num + ' • ' + item.group + ' — Crisp HD & HEVC live broadcast.');
+  document.getElementById('heroFavBtn').textContent = S.favs.includes(item.name) ? '✓ In Watchlist' : '+ Watchlist';
+  document.getElementById('heroDots').innerHTML = pool.map((_,i)=>'<div class="hero-dot'+(i===(S.heroIdx%pool.length)?' on':'')+'"></div>').join('');
+}
+
+setInterval(()=>{
+  const p = heroPool();
+  if(S.tab==='home' && p.length > 1){ S.heroIdx = (S.heroIdx + 1) % p.length; renderHero(); }
+}, 6500);
+
+function watchHero(){
+  const p = heroPool();
+  if(!p.length) return;
+  openAny(p[S.heroIdx % p.length]);
+}
+function toggleHeroFav(){
+  const p = heroPool();
+  if(p.length) Native.toggleFav(p[S.heroIdx % p.length].name);
+}
+function toggleCurFav(){
+  const cur = S.live.find(x => x.id === S.curId);
+  if(cur) Native.toggleFav(cur.name);
+}
+
+function openAny(item){
+  if(item.source === 'hebrew_en' && item.is_episode && item.pageUrl){
+    playVodUrl(item.name, 'heben:' + encodeURIComponent(JSON.stringify({url: item.pageUrl, show: item.show, season: item.season, ep: item.ep})));
+  } else if(item.source === 'hebrew_en' && item.sid){
+    showToast('Loading episodes...');
+    fetch('https://panel.greentv.uk/api/v1/hebrew_en/series/' + encodeURIComponent(item.sid))
+      .then(r => r.json())
+      .then(d => {
+        const eps = (d.episodes || []).map(e => ({title: e.title || (item.name + ' - ' + e.name), label: e.name, url: 'heben:' + encodeURIComponent(JSON.stringify({url: e.url, show: e.show || item.show, season: e.season || item.season, ep: e.num}))}));
+        onEpisodes(item.name, JSON.stringify(eps));
+      }).catch(() => showToast('Could not load episodes'));
+  } else if(item.source === 'turkish123' && item.is_episode && item.pageUrl){
+    playVodUrl(item.name, 't123:' + item.pageUrl);
+  } else if(item.source === 'turkish123' && item.slug){
+    showToast('Loading episodes...');
+    fetch('https://panel.greentv.uk/api/v1/turkish123/series/' + encodeURIComponent(item.slug))
+      .then(r => r.json())
+      .then(d => {
+        const eps = (d.episodes || []).map(e => ({title: item.name + ' - ' + e.name, label: e.name, url: e.url}));
+        onEpisodes(item.name, JSON.stringify(eps));
+      }).catch(() => showToast('Could not load episodes'));
+  } else if(item.group === 'حلقات جديدة · New' && item.pageUrl){
+    playVodUrl(item.name, item.pageUrl);
+  } else if(item.kind === 'series' && item.pageUrl){
+    showToast('Loading episodes...');
+    Native.openSeries(item.name, item.pageUrl);
+  } else if(item.pageUrl){
+    playVodUrl(item.name, item.pageUrl);
+  } else {
+    switchTab('live');
+    _playLiveSmart(item.id, true);
+  }
+}
+
+function vodCardHtml(m, badge){
+  return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(m.id)}')">
+    ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt=""/>` : ''}
+    <div class="vposter-grad"></div>
+    <span class="vposter-badge">${esc(m.badge || badge)}</span>
+    <div class="vposter-info">
+      <div class="vposter-title">${esc(m.name)}</div>
+      <div class="vposter-sub">${esc(m.group)}</div>
+    </div>
+  </div>`;
+}
+
+function _genChannelIcon(name){
+  const n = (name || 'TV').trim();
+  const u = n.toUpperCase();
+  const numM = u.match(/\b(\d{1,2})\b/);
+  const num = numM ? numM[1] : '';
+  let bg = 'linear-gradient(135deg,#0ea5e9,#0369a1)', txt = n.slice(0,3).toUpperCase(), sub = num;
+  if(u.includes('BEIN')){ bg = 'linear-gradient(135deg,#7c3aed,#4c1d95)'; txt = 'beIN'; }
+  else if(u.includes('SSC')){ bg = 'linear-gradient(135deg,#f59e0b,#92400e)'; txt = 'SSC'; }
+  else if(u.includes('AD ') || u.includes('ABU DHABI') || u.includes('ADSPORT')){ bg = 'linear-gradient(135deg,#0284c7,#0c4a6e)'; txt = 'AD'; }
+  else if(u.includes('KASS') || n.includes('الكاس')){ bg = 'linear-gradient(135deg,#e11d48,#881337)'; txt = 'KASS'; }
+  else if(u.includes('MBC')){ bg = 'linear-gradient(135deg,#2563eb,#1e3a8a)'; txt = 'MBC'; }
+  else if(u.includes('OSN')){ bg = 'linear-gradient(135deg,#dc2626,#7f1d1d)'; txt = 'OSN'; }
+  else if(u.includes('SKY')){ bg = 'linear-gradient(135deg,#4f46e5,#1e1b4b)'; txt = 'SKY'; }
+  else if(u.includes('YES') || u.includes('HOT') || u.includes('SPORT')){ bg = 'linear-gradient(135deg,#10b981,#065f46)'; txt = u.includes('YES')?'YES':(u.includes('HOT')?'HOT':'SP'); }
+  else {
+    let h = 0; for(let i=0;i<n.length;i++) h = (h*31 + n.charCodeAt(i)) % 360;
+    bg = `linear-gradient(135deg,hsl(${h},72%,46%),hsl(${(h+30)%360},72%,26%))`;
+    const words = n.replace(/[^a-zA-Z0-9\u0600-\u06FF\u0590-\u05FF\s]/g,'').trim().split(/\s+/);
+    txt = (words.length >= 2 ? (words[0][0] + words[1][0]) : n.slice(0,3)).toUpperCase();
+  }
+  return `<div style="width:42px;height:42px;border-radius:11px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);line-height:1">
+    <span style="font-size:${txt.length>3?10:12}px;font-weight:900;color:#fff;letter-spacing:.3px">${esc(txt)}</span>
+    ${sub ? `<span style="font-size:10px;font-weight:800;color:rgba(255,255,255,.9);margin-top:1px">${esc(sub)}</span>` : ''}
+  </div>`;
+}
+function liveCardHtml(c){
+  const fallback = _genChannelIcon(c.name);
+  const logoHtml = c.logo
+    ? `<div style="width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0"><img src="${escAttr(c.logo)}" loading="lazy" alt="" style="width:36px;height:36px;object-fit:contain" onerror="this.parentElement.outerHTML='${escAttr(fallback)}'"/></div>`
+    : fallback;
+  return `<div class="lcard" tabindex="0" onclick="openLive('${escAttr(c.id)}')">
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+      <span class="pill-red">LIVE</span>
+      <span class="lcard-num" style="position:static">#${c.num}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;min-width:0">
+      ${logoHtml}
+      <div style="min-width:0;overflow:hidden"><div class="ch-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div><div class="ch-grp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.group)}</div></div>
+    </div>
+  </div>`;
+}
+
+function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
+function clickVod(id){
+  const item = (S.hebEnNew||[]).find(x=>x.id===id) || (S.hebEnSeries||[]).find(x=>x.id===id) || (S.t123New||[]).find(x=>x.id===id) || (S.t123Series||[]).find(x=>x.id===id) || (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+  if(item) openAny(item);
+}
+
+function cwCardHtml(w){
+  return `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(w.title)}','${escAttr(w.pageUrl)}')">
+    ${w.poster ? `<img src="${escAttr(w.poster)}" loading="lazy" alt=""/>` : ''}
+    <div class="vposter-grad"></div>
+    <span class="vposter-badge">▶ ${esc(w.posTxt||'00:00')}</span>
+    <div class="vposter-info">
+      <div class="vposter-title">${esc(w.title)}</div>
+      <div class="vposter-sub">${esc(w.posTxt||'')} / ${esc(w.durTxt||'')}</div>
+    </div>
+    <div class="cw-bar"><div class="cw-fill" style="width:${w.pct||10}%"></div></div>
+  </div>`;
+}
+
+function top10CardHtml(m, rank){
+  return `<div class=\"top10-wrap\" tabindex=\"0\" onclick="clickVod('${escAttr(m.id)}')">
+    <div class="top10-num">${rank}</div>
+    ${vodCardHtml(m, 'TOP '+rank)}
+  </div>`;
+}
+
+function fmtCountdown(kickoffMs){
+  const diff = Math.floor((kickoffMs - Date.now()) / 1000);
+  if(diff <= 0) return 'تبدأ الآن';
+  const h = Math.floor(diff / 3600);
+  const m = Math.floor((diff % 3600) / 60);
+  const s = diff % 60;
+  return 'باقي ' + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function findChannelByKey(key){
+  const k = String(key || '').toLowerCase();
+  if(!k) return null;
+  let m = k.match(/^bein(\d)$/);
+  if(m){
+    const n = m[1];
+    return S.live.find(c => new RegExp('bein[^0-9]*0?' + n + '\\b', 'i').test(c.name))
+        || S.live.filter(c => /bein/i.test(c.name))[Number(n) - 1] || null;
+  }
+  m = k.match(/^th(\d)$/);
+  if(m){
+    const n = m[1];
+    return S.live.find(c => new RegExp('(?:\\bth|thamanya|ثمانية)[^0-9]*0?' + n + '\\b', 'i').test(c.name))
+        || S.live.filter(c => /\bth\s*\d|thamanya|ثمانية/i.test(c.name))[Number(n) - 1] || null;
+  }
+  m = k.match(/^ad(\d)$/);
+  if(m){
+    const n = m[1];
+    return S.live.find(c => new RegExp('(?:\\bad|abu\\s*dhabi)[^0-9]*0?' + n + '\\b', 'i').test(c.name))
+        || S.live.filter(c => /\bad\s*\d|abu\s*dhabi/i.test(c.name))[Number(n) - 1] || null;
+  }
+  m = k.match(/^sport(\d)$/);
+  if(m){
+    const n = m[1];
+    return S.live.find(c => !/bein/i.test(c.name) && new RegExp('sport\\s*0?' + n + '\\b', 'i').test(c.name)) || null;
+  }
+  if(k === '5sport') return S.live.find(c => !/bein|plus|\+|live|gold|stars/i.test(c.name) && /(?:5\s*sport|sport\s*5)\b/i.test(c.name)) || null;
+  if(k === '5plus')  return S.live.find(c => /5\s*(?:sport\s*)?(?:\+|plus)/i.test(c.name)) || null;
+  if(k === '5live')  return S.live.find(c => /5\s*(?:sport\s*)?live/i.test(c.name)) || null;
+  if(k === '5gold')  return S.live.find(c => /5\s*(?:sport\s*)?gold/i.test(c.name)) || null;
+  if(k === '5stars') return S.live.find(c => /5\s*(?:sport\s*)?stars/i.test(c.name)) || null;
+  return null;
+}
+function playMatchChannel(chId){
+  if(!chId){ showToast('القناة غير متوفرة في باقتك حالياً'); return; }
+  Native.playItem(chId, true);
+}
+function onMatches(jsonStr){
+  try { S.matches = JSON.parse(jsonStr) || []; } catch(e){ S.matches = []; }
+  renderTodHome();
+}
+function channelLogoBadge(chKey, chLabel){
+  const k = String(chKey||'').toLowerCase();
+  const styles = {
+    '5sport': 'background:linear-gradient(135deg,#0284c7,#1d4ed8);border-color:#38bdf8',
+    '5plus':  'background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:#a78bfa',
+    '5live':  'background:linear-gradient(135deg,#dc2626,#b91c1c);border-color:#f87171',
+    '5gold':  'background:linear-gradient(135deg,#d97706,#b45309);border-color:#fbbf24',
+    '5stars': 'background:linear-gradient(135deg,#059669,#047857);border-color:#34d399',
+    'sport1': 'background:linear-gradient(135deg,#e11d48,#9f1239);border-color:#fb7185',
+    'sport2': 'background:linear-gradient(135deg,#ea580c,#9a3412);border-color:#fb923c',
+    'sport3': 'background:linear-gradient(135deg,#16a34a,#166534);border-color:#4ade80',
+    'sport4': 'background:linear-gradient(135deg,#7c3aed,#4c1d95);border-color:#c084fc'
+  };
+  const st = styles[k] || 'background:linear-gradient(135deg,#e11d48,#9f1239);border-color:#fb7185';
+  return `<div style="width:48px;height:48px;border-radius:14px;border:1.5px solid;${st};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;text-align:center;line-height:1.1;box-shadow:0 6px 16px rgba(0,0,0,.45);flex-shrink:0;padding:4px">${esc(chLabel||'SPORT')}</div>`;
+}
+function renderTodHome(){
+  const mWrap = document.getElementById('todMatchesWrap');
+  if(!mWrap) return;
+  const list = S.matches || [];
+  mWrap.style.display = list.length ? 'block' : 'none';
+  document.getElementById('railMatches').innerHTML = list.map((m) => {
+    const ch = findChannelByKey(m.chKey);
+    const chId = ch ? ch.id : '';
+    const chName = m.chLabel || (ch ? ch.name : 'LIVE');
+    const isLive = m.state === 'in';
+    const isPre = m.state === 'pre';
+    const badge = isLive
+      ? `<span class="match-live">● LIVE ${esc(m.detail||'')}</span>`
+      : (isPre ? `<span class="match-pre" data-ko="${m.kickoffMs||0}">⏱ ${esc(fmtCountdown(m.kickoffMs||0))}</span>`
+               : `<span class="match-ft">انتهت · ${esc(m.detail||'FT')}</span>`);
+    const hasAway = !!(m.away && m.away.trim());
+    const midScore = isPre ? (m.timeStr || 'VS') : `${esc(m.homeScore||'0')} - ${esc(m.awayScore||'0')}`;
+    const midHtml = hasAway
+      ? `<div class="match-team">${m.homeLogo?`<img src="${escAttr(m.homeLogo)}" alt=""/>`:channelLogoBadge(m.chKey, chName)}<div class="match-tname">${esc(m.home)}</div></div>
+         <div class="match-vs">${midScore}</div>
+         <div class="match-team">${m.awayLogo?`<img src="${escAttr(m.awayLogo)}" alt=""/>`:channelLogoBadge(m.chKey, chName)}<div class="match-tname">${esc(m.away)}</div></div>`
+      : `<div style="display:flex;align-items:center;gap:12px;width:100%;padding:4px 2px">${channelLogoBadge(m.chKey, chName)}<div style="flex:1;text-align:right;font-size:13px;font-weight:800;color:#fff;line-height:1.35">${esc(m.home)}<div style="font-size:11px;color:#9ca3af;margin-top:3px">${esc(m.timeStr||'')}</div></div></div>`;
+    return `<div class="match-card" tabindex="0" onclick="playMatchChannel('${escAttr(chId)}')">
+      <div class="match-top">${badge}<span class="match-ch">${esc(chName)}</span></div>
+      <div class="match-mid">${midHtml}</div>
+      <div class="match-foot"><span>${esc(m.league||'بث مباشر')}</span><span style="color:#ff6b74;font-weight:800">▶ شاهد الآن</span></div>
+    </div>`;
+  }).join('');
+}
+setInterval(() => {
+  document.querySelectorAll('.match-pre[data-ko]').forEach(el => {
+    const ko = Number(el.getAttribute('data-ko') || 0);
+    if(ko > 0) el.textContent = '⏱ ' + fmtCountdown(ko);
+  });
+}, 1000);
+
+function renderHome(){
+  renderHero();
+  renderTodHome();
+  const cw = S.cw || [];
+  document.getElementById('cwWrap').style.display = cw.length ? 'block' : 'none';
+  document.getElementById('railCw').innerHTML = cw.map(cwCardHtml).join('');
+
+  const taste = S.taste || {};
+  const topGenres = Object.keys(taste).sort((a,b) => (taste[b]||0) - (taste[a]||0));
+  const cwUrls = new Set(cw.map(x => x.pageUrl));
+  let recList = [];
+  if(topGenres.length && S.movies.length){
+    topGenres.slice(0, 3).forEach(g => {
+      S.movies.forEach(m => { if(m.group === g && !cwUrls.has(m.pageUrl) && recList.length < 18) recList.push(m); });
+      S.series.forEach(s => { if(s.group === g && !cwUrls.has(s.pageUrl) && recList.length < 18) recList.push(s); });
+    });
+    document.getElementById('recForYouTitle').textContent = 'مقترح لك · لأنك تشاهد ' + topGenres[0];
+    document.getElementById('recForYouSub').textContent = 'توصيات مخصصة تلقائياً حسب ميولك (' + topGenres.slice(0,2).join(' · ') + ')';
+  }
+  document.getElementById('recForYouWrap').style.display = recList.length ? 'block' : 'none';
+  document.getElementById('railForYou').innerHTML = recList.map(m => vodCardHtml(m, 'FOR YOU')).join('');
+
+  const top10 = S.movies.filter(m => m.poster).slice(0, 10);
+  document.getElementById('top10Wrap').style.display = top10.length ? 'block' : 'none';
+  document.getElementById('railTop10').innerHTML = top10.map((m, i) => top10CardHtml(m, i+1)).join('');
+
+  const wl = [...S.movies, ...S.series].filter(x => S.favs.includes(x.name)).slice(0, 16);
+  document.getElementById('watchlistHomeWrap').style.display = wl.length ? 'block' : 'none';
+  document.getElementById('railWatchlistHome').innerHTML = wl.map(m => vodCardHtml(m, '★')).join('');
+
+  document.getElementById('moviesWrap').style.display = S.movies.length ? 'block' : 'none';
+  document.getElementById('railMovies').innerHTML = S.movies.slice(0, 18).map(m => vodCardHtml(m, 'HD')).join('');
+  document.getElementById('railLive').innerHTML = S.live.slice(0, 18).map(liveCardHtml).join('');
+  document.getElementById('seriesWrap').style.display = S.series.length ? 'block' : 'none';
+  document.getElementById('railSeries').innerHTML = S.series.slice(0, 18).map(s => vodCardHtml(s, 'SERIES')).join('');
+  const recItems = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);
+  document.getElementById('recentWrap').style.display = recItems.length ? 'block' : 'none';
+  document.getElementById('railRecent').innerHTML = recItems.map(liveCardHtml).join('');
+}
+
+function renderLiveCats(){
+  const cq = ((document.getElementById('catSearch')||{}).value || '').trim().toLowerCase();
+  const realGroups = [];
+  S.live.forEach(c => { if(c.group && !realGroups.includes(c.group)) realGroups.push(c.group); });
+  const keys = ['★ Favorites', 'Recently viewed', ...realGroups];
+  if(!keys.includes(S.cat) || S.cat === 'All') S.cat = realGroups[0] || '★ Favorites';
+  const filtered = keys.filter(k => !cq || k.toLowerCase().includes(cq));
+  document.getElementById('liveCats').innerHTML = filtered.map((k, i) =>
+    `<div class="cat-row${k===S.cat?' on':''}" tabindex="0" onclick="pickCat('${escAttr(k)}')">
+      <span class="cat-idx">${i+1}</span>
+      <span class="cat-lbl">${esc(k)}</span>
+      ${k===S.cat ? '<span class="cat-arr">›</span>' : ''}
+    </div>`
+  ).join('');
+}
+function pickCat(k){
+  S.cat = k;
+  renderLiveCats();
+  renderLiveList();
+  const c = document.querySelector("#liveCats .cat-row.on");
+  if(c && window.tvSetFocus) tvSetFocus(c);
+}
+
+function renderLiveList(){
+  const q = ((document.getElementById('liveSearch')||{}).value || '').trim().toLowerCase();
+  let items = S.live;
+  if(S.cat === '★ Favorites') items = S.live.filter(c => S.favs.includes(c.name));
+  else if(S.cat === 'Recently viewed') items = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);
+  else if(S.cat !== 'All') items = S.live.filter(c => c.group === S.cat);
+  if(q) items = items.filter(c => c.name.toLowerCase().includes(q));
+  const cnt = document.getElementById('liveCount');
+  if(cnt) cnt.textContent = items.length + ' Streams';
+  document.getElementById('liveList').innerHTML = items.map(c => {
+    const on = c.id === S.curId;
+    const fav = S.favs.includes(c.name);
+    const numStr = String(c.num).padStart(3, '0');
+    return `<div class="ch-row${on?' on':''}" data-id="${escAttr(c.id)}" tabindex="0" onclick="clickLive('${escAttr(c.id)}')">
+      <div class="ch-num">${numStr}</div>
+      <div class="ch-info"><div class="ch-name">${esc(c.name)}</div></div>
+      <div class="ch-star${fav?' on':''}" tabindex="-1" onclick="event.stopPropagation();Native.toggleFav('${escAttr(c.name)}')">${fav?'★':'☆'}</div>
+    </div>`;
+  }).join('');
+}
+let _zenTimer = null;
+function flashZenHud(){
+  document.body.classList.remove('zen-quiet');
+  const b = document.getElementById('liveMdBar');
+  if(b && b.classList.contains('show') && !(window.MD && MD.dismissed)){ b.classList.remove('idle-hide'); if(typeof scheduleLiveMdAutoHide === 'function') scheduleLiveMdAutoHide(); }
+  if(_zenTimer) clearTimeout(_zenTimer);
+  if(document.body.classList.contains('live-zen')){
+    _zenTimer = setTimeout(()=>{ document.body.classList.add('zen-quiet'); }, 4000);
+  }
+}
+function toggleLiveZen(force){
+  if(S.tab !== 'live'){ document.body.classList.remove('live-zen','zen-quiet'); return; }
+  const on = (typeof force === 'boolean') ? force : !document.body.classList.contains('live-zen');
+  document.body.classList.toggle('live-zen', on);
+  if(on){
+    flashZenHud();
+  } else {
+    document.body.classList.remove('zen-quiet');
+    if(_zenTimer) clearTimeout(_zenTimer);
+    const cur = document.querySelector('#liveList .ch-row.on') || document.querySelector('#liveList .ch-row');
+    if(cur && window.tvSetFocus) tvSetFocus(cur);
+  }
+}
+let _vip70Map = null;
+const _vip70Eps = {};
+function _parseM3uMap(txt, m){
+  const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  for(let i = 0; i < lines.length; i++){
+    if(lines[i].startsWith('#EXTINF') && i + 1 < lines.length && lines[i+1].startsWith('http')){
+      const nm = (lines[i].split(',')[1] || '').trim();
+      if(nm) m[nm] = lines[i+1];
+    }
+  }
+}
+async function _ensureVip70Map(){
+  if(_vip70Map) return _vip70Map;
+  const m = {};
+  const urls = [
+    '',
+    ''
+  ];
+  await Promise.all(urls.map(u => fetch(u).then(r => r.text()).then(t => _parseM3uMap(t, m)).catch(()=>{})));
+  _vip70Map = m;
+  return m;
+}
+function _isPlaylistLiveCh(ch){
+  if(!ch) return false;
+  const g = (ch.group || '');
+  const n = (ch.name || '');
+  const u = (ch.url || '');
+  return g.includes('TV (VIP)') || u.includes('/channels/') || u.includes('/quran/') || u.includes('/dorous/')
+    || n.startsWith('القرآن الكريم') || n.startsWith('دروس وخطب') || n.startsWith('تفسير وخواطر') || n.startsWith('خطب ومواعظ');
+}
+async function _playVip70Channel(ch){
+  try{
+    showToast('جاري تشغيل ' + ch.name + '...');
+    const m = await _ensureVip70Map();
+    const keyName = (ch.name || '').trim();
+    const m3uUrl = m[keyName];
+    if(!m3uUrl){ Native.playItem(ch.id, false); return; }
+    let eps = _vip70Eps[m3uUrl];
+    if(!eps){
+      const r = await fetch(m3uUrl);
+      const txt = await r.text();
+      const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      eps = [];
+      for(let i = 0; i < lines.length; i++){
+        if(lines[i].startsWith('#EXTINF') && i + 1 < lines.length && lines[i+1].startsWith('http')){
+          const meta = lines[i];
+          const title = (meta.split(',').slice(1).join(',') || '').trim();
+          eps.push({title, url: lines[i+1]});
+        }
+      }
+      _vip70Eps[m3uUrl] = eps;
+    }
+    if(!eps.length){ showToast('القناة غير متاحة حالياً'); return; }
+    const storeKey = 'mtk_pl_idx_' + keyName;
+    let idx = parseInt(localStorage.getItem(storeKey) || '0', 10);
+    if(isNaN(idx) || idx < 0 || idx >= eps.length) idx = 0;
+    const curDirect = 'direct:' + eps[idx].url;
+    const cwItem = (S.cw || []).find(w => w && w.pageUrl === curDirect);
+    if(cwItem && (cwItem.pct || 0) >= 95){
+      idx = (idx + 1) % eps.length;
+    }
+    localStorage.setItem(storeKey, String(idx));
+    const pick = eps[idx];
+    const epLabel = pick.title ? pick.title.split('—')[0].trim() : ('#' + (idx + 1));
+    Native.playVod(ch.name + ' · ' + epLabel, 'direct:' + pick.url);
+  }catch(e){
+    showToast('تعذّر تحميل القناة');
+  }
+}
+function _playLiveSmart(id, goFs){
+  const ch = S.live.find(x => x.id === id);
+  if(_isPlaylistLiveCh(ch)){
+    _playVip70Channel(ch);
+    return;
+  }
+  Native.playItem(id, goFs);
+}
+function zapLive(delta){
+  const rows = Array.from(document.querySelectorAll('#liveList .ch-row'));
+  if(!rows.length) return;
+  let idx = rows.findIndex(r => r.dataset.id === S.curId);
+  idx = (idx + delta + rows.length) % rows.length;
+  const id = rows[idx].dataset.id;
+  if(!id) return;
+  S.curId = id;
+  rows.forEach(x => x.classList.remove('on'));
+  rows[idx].classList.add('on');
+  _playLiveSmart(id, false);
+  syncLiveMatchBar(S.live.find(x => String(x.id) === String(id)));
+  flashZenHud();
+}
+function clickLive(id){
+  const ch = S.live.find(x => x.id === id);
+  if(_isPlaylistLiveCh(ch)){
+    S.curId = id;
+    document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
+    const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
+    if(row){ row.classList.add("on"); if(window.tvSetFocus) tvSetFocus(row); }
+    _playVip70Channel(ch);
+    return;
+  }
+  if(id === S.curId){ toggleLiveZen(true); return; }
+  S.curId = id;
+  document.querySelectorAll("#liveList .ch-row.on").forEach(x => x.classList.remove("on"));
+  const row = document.querySelector("#liveList .ch-row[data-id=\"" + id + "\"]");
+  if(row){ row.classList.add("on"); if(window.tvSetFocus) tvSetFocus(row); }
+  Native.playItem(id, false);
+  syncLiveMatchBar(ch);
+}
+
+function renderMoviePills(){
+  const counts = {};
+  const cats = ['All'];
+  S.movies.forEach(m => {
+    if(m.group){
+      if(!counts[m.group]) cats.push(m.group);
+      counts[m.group] = (counts[m.group]||0) + 1;
+    }
+  });
+  if(!cats.includes(S.movCat)) S.movCat = 'All';
+  document.getElementById('movPills').innerHTML = cats.map(c => {
+    const cnt = c==='All' ? S.movies.length : (counts[c]||0);
+    return `<div class="pill${c===S.movCat?' on':''}" tabindex="0" onclick="pickMovCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickMovCat(c){ S.movCat = c; S.movLimit = 60; renderMoviePills(); renderMoviesGrid(); }
+function appendMoreMovies(){
+  const list = S.movFiltered || [];
+  const cur = S.movRendered || 0;
+  if(cur >= list.length) return false;
+  const next = list.slice(cur, cur + 60);
+  const grid = document.getElementById('gridMovies');
+  if(!grid || !next.length) return false;
+  grid.insertAdjacentHTML('beforeend', next.map(m => vodCardHtml(m, 'HD')).join(''));
+  S.movRendered = cur + next.length;
+  S.movLimit = S.movRendered;
+  return true;
+}
+
+function _isNewItem(x){
+  const b = (x && x.badge ? String(x.badge) : '').toLowerCase();
+  return b.includes('جديد') || b.includes('new');
+}
+function _prioritizeNew(list){
+  if(!Array.isArray(list) || list.length < 2) return list || [];
+  const fresh = [], rest = [];
+  for(const x of list){ (_isNewItem(x) ? fresh : rest).push(x); }
+  return fresh.length ? fresh.concat(rest) : list;
+}
+function renderMoviesGrid(){
+  const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
+  const list = _prioritizeNew(S.movies.filter(m => (S.movCat==='All' || m.group===S.movCat) && (!q || m.name.toLowerCase().includes(q))));
+  S.movFiltered = list;
+  const lim = S.movLimit || 60;
+  const shown = list.slice(0, lim);
+  S.movRendered = shown.length;
+  document.getElementById('gridMovies').innerHTML = shown.length
+    ? shown.map(m => vodCardHtml(m, 'HD')).join('')
+    : '<div class="empty">Loading movies...</div>';
+}
+
+let _newEpsLoading = false;
+function _newEpBucket(item){
+  const src = String(item.source || item.newSource || '').trim();
+  const grp = String(item.group || '').trim();
+  const url = String(item.pageUrl || item.url || '').toLowerCase();
+  const nm = String(item.name || '');
+  if(src === 'עברית' || grp === 'עברית' || url.includes('/hebrew') || /[\u0590-\u05FF]/.test(nm)) return 'עברית';
+  if(src === 'نتفلكس' || grp === 'نتفلكس' || url.includes('myseed')) return 'جديد نتفلكس';
+  if(src === 'مسلسلات تركية' || grp === 'مسلسلات تركية' || url.includes('3isk') || url.includes('turk') || nm.includes('مدبلج')) return 'جديد تركي';
+  if(src === 'مسلسلات عربية' || grp === 'مسلسلات عربية' || url.includes('akwam') || url.includes('arab')) return 'جديد عربي';
+  if(src && src !== 'حلقات جديدة' && src !== 'حلقات جديدة · New') return 'جديد ' + src;
+  return 'جديد أجنبي';
+}
+function loadNewEpisodes(){
+  if(_newEpsLoading) return;
+  _newEpsLoading = true;
+  fetch('https://panel.greentv.uk/api/v1/vod/series/new-episodes.json')
+    .then(r => r.json())
+    .then(d => {
+      const items = (d && Array.isArray(d.items)) ? d.items : [];
+      S.newEps = items.map(x => ({
+        id: x.id || ('newep_' + Math.random().toString(36).slice(2,8)),
+        name: x.name || '',
+        group: 'حلقات جديدة · New',
+        source: x.source || '',
+        newSource: x.source || '',
+        kind: 'movie',
+        pageUrl: x.url || '',
+        poster: x.img || '',
+        badge: x.badge || 'جديد'
+      }));
+      renderSeriesPills();
+      if(S.serCat === 'حلقات جديدة · New') renderSeriesGrid();
+      if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+    })
+    .catch(() => {})
+    .finally(() => { _newEpsLoading = false; });
+}
+
+function _getAllNewEpisodes(){
+  if(S.newEps && S.newEps.length) return S.newEps;
+  return (S.series || []).filter(s => s.group === 'حلقات جديدة · New');
+}
+function _getNewEpisodes(){
+  return _getAllNewEpisodes().filter(x => _newEpBucket(x) !== 'עברית');
+}
+function _getHebrewNewEpisodes(){
+  return _getAllNewEpisodes().filter(x => _newEpBucket(x) === 'עברית');
+}
+function renderSeriesNewSubPills(){
+  const el = document.getElementById('serNewSubPills');
+  if(!el) return;
+  if(S.serCat !== 'حلقات جديدة · New'){
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const list = _getNewEpisodes();
+  const counts = {};
+  list.forEach(x => { const b = _newEpBucket(x); counts[b] = (counts[b]||0) + 1; });
+  const order = ['جديد تركي', 'جديد عربي', 'جديد نتفلكس', 'جديد أجنبي'];
+  const subCats = ['الكل'];
+  order.forEach(k => { if(counts[k]) subCats.push(k); });
+  Object.keys(counts).forEach(k => { if(!subCats.includes(k)) subCats.push(k); });
+  if(!S.serNewSub || !subCats.includes(S.serNewSub)) S.serNewSub = 'الكل';
+  el.style.display = 'flex';
+  el.innerHTML = subCats.map(sc => {
+    const cnt = sc === 'الكل' ? list.length : (counts[sc]||0);
+    return `<div class="pill${sc===S.serNewSub?' on':''}" style="font-size:12px;padding:6px 13px" tabindex="0" onclick="pickSerNewSub('${escAttr(sc)}')">${esc(sc)} <span style="opacity:.65;font-size:10px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickSerNewSub(sc){ S.serNewSub = sc; S.serLimit = 60; renderSeriesNewSubPills(); renderSeriesGrid(); }
+function renderSeriesPills(){
+  const newEps = _getNewEpisodes();
+  if(!S.newEps) loadNewEpisodes();
+  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New');
+  const counts = {};
+  const cats = ['حلقات جديدة · New', 'All'];
+  regSer.forEach(s => {
+    if(s.group){
+      if(!counts[s.group]) cats.push(s.group);
+      counts[s.group] = (counts[s.group]||0) + 1;
+    }
+  });
+  if(!cats.includes(S.serCat)) S.serCat = 'All';
+  document.getElementById('serPills').innerHTML = cats.map(c => {
+    const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='All' ? regSer.length : (counts[c]||0));
+    return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+  renderSeriesNewSubPills();
+}
+function pickSerCat(c){ S.serCat = c; S.serLimit = 60; if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes(); renderSeriesPills(); renderSeriesGrid(); }
+function appendMoreSeries(){
+  const list = S.serFiltered || [];
+  const cur = S.serRendered || 0;
+  if(cur >= list.length) return false;
+  const next = list.slice(cur, cur + 60);
+  const grid = document.getElementById('gridSeries');
+  if(!grid || !next.length) return false;
+  grid.insertAdjacentHTML('beforeend', next.map(s => vodCardHtml(s, S.serCat==='حلقات جديدة · New' ? 'جديد' : 'SERIES')).join(''));
+  S.serRendered = cur + next.length;
+  S.serLimit = S.serRendered;
+  return true;
+}
+
+function renderSeriesGrid(){
+  const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
+  const isNewTab = S.serCat === 'حلقات جديدة · New';
+  let base;
+  if(isNewTab){
+    const allNew = _getNewEpisodes();
+    base = (!S.serNewSub || S.serNewSub === 'الكل') ? allNew : allNew.filter(x => _newEpBucket(x) === S.serNewSub);
+  } else {
+    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && (S.serCat==='All' || s.group===S.serCat));
+  }
+  const list = isNewTab
+    ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
+    : _prioritizeNew(base.filter(s => !q || s.name.toLowerCase().includes(q)));
+  S.serFiltered = list;
+  const lim = S.serLimit || 60;
+  const shown = list.slice(0, lim);
+  S.serRendered = shown.length;
+  document.getElementById('gridSeries').innerHTML = shown.length
+    ? shown.map(s => vodCardHtml(s, isNewTab ? 'جديد' : 'SERIES')).join('')
+    : (isNewTab ? '<div class="empty">جاري تحميل الحلقات الجديدة...</div>' : '<div class="empty">Loading series...</div>');
+}
+
+let islLoading = false;
+function loadIslamicCatalog(){
+  if(islLoading || S.islamic.length) return;
+  islLoading = true;
+  fetch('https://abormze.github.io/MTK-MEDIA/islamic/cat.json')
+    .then(r => r.json())
+    .then(d => {
+      const list = (d && d.series) ? d.series : [];
+      S.islamic = list.map(x => ({
+        id: 'isl_' + x.id,
+        name: x.name || '',
+        group: x.cat || 'إسلاميات',
+        kind: 'series',
+        pageUrl: 'gh:islamic:' + x.id,
+        poster: x.img ? ('https://i.ytimg.com/vi/' + x.img + '/hqdefault.jpg') : '',
+        badge: x.ne ? (x.ne + ' ' + (x.u || 'حلقة')) : 'ISLAMIC'
+      }));
+      S.islCats = (d && d.cats) ? d.cats : [];
+      renderIslamicPills();
+      renderIslamicGrid();
+      renderFavs();
+    })
+    .catch(() => {
+      const g = document.getElementById('gridIslamic');
+      if(g && !S.islamic.length) g.innerHTML = '<div class="empty">تعذر تحميل المحتوى الإسلامي — حاول مجدداً</div>';
+    })
+    .finally(() => { islLoading = false; });
+}
+
+function renderIslamicPills(){
+  const counts = {};
+  const cats = ['All'];
+  (S.islCats || []).forEach(c => { if(c && !cats.includes(c)) cats.push(c); });
+  S.islamic.forEach(s => {
+    if(s.group){
+      if(!cats.includes(s.group)) cats.push(s.group);
+      counts[s.group] = (counts[s.group]||0) + 1;
+    }
+  });
+  if(!cats.includes(S.islCat)) S.islCat = 'All';
+  document.getElementById('islPills').innerHTML = cats.map(c => {
+    const cnt = c==='All' ? S.islamic.length : (counts[c]||0);
+    return `<div class="pill${c===S.islCat?' on':''}" tabindex="0" onclick="pickIslCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickIslCat(c){ S.islCat = c; S.islLimit = 60; renderIslamicPills(); renderIslamicGrid(); }
+function appendMoreIslamic(){
+  const list = S.islFiltered || [];
+  const cur = S.islRendered || 0;
+  if(cur >= list.length) return false;
+  const next = list.slice(cur, cur + 60);
+  const grid = document.getElementById('gridIslamic');
+  if(!grid || !next.length) return false;
+  grid.insertAdjacentHTML('beforeend', next.map(s => vodCardHtml(s, 'ISLAMIC')).join(''));
+  S.islRendered = cur + next.length;
+  S.islLimit = S.islRendered;
+  return true;
+}
+function renderIslamicGrid(){
+  const q = (document.getElementById('islSearch').value || '').trim().toLowerCase();
+  const list = S.islamic.filter(s => (S.islCat==='All' || s.group===S.islCat) && (!q || s.name.toLowerCase().includes(q)));
+  S.islFiltered = list;
+  const lim = S.islLimit || 60;
+  const shown = list.slice(0, lim);
+  S.islRendered = shown.length;
+  document.getElementById('gridIslamic').innerHTML = shown.length
+    ? shown.map(s => vodCardHtml(s, 'ISLAMIC')).join('')
+    : '<div class="empty">Loading Islamic library...</div>';
+}
+setTimeout(loadIslamicCatalog, 800);
+setInterval(function(){ try{ if(window.Native && Native.refreshCatalog) Native.refreshCatalog(); }catch(e){} }, 900000);
+
+(function bindInfiniteScroll(){
+  const vm = document.getElementById('view-movies');
+  if(vm){
+    vm.addEventListener('scroll', function(){
+      if(vm.scrollTop + vm.clientHeight >= vm.scrollHeight - 700) appendMoreMovies();
+    }, {passive:true});
+  }
+  const vs = document.getElementById('view-series');
+  if(vs){
+    vs.addEventListener('scroll', function(){
+      if(vs.scrollTop + vs.clientHeight >= vs.scrollHeight - 700) appendMoreSeries();
+    }, {passive:true});
+  }
+  const vi = document.getElementById('view-islamic');
+  if(vi){
+    vi.addEventListener('scroll', function(){
+      if(vi.scrollTop + vi.clientHeight >= vi.scrollHeight - 700) appendMoreIslamic();
+    }, {passive:true});
+  }
+  const vh = document.getElementById('view-hebrew');
+  if(vh){
+    vh.addEventListener('scroll', function(){
+      if(vh.scrollTop + vh.clientHeight >= vh.scrollHeight - 700) appendMoreHebrew();
+    }, {passive:true});
+  }
+})();
+
+let _hebLoading = false;
+function _hebMeta(x){
+  const b = String((x && x.badge) || '');
+  const u = String((x && (x.pageUrl || x.url)) || '');
+  let genre = (x && x.genre) || '';
+  if(!genre){
+    const parts = b.split('·').map(p => p.trim()).filter(p => p && !p.includes('כאן 11') && !p.includes('כאן חינוכית') && !p.includes('ערוץ 14') && !p.includes('Mako') && !p.includes('12+') && !p.includes('רשת 13') && p !== 'yes' && p !== 'HOT' && p !== 'חדש' && p !== 'جديد' && !p.includes('פרקים') && p !== 'HD');
+    genre = parts[parts.length - 1] || (x && x.kind === 'movie' ? 'סרטי דוקו' : 'כללי');
+  }
+  let src = (x && x.source) || '';
+  if(src === 'yt_vip' || u.includes('/yt_')){
+    src = (genre.includes('לטינית') || /rubi|pasion|betty/i.test(u)) ? 'vip_lat' : 'vip_tr';
+  } else if(src === 'vip_top' || genre.includes('צפייה גבוהה') || b.includes('צפייה גבוהה')){
+    src = 'vip_top';
+  } else if(src === 'yes' || u.includes('/yes_') || b.startsWith('yes ·')){
+    src = 'yes';
+  } else if(src === 'hot' || u.includes('/hot_') || b.startsWith('HOT ·')){
+    src = 'hot';
+  } else if(!src){
+    if(b.includes('כאן חינוכית') || u.includes('/kk_')) src = 'kankids';
+    else if(b.includes('ערוץ 14') || u.includes('/c14_')) src = 'c14';
+    else if(b.includes('רשת 13') || u.includes('/r13_')) src = 'r13';
+    else if(b.includes('Mako') || b.includes('12+') || u.includes('/mako_')) src = 'mako';
+    else src = 'kan';
+  }
+  return {src, genre};
+}
+function _getHebrewLists(){
+  const serAll = S.series.filter(x => (x.group||'').includes('עברית'));
+  const vipTr = serAll.filter(x => _hebMeta(x).src === 'vip_tr');
+  const vipLat = serAll.filter(x => _hebMeta(x).src === 'vip_lat');
+  const _topRe = /מנאייכ|שעת נעילה|קופה ראשית|רמזור|נבסו|חטופים|בשבילה גיבורים עפים|בלקספייס|פלפלים צהובים|טהרן|שטיסל|סרוגים/;
+  const vipTop = serAll.filter(x => _hebMeta(x).src === 'vip_top' || _topRe.test(x.name || ''));
+  const kan = serAll.filter(x => _hebMeta(x).src === 'kan');
+  const yes = serAll.filter(x => _hebMeta(x).src === 'yes');
+  const hot = serAll.filter(x => _hebMeta(x).src === 'hot');
+  const mako = serAll.filter(x => _hebMeta(x).src === 'mako');
+  const r13 = serAll.filter(x => _hebMeta(x).src === 'r13');
+  const c14 = serAll.filter(x => _hebMeta(x).src === 'c14');
+  const kankids = serAll.filter(x => _hebMeta(x).src === 'kankids');
+  const mov = S.movies.filter(x => (x.group||'').includes('עברית'));
+  return {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll};
+}
+function loadHebrewFallback(){ return; }
+function _unusedHebrewFallback(){
+  if(_hebLoading) return;
+  _hebLoading = true;
+  Promise.all([
+    fetch('https://panel.greentv.uk/api/v1/vod/hebrew/series.json').then(r=>r.json()).catch(()=>({items:[]})),
+    fetch('https://panel.greentv.uk/api/v1/vod/hebrew/movies.json').then(r=>r.json()).catch(()=>({items:[]}))
+  ]).then(([sd, md]) => {
+    _hebLoading = false;
+    const curS = new Set(S.series.map(x=>x.id));
+    (sd.items||[]).forEach((x,i) => {
+      const id = 'hebs_' + (x.id||i);
+      if(!curS.has(id)) S.series.push({id, name:x.name, group:'עברית · סדרות', kind:'series', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', source:x.source||'', genre:x.genre||'', year:x.year||''});
+    });
+    const curM = new Set(S.movies.map(x=>x.id));
+    (md.items||[]).forEach((x,i) => {
+      const id = 'hebm_' + (x.id||i);
+      if(!curM.has(id)) S.movies.push({id, name:x.name, group:'עברית · סרטים', kind:'movie', poster:x.img||'', backdrop:x.img||'', pageUrl:x.url||'', badge:x.badge||'', source:x.source||'', genre:x.genre||'', year:x.year||''});
+    });
+    renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid();
+  }).catch(()=>{ _hebLoading = false; });
+}
+let _t123Loaded = false, _t123Loading = false;
+function loadTurkish123Catalog(){
+  if(_t123Loaded || _t123Loading) return;
+  _t123Loading = true;
+  fetch('https://panel.greentv.uk/api/v1/turkish123/catalog')
+    .then(r => r.json())
+    .then(d => {
+      _t123Loading = false; _t123Loaded = true;
+      S.t123Series = (d.series || []).map(x => ({
+        id: x.id, slug: x.slug, name: x.name, group: 'דרמה טורקית VIP',
+        kind: 'series', poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url || '', badge: x.badge || 'HD', source: 'turkish123', genre: 'דרמה'
+      }));
+      S.t123New = (d.new_episodes || []).map(x => ({
+        id: 't123ep_' + x.slug, slug: x.slug, name: x.name, group: 'חדש · פרקים חדשים',
+        kind: 'movie', is_episode: true, poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url || '', badge: 'חדש', source: 'turkish123', genre: 'חדש'
+      }));
+      if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+    }).catch(() => { _t123Loading = false; });
+}
+let _hebEnLoaded = false, _hebEnLoading = false;
+function loadHebrewEnCatalog(){ return; }
+function _unusedHebrewEnCatalog(){
+  if(_hebEnLoaded || _hebEnLoading) return;
+  _hebEnLoading = true;
+  fetch('https://panel.greentv.uk/api/v1/hebrew_en/catalog')
+    .then(r => r.json())
+    .then(d => {
+      _hebEnLoading = false; _hebEnLoaded = true;
+      S.hebEnSeries = (d.series || []).map(x => ({
+        id: 'hebens_' + x.id, sid: x.id, show: x.show, season: x.season || 1,
+        name: x.name, group: 'סדרות באנגלית · מלאות',
+        kind: 'series', poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: '', badge: x.badge || 'HD', source: 'hebrew_en', genre: 'אנגלית', year: x.year || ''
+      }));
+      S.hebEnNew = (d.new_episodes || []).map(x => ({
+        id: x.id, sid: x.sid, show: x.show, season: x.season || 1, ep: x.ep || 1,
+        name: x.name, group: 'חדש · אנגלית',
+        kind: 'movie', is_episode: true, poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url || '', badge: 'חדש', source: 'hebrew_en', genre: 'חדש', year: x.year || ''
+      }));
+      if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+    }).catch(() => { _hebEnLoading = false; });
+}
+function _hebSectionPool(){
+  const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const t123S = S.t123Series || [], t123N = S.t123New || [];
+  const enS = S.hebEnSeries || [], enN = S.hebEnNew || [];
+  const hebN = _getHebrewNewEpisodes();
+  if(S.hebCat === 'חדש · ישראלי') return hebN;
+  if(S.hebCat === 'חדש · אנגלית') return enN;
+  if(S.hebCat === 'סדרות באנגלית · מלאות') return enS;
+  if(S.hebCat === 'חדש · פרקים חדשים') return t123N;
+  if(S.hebCat === 'דרמה טורקית VIP') return [...t123S, ...vipTr];
+  if(S.hebCat === 'דרמה לטינית VIP') return vipLat;
+  if(S.hebCat === 'צפייה גבוהה VIP') return vipTop;
+  if(S.hebCat === 'yes · סדרות') return yes;
+  if(S.hebCat === 'HOT · סדרות') return hot;
+  if(S.hebCat === 'Mako 12+ · סדרות') return mako;
+  if(S.hebCat === 'רשת 13 · סדרות') return r13;
+  if(S.hebCat === 'ערוץ 14 · C14') return c14;
+  if(S.hebCat === 'כאן חינוכית · ילדים') return kankids;
+  if(S.hebCat === 'סרטים') return mov;
+  if(S.hebCat === 'הכל') return [...hebN, ...enN, ...enS, ...t123N, ...t123S, ...serAll, ...mov];
+  return kan;
+}
+function renderHebrewSection(){
+  if(!S.hebCat) S.hebCat = 'חדש · ישראלי';
+  if(!S.hebGenre) S.hebGenre = 'הכל';
+  const {serAll, mov} = _getHebrewLists();
+  if(!serAll.length && !mov.length) loadHebrewFallback();
+  if(!S.newEps) loadNewEpisodes();
+  loadTurkish123Catalog();
+  loadHebrewEnCatalog();
+  renderHebrewPills();
+  renderHebrewGenres();
+  renderHebrewGrid();
+}
+function renderHebrewPills(){
+  const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
+  const t123S = S.t123Series || [], t123N = S.t123New || [];
+  const enS = S.hebEnSeries || [], enN = S.hebEnNew || [];
+  const hebN = _getHebrewNewEpisodes();
+  const cats = [
+    {k:'חדש · ישראלי', cnt:hebN.length},
+    {k:'חדש · פרקים חדשים', cnt:t123N.length},
+    {k:'דרמה טורקית VIP', cnt:t123S.length + vipTr.length},
+    {k:'חדש · אנגלית', cnt:enN.length},
+    {k:'סדרות באנגלית · מלאות', cnt:enS.length},
+    {k:'דרמה לטינית VIP', cnt:vipLat.length},
+    {k:'צפייה גבוהה VIP', cnt:vipTop.length},
+    {k:'סרטים', cnt:mov.length},
+    {k:'כאן 11 · סדרות', cnt:kan.length},
+    {k:'yes · סדרות', cnt:yes.length},
+    {k:'HOT · סדרות', cnt:hot.length},
+    {k:'Mako 12+ · סדרות', cnt:mako.length},
+    {k:'רשת 13 · סדרות', cnt:r13.length},
+    {k:'ערוץ 14 · C14', cnt:c14.length},
+    {k:'כאן חינוכית · ילדים', cnt:kankids.length},
+    {k:'הכל', cnt:hebN.length + enN.length + enS.length + t123N.length + t123S.length + serAll.length + mov.length}
+  ];
+  document.getElementById('hebPills').innerHTML = cats.map(c =>
+    `<div class="pill${c.k===S.hebCat?' on':''}" tabindex="0" onclick="pickHebCat('${escAttr(c.k)}')">${esc(c.k)} <span style="opacity:.65;font-size:11px">(${c.cnt})</span></div>`
+  ).join('');
+}
+function renderHebrewGenres(){
+  const pool = _hebSectionPool();
+  const counts = {};
+  pool.forEach(x => { const g = _hebMeta(x).genre; counts[g] = (counts[g]||0) + 1; });
+  const genres = Object.keys(counts).sort((a,b) => counts[b] - counts[a]);
+  const all = ['הכל', ...genres];
+  if(!all.includes(S.hebGenre)) S.hebGenre = 'הכל';
+  const el = document.getElementById('hebGenrePills');
+  if(!el) return;
+  el.innerHTML = all.map(g => {
+    const cnt = g === 'הכל' ? pool.length : (counts[g]||0);
+    return `<div class="pill${g===S.hebGenre?' on':''}" style="font-size:12px;padding:6px 12px" tabindex="0" onclick="pickHebGenre('${escAttr(g)}')">${esc(g)} <span style="opacity:.65;font-size:10px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickHebCat(c){ S.hebCat = c; S.hebGenre = 'הכל'; S.hebLimit = 60; renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+function pickHebGenre(g){ S.hebGenre = g; S.hebLimit = 60; renderHebrewGenres(); renderHebrewGrid(); }
+function appendMoreHebrew(){
+  const list = S.hebFiltered || [];
+  if(!list.length || (S.hebRendered||0) >= list.length) return false;
+  const next = list.slice(S.hebRendered, S.hebRendered + 60);
+  S.hebRendered += next.length;
+  S.hebLimit = S.hebRendered;
+  document.getElementById('gridHebrew').insertAdjacentHTML('beforeend', next.map(x => vodCardHtml(x, x.kind==='movie'?'סרט':'סדרה')).join(''));
+  return true;
+}
+function renderHebrewGrid(){
+  const pool = _hebSectionPool();
+  const q = (document.getElementById('hebSearch').value || '').trim().toLowerCase();
+  const list = _prioritizeNew(pool.filter(x => (S.hebGenre==='הכל' || _hebMeta(x).genre===S.hebGenre) && (!q || (x.name||'').toLowerCase().includes(q))));
+  S.hebFiltered = list;
+  const shown = list.slice(0, S.hebLimit || 60);
+  S.hebRendered = shown.length;
+  document.getElementById('gridHebrew').innerHTML = shown.length
+    ? shown.map(x => vodCardHtml(x, x.kind==='movie'?'סרט':'סדרה')).join('')
+    : '<div class="empty">טוען תוכן בעברית...</div>';
+}
+
+function renderFavs(){
+  const all = [...S.movies, ...S.series, ...S.islamic, ...S.live];
+  const list = all.filter(x => S.favs.includes(x.name));
+  document.getElementById('gridFav').innerHTML = list.length
+    ? list.map(x => x.poster ? vodCardHtml(x, '★ FAV') : liveCardHtml(x)).join('')
+    : '<div class="empty">No favorites saved yet</div>';
+}
+
+function esc(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+
+/* === ULTRA-FAST NATIVE-SPEED ANDROID TV DPAD ENGINE (<1ms) === */
+(function(){
+  let curEl = null;
+
+  function isVisible(el){
+    if(!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function setFocus(el){
+    if(!el || !isVisible(el)) return false;
+    if(curEl && curEl !== el) curEl.classList.remove("tv-focus");
+    curEl = el;
+    el.classList.add("tv-focus");
+    try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
+    try { el.scrollIntoView({block:"nearest", inline:"nearest"}); } catch(e){}
+    if(el.classList.contains("vposter")){
+      const g = el.parentElement;
+      if(g && (g.id === "gridMovies" || g.id === "gridSeries" || g.id === "gridIslamic")){
+        const idx = Array.prototype.indexOf.call(g.children, el);
+        if(idx >= g.children.length - 12){
+          if(g.id === "gridMovies") appendMoreMovies();
+          else if(g.id === "gridSeries") appendMoreSeries();
+          else appendMoreIslamic();
+        }
+      }
+    }
+    return true;
+  }
+
+  function navItems(){ return Array.from(document.querySelectorAll(".nav-item")).filter(isVisible); }
+  function liveCats(){ return Array.from(document.querySelectorAll("#liveCats .cat-row")).filter(isVisible); }
+  function liveChs(){ return Array.from(document.querySelectorAll("#liveList .ch-row")).filter(isVisible); }
+
+  function focusablesInView(){
+    const ep = document.getElementById("epModal");
+    if(ep && getComputedStyle(ep).display !== "none"){
+      return Array.from(ep.querySelectorAll("button, .ep-item, .ep-btn, [tabindex=\"0\"]")).filter(isVisible);
+    }
+    const login = document.getElementById("login");
+    if(login && getComputedStyle(login).display !== "none"){
+      return Array.from(login.querySelectorAll("input, button")).filter(isVisible);
+    }
+    const view = document.querySelector(".view.on");
+    if(!view) return navItems();
+    return Array.from(view.querySelectorAll("button, .match-card, .by-card, .vposter, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
+  }
+
+  function moveSpatial(fromEl, list, dir){
+    if(!list.length) return null;
+    if(!fromEl || !isVisible(fromEl)) return list[0];
+    const fr = fromEl.getBoundingClientRect();
+    const fx = fr.left + fr.width/2, fy = fr.top + fr.height/2;
+    let best = null, bestScore = 1e18;
+    for(const el of list){
+      if(el === fromEl) continue;
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width/2, cy = r.top + r.height/2;
+      const dx = cx - fx, dy = cy - fy;
+      if(dir === "right" && dx <= 6) continue;
+      if(dir === "left"  && dx >= -6) continue;
+      if(dir === "down"  && dy <= 6) continue;
+      if(dir === "up"    && dy >= -6) continue;
+      const primary = (dir === "left" || dir === "right") ? Math.abs(dx) : Math.abs(dy);
+      const cross   = (dir === "left" || dir === "right") ? Math.abs(dy) : Math.abs(dx);
+      const score = primary + cross * 2.8;
+      if(score < bestScore){ bestScore = score; best = el; }
+    }
+    return best;
+  }
+
+  window.tvSetFocus = setFocus;
+  window.tvFocusCurLive = function(){
+    if(S && S.tab === "live"){
+      const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0];
+      if(ch) setFocus(ch);
+    }
+  };
+  window.tvFocusCurEp = function(){
+    const ep = document.getElementById("epModal");
+    if(ep && getComputedStyle(ep).display !== "none"){
+      const btn = document.querySelector("#epBody .ep-btn.on") || document.querySelector("#epBody .ep-btn") || document.querySelector("#epModal .ep-close");
+      if(btn) setFocus(btn);
+    }
+  };
+
+  window.tvNav = function(dir){
+    if(dir === "back" && document.getElementById("ytOverlay")){
+      closeYtOverlay(true);
+      return;
+    }
+    const ep = document.getElementById("epModal");
+    const inEp = ep && getComputedStyle(ep).display !== "none";
+    const login = document.getElementById("login");
+    const inLogin = login && getComputedStyle(login).display !== "none";
+
+    // If focus got lost or stale, recover smartly
+    if(!curEl || !isVisible(curEl)){
+      const ae = document.querySelector(":focus") || document.activeElement;
+      if(ae && ae !== document.body && isVisible(ae)) curEl = ae;
+    }
+
+    if(dir === "back"){
+      if(inEp){ closeEpModal(); return; }
+      const dm = document.getElementById("detModal");
+      if(dm && dm.classList.contains("on")){ closeDetModal(); return; }
+      if(S && S.tab === "live" && curEl && curEl.closest("#liveList")){
+        const c = document.querySelector("#liveCats .cat-row.on") || liveCats()[0];
+        if(c){ setFocus(c); return; }
+      }
+      if(S && S.tab && S.tab !== "home"){
+        switchTab("home");
+        setFocus(document.querySelector(".nav-item[data-tab=\"home\"]"));
+        return;
+      }
+      return;
+    }
+
+    if(dir === "ok"){
+      if(!curEl || !isVisible(curEl)){
+        const first = focusablesInView()[0] || navItems()[0];
+        if(first){ setFocus(first); first.click(); }
+        return;
+      }
+      if(curEl.tagName === "INPUT" || curEl.tagName === "TEXTAREA"){
+        if(curEl.id === "codeInp"){ if(curEl.value.trim().length >= 4) doLogin(); else curEl.focus(); return; }
+        curEl.focus();
+        return;
+      }
+      curEl.click();
+      return;
+    }
+
+    if(inLogin){
+      const els = focusablesInView();
+      const i = els.indexOf(curEl);
+      if(dir === "down" || dir === "right") setFocus(els[Math.min(els.length-1, Math.max(0, i+1))]);
+      else setFocus(els[Math.max(0, i-1)]);
+      return;
+    }
+
+    if(inEp){
+      const els = focusablesInView();
+      const nxt = moveSpatial(curEl, els, dir) || els[0];
+      if(nxt) setFocus(nxt);
+      return;
+    }
+
+    // 1) Top Navbar navigation (instant left/right, down enters tab content)
+    if(curEl && curEl.classList.contains("nav-item")){
+      const navs = navItems();
+      const idx = navs.indexOf(curEl);
+      if(dir === "left" && idx > 0){ setFocus(navs[idx-1]); return; }
+      if(dir === "right" && idx < navs.length - 1){ setFocus(navs[idx+1]); return; }
+      if(dir === "down"){
+        if(S && S.tab === "live"){
+          const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
+          if(ch){ setFocus(ch); return; }
+        }
+        const first = focusablesInView()[0];
+        if(first) setFocus(first);
+        return;
+      }
+      return;
+    }
+
+    // 2) LIVE TAB DEDICATED 3-COLUMN FAST NAVIGATION (CATEGORIES <-> LIVE CHANNELS <-> RIVA ZEN OVERLAY)
+    if(S && S.tab === "live"){
+      if(document.body.classList.contains("live-zen")){
+        if(dir === "up"){ zapLive(-1); return; }
+        if(dir === "down"){ zapLive(1); return; }
+        toggleLiveZen(false);
+        return;
+      }
+      if(curEl && curEl.closest("#liveCats")){
+        const cats = liveCats();
+        const idx = cats.indexOf(curEl);
+        if(dir === "down"){ if(idx < cats.length - 1) setFocus(cats[idx+1]); return; }
+        if(dir === "up"){
+          if(idx > 0) setFocus(cats[idx-1]);
+          else setFocus(document.querySelector(".nav-item.on") || navItems()[0]);
+          return;
+        }
+        if(dir === "right"){
+          const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0];
+          if(ch) setFocus(ch);
+          return;
+        }
+        return;
+      }
+      if(curEl && curEl.closest("#liveList")){
+        const chs = liveChs();
+        const idx = chs.indexOf(curEl);
+        if(dir === "down"){ if(idx < chs.length - 1) setFocus(chs[idx+1]); return; }
+        if(dir === "up"){
+          if(idx > 0) setFocus(chs[idx-1]);
+          else setFocus(document.querySelector(".nav-item.on") || navItems()[0]);
+          return;
+        }
+        if(dir === "left"){
+          const cat = document.querySelector("#liveCats .cat-row.on") || liveCats()[0];
+          if(cat) setFocus(cat);
+          return;
+        }
+        if(dir === "right"){
+          if(S.curId) toggleLiveZen(true);
+          return;
+        }
+        return;
+      }
+      // Fallback if focus was anywhere else in Live (e.g. search input): jump straight to active channel
+      const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
+      if(ch){ setFocus(ch); return; }
+    }
+
+    // 3) HOME / MOVIES / SERIES / FAVORITE / SETTINGS spatial navigation
+    let all = focusablesInView();
+    let nxt = moveSpatial(curEl, all, dir);
+    if(!nxt && dir === "down" && S && (S.tab === "movies" || S.tab === "series")){
+      const added = S.tab === "movies" ? appendMoreMovies() : appendMoreSeries();
+      if(added){
+        all = focusablesInView();
+        nxt = moveSpatial(curEl, all, dir);
+      }
+    }
+    if(nxt){
+      setFocus(nxt);
+    } else if(dir === "up"){
+      setFocus(document.querySelector(".nav-item.on") || navItems()[0]);
+    } else if(!curEl && all.length){
+      setFocus(all[0]);
+    }
+  };
+
+  window.tvPressOk = function(){ window.tvNav("ok"); };
+  window.tvPressBack = function(){ window.tvNav("back"); };
+
+  // Keep curEl synced on touch/mouse clicks too
+  document.addEventListener("click", function(e){
+    const t = e.target.closest(".nav-item, .cat-row, .ch-row, .vposter, .lcard, .top10-wrap, .pill, button, .ep-item");
+    if(t) setFocus(t);
+  }, true);
+})();
+
+
+
+const MD = {
+  day: 'today',
+  league: 'ALL',
+  matches: [],
+  sel: null,
+  detTab: 'overview',
+  detCache: {},
+  timer: null,
+  teams: (() => { try { return JSON.parse(localStorage.getItem('mtk_md_teams') || '[]'); } catch(e){ return []; } })()
+};
+function toggleMdTeam(name, ev){
+  if(ev) ev.stopPropagation();
+  const i = MD.teams.indexOf(name);
+  if(i >= 0) MD.teams.splice(i, 1); else MD.teams.push(name);
+  try { localStorage.setItem('mtk_md_teams', JSON.stringify(MD.teams)); } catch(e){}
+  renderMatchdayList();
+}
+function _mdNorm(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' '); }
+function _mdChMatchesHint(chName, hint){
+  const nm = _mdNorm(chName), hl = _mdNorm(hint);
+  if(!nm || !hl) return false;
+  if(nm === hl) return true;
+  const escH = hl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|\\b|\\s)' + escH + '($|\\b|\\s)', 'i').test(nm);
+}
+function _mdMatchChannels(m){
+  const baseHints = (m && m.hints && m.hints.length) ? m.hints : ['BEIN 1', 'BEIN 2', 'BEIN 3', 'SPORT 1', 'ONE'];
+  const hints = [...baseHints, 'BEIN 1', 'BEIN 2', 'BEIN 3', 'BEIN 4', 'BEIN 5'];
+  const live = S.live || [];
+  const res = [];
+  const seen = new Set();
+  for(const h of hints){
+    const hl = _mdNorm(h);
+    for(const ch of live){
+      if(_mdNorm(ch.name) === hl && !seen.has(ch.id)){
+        seen.add(ch.id); res.push(ch);
+        if(res.length >= 12) return res;
+      }
+    }
+  }
+  for(const h of hints){
+    for(const ch of live){
+      if(!seen.has(ch.id) && _mdChMatchesHint(ch.name, h)){
+        seen.add(ch.id); res.push(ch);
+        if(res.length >= 12) return res;
+      }
+    }
+  }
+  return res;
+}
+function playMdChannel(chId, ev, matchId){
+  if(ev) ev.stopPropagation();
+  const ch = (S.live || []).find(x => String(x.id) === String(chId));
+  if(!ch){ showToast('Channel not found'); return; }
+  const m = (matchId ? MD.matches.find(x => String(x.id) === String(matchId)) : null) || MD.sel || MD.activeMatch || null;
+  if(m) MD.activeMatch = m;
+  S.cat = ch.group || 'All';
+  switchTab('live');
+  if(typeof renderLiveCats === 'function') renderLiveCats();
+  if(typeof renderLiveList === 'function') renderLiveList();
+  S.curId = ch.id;
+  document.querySelectorAll('#liveList .ch-row.on').forEach(x => x.classList.remove('on'));
+  const row = document.querySelector('#liveList .ch-row[data-id="' + ch.id + '"]');
+  if(row){ row.classList.add('on'); try{ row.scrollIntoView({block:'center'}); }catch(e){} }
+  const st = document.getElementById('stageTitle'); if(st) st.textContent = ch.name || '';
+  const sg = document.getElementById('stageGroup'); if(sg) sg.textContent = ch.group || '';
+  _playLiveSmart(ch.id, false);
+  syncLiveMatchBar(ch, m);
+}
+function _isSportsChannel(ch){
+  if(!ch) return false;
+  const s = ((ch.name||'') + ' ' + (ch.group||'')).toLowerCase();
+  return /bein|sport|ספורט|\bone\b|one 2|ad 1|ad 2|ad 3|solo [1-5]|th[1-3]|mbc sport/.test(s);
+}
+function _findMatchForChannel(ch){
+  if(!ch || !MD.matches.length) return null;
+  const liveFirst = [...MD.matches.filter(m => m.state === 'in'), ...MD.matches.filter(m => m.state !== 'in')];
+  for(const m of liveFirst){
+    const hints = (m.hints || []);
+    if(hints.some(h => _mdChMatchesHint(ch.name, h))) return m;
+  }
+  return liveFirst[0] || null;
+}
+let _lmdHideTimer = null;
+function scheduleLiveMdAutoHide(){
+  if(_lmdHideTimer) clearTimeout(_lmdHideTimer);
+  _lmdHideTimer = setTimeout(() => {
+    const b = document.getElementById('liveMdBar');
+    const drw = document.getElementById('liveMdDrawer');
+    if(b && !(drw && drw.classList.contains('open'))){ b.classList.add('idle-hide'); }
+  }, 4500);
+}
+function dismissLiveMdBar(ev){
+  if(ev) ev.stopPropagation();
+  MD.dismissed = true;
+  if(_lmdHideTimer) clearTimeout(_lmdHideTimer);
+  const b = document.getElementById('liveMdBar');
+  const drw = document.getElementById('liveMdDrawer');
+  if(b){ b.classList.remove('show'); b.classList.add('idle-hide'); }
+  if(drw) drw.classList.remove('open');
+}
+function syncLiveMatchBar(ch, forcedMatch){
+  const bar = document.getElementById('liveMdBar');
+  const drw = document.getElementById('liveMdDrawer');
+  if(!bar) return;
+  if(forcedMatch) MD.dismissed = false;
+  if(!ch || !_isSportsChannel(ch) || (MD.dismissed && !forcedMatch)){
+    bar.classList.remove('show');
+    if(drw) drw.classList.remove('open');
+    return;
+  }
+  const applyMatch = (m) => {
+    if(!m){ bar.classList.remove('show'); return; }
+    MD.activeMatch = m;
+    const isLive = m.state === 'in';
+    const sc = m.state === 'pre' ? 'vs' : (m.home.score + ' - ' + m.away.score);
+    const clk = isLive ? ('🔴 ' + (m.clock || 'LIVE')) : (m.detail || 'Scheduled');
+    const lbl = document.getElementById('liveMdScore');
+    if(lbl) lbl.textContent = `⚽ ${m.home.short||m.home.name} ${sc} ${m.away.short||m.away.name} · ${clk}`;
+    bar.classList.add('show');
+    bar.classList.remove('idle-hide');
+    scheduleLiveMdAutoHide();
+    const ck = m.league + ':' + m.id;
+    fetch(`https://panel.greentv.uk/api/v1/matchday/event/${encodeURIComponent(m.league)}/${encodeURIComponent(m.id)}`)
+      .then(r => r.json())
+      .then(det => { MD.detCache[ck] = det; if(drw && drw.classList.contains('open')) renderLiveMdDrawer(); })
+      .catch(() => {});
+    if(drw && drw.classList.contains('open')) renderLiveMdDrawer();
+  };
+  if(forcedMatch){ applyMatch(forcedMatch); return; }
+  if(MD.matches.length){ applyMatch(_findMatchForChannel(ch)); return; }
+  fetch('https://panel.greentv.uk/api/v1/matchday?day=today')
+    .then(r => r.json())
+    .then(d => {
+      MD.matches = d.matches || [];
+      if(String(S.curId) === String(ch.id)) applyMatch(_findMatchForChannel(ch));
+    }).catch(() => {});
+}
+function toggleLiveMdDrawer(ev, force){
+  if(ev) ev.stopPropagation();
+  const drw = document.getElementById('liveMdDrawer');
+  const bar = document.getElementById('liveMdBar');
+  if(!drw) return;
+  const open = (typeof force === 'boolean') ? force : !drw.classList.contains('open');
+  drw.classList.toggle('open', open);
+  if(open){
+    if(_lmdHideTimer) clearTimeout(_lmdHideTimer);
+    if(bar) bar.classList.remove('idle-hide');
+    if(!MD.liveTab) MD.liveTab = 'stats';
+    renderLiveMdDrawer();
+  } else {
+    scheduleLiveMdAutoHide();
+  }
+}
+function setLiveMdTab(t, ev){
+  if(ev) ev.stopPropagation();
+  MD.liveTab = t;
+  renderLiveMdDrawer();
+}
+function renderLiveMdDrawer(){
+  const bodyEl = document.getElementById('liveMdBody');
+  const m = MD.activeMatch;
+  if(!bodyEl || !m) return;
+  const chs = _mdMatchChannels(m);
+  const det = MD.detCache[m.league + ':' + m.id] || {stats:[], events:[], lineups:{home:[], away:[]}};
+  const isLive = m.state === 'in';
+  const tabs = [
+    {k:'stats', l:'Stats'},
+    {k:'events', l:'Events'},
+    {k:'lineups', l:'Line-ups'},
+    {k:'channels', l:'Channels (' + chs.length + ')'}
+  ];
+  let inner = '';
+  if(MD.liveTab === 'stats'){
+    inner = (det.stats||[]).length ? det.stats.map(s => `<div class="md-stat">
+      <div class="md-stat-top"><span>${esc(s.home)}</span><span style="opacity:.75">${esc(s.label)}</span><span>${esc(s.away)}</span></div>
+      <div class="md-bar"><div class="md-bar-h" style="width:${s.homePct}%"></div><div class="md-bar-a" style="width:${s.awayPct}%"></div></div>
+    </div>`).join('') : '<div style="opacity:.7;text-align:center;padding:16px">Live statistics appear once the match starts</div>';
+  } else if(MD.liveTab === 'events'){
+    inner = (det.events||[]).length ? det.events.map(e => `<div class="md-ev"><span class="md-ev-m">${esc(e.minute)}</span><span><b>${esc(e.type)}</b> · ${esc(e.text)}</span></div>`).join('') : '<div style="opacity:.7;text-align:center;padding:16px">No match events yet</div>';
+  } else if(MD.liveTab === 'lineups'){
+    const hxi = (det.lineups && det.lineups.home) || [];
+    const axi = (det.lineups && det.lineups.away) || [];
+    inner = (hxi.length || axi.length) ? `<div class="md-xi">
+      <div><div style="font-weight:800;margin-bottom:6px;color:#f5c542">${esc(m.home.short||m.home.name)}</div>${hxi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+      <div><div style="font-weight:800;margin-bottom:6px;color:#22c55e">${esc(m.away.short||m.away.name)}</div>${axi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+    </div>` : '<div style="opacity:.7;text-align:center;padding:16px">Line-ups available ~1 hour before kickoff</div>';
+  } else if(MD.liveTab === 'channels'){
+    inner = chs.map(c => `<div class="md-ev" style="justify-content:space-between;cursor:pointer" onclick="playMdChannel('${escAttr(c.id)}',event,'${escAttr(m.id)}')"><span><b>${esc(c.name)}</b> <span style="opacity:.6">· ${esc(c.group||'')}</span></span><span class="md-ch-btn">${String(c.id)===String(S.curId)?'● Live':'▶ Play'}</span></div>`).join('');
+  }
+  bodyEl.innerHTML = `<div style="text-align:center;margin-bottom:10px">
+    <div style="font-size:11px;opacity:.7;margin-bottom:4px">${esc(m.league_name)}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="flex:1;font-weight:800;font-size:12px">${m.home.logo?`<img src="${escAttr(m.home.logo)}" style="width:24px;height:24px;display:block;margin:0 auto 4px"/>`:''}${esc(m.home.name)}</div>
+      <div><div style="font-size:22px;font-weight:900">${m.state==='pre'?'vs':(esc(m.home.score)+' - '+esc(m.away.score))}</div><div style="font-size:11px;font-weight:800;color:${isLive?'#ef4444':'#94a3b8'}">${esc(isLive?(m.clock||'LIVE'):(m.detail||''))}</div></div>
+      <div style="flex:1;font-weight:800;font-size:12px">${m.away.logo?`<img src="${escAttr(m.away.logo)}" style="width:24px;height:24px;display:block;margin:0 auto 4px"/>`:''}${esc(m.away.name)}</div>
+    </div>
+  </div>
+  <div class="md-det-tabs" style="margin-bottom:10px">${tabs.map(t=>`<button class="md-tab${MD.liveTab===t.k?' on':''}" onclick="setLiveMdTab('${t.k}',event)">${esc(t.l)}</button>`).join('')}</div>
+  <div>${inner}</div>`;
+}
+function setMdDay(day){
+  MD.day = day; MD.league = 'ALL'; MD.sel = null;
+  ['yesterday','today','tomorrow'].forEach(d => {
+    const b = document.getElementById('mdDay-' + d);
+    if(b) b.classList.toggle('on', d === day);
+  });
+  loadMatchday(true);
+}
+function setMdLeague(lg){
+  MD.league = lg;
+  renderMatchdayLeagues();
+  renderMatchdayList();
+}
+function setMdDetTab(t){
+  MD.detTab = t;
+  renderMatchdayDetail();
+}
+function loadMatchday(force){
+  const el = document.getElementById('mdList');
+  if(force && el && !MD.matches.length) el.innerHTML = '<div style="opacity:.7;padding:24px">Loading live matches...</div>';
+  fetch('https://panel.greentv.uk/api/v1/matchday?day=' + encodeURIComponent(MD.day))
+    .then(r => r.json())
+    .then(d => {
+      MD.matches = d.matches || [];
+      renderMatchdayLeagues();
+      renderMatchdayList();
+      if(!MD.sel && MD.matches.length) selectMdMatch(MD.matches[0].id);
+      else if(MD.sel) renderMatchdayDetail();
+    })
+    .catch(() => { if(el) el.innerHTML = '<div style="opacity:.7;padding:24px">Could not load matches right now</div>'; });
+  if(MD.timer) clearInterval(MD.timer);
+  MD.timer = setInterval(() => { if(S.tab === 'matchday') loadMatchday(false); }, 30000);
+}
+function renderMatchdayLeagues(){
+  const el = document.getElementById('mdLeagues');
+  if(!el) return;
+  const counts = {};
+  MD.matches.forEach(m => { counts[m.league_name] = (counts[m.league_name]||0) + 1; });
+  const lgs = ['ALL', ...Object.keys(counts)];
+  el.innerHTML = lgs.map(lg => {
+    const cnt = lg === 'ALL' ? MD.matches.length : counts[lg];
+    const lbl = lg === 'ALL' ? 'All Competitions' : lg;
+    return `<div class="pill${MD.league===lg?' on':''}" tabindex="0" onclick="setMdLeague('${escAttr(lg)}')">${esc(lbl)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
+}
+function _mdRowHtml(m){
+  const isLive = m.state === 'in';
+  const chs = _mdMatchChannels(m);
+  const firstCh = chs[0];
+  const clk = isLive ? (m.clock || 'LIVE') : (m.state === 'post' ? (m.detail || 'FT') : (m.start ? new Date(m.start).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : 'Soon'));
+  const hStar = MD.teams.includes(m.home.name);
+  const aStar = MD.teams.includes(m.away.name);
+  const on = MD.sel && MD.sel.id === m.id;
+  return `<div class="md-row${on?' on':''}" onclick="selectMdMatch('${escAttr(m.id)}')">
+    <div class="md-clk${isLive?' live':''}">${esc(clk)}</div>
+    <div class="md-tm r">
+      <button class="md-star${hStar?' on':''}" onclick="toggleMdTeam('${escAttr(m.home.name)}',event)">★</button>
+      <span>${esc(m.home.name)}</span>
+      ${m.home.logo?`<img src="${escAttr(m.home.logo)}" alt=""/>`:''}
+    </div>
+    <div class="md-sc${isLive?' live':''}">${m.state==='pre'?'vs':(esc(m.home.score)+' - '+esc(m.away.score))}</div>
+    <div class="md-tm">
+      ${m.away.logo?`<img src="${escAttr(m.away.logo)}" alt=""/>`:''}
+      <span>${esc(m.away.name)}</span>
+      <button class="md-star${aStar?' on':''}" onclick="toggleMdTeam('${escAttr(m.away.name)}',event)">★</button>
+    </div>
+    <div>${firstCh?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(firstCh.id)}',event,'${escAttr(m.id)}')">▶ ${esc((firstCh.name||'').slice(0,14))}</button>`:''}</div>
+  </div>`;
+}
+function renderMatchdayList(){
+  const el = document.getElementById('mdList');
+  if(!el) return;
+  let pool = MD.league === 'ALL' ? MD.matches : MD.matches.filter(m => m.league_name === MD.league);
+  if(!pool.length){ el.innerHTML = '<div style="opacity:.7;padding:24px">No matches scheduled for this filter</div>'; return; }
+  const liveM = pool.filter(m => m.state === 'in');
+  const myM = pool.filter(m => MD.teams.includes(m.home.name) || MD.teams.includes(m.away.name));
+  const otherM = pool.filter(m => m.state !== 'in');
+  let html = '';
+  if(liveM.length){
+    html += `<div class="md-sec"><span>🔴 Live matches (${liveM.length})</span><span>LIVE</span></div>` + liveM.map(_mdRowHtml).join('');
+  }
+  if(myM.length){
+    html += `<div class="md-sec"><span>★ My teams (${myM.length})</span><span>FOLLOWED</span></div>` + myM.map(_mdRowHtml).join('');
+  }
+  if(otherM.length){
+    html += `<div class="md-sec" style="background:rgba(255,255,255,.1);color:#f8fafc"><span>⚽ Matches (${otherM.length})</span><span>${esc(MD.day.toUpperCase())}</span></div>` + otherM.map(_mdRowHtml).join('');
+  }
+  el.innerHTML = html;
+}
+function selectMdMatch(id){
+  const m = MD.matches.find(x => x.id === id);
+  if(!m) return;
+  MD.sel = m;
+  renderMatchdayList();
+  renderMatchdayDetail();
+  const ck = m.league + ':' + m.id;
+  fetch(`https://panel.greentv.uk/api/v1/matchday/event/${encodeURIComponent(m.league)}/${encodeURIComponent(m.id)}`)
+    .then(r => r.json())
+    .then(det => { MD.detCache[ck] = det; if(MD.sel && MD.sel.id === m.id) renderMatchdayDetail(); })
+    .catch(() => {});
+}
+function renderMatchdayDetail(){
+  const el = document.getElementById('mdDetail');
+  const m = MD.sel;
+  if(!el || !m) return;
+  const chs = _mdMatchChannels(m);
+  const det = MD.detCache[m.league + ':' + m.id] || {stats:[], events:[], lineups:{home:[], away:[]}};
+  const isLive = m.state === 'in';
+  const tabs = [
+    {k:'overview', l:'Overview'},
+    {k:'stats', l:'Stats'},
+    {k:'events', l:'Events'},
+    {k:'lineups', l:'Line-ups'},
+    {k:'channels', l:'Channels (' + chs.length + ')'}
+  ];
+  let body = '';
+  if(MD.detTab === 'overview' || MD.detTab === 'stats'){
+    const list = MD.detTab === 'overview' ? (det.stats || []).slice(0, 4) : (det.stats || []);
+    body = list.length ? list.map(s => `<div class="md-stat">
+      <div class="md-stat-top"><span>${esc(s.home)}</span><span style="opacity:.75">${esc(s.label)}</span><span>${esc(s.away)}</span></div>
+      <div class="md-bar"><div class="md-bar-h" style="width:${s.homePct}%"></div><div class="md-bar-a" style="width:${s.awayPct}%"></div></div>
+    </div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">Live statistics will appear once the match starts</div>';
+    if(MD.detTab === 'overview' && (det.events || []).length){
+      body += '<div style="font-size:12px;font-weight:800;color:#94a3b8;margin:12px 0 6px">Latest events</div>' +
+        det.events.slice(0, 5).map(e => `<div class="md-ev"><span class="md-ev-m">${esc(e.minute)}</span><span><b>${esc(e.type)}</b> · ${esc(e.text)}</span></div>`).join('');
+    }
+  } else if(MD.detTab === 'events'){
+    body = (det.events || []).length ? det.events.map(e => `<div class="md-ev"><span class="md-ev-m">${esc(e.minute)}</span><span><b>${esc(e.type)}</b> · ${esc(e.text)}</span></div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">No match events yet</div>';
+  } else if(MD.detTab === 'lineups'){
+    const hxi = (det.lineups && det.lineups.home) || [];
+    const axi = (det.lineups && det.lineups.away) || [];
+    body = (hxi.length || axi.length) ? `<div class="md-xi">
+      <div><div style="font-weight:800;margin-bottom:6px;color:#f5c542">${esc(m.home.short || m.home.name)}</div>${hxi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+      <div><div style="font-weight:800;margin-bottom:6px;color:#22c55e">${esc(m.away.short || m.away.name)}</div>${axi.map(p=>`<div class="md-xi-p"><span>${esc(p.jersey)} ${esc(p.name)}</span><span style="opacity:.6">${esc(p.pos)}</span></div>`).join('')}</div>
+    </div>` : '<div style="opacity:.65;text-align:center;padding:18px">Line-ups available ~1 hour before kickoff</div>';
+  } else if(MD.detTab === 'channels'){
+    body = chs.length ? chs.map(c => `<div class="md-ev" style="justify-content:space-between;cursor:pointer" onclick="playMdChannel('${escAttr(c.id)}',event,'${escAttr(m.id)}')"><span><b>${esc(c.name)}</b> <span style="opacity:.6">· ${esc(c.group||'')}</span></span><span class="md-ch-btn">▶ Play</span></div>`).join('') : '<div style="opacity:.65;text-align:center;padding:18px">No matching sports channels found</div>';
+  }
+  el.innerHTML = `<div class="md-det-hd">
+    <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px">${m.league_logo?`<img src="${escAttr(m.league_logo)}" style="width:20px;height:20px"/>`:''}<span>${esc(m.league_name)}</span></div>
+    ${chs[0]?`<button class="md-ch-btn" onclick="playMdChannel('${escAttr(chs[0].id)}',event,'${escAttr(m.id)}')">▶ ${esc((chs[0].name||'Watch').slice(0,18))}</button>`:''}
+  </div>
+  <div class="md-det-score">
+    <div class="md-det-tm">${m.home.logo?`<img src="${escAttr(m.home.logo)}"/>`:''}<span>${esc(m.home.name)}</span></div>
+    <div style="text-align:center"><div style="font-size:26px;font-weight:900">${m.state==='pre'?'vs':(esc(m.home.score)+' - '+esc(m.away.score))}</div><div style="font-size:12px;font-weight:800;color:${isLive?'#ef4444':'#94a3b8'}">${esc(isLive?(m.clock||'LIVE'):(m.detail||''))}</div></div>
+    <div class="md-det-tm">${m.away.logo?`<img src="${escAttr(m.away.logo)}"/>`:''}<span>${esc(m.away.name)}</span></div>
+  </div>
+  <div class="md-det-tabs">${tabs.map(t=>`<button class="md-tab${MD.detTab===t.k?' on':''}" onclick="setMdDetTab('${t.k}')">${esc(t.l)}</button>`).join('')}</div>
+  <div>${body}</div>`;
+}
+
+</script>
+</body>
+</html>
