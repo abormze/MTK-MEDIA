@@ -217,16 +217,6 @@
       "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_cinema_plus.m3u8",
       "series_count": 120,
       "episodes_count": 120
-    },
-    {
-      "num": 17,
-      "slug": "tv_series_en_plus",
-      "name": "TV Series Plus · סדרות באנגלית HD",
-      "logo": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_series_en_plus.png",
-      "m3u": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_series_en_plus.m3u",
-      "m3u8": "https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_series_en_plus.m3u8",
-      "series_count": 120,
-      "episodes_count": 120
     }
   ]
 }
