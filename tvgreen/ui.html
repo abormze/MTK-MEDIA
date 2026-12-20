@@ -299,6 +299,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item on" data-tab="home" onclick="switchTab('home')">Home</button>
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
       <button class="nav-item" data-tab="matchday" onclick="switchTab('matchday')">⚽ Matchday</button>
+      <button class="nav-item" data-tab="highlights" onclick="switchTab('highlights')">أهداف وملخصات</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
       <button class="nav-item" data-tab="hebrew" onclick="switchTab('hebrew')">עברית</button>
@@ -423,6 +424,21 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="md-wrap">
       <div id="mdList"><div style="opacity:.7;padding:24px">Loading live matches...</div></div>
       <div id="mdDetail" class="md-det"><div style="opacity:.7;padding:24px;text-align:center">Select any match to view live stats, events, line-ups &amp; channels</div></div>
+    </div>
+  </div>
+
+  <!-- HIGHLIGHTS & FULL MATCHES -->
+  <div id="view-highlights" class="view">
+    <div class="sec-hd">
+      <div><div class="sec-title">أهداف وملخصات</div><div class="sec-sub">ملخصات وأهداف المباريات اليومية + مباريات كاملة</div></div>
+      <button class="md-pill" onclick="loadHighlights(true)">↻ تحديث</button>
+    </div>
+    <div class="vgrid" id="hlGrid"><div style="opacity:.7;padding:24px">جاري تحميل الأهداف والملخصات...</div></div>
+    <div style="margin-top:26px;padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
+      <div class="sec-hd" style="margin-bottom:12px">
+        <div><div class="sec-title" style="font-size:20px">مباريات كاملة</div><div class="sec-sub">أرشيف المباريات الكاملة (الشوط الأول والثاني)</div></div>
+      </div>
+      <div class="vgrid" id="fmGrid"><div style="opacity:.7;padding:18px">جاري تحميل المباريات الكاملة...</div></div>
     </div>
   </div>
 
@@ -673,6 +689,19 @@ function playVodUrl(title, pageUrl, keepModal){
       }).catch(() => showToast('Stream unavailable'));
     return;
   }
+  if(u.startsWith('hl_dm:')){
+    showToast('جاري تجهيز البث...');
+    fetch('https://panel.greentv.uk/api/v1/highlights/play?dm=' + encodeURIComponent(u.slice(6)))
+      .then(r => r.json())
+      .then(d => {
+        if(d && d.url){
+          Native.playVod(title, 'direct:' + d.url);
+        } else {
+          showToast('Stream unavailable');
+        }
+      }).catch(() => showToast('Stream unavailable'));
+    return;
+  }
   if(u.startsWith('t123:')){
     showToast('Loading 1080p stream...');
     fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
@@ -730,7 +759,64 @@ function switchTab(tab){
   if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
   if(tab === 'hebrew') renderHebrewSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
+  if(tab === 'highlights') loadHighlights(!HL.loaded);
   syncPreviewHole();
+}
+
+const HL = {loaded:false, loading:false, highlights:[], fullMatches:[]};
+function loadHighlights(force){
+  if(HL.loading) return;
+  if(HL.loaded && !force){ renderHighlights(); return; }
+  HL.loading = true;
+  const q = force ? '?refresh=1' : '';
+  fetch('https://panel.greentv.uk/api/v1/highlights/catalog' + q)
+    .then(r => r.json())
+    .then(d => {
+      HL.loading = false; HL.loaded = true;
+      HL.highlights = d.highlights || [];
+      HL.fullMatches = d.full_matches || [];
+      renderHighlights();
+    }).catch(() => { HL.loading = false; });
+}
+function openFullMatch(idx){
+  const m = HL.fullMatches[idx];
+  if(!m) return;
+  const parts = m.parts || [];
+  if(parts.length === 1){
+    playVodUrl(m.title, parts[0].url);
+  } else if(parts.length > 1){
+    onEpisodes(m.title, JSON.stringify(parts));
+  }
+}
+function renderHighlights(){
+  const hg = document.getElementById('hlGrid');
+  const fg = document.getElementById('fmGrid');
+  if(hg){
+    hg.innerHTML = HL.highlights.length ? HL.highlights.map(x =>
+      `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(x.title)}','${escAttr(x.url)}')">
+        ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" alt=""/>` : ''}
+        <div class="vposter-grad"></div>
+        <span class="vposter-badge">${esc(x.badge||'HD')}</span>
+        <div class="vposter-info">
+          <div class="vposter-title">${esc(x.title)}</div>
+          <div class="vposter-sub">${esc(x.published||'')}</div>
+        </div>
+      </div>`
+    ).join('') : '<div class="empty">لا توجد ملخصات حالياً</div>';
+  }
+  if(fg){
+    fg.innerHTML = HL.fullMatches.length ? HL.fullMatches.map((m, i) =>
+      `<div class="vposter" tabindex="0" onclick="openFullMatch(${i})">
+        ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt=""/>` : ''}
+        <div class="vposter-grad"></div>
+        <span class="vposter-badge">${esc(m.badge||'كاملة')}</span>
+        <div class="vposter-info">
+          <div class="vposter-title">${esc(m.title)}</div>
+          <div class="vposter-sub">${esc(m.published||'')}</div>
+        </div>
+      </div>`
+    ).join('') : '<div class="empty">لا توجد مباريات كاملة حالياً</div>';
+  }
 }
 
 function syncPreviewHole(){
