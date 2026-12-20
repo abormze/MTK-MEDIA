@@ -26,7 +26,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .opaque-bg{background:var(--bg)!important}
 
 /* SPLASH */
-#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 48%,rgba(185,16,28,.34) 0%,rgba(10,11,14,.97) 58%,#0A0B0E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#splash{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:50;background:radial-gradient(circle at 50% 48%,rgba(185,16,28,.34) 0%,rgba(10,11,14,.97) 58%,#0A0B0E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .brand-mark{display:flex;align-items:center;gap:10px}
 .tv-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:20px;padding:7px 13px;border-radius:11px;box-shadow:0 8px 28px rgba(16,185,129,.45)}
 .brand-word{font-size:28px;font-weight:800;letter-spacing:4px;color:#fff}
@@ -39,7 +39,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .splash-dot{position:fixed;left:20px;bottom:18px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
 
 /* LOGIN */
-#login{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+#login{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;
   background:radial-gradient(circle at 50% 42%,rgba(175,14,26,.28) 0%,rgba(10,11,14,.98) 60%,#0A0B0E 100%)}
 .login-box{width:100%;max-width:410px;display:flex;flex-direction:column;align-items:center}
 .login-logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
@@ -57,8 +57,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .login-meta{margin-top:26px;font-size:11px;color:rgba(255,255,255,.34);text-align:center;line-height:1.7;letter-spacing:.7px}
 
 /* APP SHELL */
-#app{position:fixed;inset:0;display:none;flex-direction:column}
-.topbar{height:58px;flex-shrink:0;background:rgba(10,11,14,.95);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 22px;gap:16px;z-index:10}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:hidden;display:none;flex-direction:column}
+.topbar{height:58px;min-height:58px;flex-shrink:0;position:relative;top:0;left:0;right:0;width:100%;background:rgba(10,11,14,.96);border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;padding:0 22px;gap:16px;z-index:30}
 .top-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .top-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:7px}
 .top-name{font-size:16px;font-weight:800;letter-spacing:.6px;color:#fff}
@@ -77,8 +77,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 /* NETFLIX / RIVA HERO */
 .hero{position:relative;width:100%;height:345px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);
   background:#121319;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 30px}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.82;transition:opacity .35s}
-.hero-grad{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.62) 48%,rgba(10,11,14,.15) 100%),linear-gradient(0deg,rgba(10,11,14,.95) 0%,rgba(10,11,14,.25) 55%,transparent 100%)}
+.hero-img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.82;transition:opacity .35s}
+.hero-grad{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.62) 48%,rgba(10,11,14,.15) 100%),linear-gradient(0deg,rgba(10,11,14,.95) 0%,rgba(10,11,14,.25) 55%,transparent 100%)}
 .hero-content{position:relative;z-index:2;max-width:620px}
 .hero-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700}
 .pill-red{background:var(--red);color:#fff;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.6px}
@@ -103,7 +103,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;transition:.16s}
 .vposter:hover,.vposter:focus{border-color:var(--red);transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,185,129,.26);outline:none}
 .vposter img{width:100%;height:100%;object-fit:cover;display:block}
-.vposter-grad{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
+.vposter-grad{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
 .vposter-badge{position:absolute;left:9px;top:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
 .vposter-info{position:absolute;left:10px;right:10px;bottom:10px}
 .vposter-title{font-size:13px;font-weight:700;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -123,9 +123,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 body:not(.opaque-bg) .topbar{background:linear-gradient(180deg,rgba(10,11,14,.86) 0%,rgba(10,11,14,.42) 100%);border-bottom-color:rgba(255,255,255,.06);backdrop-filter:blur(8px);transition:opacity .22s ease,transform .22s ease}
 .live-shell{display:flex;width:100%;height:100%;min-height:0;padding:12px 14px;gap:12px;background:transparent}
 .live-card{background:rgba(13,14,19,.80);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:opacity .22s ease,transform .22s ease}
-body.live-zen .topbar{opacity:0;pointer-events:none;transform:translateY(-14px)}
+body.live-zen:not(.opaque-bg) .topbar{opacity:0;pointer-events:none;transform:translateY(-14px)}
 body.live-zen .live-card{opacity:0;pointer-events:none;transform:translateX(-22px)}
-body.live-zen .live-stage{position:fixed;inset:0;padding:18px 24px;z-index:20}
+body.live-zen .live-stage{position:fixed;top:0;right:0;bottom:0;left:0;padding:18px 24px;z-index:20}
 body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .live-cats-card{width:235px;flex-shrink:0}
 .live-list-card{width:305px;flex-shrink:0}
@@ -172,7 +172,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
 
 /* EPISODES MODAL */
-#epModal{position:fixed;inset:0;z-index:60;background:rgba(6,7,10,.92);display:none;align-items:center;justify-content:center;padding:18px}
+#epModal{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:60;background:rgba(6,7,10,.92);display:none;align-items:center;justify-content:center;padding:18px}
 .ep-card{width:100%;max-width:560px;max-height:82vh;background:#121319;border:1px solid rgba(255,255,255,.14);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;contain:layout style paint}
 .ep-hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ep-title{font-size:17px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -545,7 +545,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   </div>
 </div>
 
-<div id="ytModal" style="position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column">
+<div id="ytModal" style="position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:80;background:#000;display:none;flex-direction:column">
   <div style="height:48px;background:#0A0B0E;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.1)">
     <div id="ytTitle" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
     <button class="ep-close" onclick="closeYtModal()">✕ Close</button>
@@ -710,8 +710,8 @@ function openEmbedOverlay(title, embedUrl){
   try{ history.pushState({ytOverlay:1}, ''); }catch(e){}
   const el = document.createElement('div');
   el.id = 'ytOverlay';
-  el.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;background:#000';
-  el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
+  el.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;z-index:99999;background:#000';
+  el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
   document.body.appendChild(el);
 }
 function openYtOverlay(title, vid){
@@ -858,6 +858,7 @@ function switchTab(tab){
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.getElementById('view-' + tab).classList.add('on');
   document.body.classList.toggle('opaque-bg', tab !== 'live');
+  if(tab !== 'live') document.body.classList.remove('live-zen', 'zen-quiet');
   if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
   if(tab === 'hebrew') renderHebrewSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
