@@ -362,10 +362,6 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <div class="hero-dots" id="heroDots"></div>
     </div>
 
-    <div id="homePlatformsWrap" class="plat-wrap" style="display:none">
-      <div class="plat-rail" id="homePlatformsRail"></div>
-    </div>
-
     <div id="todMatchesWrap" style="display:none">
       <div class="sec-hd"><div><div class="sec-title">⚽ مباريات اليوم · بث مباشر</div><div class="sec-sub">تحديث لحظي تلقائي · اضغط OK على أي مباراة للمشاهدة مباشرة</div></div></div>
       <div class="rail" id="railMatches"></div>
@@ -407,6 +403,11 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div id="recentWrap" style="display:none">
       <div class="sec-hd"><div><div class="sec-title">Continue Watching</div><div class="sec-sub">Pick up right where you left off</div></div></div>
       <div class="rail" id="railRecent"></div>
+    </div>
+
+    <div id="homePlatformsWrap" class="plat-wrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">المسلسلات حسب المنصة</div><div class="sec-sub">Netflix · Shahid VIP · HBO Max · Disney+ · Prime Video · Apple TV+ · WATCH IT</div></div></div>
+      <div class="plat-rail" id="homePlatformsRail"></div>
     </div>
   </div>
 
@@ -490,15 +491,15 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
 
   <!-- SERIES -->
   <div id="view-series" class="view">
-    <div class="sec-title">Series · المسلسلات حسب المنصة</div>
-    <div class="sec-sub">اختر المنصة لمشاهدة مسلسلاتها مباشرة — Netflix · Shahid VIP · HBO Max · Disney+ · Prime Video · Apple TV+ · WATCH IT</div>
-    <div class="plat-rail" id="serPlatformsRail" style="margin:8px 0 6px"></div>
+    <div class="sec-title">Series</div>
+    <div class="sec-sub">Foreign, Arabic, Turkish, Wadi, Kids &amp; Documentaries</div>
+    <div class="pills" id="serPills"></div>
+    <div class="pills" id="serNewSubPills" style="margin-top:6px;display:none"></div>
+    <div class="plat-rail" id="serPlatformsRail" style="margin:10px 0 6px"></div>
     <div class="plat-active-bar" id="serPlatBanner">
       <div id="serPlatBannerTxt" style="font-size:14px;font-weight:800;color:#fff"></div>
       <button class="pill" style="padding:5px 12px;font-size:12px" onclick="pickSerPlatform('')">✕ عرض كل المسلسلات</button>
     </div>
-    <div class="pills" id="serPills"></div>
-    <div class="pills" id="serNewSubPills" style="margin-top:6px;display:none"></div>
     <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="renderSeriesGrid()"/>
     <div class="vgrid" id="gridSeries"></div>
   </div>
