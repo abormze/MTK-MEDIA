@@ -812,23 +812,45 @@ function onP2pStats(jsonStr){
     const el = document.getElementById('setP2p');
     const sp = document.getElementById('stageP2p');
     if(!p.enabled){
-      if(el){ el.textContent = 'P2P Boost: OFF (Direct HTTP)'; el.style.color = '#9ca3af'; }
-      if(sp){ sp.style.display = 'none'; }
+      if(el){ el.textContent = 'P2P Boost: OFF (Direct HTTP)'; el.style.color = '#f87171'; }
+      if(sp){
+        sp.style.display = 'inline-flex';
+        sp.style.background = 'rgba(239,68,68,.22)';
+        sp.style.border = '1px solid #ef4444';
+        sp.style.color = '#f87171';
+        sp.textContent = '● P2P OFF · 0%';
+      }
       return;
     }
-    const peers = p.peers || 1;
-    const pct = p.savedPct || 0;
+    const peers = Number(p.peers || 0);
+    const pct = Number(p.savedPct || 0);
     if(el){
-      el.style.color = '#34D399';
-      el.textContent = 'P2P Boost: ON · ' + peers + ' Peers · ' + pct + '% Saved (' + (p.p2pMB||0) + ' MB)';
+      el.style.color = (peers >= 2 || pct > 0) ? '#34D399' : '#fbbf24';
+      el.textContent = 'P2P Boost: ON · ' + Math.max(1, peers) + ' Peers · ' + pct + '% Saved (' + (p.p2pMB||0) + ' MB)';
     }
     if(sp){
       sp.style.display = 'inline-flex';
-      sp.textContent = pct > 0 ? ('● P2P · ' + peers + 'P · ' + pct + '%') : (peers > 1 ? ('● P2P · ' + peers + 'P') : '● P2P');
+      if(peers >= 2 || pct > 0){
+        sp.style.background = 'rgba(16,185,129,.22)';
+        sp.style.border = '1px solid #10b981';
+        sp.style.color = '#34d399';
+        sp.textContent = '● P2P · ' + Math.max(1, peers) + ' Peers · ' + pct + '%';
+      } else if(peers === 1 || p.channel){
+        sp.style.background = 'rgba(245,158,11,.22)';
+        sp.style.border = '1px solid #f59e0b';
+        sp.style.color = '#fbbf24';
+        sp.textContent = '● P2P · 1 Peer · ' + pct + '%';
+      } else {
+        sp.style.background = 'rgba(239,68,68,.22)';
+        sp.style.border = '1px solid #ef4444';
+        sp.style.color = '#f87171';
+        sp.textContent = '● P2P · 0 Peers · 0%';
+      }
     }
   } catch(e){}
 }
 setTimeout(()=>{ try{ if(window.Native && Native.getP2pStats) onP2pStats(Native.getP2pStats()); }catch(e){} }, 1200);
+setInterval(()=>{ try{ if(S.tab === 'live' && window.Native && Native.getP2pStats) onP2pStats(Native.getP2pStats()); }catch(e){} }, 3000);
 
 function switchTab(tab){
   S.tab = tab;
