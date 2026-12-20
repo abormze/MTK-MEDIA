@@ -29,3 +29,7 @@ https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_youth_drama.m3u
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_tiny_plus.m3u
 #EXTINF:-1 tvg-id="tv_latin_foreign" tvg-name="TV Latin & Foreign Plus · טלנובלות וחו"ל" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_latin_foreign.png" group-title="TV Plus · עברית",TV Latin & Foreign Plus · טלנובלות וחו"ל
 https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_latin_foreign.m3u
+#EXTINF:-1 tvg-id="tv_cinema_plus" tvg-name="TV Cinema Plus · סרטים זרים HD" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_cinema_plus.png" group-title="TV Plus · עברית",TV Cinema Plus · סרטים זרים HD
+https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_cinema_plus.m3u
+#EXTINF:-1 tvg-id="tv_series_en_plus" tvg-name="TV Series Plus · סדרות באנגלית HD" tvg-logo="https://abormze.github.io/MTK-MEDIA/channels/hebrew/logos/tv_series_en_plus.png" group-title="TV Plus · עברית",TV Series Plus · סדרות באנגלית HD
+https://abormze.github.io/MTK-MEDIA/channels/hebrew/tv_series_en_plus.m3u
