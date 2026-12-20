@@ -457,6 +457,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="sec-title">Series</div>
     <div class="sec-sub">Foreign, Arabic, Turkish, Wadi, Kids &amp; Documentaries</div>
     <div class="pills" id="serPills"></div>
+    <div class="pills" id="serNewSubPills" style="margin-top:6px;display:none"></div>
     <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="renderSeriesGrid()"/>
     <div class="vgrid" id="gridSeries"></div>
   </div>
@@ -1415,6 +1416,18 @@ function renderMoviesGrid(){
 }
 
 let _newEpsLoading = false;
+function _newEpBucket(item){
+  const src = String(item.source || item.newSource || '').trim();
+  const grp = String(item.group || '').trim();
+  const url = String(item.pageUrl || item.url || '').toLowerCase();
+  const nm = String(item.name || '');
+  if(src === 'עברית' || grp === 'עברית' || url.includes('/hebrew') || /[\u0590-\u05FF]/.test(nm)) return 'עברית';
+  if(src === 'نتفلكس' || grp === 'نتفلكس' || url.includes('myseed')) return 'جديد نتفلكس';
+  if(src === 'مسلسلات تركية' || grp === 'مسلسلات تركية' || url.includes('3isk') || url.includes('turk') || nm.includes('مدبلج')) return 'جديد تركي';
+  if(src === 'مسلسلات عربية' || grp === 'مسلسلات عربية' || url.includes('akwam') || url.includes('arab')) return 'جديد عربي';
+  if(src && src !== 'حلقات جديدة' && src !== 'حلقات جديدة · New') return 'جديد ' + src;
+  return 'جديد أجنبي';
+}
 function loadNewEpisodes(){
   if(_newEpsLoading) return;
   _newEpsLoading = true;
@@ -1425,7 +1438,9 @@ function loadNewEpisodes(){
       S.newEps = items.map(x => ({
         id: x.id || ('newep_' + Math.random().toString(36).slice(2,8)),
         name: x.name || '',
-        group: x.source || 'حلقات جديدة',
+        group: 'حلقات جديدة · New',
+        source: x.source || '',
+        newSource: x.source || '',
         kind: 'movie',
         pageUrl: x.url || '',
         poster: x.img || '',
@@ -1433,19 +1448,48 @@ function loadNewEpisodes(){
       }));
       renderSeriesPills();
       if(S.serCat === 'حلقات جديدة · New') renderSeriesGrid();
+      if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
     })
     .catch(() => {})
     .finally(() => { _newEpsLoading = false; });
 }
 
-function _getNewEpisodes(){
-  const fromCatalog = (S.series || []).filter(s => s.group === 'حلقات جديدة · New');
-  if(fromCatalog.length) return fromCatalog;
-  return S.newEps || [];
+function _getAllNewEpisodes(){
+  if(S.newEps && S.newEps.length) return S.newEps;
+  return (S.series || []).filter(s => s.group === 'حلقات جديدة · New');
 }
+function _getNewEpisodes(){
+  return _getAllNewEpisodes().filter(x => _newEpBucket(x) !== 'עברית');
+}
+function _getHebrewNewEpisodes(){
+  return _getAllNewEpisodes().filter(x => _newEpBucket(x) === 'עברית');
+}
+function renderSeriesNewSubPills(){
+  const el = document.getElementById('serNewSubPills');
+  if(!el) return;
+  if(S.serCat !== 'حلقات جديدة · New'){
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  const list = _getNewEpisodes();
+  const counts = {};
+  list.forEach(x => { const b = _newEpBucket(x); counts[b] = (counts[b]||0) + 1; });
+  const order = ['جديد تركي', 'جديد عربي', 'جديد نتفلكس', 'جديد أجنبي'];
+  const subCats = ['الكل'];
+  order.forEach(k => { if(counts[k]) subCats.push(k); });
+  Object.keys(counts).forEach(k => { if(!subCats.includes(k)) subCats.push(k); });
+  if(!S.serNewSub || !subCats.includes(S.serNewSub)) S.serNewSub = 'الكل';
+  el.style.display = 'flex';
+  el.innerHTML = subCats.map(sc => {
+    const cnt = sc === 'الكل' ? list.length : (counts[sc]||0);
+    return `<div class="pill${sc===S.serNewSub?' on':''}" style="font-size:12px;padding:6px 13px" tabindex="0" onclick="pickSerNewSub('${escAttr(sc)}')">${esc(sc)} <span style="opacity:.65;font-size:10px">(${cnt})</span></div>`;
+  }).join('');
+}
+function pickSerNewSub(sc){ S.serNewSub = sc; S.serLimit = 60; renderSeriesNewSubPills(); renderSeriesGrid(); }
 function renderSeriesPills(){
   const newEps = _getNewEpisodes();
-  if(!newEps.length && !S.newEps) loadNewEpisodes();
+  if(!S.newEps) loadNewEpisodes();
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New');
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
@@ -1460,8 +1504,9 @@ function renderSeriesPills(){
     const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='All' ? regSer.length : (counts[c]||0));
     return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
+  renderSeriesNewSubPills();
 }
-function pickSerCat(c){ S.serCat = c; S.serLimit = 60; if(c==='حلقات جديدة · New' && !_getNewEpisodes().length) loadNewEpisodes(); renderSeriesPills(); renderSeriesGrid(); }
+function pickSerCat(c){ S.serCat = c; S.serLimit = 60; if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes(); renderSeriesPills(); renderSeriesGrid(); }
 function appendMoreSeries(){
   const list = S.serFiltered || [];
   const cur = S.serRendered || 0;
@@ -1478,9 +1523,15 @@ function appendMoreSeries(){
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
   const isNewTab = S.serCat === 'حلقات جديدة · New';
-  const base = isNewTab ? _getNewEpisodes() : S.series.filter(s => s.group !== 'حلقات جديدة · New' && (S.serCat==='All' || s.group===S.serCat));
+  let base;
+  if(isNewTab){
+    const allNew = _getNewEpisodes();
+    base = (!S.serNewSub || S.serNewSub === 'الكل') ? allNew : allNew.filter(x => _newEpBucket(x) === S.serNewSub);
+  } else {
+    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && (S.serCat==='All' || s.group===S.serCat));
+  }
   const list = isNewTab
-    ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.group||'').toLowerCase().includes(q))
+    ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
     : _prioritizeNew(base.filter(s => !q || s.name.toLowerCase().includes(q)));
   S.serFiltered = list;
   const lim = S.serLimit || 60;
@@ -1702,6 +1753,8 @@ function _hebSectionPool(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const t123S = S.t123Series || [], t123N = S.t123New || [];
   const enS = S.hebEnSeries || [], enN = S.hebEnNew || [];
+  const hebN = _getHebrewNewEpisodes();
+  if(S.hebCat === 'חדש · ישראלי') return hebN;
   if(S.hebCat === 'חדש · אנגלית') return enN;
   if(S.hebCat === 'סדרות באנגלית · מלאות') return enS;
   if(S.hebCat === 'חדש · פרקים חדשים') return t123N;
@@ -1715,14 +1768,15 @@ function _hebSectionPool(){
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
   if(S.hebCat === 'כאן חינוכית · ילדים') return kankids;
   if(S.hebCat === 'סרטים') return mov;
-  if(S.hebCat === 'הכל') return [...enN, ...enS, ...t123N, ...t123S, ...serAll, ...mov];
+  if(S.hebCat === 'הכל') return [...hebN, ...enN, ...enS, ...t123N, ...t123S, ...serAll, ...mov];
   return kan;
 }
 function renderHebrewSection(){
-  if(!S.hebCat) S.hebCat = 'חדש · פרקים חדשים';
+  if(!S.hebCat) S.hebCat = 'חדש · ישראלי';
   if(!S.hebGenre) S.hebGenre = 'הכל';
   const {serAll, mov} = _getHebrewLists();
   if(!serAll.length && !mov.length) loadHebrewFallback();
+  if(!S.newEps) loadNewEpisodes();
   loadTurkish123Catalog();
   loadHebrewEnCatalog();
   renderHebrewPills();
@@ -1733,7 +1787,9 @@ function renderHebrewPills(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const t123S = S.t123Series || [], t123N = S.t123New || [];
   const enS = S.hebEnSeries || [], enN = S.hebEnNew || [];
+  const hebN = _getHebrewNewEpisodes();
   const cats = [
+    {k:'חדש · ישראלי', cnt:hebN.length},
     {k:'חדש · פרקים חדשים', cnt:t123N.length},
     {k:'דרמה טורקית VIP', cnt:t123S.length + vipTr.length},
     {k:'חדש · אנגלית', cnt:enN.length},
@@ -1748,7 +1804,7 @@ function renderHebrewPills(){
     {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'ערוץ 14 · C14', cnt:c14.length},
     {k:'כאן חינוכית · ילדים', cnt:kankids.length},
-    {k:'הכל', cnt:enN.length + enS.length + t123N.length + t123S.length + serAll.length + mov.length}
+    {k:'הכל', cnt:hebN.length + enN.length + enS.length + t123N.length + t123S.length + serAll.length + mov.length}
   ];
   document.getElementById('hebPills').innerHTML = cats.map(c =>
     `<div class="pill${c.k===S.hebCat?' on':''}" tabindex="0" onclick="pickHebCat('${escAttr(c.k)}')">${esc(c.k)} <span style="opacity:.65;font-size:11px">(${c.cnt})</span></div>`
