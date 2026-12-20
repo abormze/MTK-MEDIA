@@ -430,11 +430,12 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   <!-- HIGHLIGHTS & FULL MATCHES -->
   <div id="view-highlights" class="view">
     <div class="sec-hd">
-      <div><div class="sec-title">أهداف وملخصات</div><div class="sec-sub">ملخصات وأهداف المباريات اليومية + مباريات كاملة</div></div>
+      <div><div class="sec-title">أهداف وملخصات</div><div class="sec-sub">ملخصات وأهداف المباريات اليومية · كأس العالم · أفريقيا · آسيا · أوروبا · الدوريات العالمية + مباريات كاملة</div></div>
       <button class="md-pill" onclick="loadHighlights(true)">↻ تحديث</button>
     </div>
+    <div class="pills" id="hlPills" style="margin-bottom:14px"></div>
     <div class="vgrid" id="hlGrid"><div style="opacity:.7;padding:24px">جاري تحميل الأهداف والملخصات...</div></div>
-    <div style="margin-top:26px;padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
+    <div id="fmBox" style="margin-top:26px;padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
       <div class="sec-hd" style="margin-bottom:12px">
         <div><div class="sec-title" style="font-size:20px">مباريات كاملة</div><div class="sec-sub">أرشيف المباريات الكاملة (الشوط الأول والثاني)</div></div>
       </div>
@@ -656,9 +657,8 @@ function closeYtOverlay(){
   const el = document.getElementById('ytOverlay');
   if(el){ const f = document.getElementById('ytOverlayFrame'); if(f) f.src = 'about:blank'; el.remove(); }
 }
-function openYtOverlay(title, vid){
+function openEmbedOverlay(title, embedUrl){
   closeYtOverlay();
-  const isHe = (S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '');
   const el = document.createElement('div');
   el.id = 'ytOverlay';
   el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column';
@@ -666,8 +666,12 @@ function openYtOverlay(title, vid){
     <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78%">${esc(title||'')}</div>
     <button tabindex="0" onclick="closeYtOverlay()" style="background:#ef4444;color:#fff;border:0;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer">✕ إغلاق</button>
   </div>
-  <iframe id="ytOverlayFrame" style="flex:1;width:100%;height:100%;border:0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://panel.greentv.uk/yt/${encodeURIComponent(vid)}?he=${isHe?1:0}"></iframe>`;
+  <iframe id="ytOverlayFrame" style="flex:1;width:100%;height:100%;border:0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
   document.body.appendChild(el);
+}
+function openYtOverlay(title, vid){
+  const isHe = (S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '');
+  openEmbedOverlay(title, `https://panel.greentv.uk/yt/${encodeURIComponent(vid)}?he=${isHe?1:0}`);
 }
 function playVodUrl(title, pageUrl, keepModal){
   if(!keepModal) closeEpModal();
@@ -690,16 +694,11 @@ function playVodUrl(title, pageUrl, keepModal){
     return;
   }
   if(u.startsWith('hl_dm:')){
-    showToast('جاري تجهيز البث...');
-    fetch('https://panel.greentv.uk/api/v1/highlights/play?dm=' + encodeURIComponent(u.slice(6)))
-      .then(r => r.json())
-      .then(d => {
-        if(d && d.url){
-          Native.playVod(title, 'direct:' + d.url);
-        } else {
-          showToast('Stream unavailable');
-        }
-      }).catch(() => showToast('Stream unavailable'));
+    openEmbedOverlay(title, 'https://geo.dailymotion.com/player.html?video=' + encodeURIComponent(u.slice(6)) + '&autoplay=1');
+    return;
+  }
+  if(u.startsWith('yt:') && S.tab === 'highlights'){
+    openYtOverlay(title, u.slice(3).split('#')[0]);
     return;
   }
   if(u.startsWith('t123:')){
@@ -763,7 +762,7 @@ function switchTab(tab){
   syncPreviewHole();
 }
 
-const HL = {loaded:false, loading:false, highlights:[], fullMatches:[]};
+const HL = {loaded:false, loading:false, cat:'all', categories:[], highlights:[], fullMatches:[]};
 function loadHighlights(force){
   if(HL.loading) return;
   if(HL.loaded && !force){ renderHighlights(); return; }
@@ -773,15 +772,20 @@ function loadHighlights(force){
     .then(r => r.json())
     .then(d => {
       HL.loading = false; HL.loaded = true;
+      HL.categories = d.categories || [];
       HL.highlights = d.highlights || [];
       HL.fullMatches = d.full_matches || [];
       renderHighlights();
     }).catch(() => { HL.loading = false; });
 }
+function pickHlCat(cid){
+  HL.cat = cid;
+  renderHighlights();
+}
 function openFullMatch(idx){
   const m = HL.fullMatches[idx];
   if(!m) return;
-  const parts = m.parts || [];
+  const parts = (m.parts || []).map(p => ({label: p.label || p.title || 'تشغيل', title: m.title + ' - ' + (p.label || p.title || ''), url: p.url}));
   if(parts.length === 1){
     playVodUrl(m.title, parts[0].url);
   } else if(parts.length > 1){
@@ -789,22 +793,40 @@ function openFullMatch(idx){
   }
 }
 function renderHighlights(){
+  const hp = document.getElementById('hlPills');
   const hg = document.getElementById('hlGrid');
   const fg = document.getElementById('fmGrid');
-  if(hg){
-    hg.innerHTML = HL.highlights.length ? HL.highlights.map(x =>
-      `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(x.title)}','${escAttr(x.url)}')">
-        ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" alt=""/>` : ''}
-        <div class="vposter-grad"></div>
-        <span class="vposter-badge">${esc(x.badge||'HD')}</span>
-        <div class="vposter-info">
-          <div class="vposter-title">${esc(x.title)}</div>
-          <div class="vposter-sub">${esc(x.published||'')}</div>
-        </div>
-      </div>`
-    ).join('') : '<div class="empty">لا توجد ملخصات حالياً</div>';
+  const fb = document.getElementById('fmBox');
+  if(hp){
+    const cats = HL.categories.length ? HL.categories : [
+      {id:'all',name:'الكل',count:HL.highlights.length},
+      {id:'full',name:'مباريات كاملة',count:HL.fullMatches.length}
+    ];
+    hp.innerHTML = cats.map(c =>
+      `<button class="pill${HL.cat===c.id?' on':''}" tabindex="0" onclick="pickHlCat('${escAttr(c.id)}')">${esc(c.name)}${c.count?` (${c.count})`:''}</button>`
+    ).join('');
   }
-  if(fg){
+  const showHl = HL.cat !== 'full';
+  const showFm = HL.cat === 'all' || HL.cat === 'full';
+  if(hg){
+    hg.style.display = showHl ? '' : 'none';
+    if(showHl){
+      const list = HL.cat === 'all' ? HL.highlights : HL.highlights.filter(x => (x.cats||[]).includes(HL.cat));
+      hg.innerHTML = list.length ? list.map(x =>
+        `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(x.title)}','${escAttr(x.url)}')">
+          ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" alt=""/>` : ''}
+          <div class="vposter-grad"></div>
+          <span class="vposter-badge">${esc(x.badge||'HD')}</span>
+          <div class="vposter-info">
+            <div class="vposter-title">${esc(x.title)}</div>
+            <div class="vposter-sub">${esc(x.published||'')}</div>
+          </div>
+        </div>`
+      ).join('') : '<div class="empty">لا توجد ملخصات في هذا القسم حالياً</div>';
+    }
+  }
+  if(fb) fb.style.display = showFm ? '' : 'none';
+  if(fg && showFm){
     fg.innerHTML = HL.fullMatches.length ? HL.fullMatches.map((m, i) =>
       `<div class="vposter" tabindex="0" onclick="openFullMatch(${i})">
         ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt=""/>` : ''}
@@ -939,11 +961,45 @@ function vodCardHtml(m, badge){
   </div>`;
 }
 
+function _genChannelIcon(name){
+  const n = (name || 'TV').trim();
+  const u = n.toUpperCase();
+  const numM = u.match(/\b(\d{1,2})\b/);
+  const num = numM ? numM[1] : '';
+  let bg = 'linear-gradient(135deg,#0ea5e9,#0369a1)', txt = n.slice(0,3).toUpperCase(), sub = num;
+  if(u.includes('BEIN')){ bg = 'linear-gradient(135deg,#7c3aed,#4c1d95)'; txt = 'beIN'; }
+  else if(u.includes('SSC')){ bg = 'linear-gradient(135deg,#f59e0b,#92400e)'; txt = 'SSC'; }
+  else if(u.includes('AD ') || u.includes('ABU DHABI') || u.includes('ADSPORT')){ bg = 'linear-gradient(135deg,#0284c7,#0c4a6e)'; txt = 'AD'; }
+  else if(u.includes('KASS') || n.includes('الكاس')){ bg = 'linear-gradient(135deg,#e11d48,#881337)'; txt = 'KASS'; }
+  else if(u.includes('MBC')){ bg = 'linear-gradient(135deg,#2563eb,#1e3a8a)'; txt = 'MBC'; }
+  else if(u.includes('OSN')){ bg = 'linear-gradient(135deg,#dc2626,#7f1d1d)'; txt = 'OSN'; }
+  else if(u.includes('SKY')){ bg = 'linear-gradient(135deg,#4f46e5,#1e1b4b)'; txt = 'SKY'; }
+  else if(u.includes('YES') || u.includes('HOT') || u.includes('SPORT')){ bg = 'linear-gradient(135deg,#10b981,#065f46)'; txt = u.includes('YES')?'YES':(u.includes('HOT')?'HOT':'SP'); }
+  else {
+    let h = 0; for(let i=0;i<n.length;i++) h = (h*31 + n.charCodeAt(i)) % 360;
+    bg = `linear-gradient(135deg,hsl(${h},72%,46%),hsl(${(h+30)%360},72%,26%))`;
+    const words = n.replace(/[^a-zA-Z0-9\u0600-\u06FF\u0590-\u05FF\s]/g,'').trim().split(/\s+/);
+    txt = (words.length >= 2 ? (words[0][0] + words[1][0]) : n.slice(0,3)).toUpperCase();
+  }
+  return `<div style="width:42px;height:42px;border-radius:11px;background:${bg};display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);line-height:1">
+    <span style="font-size:${txt.length>3?10:12}px;font-weight:900;color:#fff;letter-spacing:.3px">${esc(txt)}</span>
+    ${sub ? `<span style="font-size:10px;font-weight:800;color:rgba(255,255,255,.9);margin-top:1px">${esc(sub)}</span>` : ''}
+  </div>`;
+}
 function liveCardHtml(c){
+  const fallback = _genChannelIcon(c.name);
+  const logoHtml = c.logo
+    ? `<div style="width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0"><img src="${escAttr(c.logo)}" loading="lazy" alt="" style="width:36px;height:36px;object-fit:contain" onerror="this.parentElement.outerHTML='${escAttr(fallback)}'"/></div>`
+    : fallback;
   return `<div class="lcard" tabindex="0" onclick="openLive('${escAttr(c.id)}')">
-    <span class="pill-red" style="align-self:flex-start">LIVE</span>
-    <span class="lcard-num">#${c.num}</span>
-    <div><div class="ch-name">${esc(c.name)}</div><div class="ch-grp">${esc(c.group)}</div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+      <span class="pill-red">LIVE</span>
+      <span class="lcard-num" style="position:static">#${c.num}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;min-width:0">
+      ${logoHtml}
+      <div style="min-width:0;overflow:hidden"><div class="ch-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div><div class="ch-grp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.group)}</div></div>
+    </div>
   </div>`;
 }
 
