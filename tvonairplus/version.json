@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
+  "versionCode": 3,
+  "versionName": "1.2",
   "url": "https://abormze.github.io/MTK-MEDIA/tvonairplus/TVONAIRPLUS.apk",
-  "notes": "TV On Air Plus v1.1 — Native XUI MAG Stalker Portal playback for Live + VOD + Series + Zero Hebrew UI"
+  "notes": "TV On Air Plus v1.2 — Fix AAC audio clarity (hardware MediaCodec first + FFmpeg fallback), instant channel zap socket release, and direct LB redirect resolution"
 }

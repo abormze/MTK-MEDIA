@@ -458,18 +458,47 @@ public class MtkPanelClient {
             if (tok.isEmpty()) continue;
             try {
                 String q = "type=" + portalType + "&action=create_link&cmd="
-                        + URLEncoder.encode(rawCmd, "UTF-8") + "&JsHttpRequest=1-xml";
+                        + URLEncoder.encode(rawCmd, "UTF-8").replace("+", "%20") + "&JsHttpRequest=1-xml";
                 String raw = stalkerGet(q, tok);
                 if (raw.isEmpty()) continue;
                 JSONObject js = new JSONObject(raw).optJSONObject("js");
                 String cmd = js != null ? js.optString("cmd", "").trim() : "";
                 if (cmd.startsWith("ffmpeg ")) cmd = cmd.substring(7).trim();
                 if (cmd.startsWith("http://") || cmd.startsWith("https://")) {
-                    return cmd;
+                    return resolveDirectPlayUrl(cmd);
                 }
             } catch (Exception ignored) {}
         }
         return "";
+    }
+
+    /** Follows XUI /play/ 302 redirect directly via origin IP + Host header to avoid Cloudflare IPv4/IPv6 mismatch. */
+    private String resolveDirectPlayUrl(String playUrl) {
+        if (playUrl == null || !playUrl.contains("/play/")) return playUrl;
+        String originUrl = playUrl
+                .replace("http://shtvott.com:80/", getServerHttp() + "/")
+                .replace("http://shtvott.com/", getServerHttp() + "/")
+                .replace("https://shtvott.com/", getServerHttp() + "/");
+        HttpURLConnection hc = null;
+        try {
+            hc = (HttpURLConnection) new URL(originUrl).openConnection();
+            hc.setConnectTimeout(7000);
+            hc.setReadTimeout(7000);
+            hc.setInstanceFollowRedirects(false);
+            hc.setRequestProperty("User-Agent", MAG_UA);
+            hc.setRequestProperty("Host", "shtvott.com");
+            int code = hc.getResponseCode();
+            if (code >= 300 && code < 400) {
+                String loc = hc.getHeaderField("Location");
+                if (loc != null && (loc.startsWith("http://") || loc.startsWith("https://"))) {
+                    return loc;
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (hc != null) hc.disconnect();
+        }
+        return playUrl;
     }
 
     /** Creates a signed XUI MAG Live playback URL via Stalker Portal create_link. */

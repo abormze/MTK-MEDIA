@@ -703,12 +703,20 @@ public class MainActivity extends Activity {
                     ArrayList<Renderer> out) {
                 super.buildAudioRenderers(context, EXTENSION_RENDERER_MODE_OFF, mediaCodecSelector,
                         enableDecoderFallback, audioSink, eventHandler, eventListener, out);
-                out.add(0, new androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer(eventHandler, eventListener, audioSink));
+                // Keep hardware MediaCodecAudioRenderer first for clean AAC audio; FFmpeg handles AC3/EAC3/MP2/DTS fallback
+                out.add(new androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer(eventHandler, eventListener, audioSink));
             }
         };
         rf.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
                 .setEnableDecoderFallback(true);
-        player = new ExoPlayer.Builder(this, rf).build();
+        androidx.media3.common.AudioAttributes aa = new androidx.media3.common.AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                .build();
+        player = new ExoPlayer.Builder(this, rf)
+                .setAudioAttributes(aa, true)
+                .setHandleAudioBecomingNoisy(true)
+                .build();
         playerView.setPlayer(player);
         applyAspectMode();
 
@@ -2238,6 +2246,12 @@ public class MainActivity extends Activity {
         if (c == null) return;
         currentChannel = c;
         retryCount = 0;
+        if (player != null) {
+            try {
+                player.stop();
+                player.clearMediaItems();
+            } catch (Exception ignored) {}
+        }
         prefs.edit().putString("last_ch", c.name).apply();
         recentNames.remove(c.name);
         recentNames.add(0, c.name);
