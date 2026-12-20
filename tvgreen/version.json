@@ -1,7 +1,7 @@
 {
-  "versionCode": 49,
-  "versionName": "5.15",
+  "versionCode": 54,
+  "versionName": "5.20",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.15 — إضافة قسم Matchday المباشر (نتائج وإحصائيات وأحداث وتشكيلات ومتابعة الفرق وتشغيل القناة الناقلة) + إصلاح تشغيل حلقات يوتيوب في ExoPlayer"
+  "notes": "TV GREEN v5.20 — إضافة تقنية P2P HLS لتخفيف ضغط السيرفرات وقت المباريات مع رجوع فوري للسيرفر (Fallback) وإحصائيات وزر تحكم داخل الإعدادات + لوحة أرقام لريموت Fire Stick"
 }

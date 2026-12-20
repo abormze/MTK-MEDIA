@@ -517,9 +517,11 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
         <div style="font-size:13px;color:var(--muted);margin-top:6px" id="setExp">Active</div>
       </div>
       <div class="set-card">
-        <div class="set-lbl">Playback</div>
+        <div class="set-lbl">Playback &amp; P2P Mesh</div>
         <div class="set-val" id="setAspect">Aspect: Fit</div>
+        <div style="font-size:13px;color:#34D399;margin-top:6px;font-weight:700" id="setP2p">P2P Boost: ON · Ready</div>
         <button class="set-btn" onclick="Native.cycleAspect()">Change Aspect Ratio</button>
+        <button class="set-btn" onclick="if(Native.toggleP2p)Native.toggleP2p()">Toggle P2P Boost</button>
       </div>
       <div class="set-card">
         <div class="set-lbl">Catalog &amp; App</div>
@@ -804,6 +806,17 @@ function onFavs(jsonStr){
   renderFavs(); renderLiveList(); renderHero();
 }
 function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspect: ' + lbl; }
+function onP2pStats(jsonStr){
+  try {
+    const p = JSON.parse(jsonStr || '{}');
+    const el = document.getElementById('setP2p');
+    if(!el) return;
+    if(!p.enabled){ el.textContent = 'P2P Boost: OFF (Direct HTTP)'; el.style.color = '#9ca3af'; return; }
+    el.style.color = '#34D399';
+    el.textContent = 'P2P Boost: ON · ' + (p.peers||1) + ' Peers · ' + (p.savedPct||0) + '% Saved (' + (p.p2pMB||0) + ' MB)';
+  } catch(e){}
+}
+setTimeout(()=>{ try{ if(window.Native && Native.getP2pStats) onP2pStats(Native.getP2pStats()); }catch(e){} }, 1200);
 
 function switchTab(tab){
   S.tab = tab;
