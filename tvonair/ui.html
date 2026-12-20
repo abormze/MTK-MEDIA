@@ -1878,6 +1878,10 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
   };
 
   window.tvNav = function(dir){
+    if(dir === "back" && document.getElementById("ytOverlay")){
+      closeYtOverlay(true);
+      return;
+    }
     const ep = document.getElementById("epModal");
     const inEp = ep && getComputedStyle(ep).display !== "none";
     const login = document.getElementById("login");
