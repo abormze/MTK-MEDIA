@@ -48,6 +48,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .login-btn{width:100%;height:52px;margin-top:14px;border:none;border-radius:12px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(16,185,129,.38);font-family:'Outfit','Tajawal',sans-serif}
 .login-btn:active{transform:scale(.985);background:var(--red2)}
 .login-btn:disabled{opacity:.6}
+.login-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:12px}
+.kp-btn{height:46px;border-radius:10px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#fff;font-size:20px;font-weight:700;cursor:pointer;font-family:'Outfit','Tajawal',sans-serif;transition:transform .12s,background .12s,border-color .12s}
+.kp-btn:focus,.kp-btn.tv-focus{background:var(--red);border-color:#fff;color:#fff;transform:scale(1.06);outline:none;box-shadow:0 0 0 3px rgba(16,185,129,.45)}
+.kp-btn.kp-act{font-size:15px;background:rgba(255,255,255,.05);color:#cbd5e1}
+.kp-btn.kp-act:focus,.kp-btn.kp-act.tv-focus{background:#ef4444;border-color:#fff;color:#fff}
 .login-err{min-height:22px;margin-top:12px;font-size:13px;color:#34D399;text-align:center}
 .login-meta{margin-top:26px;font-size:11px;color:rgba(255,255,255,.34);text-align:center;line-height:1.7;letter-spacing:.7px}
 
@@ -286,6 +291,20 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   <div class="login-box">
     <div class="login-logo"><div class="tv-emblem">TV</div><div class="brand-word">GREEN</div></div>
     <input id="codeInp" class="login-inp" type="tel" inputmode="numeric" placeholder="Active Code" autocomplete="off"/>
+    <div id="loginKp" class="login-kp">
+      <button type="button" class="kp-btn" onclick="kpAdd('1')">1</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('2')">2</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('3')">3</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('4')">4</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('5')">5</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('6')">6</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('7')">7</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('8')">8</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('9')">9</button>
+      <button type="button" class="kp-btn kp-act" onclick="kpDel()">⌫</button>
+      <button type="button" class="kp-btn" onclick="kpAdd('0')">0</button>
+      <button type="button" class="kp-btn kp-act" onclick="kpClr()">مسح</button>
+    </div>
     <button id="loginBtn" class="login-btn" onclick="doLogin()">Login</button>
     <div id="loginErr" class="login-err"></div>
     <div id="loginMeta" class="login-meta"></div>
@@ -565,11 +584,30 @@ function onInit(jsonStr){
     } else {
       document.getElementById('app').style.display = 'none';
       document.getElementById('login').style.display = 'flex';
-      document.getElementById('codeInp').focus();
+      const firstKey = document.querySelector('#loginKp .kp-btn');
+      if(firstKey && window.tvSetFocus) tvSetFocus(firstKey);
+      else document.getElementById('codeInp').focus();
     }
   }, 600);
 }
 
+function kpAdd(d){
+  const inp = document.getElementById('codeInp');
+  if(!inp) return;
+  inp.value = (inp.value || '') + d;
+  document.getElementById('loginErr').textContent = '';
+}
+function kpDel(){
+  const inp = document.getElementById('codeInp');
+  if(!inp) return;
+  inp.value = (inp.value || '').slice(0, -1);
+}
+function kpClr(){
+  const inp = document.getElementById('codeInp');
+  if(!inp) return;
+  inp.value = '';
+  document.getElementById('loginErr').textContent = '';
+}
 function doLogin(){
   const c = document.getElementById('codeInp').value.trim();
   if(!c){ document.getElementById('loginErr').textContent = 'Please enter your Active Code'; return; }
@@ -1985,7 +2023,15 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
         return;
       }
       if(curEl.tagName === "INPUT" || curEl.tagName === "TEXTAREA"){
-        if(curEl.id === "codeInp"){ if(curEl.value.trim().length >= 4) doLogin(); else curEl.focus(); return; }
+        if(curEl.id === "codeInp"){
+          if(curEl.value.trim().length >= 4) doLogin();
+          else {
+            const firstKey = document.querySelector("#loginKp .kp-btn");
+            if(firstKey) setFocus(firstKey);
+            else curEl.focus();
+          }
+          return;
+        }
         curEl.focus();
         return;
       }
@@ -1995,9 +2041,8 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
     if(inLogin){
       const els = focusablesInView();
-      const i = els.indexOf(curEl);
-      if(dir === "down" || dir === "right") setFocus(els[Math.min(els.length-1, Math.max(0, i+1))]);
-      else setFocus(els[Math.max(0, i-1)]);
+      const nxt = moveSpatial(curEl, els, dir) || els[0];
+      if(nxt) setFocus(nxt);
       return;
     }
 
