@@ -693,8 +693,12 @@ function playVodUrl(title, pageUrl, keepModal){
       }).catch(() => showToast('Stream unavailable'));
     return;
   }
+  if(u.startsWith('hl_embed:')){
+    openEmbedOverlay(title, u.slice(9));
+    return;
+  }
   if(u.startsWith('hl_dm:')){
-    openEmbedOverlay(title, 'https://geo.dailymotion.com/player.html?video=' + encodeURIComponent(u.slice(6)) + '&autoplay=1');
+    openEmbedOverlay(title, 'https://geo.dailymotion.com/player/xaikw.html?video=' + encodeURIComponent(u.slice(6)));
     return;
   }
   if(u.startsWith('t123:')){
