@@ -697,6 +697,19 @@ function playVodUrl(title, pageUrl, keepModal){
       }).catch(() => showToast('Stream unavailable'));
     return;
   }
+  if(u.startsWith('btolat:')){
+    showToast('جاري تحميل الملخص...');
+    fetch('https://panel.greentv.uk/api/v1/highlights/btolat_resolve?bid=' + encodeURIComponent(u.slice(7)))
+      .then(r => r.json())
+      .then(d => {
+        if(d && d.url){
+          Native.playVod(title, 'direct:' + d.url);
+        } else {
+          showToast('Stream unavailable');
+        }
+      }).catch(() => showToast('Stream unavailable'));
+    return;
+  }
   if(u.startsWith('hl_embed:')){
     openEmbedOverlay(title, u.slice(9));
     return;
