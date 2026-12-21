@@ -876,7 +876,7 @@ function openVidsrcOverlay(title, servers){
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation allow-fullscreen');
   frame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
   frame.setAttribute('allowfullscreen', '');
-  frame.setAttribute('referrerpolicy', 'no-referrer');
+  frame.setAttribute('referrerpolicy', 'origin');
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,0));overflow-x:auto;z-index:3;transition:opacity .3s';
   let hideT = null;
@@ -974,7 +974,7 @@ function playVodUrl(title, pageUrl, keepModal){
       .then(d => {
         if(d && d.url){
           const subUrl = lc === 'ar' ? (d.sub_ar || '') : (d.sub_he || '');
-          const frag = subUrl ? ('#sub=' + encodeURIComponent(subUrl)) : '';
+          const frag = subUrl ? ('#sub_cover=' + encodeURIComponent(subUrl)) : '';
           Native.playVod(title, 'direct:' + d.url + frag);
         } else {
           showToast('Stream unavailable');
