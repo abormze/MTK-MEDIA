@@ -26,7 +26,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .opaque-bg{background:var(--bg)!important}
 
 /* SPLASH */
-#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 48%,rgba(185,16,28,.34) 0%,rgba(10,11,14,.97) 58%,#0A0B0E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#splash{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:50;background:radial-gradient(circle at 50% 48%,rgba(185,16,28,.34) 0%,rgba(10,11,14,.97) 58%,#0A0B0E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .brand-mark{display:flex;align-items:center;gap:10px}
 .tv-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:20px;padding:7px 13px;border-radius:11px;box-shadow:0 8px 28px rgba(16,185,129,.45)}
 .brand-word{font-size:28px;font-weight:800;letter-spacing:4px;color:#fff}
@@ -39,7 +39,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .splash-dot{position:fixed;left:20px;bottom:18px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
 
 /* LOGIN */
-#login{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+#login{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;
   background:radial-gradient(circle at 50% 42%,rgba(175,14,26,.28) 0%,rgba(10,11,14,.98) 60%,#0A0B0E 100%)}
 .login-box{width:100%;max-width:410px;display:flex;flex-direction:column;align-items:center}
 .login-logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
@@ -57,8 +57,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .login-meta{margin-top:26px;font-size:11px;color:rgba(255,255,255,.34);text-align:center;line-height:1.7;letter-spacing:.7px}
 
 /* APP SHELL */
-#app{position:fixed;inset:0;display:none;flex-direction:column}
-.topbar{height:58px;flex-shrink:0;background:rgba(10,11,14,.95);border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 22px;gap:16px;z-index:10}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:hidden;display:none;flex-direction:column}
+.topbar{height:58px;min-height:58px;flex-shrink:0;position:relative;top:0;left:0;right:0;width:100%;background:rgba(10,11,14,.96);border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;padding:0 22px;gap:16px;z-index:30}
 .top-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .top-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:7px}
 .top-name{font-size:16px;font-weight:800;letter-spacing:.6px;color:#fff}
@@ -77,8 +77,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 /* NETFLIX / RIVA HERO */
 .hero{position:relative;width:100%;height:345px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);
   background:#121319;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 30px}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.82;transition:opacity .35s}
-.hero-grad{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.62) 48%,rgba(10,11,14,.15) 100%),linear-gradient(0deg,rgba(10,11,14,.95) 0%,rgba(10,11,14,.25) 55%,transparent 100%)}
+.hero-img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.82;transition:opacity .35s}
+.hero-grad{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.62) 48%,rgba(10,11,14,.15) 100%),linear-gradient(0deg,rgba(10,11,14,.95) 0%,rgba(10,11,14,.25) 55%,transparent 100%)}
 .hero-content{position:relative;z-index:2;max-width:620px}
 .hero-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700}
 .pill-red{background:var(--red);color:#fff;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.6px}
@@ -103,7 +103,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;transition:.16s}
 .vposter:hover,.vposter:focus{border-color:var(--red);transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,185,129,.26);outline:none}
 .vposter img{width:100%;height:100%;object-fit:cover;display:block}
-.vposter-grad{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
+.vposter-grad{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
 .vposter-badge{position:absolute;left:9px;top:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
 .vposter-info{position:absolute;left:10px;right:10px;bottom:10px}
 .vposter-title{font-size:13px;font-weight:700;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -123,9 +123,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 body:not(.opaque-bg) .topbar{background:linear-gradient(180deg,rgba(10,11,14,.86) 0%,rgba(10,11,14,.42) 100%);border-bottom-color:rgba(255,255,255,.06);backdrop-filter:blur(8px);transition:opacity .22s ease,transform .22s ease}
 .live-shell{display:flex;width:100%;height:100%;min-height:0;padding:12px 14px;gap:12px;background:transparent}
 .live-card{background:rgba(13,14,19,.80);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:opacity .22s ease,transform .22s ease}
-body.live-zen .topbar{opacity:0;pointer-events:none;transform:translateY(-14px)}
+body.live-zen:not(.opaque-bg) .topbar{opacity:0;pointer-events:none;transform:translateY(-14px)}
 body.live-zen .live-card{opacity:0;pointer-events:none;transform:translateX(-22px)}
-body.live-zen .live-stage{position:fixed;inset:0;padding:18px 24px;z-index:20}
+body.live-zen .live-stage{position:fixed;top:0;right:0;bottom:0;left:0;padding:18px 24px;z-index:20}
 body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .live-cats-card{width:235px;flex-shrink:0}
 .live-list-card{width:305px;flex-shrink:0}
@@ -172,7 +172,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
 
 /* EPISODES MODAL */
-#epModal{position:fixed;inset:0;z-index:60;background:rgba(6,7,10,.92);display:none;align-items:center;justify-content:center;padding:18px}
+#epModal{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:60;background:rgba(6,7,10,.92);display:none;align-items:center;justify-content:center;padding:18px}
 .ep-card{width:100%;max-width:560px;max-height:82vh;background:#121319;border:1px solid rgba(255,255,255,.14);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;contain:layout style paint}
 .ep-hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ep-title{font-size:17px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -209,6 +209,19 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 /* TOD LIVE MATCHES & BEIN/YES QUICK RAIL */
 .match-card{flex:0 0 286px;background:linear-gradient(155deg,#131b26,#0b1018);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .14s,border-color .14s}
 .match-card:hover,.match-card.tv-focus{transform:scale(1.03);border-color:var(--red)}
+/* STREAMING PLATFORMS HUB BAR */
+.plat-wrap{margin:16px 0 6px}
+.plat-rail{display:flex;gap:16px;overflow-x:auto;padding:8px 4px 12px;scrollbar-width:none;align-items:flex-start}
+.plat-rail::-webkit-scrollbar{display:none}
+.plat-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:4px 6px;border-radius:14px;transition:transform .16s ease}
+.plat-circle{width:68px;height:68px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:2px solid rgba(255,255,255,.16);box-shadow:0 8px 20px rgba(0,0,0,.45);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;overflow:hidden;font-family:'Outfit','Tajawal',sans-serif}
+.plat-item:hover .plat-circle,.plat-item.tv-focus .plat-circle{transform:scale(1.09);border-color:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.55),0 10px 24px rgba(0,0,0,.55)}
+.plat-item.on .plat-circle{border-color:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.65),0 10px 24px rgba(16,185,129,.35);transform:scale(1.06)}
+.plat-lbl{font-size:12px;font-weight:700;color:#e5e7eb;white-space:nowrap;text-align:center}
+.plat-item.on .plat-lbl{color:#34D399}
+.plat-cnt{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.72);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;border:1px solid rgba(255,255,255,.22)}
+.plat-active-bar{display:none;align-items:center;justify-content:space-between;gap:12px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.38);border-radius:12px;padding:10px 14px;margin:8px 0 12px}
+.plat-active-bar.show{display:flex}
 .match-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}
 .match-live{background:#ef4444;color:#fff;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
 .match-pre{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.4);padding:2px 8px;border-radius:999px}
@@ -391,6 +404,11 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <div class="sec-hd"><div><div class="sec-title">Continue Watching</div><div class="sec-sub">Pick up right where you left off</div></div></div>
       <div class="rail" id="railRecent"></div>
     </div>
+
+    <div id="homePlatformsWrap" class="plat-wrap" style="display:none">
+      <div class="sec-hd"><div><div class="sec-title">المسلسلات حسب المنصة</div><div class="sec-sub">Netflix · Shahid VIP · HBO Max · Disney+ · Prime Video · Apple TV+ · WATCH IT</div></div></div>
+      <div class="plat-rail" id="homePlatformsRail"></div>
+    </div>
   </div>
 
   <!-- LIVE -->
@@ -477,6 +495,11 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="sec-sub">Foreign, Arabic, Turkish, Wadi, Kids &amp; Documentaries</div>
     <div class="pills" id="serPills"></div>
     <div class="pills" id="serNewSubPills" style="margin-top:6px;display:none"></div>
+    <div class="plat-rail" id="serPlatformsRail" style="margin:10px 0 6px"></div>
+    <div class="plat-active-bar" id="serPlatBanner">
+      <div id="serPlatBannerTxt" style="font-size:14px;font-weight:800;color:#fff"></div>
+      <button class="pill" style="padding:5px 12px;font-size:12px" onclick="pickSerPlatform('')">✕ عرض كل المسلسلات</button>
+    </div>
     <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="renderSeriesGrid()"/>
     <div class="vgrid" id="gridSeries"></div>
   </div>
@@ -517,11 +540,9 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
         <div style="font-size:13px;color:var(--muted);margin-top:6px" id="setExp">Active</div>
       </div>
       <div class="set-card">
-        <div class="set-lbl">Playback &amp; P2P Mesh</div>
+        <div class="set-lbl">Playback</div>
         <div class="set-val" id="setAspect">Aspect: Fit</div>
-        <div style="font-size:13px;color:#34D399;margin-top:6px;font-weight:700" id="setP2p">P2P Boost: ON · Ready</div>
         <button class="set-btn" onclick="Native.cycleAspect()">Change Aspect Ratio</button>
-        <button class="set-btn" onclick="if(Native.toggleP2p)Native.toggleP2p()">Toggle P2P Boost</button>
       </div>
       <div class="set-card">
         <div class="set-lbl">Catalog &amp; App</div>
@@ -545,7 +566,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   </div>
 </div>
 
-<div id="ytModal" style="position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column">
+<div id="ytModal" style="position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:80;background:#000;display:none;flex-direction:column">
   <div style="height:48px;background:#0A0B0E;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.1)">
     <div id="ytTitle" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
     <button class="ep-close" onclick="closeYtModal()">✕ Close</button>
@@ -556,7 +577,131 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
 <div id="toast"></div>
 
 <script>
-let S = {live:[], movies:[], series:[], islamic:[], favs:[], recents:[], curId:'', tab:'home', cat:'All', movCat:'All', serCat:'All', islCat:'All', heroIdx:0, info:{}};
+let S = {live:[], movies:[], series:[], islamic:[], favs:[], recents:[], curId:'', tab:'home', cat:'All', movCat:'All', serCat:'All', serPlat:'', islCat:'All', heroIdx:0, info:{}};
+let PLAT_MAP = {};
+try { const _pm = localStorage.getItem('mtk_plat_map_v1'); if(_pm) PLAT_MAP = JSON.parse(_pm); } catch(e){}
+const PLAT_DEFS = [
+  {id:'netflix',   name:'NETFLIX',     ar:'نتفلكس',      bg:'radial-gradient(circle at 30% 25%,#23090c,#09090d 72%)', html:'<span style="color:#e50914;font-size:32px;font-weight:900;letter-spacing:-1px;text-shadow:0 2px 12px rgba(229,9,20,.65)">N</span>'},
+  {id:'shahid',    name:'Shahid VIP',  ar:'شاهد VIP',    bg:'linear-gradient(135deg,#00e084,#00a862)', html:'<div style="display:flex;gap:3px;margin-bottom:3px"><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span></div><span style="color:#fff;font-size:11px;font-weight:900;letter-spacing:.3px">SHAHID</span>'},
+  {id:'hbomax',    name:'HBO Max',     ar:'HBO Max',     bg:'radial-gradient(circle at 30% 25%,#3b146b,#12071f 75%)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">HBO</span><span style="color:#c084fc;font-size:12px;font-weight:800;line-height:1">max</span>'},
+  {id:'disney',    name:'Disney+',     ar:'ديزني+',      bg:'linear-gradient(145deg,#0a1e5e,#1659b8)', html:'<span style="color:#fff;font-size:13px;font-weight:800;font-style:italic;letter-spacing:.2px">Disney+</span>'},
+  {id:'prime',     name:'Prime Video', ar:'برايم فيديو', bg:'linear-gradient(145deg,#00b4ec,#007eb9)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1.05">prime</span><span style="color:#e0f2fe;font-size:10px;font-weight:700;line-height:1.05">video</span>'},
+  {id:'appletv',   name:'Apple TV+',   ar:'أبل TV+',     bg:'radial-gradient(circle at 30% 25%,#262730,#090a0d 75%)', html:'<span style="color:#fff;font-size:15px;font-weight:800;letter-spacing:-.3px">tv+</span>'},
+  {id:'hulu',      name:'Hulu',        ar:'هولو',        bg:'linear-gradient(145deg,#1ce783,#10b965)', html:'<span style="color:#06130b;font-size:17px;font-weight:900;letter-spacing:-.4px">hulu</span>'},
+  {id:'paramount', name:'Paramount+',  ar:'باراماونت+',  bg:'linear-gradient(145deg,#0072ff,#003ea8)', html:'<span style="color:#fff;font-size:18px;line-height:1">▲</span><span style="color:#dbeafe;font-size:9px;font-weight:800">Paramount+</span>'},
+  {id:'watchit',   name:'WATCH IT',    ar:'واتش إت',     bg:'linear-gradient(145deg,#f59e0b,#b45309)', html:'<span style="color:#fff;font-size:11px;font-weight:900;line-height:1.05">WATCH</span><span style="color:#fef3c7;font-size:11px;font-weight:900;line-height:1.05">IT</span>'},
+  {id:'osn',       name:'OSN+',        ar:'OSN+',        bg:'linear-gradient(145deg,#ef4444,#991b1b)', html:'<span style="color:#fff;font-size:15px;font-weight:900;letter-spacing:.3px">OSN+</span>'},
+  {id:'turkish',   name:'Turkish',     ar:'مسلسلات تركية', bg:'linear-gradient(145deg,#b91c1c,#5c0b0b)', html:'<span style="color:#fff;font-size:14px;font-weight:900">تركي</span><span style="color:#fecaca;font-size:9px;font-weight:700">TURKISH</span>'},
+  {id:'arabic',    name:'Arabic',      ar:'مسلسلات عربية', bg:'linear-gradient(145deg,#059669,#064e3b)', html:'<span style="color:#fff;font-size:14px;font-weight:900">عربي</span><span style="color:#a7f3d0;font-size:9px;font-weight:700">ARABIC</span>'},
+  {id:'kids',      name:'Kids',        ar:'أطفال',       bg:'linear-gradient(145deg,#0ea5e9,#0369a1)', html:'<span style="color:#fff;font-size:13px;font-weight:900">أطفال</span><span style="color:#bae6fd;font-size:9px;font-weight:700">KIDS</span>'},
+];
+const _PLAT_STOP_RE = /(الموسم\s+\S+|الجزء\s+\S+|موسم\s+\d+|جزء\s+\d+|Season\s*\d+|S\d+|مدبلج|مترجم|كامل|جديد|الحلقة\s*\d+|مسلسل|HD|WEB-DL|1080p|720p|\(\d{4}\)|\b20[12]\d\b)/gi;
+function _normPlatTitle(t){
+  if(!t) return '';
+  let s = String(t).replace(_PLAT_STOP_RE, ' ');
+  s = s.replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  return s.toLowerCase().replace(/[^\w\u0600-\u06FF]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function _serPlatform(item){
+  if(!item) return '';
+  if(item._plat !== undefined) return item._plat;
+  const nt = _normPlatTitle(item.name || '');
+  let pid = PLAT_MAP[nt] || '';
+  if(!pid){
+    const g = String(item.group || '').toLowerCase();
+    if(g.includes('نتفلكس') || g.includes('netflix')) pid = 'netflix';
+    else if(g.includes('شاهد') || g.includes('shahid')) pid = 'shahid';
+    else if(g.includes('تركي') || g.includes('turkish')) pid = 'turkish';
+    else if(g.includes('أطفال') || g.includes('kids') || g.includes('انمي') || g.includes('أنمي')) pid = 'kids';
+    else if(g.includes('عربي') || g.includes('سوري') || g.includes('رمضان')) pid = 'arabic';
+  }
+  item._plat = pid;
+  return pid;
+}
+function _resetPlatCache(){
+  (S.series || []).forEach(s => { delete s._plat; });
+}
+let _platLoaded = false;
+function loadPlatformsMap(){
+  if(_platLoaded) return;
+  _platLoaded = true;
+  fetch('https://panel.greentv.uk/api/v1/vod/platforms.json')
+    .then(r => r.json())
+    .then(d => {
+      if(d && d.by_title){
+        PLAT_MAP = d.by_title;
+        try { localStorage.setItem('mtk_plat_map_v1', JSON.stringify(PLAT_MAP)); } catch(e){}
+        _resetPlatCache();
+        renderPlatformBars();
+        if(S.tab === 'series') renderSeriesGrid();
+      }
+    }).catch(() => {});
+}
+function _isHebItem(s){
+  if(!s) return false;
+  const g = String(s.group || '');
+  const id = String(s.id || '');
+  return g.includes('עברית') || id.startsWith('hebs_') || id.startsWith('hebm_');
+}
+function renderPlatformBars(){
+  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
+  const counts = {};
+  regSer.forEach(s => {
+    const pid = _serPlatform(s);
+    if(pid) counts[pid] = (counts[pid] || 0) + 1;
+  });
+  const avail = PLAT_DEFS.filter(p => (counts[p.id] || 0) > 0);
+  const mkHtml = (fromHome) => {
+    const allBtn = fromHome ? '' : `<div class="plat-item${!S.serPlat?' on':''}" tabindex="0" onclick="pickSerPlatform('')">
+      <div class="plat-circle" style="background:linear-gradient(145deg,#1f2937,#0f172a)"><span style="color:#34D399;font-size:15px;font-weight:900">الكل</span></div>
+      <div class="plat-lbl">All Platforms</div>
+    </div>`;
+    return allBtn + avail.map(p => {
+      const on = !fromHome && S.serPlat === p.id;
+      const fn = fromHome ? `openHomePlatform('${p.id}')` : `pickSerPlatform('${p.id}')`;
+      return `<div class="plat-item${on?' on':''}" tabindex="0" onclick="${fn}">
+        <div class="plat-circle" style="background:${p.bg}">${p.html}</div>
+        <div class="plat-lbl">${p.name}</div>
+      </div>`;
+    }).join('');
+  };
+  const hw = document.getElementById('homePlatformsWrap');
+  const hr = document.getElementById('homePlatformsRail');
+  if(hw && hr){
+    hw.style.display = avail.length ? 'block' : 'none';
+    hr.innerHTML = mkHtml(true);
+  }
+  const sr = document.getElementById('serPlatformsRail');
+  if(sr) sr.innerHTML = mkHtml(false);
+  const bn = document.getElementById('serPlatBanner');
+  const bt = document.getElementById('serPlatBannerTxt');
+  if(bn && bt){
+    if(S.serPlat){
+      const pd = PLAT_DEFS.find(x => x.id === S.serPlat);
+      bt.textContent = (pd ? (pd.name + ' · ' + pd.ar) : S.serPlat) + ' (' + (counts[S.serPlat] || 0) + ' مسلسل)';
+      bn.classList.add('show');
+    } else {
+      bn.classList.remove('show');
+    }
+  }
+}
+function openHomePlatform(pid){
+  S.serPlat = pid;
+  S.serCat = 'All';
+  S.serLimit = 60;
+  switchTab('series');
+  renderPlatformBars();
+  renderSeriesPills();
+  renderSeriesGrid();
+}
+function pickSerPlatform(pid){
+  S.serPlat = (S.serPlat === pid && pid) ? '' : pid;
+  if(S.serPlat) S.serCat = 'All';
+  S.serLimit = 60;
+  renderPlatformBars();
+  renderSeriesPills();
+  renderSeriesGrid();
+}
 
 function showToast(msg){
   const t = document.getElementById('toast');
@@ -710,8 +855,8 @@ function openEmbedOverlay(title, embedUrl){
   try{ history.pushState({ytOverlay:1}, ''); }catch(e){}
   const el = document.createElement('div');
   el.id = 'ytOverlay';
-  el.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;background:#000';
-  el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
+  el.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;z-index:99999;background:#000';
+  el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
   document.body.appendChild(el);
 }
 function openYtOverlay(title, vid){
@@ -764,13 +909,12 @@ function playVodUrl(title, pageUrl, keepModal){
     fetch('https://panel.greentv.uk/api/v1/turkish123/play?url=' + encodeURIComponent(u.slice(5)))
       .then(r => r.json())
       .then(d => {
-        if(d && d.yt_vid){
-          const sub = d.sub_he ? ('#sub=' + encodeURIComponent(d.sub_he)) : '';
-          const fb = d.url ? ('#fb=' + encodeURIComponent(d.url)) : '';
-          Native.playVod(title, 'yt:' + d.yt_vid + '#he_sub' + sub + fb);
-        } else if(d && d.url){
+        if(d && d.url){
           const frag = d.sub_he ? ('#sub_cover=' + encodeURIComponent(d.sub_he)) : '';
           Native.playVod(title, 'direct:' + d.url + frag);
+        } else if(d && d.yt_vid){
+          const sub = d.sub_he ? ('#sub=' + encodeURIComponent(d.sub_he)) : '';
+          Native.playVod(title, 'yt:' + d.yt_vid + '#he_sub' + sub);
         } else {
           showToast('Stream unavailable');
         }
@@ -806,17 +950,6 @@ function onFavs(jsonStr){
   renderFavs(); renderLiveList(); renderHero();
 }
 function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspect: ' + lbl; }
-function onP2pStats(jsonStr){
-  try {
-    const p = JSON.parse(jsonStr || '{}');
-    const el = document.getElementById('setP2p');
-    if(!el) return;
-    if(!p.enabled){ el.textContent = 'P2P Boost: OFF (Direct HTTP)'; el.style.color = '#9ca3af'; return; }
-    el.style.color = '#34D399';
-    el.textContent = 'P2P Boost: ON · ' + (p.peers||1) + ' Peers · ' + (p.savedPct||0) + '% Saved (' + (p.p2pMB||0) + ' MB)';
-  } catch(e){}
-}
-setTimeout(()=>{ try{ if(window.Native && Native.getP2pStats) onP2pStats(Native.getP2pStats()); }catch(e){} }, 1200);
 
 function switchTab(tab){
   S.tab = tab;
@@ -824,6 +957,7 @@ function switchTab(tab){
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.getElementById('view-' + tab).classList.add('on');
   document.body.classList.toggle('opaque-bg', tab !== 'live');
+  if(tab !== 'live') document.body.classList.remove('live-zen', 'zen-quiet');
   if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
   if(tab === 'hebrew') renderHebrewSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
@@ -1200,6 +1334,8 @@ setInterval(() => {
 }, 1000);
 
 function renderHome(){
+  loadPlatformsMap();
+  renderPlatformBars();
   renderHero();
   renderTodHome();
   const cw = S.cw || [];
@@ -1539,9 +1675,11 @@ function renderSeriesNewSubPills(){
 }
 function pickSerNewSub(sc){ S.serNewSub = sc; S.serLimit = 60; renderSeriesNewSubPills(); renderSeriesGrid(); }
 function renderSeriesPills(){
+  loadPlatformsMap();
+  renderPlatformBars();
   const newEps = _getNewEpisodes();
   if(!S.newEps) loadNewEpisodes();
-  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New');
+  const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
   regSer.forEach(s => {
@@ -1557,7 +1695,7 @@ function renderSeriesPills(){
   }).join('');
   renderSeriesNewSubPills();
 }
-function pickSerCat(c){ S.serCat = c; S.serLimit = 60; if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes(); renderSeriesPills(); renderSeriesGrid(); }
+function pickSerCat(c){ S.serCat = c; S.serPlat = ''; S.serLimit = 60; if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes(); renderPlatformBars(); renderSeriesPills(); renderSeriesGrid(); }
 function appendMoreSeries(){
   const list = S.serFiltered || [];
   const cur = S.serRendered || 0;
@@ -1578,8 +1716,10 @@ function renderSeriesGrid(){
   if(isNewTab){
     const allNew = _getNewEpisodes();
     base = (!S.serNewSub || S.serNewSub === 'الكل') ? allNew : allNew.filter(x => _newEpBucket(x) === S.serNewSub);
+  } else if(S.serPlat){
+    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === S.serPlat);
   } else {
-    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && (S.serCat==='All' || s.group===S.serCat));
+    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && (S.serCat==='All' || s.group===S.serCat));
   }
   const list = isNewTab
     ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
@@ -1956,7 +2096,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     const view = document.querySelector(".view.on");
     if(!view) return navItems();
-    return Array.from(view.querySelectorAll("button, .match-card, .by-card, .vposter, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
+    return Array.from(view.querySelectorAll("button, .plat-item, .match-card, .by-card, .vposter, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
   }
 
   function moveSpatial(fromEl, list, dir){
