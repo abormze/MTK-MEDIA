@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<title>TV GREEN</title>
+<meta name="theme-color" content="#070f0c"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="TV GREEN"/>
+<link rel="manifest" href="app.webmanifest"/>
+<link rel="apple-touch-icon" href="icon.png"/>
+<link rel="icon" type="image/png" href="icon.png"/>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
+<style>
+:root{
+  --bg:#070f0c;
+  --bg2:#0d1914;
+  --card:#12231c;
+  --border:rgba(255,255,255,.09);
+  --acc:#10b981;
+  --acc2:#34d399;
+  --txt:#f2fbf7;
+  --mut:#8ba89c;
+  --err:#ef4444;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Tahoma,sans-serif;overscroll-behavior:none;min-height:100dvh}
+button,input{font-family:inherit;color:inherit}
+
+/* Login Screen */
+#loginView{
+  min-height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(var(--sat) + 24px) 20px calc(var(--sab) + 24px);
+  background:radial-gradient(circle at 50% 0%,rgba(16,185,129,.22),transparent 58%),var(--bg);
+}
+.login-box{
+  width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:26px 20px;text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.55);
+}
+.brand-lg{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;margin-bottom:6px}
+.emblem-lg{
+  background:linear-gradient(135deg,var(--acc),#059669);color:#04130d;
+  font-weight:900;font-size:18px;padding:8px 13px;border-radius:12px;
+  box-shadow:0 8px 22px rgba(16,185,129,.4);
+}
+.bword-lg{font-size:28px;font-weight:900;letter-spacing:1px}
+.bsub{color:var(--mut);font-size:12px;letter-spacing:2.5px;margin-bottom:22px}
+.code-inp{
+  width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:13px;
+  padding:14px 16px;font-size:18px;text-align:center;letter-spacing:2px;outline:none;
+  direction:ltr;margin-bottom:12px;
+}
+.code-inp:focus{border-color:var(--acc)}
+.btn-primary{
+  width:100%;background:linear-gradient(135deg,var(--acc),#059669);color:#03140d;
+  border:0;border-radius:13px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;
+}
+.btn-primary:disabled{opacity:.6}
+.login-err{color:#fca5a5;font-size:13px;margin-top:10px;min-height:18px}
+.login-tip{color:var(--mut);font-size:12px;margin-top:14px;line-height:1.5}
+
+/* App Shell */
+#appView{display:none}
+.hdr{
+  position:sticky;top:0;z-index:40;
+  padding:calc(var(--sat) + 10px) 14px 10px;
+  background:rgba(7,15,12,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{display:flex;align-items:center;gap:8px;direction:ltr}
+.emblem{
+  background:linear-gradient(135deg,var(--acc),#059669);color:#04130d;
+  font-weight:900;font-size:13px;padding:5px 9px;border-radius:8px;
+  box-shadow:0 4px 14px rgba(16,185,129,.35);
+}
+.bname{font-size:18px;font-weight:900;letter-spacing:.3px}
+.bname span{color:var(--acc2)}
+.icon-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.install-tip{
+  margin:10px 14px 0;padding:10px 12px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(18,35,28,.95));
+  border:1px solid rgba(16,185,129,.35);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.45;
+}
+.install-tip button{background:none;border:0;color:var(--mut);font-size:16px;padding:4px 6px;cursor:pointer}
+
+.main{padding:12px 14px calc(86px + var(--sab));max-width:980px;margin:0 auto}
+.search-inp{
+  width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:11px 14px;font-size:15px;outline:none;margin-bottom:10px;
+}
+.search-inp:focus{border-color:var(--acc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;
+}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#03140d}
+
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}
+.sec-hd h2{margin:0;font-size:16px;font-weight:800}
+.sec-hd .more{color:var(--acc2);font-size:13px;font-weight:700;cursor:pointer;background:none;border:0}
+.rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(5,1fr)}}
+.pcard{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  cursor:pointer;position:relative;display:flex;flex-direction:column;
+}
+.rail .pcard{flex:0 0 118px;width:118px}
+.pcard:active{transform:scale(.97)}
+.pimg{width:100%;aspect-ratio:2/3;background:#0a1410;object-fit:cover;display:block}
+.pbadge{
+  position:absolute;top:6px;right:6px;background:rgba(7,15,12,.86);
+  border:1px solid rgba(16,185,129,.35);color:var(--acc2);font-size:10px;font-weight:800;
+  padding:2px 6px;border-radius:6px;
+}
+.pmeta{padding:7px 8px 8px}
+.ptitle{font-size:12px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.psub{font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Live Channel Rows */
+.ch-list{display:flex;flex-direction:column;gap:8px}
+.ch-row{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;
+  background:var(--card);border:1px solid var(--border);border-radius:13px;cursor:pointer;
+}
+.ch-row:active{background:#173026}
+.ch-logo{width:46px;height:46px;border-radius:10px;background:#09130f;object-fit:contain;padding:4px;flex:0 0 46px;border:1px solid var(--border)}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-grp{font-size:11.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:0 0 8px;box-shadow:0 0 8px var(--acc)}
+
+/* Bottom Tab Bar */
+.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:rgba(7,15,12,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:6px 4px calc(6px + var(--sab));
+  display:grid;grid-template-columns:repeat(6,1fr);
+}
+.tab{
+  background:none;border:0;color:var(--mut);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10.5px;font-weight:700;padding:4px 2px;cursor:pointer;
+}
+.tab.on{color:var(--acc2)}
+.tab .ico{font-size:18px;line-height:1}
+
+/* Modal & Player */
+.modal{
+  position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);
+  display:none;flex-direction:column;padding:var(--sat) 0 var(--sab);
+}
+.modal.open{display:flex}
+.mhdr{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2);
+}
+.mtitle{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.mclose{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-weight:800;cursor:pointer}
+.mbody{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.vwrap{width:100%;background:#000;position:relative;aspect-ratio:16/9;max-height:56dvh}
+.vwrap video{width:100%;height:100%;background:#000;display:block}
+.pstatus{padding:10px 14px;font-size:13px;color:var(--mut);text-align:center}
+.ep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+@media(min-width:600px){.ep-grid{grid-template-columns:repeat(5,1fr)}}
+.ep-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:10px 8px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center;
+}
+.ep-btn:active{background:var(--acc);color:#03140d}
+.acct-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;line-height:1.7;font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:40px 16px;font-size:14px}
+.toast{
+  position:fixed;left:50%;bottom:calc(78px + var(--sab));transform:translateX(-50%);
+  background:#10251c;border:1px solid var(--acc);color:var(--txt);
+  padding:9px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:200;display:none;
+}
+</style>
+</head>
+<body>
+
+<!-- Login View -->
+<div id="loginView">
+  <div class="login-box">
+    <div class="brand-lg">
+      <div class="emblem-lg">TV</div>
+      <div class="bword-lg">GREEN</div>
+    </div>
+    <div class="bsub">IPHONE · SAFARI PWA</div>
+    <input id="codeInput" class="code-inp" placeholder="أدخل كود التفعيل" autocomplete="off" autocapitalize="characters"/>
+    <button id="loginBtn" class="btn-primary" onclick="doActivate()">تفعيل والدخول</button>
+    <div id="loginErr" class="login-err"></div>
+    <div class="login-tip">لأفضل تجربة على الآيفون: اضغط زر المشاركة <b>⎋</b> في Safari ثم <b>إضافة إلى الشاشة الرئيسية</b>.</div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="appView">
+  <header class="hdr">
+    <div class="brand">
+      <div class="emblem">TV</div>
+      <div class="bname"><span>GREEN</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="icon-btn" onclick="refreshAll()">↻ تحديث</button>
+    </div>
+  </header>
+
+  <div id="installTip" class="install-tip" style="display:none">
+    <div>لتثبيت <b>TV GREEN</b> كتطبيق على الآيفون: اضغط زر المشاركة <b>⎋</b> ثم <b>إضافة إلى الشاشة الرئيسية</b>.</div>
+    <button onclick="dismissInstallTip()">✕</button>
+  </div>
+
+  <main id="main" class="main"></main>
+
+  <nav class="tabs">
+    <button class="tab on" data-t="home" onclick="setTab('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button class="tab" data-t="live" onclick="setTab('live')"><span class="ico">📺</span><span>مباشر</span></button>
+    <button class="tab" data-t="movies" onclick="setTab('movies')"><span class="ico">🎬</span><span>أفلام</span></button>
+    <button class="tab" data-t="series" onclick="setTab('series')"><span class="ico">🎞️</span><span>مسلسلات</span></button>
+    <button class="tab" data-t="he" onclick="setTab('he')"><span class="ico">🇮🇱</span><span>עברית</span></button>
+    <button class="tab" data-t="account" onclick="setTab('account')"><span class="ico">⚙️</span><span>حسابي</span></button>
+  </nav>
+</div>
+
+<!-- Player / Series Modal -->
+<div id="modal" class="modal">
+  <div class="mhdr">
+    <div id="mTitle" class="mtitle">TV GREEN</div>
+    <button class="mclose" onclick="closeModal()">✕ إغلاق</button>
+  </div>
+  <div id="mBody" class="mbody"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const PANEL = 'https://panel.greentv.uk';
+const S = {
+  tab: 'home',
+  q: '',
+  liveCat: 'الكل',
+  movieCat: 'الكل',
+  seriesCat: 'الكل',
+  heCat: 'الكل',
+  live: [],
+  panelMovies: [],
+  panelSeries: [],
+  vidMoviesAr: [],
+  vidSeriesAr: [],
+  vidMoviesHe: [],
+  vidSeriesHe: [],
+  edSeries: [],
+  hls: null,
+  loaded: false,
+};
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(el._t); el._t = setTimeout(()=>{ el.style.display='none'; }, 2600);
+}
+
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function getDeviceIdentity(){
+  let hwid = localStorage.getItem('tvg_ios_hwid');
+  if(!hwid){
+    hwid = 'IOS-' + Math.random().toString(36).slice(2,10).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase();
+    localStorage.setItem('tvg_ios_hwid', hwid);
+  }
+  let mac = localStorage.getItem('tvg_ios_mac');
+  if(!mac){
+    const hex = Array.from({length:12}, ()=>'0123456789ABCDEF'[Math.floor(Math.random()*16)]).join('');
+    mac = hex.match(/.{2}/g).join(':');
+    localStorage.setItem('tvg_ios_mac', mac);
+  }
+  return { hwid, mac };
+}
+
+function getAuth(){
+  const id = parseInt(localStorage.getItem('tvg_device_id')||'0', 10);
+  const key = localStorage.getItem('tvg_device_key')||'';
+  const code = localStorage.getItem('tvg_code')||'';
+  const exp = localStorage.getItem('tvg_expires')||'';
+  return { id, key, code, exp, ok: id > 0 && key.length > 10 };
+}
+
+function b64ToBytes(str, urlSafe){
+  let s = str.trim();
+  if(urlSafe) s = s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function decryptForDevice(keyB64, nonceB64, ctB64){
+  const keyBytes = b64ToBytes(keyB64, false);
+  const iv = b64ToBytes(nonceB64, true);
+  const ct = b64ToBytes(ctB64, true);
+  const aad = new TextEncoder().encode('mtk-v1');
+  const ck = await crypto.subtle.importKey('raw', keyBytes, {name:'AES-GCM'}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv, additionalData:aad, tagLength:128}, ck, ct);
+  return new TextDecoder().decode(pt);
+}
+
+async function doActivate(){
+  const code = (document.getElementById('codeInput').value || '').trim();
+  const errEl = document.getElementById('loginErr');
+  const btn = document.getElementById('loginBtn');
+  if(!code){ errEl.textContent = 'الرجاء إدخال كود التفعيل'; return; }
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = 'جاري التفعيل...';
+  try{
+    const { hwid, mac } = getDeviceIdentity();
+    const r = await fetch(PANEL + '/api/v1/activate', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ code, mac, hwid, model:'iPhone Safari PWA', country:'' })
+    });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){
+      errEl.textContent = j.detail || ('خطأ في التفعيل (' + r.status + ')');
+      btn.disabled = false; btn.textContent = 'تفعيل والدخول';
+      return;
+    }
+    localStorage.setItem('tvg_device_id', String(j.device_id));
+    localStorage.setItem('tvg_device_key', j.device_key);
+    localStorage.setItem('tvg_code', code);
+    localStorage.setItem('tvg_expires', j.expires_at || '');
+    enterApp();
+  }catch(e){
+    errEl.textContent = 'تعذر الاتصال بالسيرفر، حاول مجدداً';
+  }finally{
+    btn.disabled = false; btn.textContent = 'تفعيل والدخول';
+  }
+}
+
+function logout(){
+  if(!confirm('تسجيل الخروج من الكود الحالي؟')) return;
+  localStorage.removeItem('tvg_device_id');
+  localStorage.removeItem('tvg_device_key');
+  localStorage.removeItem('tvg_code');
+  localStorage.removeItem('tvg_expires');
+  location.reload();
+}
+
+function dismissInstallTip(){
+  localStorage.setItem('tvg_ios_tip_seen', '1');
+  document.getElementById('installTip').style.display = 'none';
+}
+
+function enterApp(){
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appView').style.display = 'block';
+  const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+  if(!isStandalone && !localStorage.getItem('tvg_ios_tip_seen')){
+    document.getElementById('installTip').style.display = 'flex';
+  }
+  loadAllCatalogs();
+}
+
+async function loadPanelCatalog(){
+  const auth = getAuth();
+  if(!auth.ok) return;
+  try{
+    const r = await fetch(PANEL + '/api/v1/catalog?device_id=' + auth.id);
+    if(!r.ok) return;
+    const root = await r.json();
+    if(!root.enc) return;
+    const plain = await decryptForDevice(auth.key, root.enc.n, root.enc.c);
+    const data = JSON.parse(plain);
+    const catMap = {};
+    (data.categories||[]).forEach(c=>{ catMap[c.id] = c.name || 'VIP'; });
+    S.live = (data.live||[]).map(s=>({
+      id: s.id, name: s.name||'قناة', logo: s.logo||'', cat: catMap[s.cat]||'قنوات مباشرة', kind:'live'
+    }));
+    S.panelMovies = (data.movies||[]).map(m=>({
+      id: m.id, title: m.title||'فيلم', year: m.year||'', poster: m.poster||'', cat: catMap[m.cat]||'أفلام', src:'panel'
+    }));
+    S.panelSeries = (data.series||[]).map(sr=>({
+      id: sr.id, title: sr.title||'مسلسل', poster: sr.poster||'', cat: catMap[sr.cat]||'مسلسلات',
+      episodes: sr.episodes||[], src:'panel'
+    }));
+  }catch(e){
+    console.error('panel catalog err', e);
+  }
+}
+
+async function loadVidsrc(lang){
+  try{
+    const r = await fetch(PANEL + '/api/v1/vidsrc/catalog?lang=' + lang);
+    if(!r.ok) return;
+    const d = await r.json();
+    const movs = (d.movies||[]).map(m=>({
+      id: m.id, tmdb: m.id, title: m.title||m.name||'', poster: m.poster||'', year: m.year||'',
+      cats: Array.isArray(m.cats)? m.cats : (m.cat ? [m.cat] : []), lang, src:'vidsrc'
+    }));
+    const sers = (d.series||d.tv||[]).map(s=>({
+      id: s.id, tmdb: s.id, title: s.title||s.name||'', poster: s.poster||'', year: s.year||'',
+      cats: Array.isArray(s.cats)? s.cats : (s.cat ? [s.cat] : []), lang, src:'vidsrc'
+    }));
+    if(lang === 'ar'){ S.vidMoviesAr = movs; S.vidSeriesAr = sers; }
+    else { S.vidMoviesHe = movs; S.vidSeriesHe = sers; }
+  }catch(e){}
+}
+
+async function loadExpressDizi(){
+  try{
+    const r = await fetch(PANEL + '/api/v1/expressdizi/catalog');
+    if(!r.ok) return;
+    const d = await r.json();
+    S.edSeries = (d.series||d.items||[]).map(s=>({
+      id: s.slug||s.id, slug: s.slug||s.id, title: s.title||s.name||'', poster: s.poster||'', src:'ed', cat:'تركية'
+    }));
+  }catch(e){}
+}
+
+async function loadAllCatalogs(){
+  document.getElementById('main').innerHTML = '<div class="empty">جاري تحميل القنوات والمكتبة...</div>';
+  await Promise.all([loadPanelCatalog(), loadVidsrc('ar'), loadVidsrc('he'), loadExpressDizi()]);
+  S.loaded = true;
+  render();
+}
+
+async function refreshAll(){
+  toast('جاري التحديث...');
+  await loadAllCatalogs();
+  toast('تم التحديث');
+}
+
+function setTab(t){
+  S.tab = t; S.q = '';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.t === t));
+  render();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function getAllMoviesAr(){
+  return [...S.panelMovies, ...S.vidMoviesAr];
+}
+function getAllSeriesAr(){
+  return [...S.panelSeries, ...S.edSeries, ...S.vidSeriesAr];
+}
+
+function posterCard(item, onClickExpr, badge){
+  const img = item.poster || 'icon.png';
+  return `<div class="pcard" onclick="${onClickExpr}">
+    ${badge ? `<span class="pbadge">${esc(badge)}</span>` : ''}
+    <img class="pimg" src="${esc(img)}" loading="lazy" onerror="this.src='icon.png'"/>
+    <div class="pmeta">
+      <div class="ptitle">${esc(item.title)}</div>
+      ${item.year ? `<div class="psub">${esc(item.year)}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function render(){
+  const m = document.getElementById('main');
+  if(!S.loaded){ m.innerHTML = '<div class="empty">جاري التحميل...</div>'; return; }
+
+  if(S.tab === 'home'){
+    const livePrev = S.live.slice(0, 8);
+    const nfMov = S.vidMoviesAr.filter(x=>x.cats.includes('netflix')).slice(0, 14);
+    const movPrev = getAllMoviesAr().slice(0, 14);
+    const serPrev = getAllSeriesAr().slice(0, 14);
+    let html = '';
+    if(livePrev.length){
+      html += `<div class="sec-hd"><h2>📺 بث مباشر</h2><button class="more" onclick="setTab('live')">الكل (${S.live.length})</button></div>
+      <div class="ch-list">${livePrev.map(c=>`
+        <div class="ch-row" onclick="playLive('${esc(c.id)}','${esc(c.name)}')">
+          <img class="ch-logo" src="${esc(c.logo||'icon.png')}" onerror="this.src='icon.png'"/>
+          <div class="ch-info"><div class="ch-name">${esc(c.name)}</div><div class="ch-grp">${esc(c.cat)}</div></div>
+          <span class="live-dot"></span>
+        </div>`).join('')}</div>`;
+    }
+    if(nfMov.length){
+      html += `<div class="sec-hd"><h2>🔥 Netflix</h2><button class="more" onclick="S.movieCat='Netflix';setTab('movies')">الكل</button></div>
+      <div class="rail">${nfMov.map((x,i)=>posterCard(x, `openMovie(${JSON.stringify(x).replace(/"/g,'&quot;')})`, 'Netflix')).join('')}</div>`;
+    }
+    if(movPrev.length){
+      html += `<div class="sec-hd"><h2>🎬 أحدث الأفلام</h2><button class="more" onclick="setTab('movies')">الكل</button></div>
+      <div class="rail">${movPrev.map(x=>posterCard(x, `openMovie(${JSON.stringify(x).replace(/"/g,'&quot;')})`, x.src==='vidsrc'?'Plus+':'VIP')).join('')}</div>`;
+    }
+    if(serPrev.length){
+      html += `<div class="sec-hd"><h2>🎞️ المسلسلات</h2><button class="more" onclick="setTab('series')">الكل</button></div>
+      <div class="rail">${serPrev.map(x=>posterCard(x, `openSeries(${JSON.stringify(x).replace(/"/g,'&quot;')})`, x.src==='ed'?'تركي':(x.src==='vidsrc'?'Plus+':'VIP'))).join('')}</div>`;
+    }
+    m.innerHTML = html || '<div class="empty">لا يوجد محتوى حالياً — اضغط تحديث</div>';
+    return;
+  }
+
+  if(S.tab === 'live'){
+    const cats = ['الكل', ...Array.from(new Set(S.live.map(c=>c.cat)))];
+    const q = S.q.trim().toLowerCase();
+    const list = S.live.filter(c=>(S.liveCat==='الكل'||c.cat===S.liveCat) && (!q || c.name.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q)));
+    m.innerHTML = `
+      <input class="search-inp" placeholder="ابحث عن قناة..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+      <div class="chips">${cats.map(c=>`<button class="chip ${S.liveCat===c?'on':''}" onclick="S.liveCat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+      <div class="ch-list">${list.length ? list.slice(0,250).map(c=>`
+        <div class="ch-row" onclick="playLive('${esc(c.id)}','${esc(c.name)}')">
+          <img class="ch-logo" src="${esc(c.logo||'icon.png')}" loading="lazy" onerror="this.src='icon.png'"/>
+          <div class="ch-info"><div class="ch-name">${esc(c.name)}</div><div class="ch-grp">${esc(c.cat)}</div></div>
+          <span class="live-dot"></span>
+        </div>`).join('') : '<div class="empty">لا توجد قنوات مطابقة</div>'}</div>`;
+    return;
+  }
+
+  if(S.tab === 'movies'){
+    const all = getAllMoviesAr();
+    const cats = ['الكل', 'Netflix', 'Plus+', ...Array.from(new Set(S.panelMovies.map(x=>x.cat)))];
+    const q = S.q.trim().toLowerCase();
+    const list = all.filter(x=>{
+      if(S.movieCat==='Netflix' && !(x.cats||[]).includes('netflix')) return false;
+      else if(S.movieCat==='Plus+' && x.src!=='vidsrc') return false;
+      else if(S.movieCat!=='الكل' && S.movieCat!=='Netflix' && S.movieCat!=='Plus+' && x.cat!==S.movieCat) return false;
+      return !q || (x.title||'').toLowerCase().includes(q);
+    });
+    m.innerHTML = `
+      <input class="search-inp" placeholder="ابحث عن فيلم..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+      <div class="chips">${cats.map(c=>`<button class="chip ${S.movieCat===c?'on':''}" onclick="S.movieCat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+      <div class="grid">${list.length ? list.slice(0,120).map(x=>posterCard(x, `openMovie(${JSON.stringify(x).replace(/"/g,'&quot;')})`, x.src==='vidsrc'?'Plus+':'VIP')).join('') : '<div class="empty">لا توجد أفلام مطابقة</div>'}</div>`;
+    return;
+  }
+
+  if(S.tab === 'series'){
+    const all = getAllSeriesAr();
+    const cats = ['الكل', 'Netflix', 'تركية', 'Plus+', ...Array.from(new Set(S.panelSeries.map(x=>x.cat)))];
+    const q = S.q.trim().toLowerCase();
+    const list = all.filter(x=>{
+      if(S.seriesCat==='Netflix' && !(x.cats||[]).includes('netflix')) return false;
+      else if(S.seriesCat==='تركية' && x.src!=='ed') return false;
+      else if(S.seriesCat==='Plus+' && x.src!=='vidsrc') return false;
+      else if(S.seriesCat!=='الكل' && S.seriesCat!=='Netflix' && S.seriesCat!=='تركية' && S.seriesCat!=='Plus+' && x.cat!==S.seriesCat) return false;
+      return !q || (x.title||'').toLowerCase().includes(q);
+    });
+    m.innerHTML = `
+      <input class="search-inp" placeholder="ابحث عن مسلسل..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+      <div class="chips">${cats.map(c=>`<button class="chip ${S.seriesCat===c?'on':''}" onclick="S.seriesCat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+      <div class="grid">${list.length ? list.slice(0,120).map(x=>posterCard(x, `openSeries(${JSON.stringify(x).replace(/"/g,'&quot;')})`, x.src==='ed'?'تركي':(x.src==='vidsrc'?'Plus+':'VIP'))).join('') : '<div class="empty">لا توجد مسلسلات مطابقة</div>'}</div>`;
+    return;
+  }
+
+  if(S.tab === 'he'){
+    const q = S.q.trim().toLowerCase();
+    const movs = S.vidMoviesHe.filter(x=>!q || (x.title||'').toLowerCase().includes(q));
+    const sers = S.vidSeriesHe.filter(x=>!q || (x.title||'').toLowerCase().includes(q));
+    const list = S.heCat==='סדרות' ? sers : (S.heCat==='סרטים' ? movs : [...movs.slice(0,60), ...sers.slice(0,60)]);
+    m.innerHTML = `
+      <input class="search-inp" placeholder="חיפוש סרטים וסדרות בעברית..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+      <div class="chips">
+        ${['الكل','סרטים','סדרות'].map(c=>`<button class="chip ${S.heCat===c?'on':''}" onclick="S.heCat='${c}';render()">${c==='الكل'?'הכל':c}</button>`).join('')}
+      </div>
+      <div class="grid">${list.length ? list.slice(0,120).map(x=>{
+        const isTv = S.vidSeriesHe.includes(x);
+        return posterCard(x, isTv ? `openSeries(${JSON.stringify(x).replace(/"/g,'&quot;')})` : `openMovie(${JSON.stringify(x).replace(/"/g,'&quot;')})`, isTv?'סדרה':'סרט');
+      }).join('') : '<div class="empty">אין תוצאות</div>'}</div>`;
+    return;
+  }
+
+  if(S.tab === 'account'){
+    const auth = getAuth();
+    m.innerHTML = `
+      <div class="acct-card">
+        <div><b>التطبيق:</b> TV GREEN (iPhone Safari PWA)</div>
+        <div><b>كود التفعيل:</b> <span dir="ltr">${esc(auth.code)}</span></div>
+        <div><b>تاريخ الانتهاء:</b> <span dir="ltr">${esc(auth.exp||'فعال')}</span></div>
+        <div><b>القنوات المباشرة:</b> ${S.live.length} · <b>الأفلام:</b> ${getAllMoviesAr().length} · <b>المسلسلات:</b> ${getAllSeriesAr().length}</div>
+      </div>
+      <button class="btn-primary" style="margin-bottom:10px" onclick="refreshAll()">تحديث القنوات والمكتبة</button>
+      <button class="btn-primary" style="background:#7f1d1d;color:#fff" onclick="logout()">تسجيل الخروج وتبديل الكود</button>`;
+  }
+}
+
+function openModal(title, html){
+  document.getElementById('mTitle').textContent = title;
+  document.getElementById('mBody').innerHTML = html;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){
+  if(S.hls){ try{ S.hls.destroy(); }catch(e){} S.hls = null; }
+  const v = document.querySelector('#modal video');
+  if(v){ try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){} }
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('mBody').innerHTML = '';
+}
+
+function startVideo(title, url, subUrl, subLang){
+  openModal(title, `
+    <div class="vwrap">
+      <video id="vidEl" controls playsinline webkit-playsinline autoplay>
+        ${subUrl ? `<track kind="subtitles" srclang="${esc(subLang||'ar')}" label="${subLang==='he'?'עברית':'العربية'}" src="${esc(subUrl)}" default/>` : ''}
+      </video>
+    </div>
+    <div id="pStatus" class="pstatus">جاري تشغيل البث...</div>
+  `);
+  const v = document.getElementById('vidEl');
+  const st = document.getElementById('pStatus');
+  v.addEventListener('playing', ()=>{ st.textContent = 'يعمل الآن ✓'; });
+  v.addEventListener('error', ()=>{ st.textContent = 'تعذر تشغيل هذا المصدر — جرّب مصدر آخر'; });
+
+  if(v.canPlayType('application/vnd.apple.mpegurl') || !url.includes('.m3u8')){
+    v.src = url;
+    v.play().catch(()=>{ st.textContent = 'اضغط زر التشغيل ▶ لبدء العرض'; });
+  }else if(window.Hls && Hls.isSupported()){
+    S.hls = new Hls({ enableWorker:true, lowLatencyMode:true });
+    S.hls.loadSource(url);
+    S.hls.attachMedia(v);
+    S.hls.on(Hls.Events.MANIFEST_PARSED, ()=>{ v.play().catch(()=>{}); });
+  }else{
+    v.src = url;
+    v.play().catch(()=>{});
+  }
+}
+
+async function requestTicket(opaqueId, kind){
+  const auth = getAuth();
+  const r = await fetch(PANEL + '/api/v1/ticket', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ device_id: auth.id, opaque_id: opaqueId, kind })
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  const plain = await decryptForDevice(auth.key, j.enc.n, j.enc.c);
+  return JSON.parse(plain).play_url || '';
+}
+
+async function playLive(opaqueId, name){
+  openModal(name, '<div class="pstatus">جاري جلب رابط البث...</div>');
+  try{
+    const url = await requestTicket(opaqueId, 'live');
+    if(!url) throw new Error('empty');
+    startVideo(name, url, '', '');
+  }catch(e){
+    document.getElementById('mBody').innerHTML = '<div class="pstatus">تعذر فتح القناة حالياً</div>';
+  }
+}
+
+async function openMovie(item){
+  openModal(item.title, '<div class="pstatus">جاري تجهيز الفيلم والترجمة...</div>');
+  try{
+    if(item.src === 'panel'){
+      const url = await requestTicket(item.id, 'movie');
+      startVideo(item.title, url, '', '');
+      return;
+    }
+    const lang = item.lang || 'ar';
+    const r = await fetch(`${PANEL}/api/v1/vidsrc/play?type=movie&id=${encodeURIComponent(item.tmdb||item.id)}&lang=${lang}`);
+    const d = await r.json();
+    const url = d.stream_url || d.url || d.m3u8 || '';
+    if(!url) throw new Error('no url');
+    const sub = d.sub_url || `${PANEL}/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=${encodeURIComponent(item.tmdb||item.id)}&lang=${lang}`;
+    startVideo(item.title, url, sub, lang);
+  }catch(e){
+    document.getElementById('mBody').innerHTML = '<div class="pstatus">تعذر تشغيل الفيلم حالياً</div>';
+  }
+}
+
+async function openSeries(item){
+  openModal(item.title, '<div class="pstatus">جاري تحميل الحلقات...</div>');
+  try{
+    if(item.src === 'panel'){
+      const eps = item.episodes || [];
+      document.getElementById('mBody').innerHTML = `<div class="ep-grid">${eps.map(ep=>`
+        <button class="ep-btn" onclick="playPanelEp('${esc(ep.id)}','${esc(item.title + ' S'+ (ep.season||1) + 'E' + (ep.ep||1))}')">S${ep.season||1} · E${ep.ep||1}</button>
+      `).join('')}</div>`;
+      return;
+    }
+    if(item.src === 'ed'){
+      const r = await fetch(`${PANEL}/api/v1/expressdizi/series/${encodeURIComponent(item.slug||item.id)}`);
+      const d = await r.json();
+      const eps = d.episodes || [];
+      document.getElementById('mBody').innerHTML = `<div class="ep-grid">${eps.map((ep,idx)=>`
+        <button class="ep-btn" onclick="playEdEp('${esc(ep.url||ep.slug||ep.id)}','${esc(item.title + ' - ' + (ep.title||('حلقة '+(idx+1))))}')">${esc(ep.title||('حلقة '+(idx+1)))}</button>
+      `).join('')}</div>`;
+      return;
+    }
+    const lang = item.lang || 'ar';
+    const r = await fetch(`${PANEL}/api/v1/vidsrc/tv/${encodeURIComponent(item.tmdb||item.id)}?lang=${lang}`);
+    const d = await r.json();
+    const seasons = d.seasons || [];
+    let html = '';
+    seasons.forEach(sn=>{
+      const sNum = sn.season_number || sn.season || 1;
+      const count = sn.episode_count || (sn.episodes ? sn.episodes.length : 10);
+      html += `<div class="sec-hd"><h2>${lang==='he'?'עונה':'الموسم'} ${sNum}</h2></div><div class="ep-grid">`;
+      for(let e=1;e<=count;e++){
+        html += `<button class="ep-btn" onclick="playVidsrcEp('${esc(item.tmdb||item.id)}',${sNum},${e},'${lang}','${esc(item.title)}')">${lang==='he'?'פרק':'حلقة'} ${e}</button>`;
+      }
+      html += '</div>';
+    });
+    document.getElementById('mBody').innerHTML = html || '<div class="empty">لا توجد حلقات</div>';
+  }catch(e){
+    document.getElementById('mBody').innerHTML = '<div class="pstatus">تعذر تحميل الحلقات</div>';
+  }
+}
+
+async function playPanelEp(opaqueId, title){
+  openModal(title, '<div class="pstatus">جاري تشغيل الحلقة...</div>');
+  try{
+    const url = await requestTicket(opaqueId, 'episode');
+    startVideo(title, url, '', '');
+  }catch(e){
+    document.getElementById('mBody').innerHTML = '<div class="pstatus">تعذر تشغيل الحلقة</div>';
+  }
+}
+
+async function playEdEp(epUrl, title){
+  openModal(title, '<div class="pstatus">جاري تجهيز الحلقة...</div>');
+  try{
+    const r = await fetch(`${PANEL}/api/v1/expressdizi/play?url=${encodeURIComponent(epUrl)}`);
+    const d = await r.json();
+    const url = d.stream_url || d.url || d.m3u8 || '';
+    if(!url) throw new Error('no url');
+    startVideo(title, url, d.sub_url||'', 'ar');
+  }catch(e){
+    document.getElementById('mBody').innerHTML = '<div class="pstatus">تعذر تشغيل الحلقة</div>';
+  }
+}
+
+async function playVidsrcEp(id, s, e, lang, title){
+  const full = `${title} S${s}E${e}`;
+  openModal(full, '<div class="pstatus">جاري تجهيز الحلقة والترجمة...</div>');
+  try{
+    const r = await fetch(`${PANEL}/api/v1/vidsrc/play?type=tv&id=${encodeURIComponent(id)}&s=${s}&e=${e}&lang=${lang}`);
+    const d = await r.json();
+    const url = d.stream_url || d.url || d.m3u8 || '';
+    if(!url) throw new Error('no url');
+    const sub = d.sub_url || `${PANEL}/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=${encodeURIComponent(id)}&s=${s}&e=${e}&lang=${lang}`;
+    startVideo(full, url, sub, lang);
+  }catch(err){
+    document.getElementById('mBody').innerHTML = '<div class="pstatus">تعذر تشغيل الحلقة</div>';
+  }
+}
+
+// Boot
+(function init(){
+  const auth = getAuth();
+  if(auth.ok) enterApp();
+  else document.getElementById('loginView').style.display = 'flex';
+})();
+</script>
+</body>
+</html>
