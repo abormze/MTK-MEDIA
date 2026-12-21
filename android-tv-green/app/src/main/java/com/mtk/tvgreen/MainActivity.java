@@ -2004,6 +2004,9 @@ public class MainActivity extends Activity {
         DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(
                 new androidx.media3.datasource.DefaultDataSource.Factory(this, Yt.rangeFactory(dsf)));
         MediaItem.Builder vb = new MediaItem.Builder().setUri(Uri.parse(videoUrl));
+        if (videoUrl != null && (videoUrl.contains(".m3u8") || videoUrl.contains("hls_variant"))) {
+            vb.setMimeType(MimeTypes.APPLICATION_M3U8);
+        }
         if (subUrl != null && !subUrl.isEmpty()) {
             MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
                     .setMimeType(MimeTypes.TEXT_VTT)

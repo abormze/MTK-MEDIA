@@ -1,7 +1,7 @@
 {
-  "versionCode": 58,
-  "versionName": "5.24",
+  "versionCode": 59,
+  "versionName": "5.25",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.24 — تسريع تشغيل حلقات يوتيوب الطويلة (بث HLS + تقطيع Range 2MB لمنع البطء والـ Buffering) مع الحفاظ على الفيديو النظيف والترجمة العبرية فقط"
+  "notes": "TV GREEN v5.25 — إصلاح تشغيل بث يوتيوب HLS السريع بدون خطأ Stream unavailable + تقطيع &range= 2MB السريع لحلقات يوتيوب الطويلة"
 }

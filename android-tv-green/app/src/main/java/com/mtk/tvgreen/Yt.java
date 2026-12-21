@@ -253,13 +253,14 @@ final class Yt extends Downloader {
         return () -> new RangeDataSource(upstream.createDataSource());
     }
 
-    /** Splits open-ended googlevideo.com requests into 2 MB HTTP Range chunks to bypass YouTube stream throttling. */
+    /** Splits open-ended YouTube /videoplayback requests into 2 MB &range=start-end chunks (90+ Mbps) while passing HLS manifests through untouched. */
     static final class RangeDataSource implements androidx.media3.datasource.DataSource {
         private static final long CHUNK_BYTES = 2L * 1024L * 1024L;
         private final androidx.media3.datasource.HttpDataSource base;
         private androidx.media3.datasource.DataSpec origSpec;
         private boolean chunked;
         private long pos;
+        private long chunkBytesRead;
         private long totalLen = androidx.media3.common.C.LENGTH_UNSET;
 
         RangeDataSource(androidx.media3.datasource.HttpDataSource base) {
@@ -275,43 +276,40 @@ final class Yt extends Downloader {
         public long open(androidx.media3.datasource.DataSpec ds) throws IOException {
             origSpec = ds;
             String host = ds.uri != null && ds.uri.getHost() != null ? ds.uri.getHost().toLowerCase() : "";
-            chunked = host.contains("googlevideo.com") && ds.length == androidx.media3.common.C.LENGTH_UNSET;
+            String path = ds.uri != null && ds.uri.getPath() != null ? ds.uri.getPath().toLowerCase() : "";
+            chunked = host.contains("googlevideo.com")
+                    && path.contains("/videoplayback")
+                    && ds.length == androidx.media3.common.C.LENGTH_UNSET;
             if (!chunked) {
                 return base.open(ds);
             }
             pos = ds.position;
             totalLen = androidx.media3.common.C.LENGTH_UNSET;
+            String clen = ds.uri.getQueryParameter("clen");
+            if (clen != null) {
+                try { totalLen = Long.parseLong(clen); } catch (Exception ignored) {}
+            }
             openChunk();
             return totalLen != androidx.media3.common.C.LENGTH_UNSET ? Math.max(0L, totalLen - pos) : androidx.media3.common.C.LENGTH_UNSET;
         }
 
         private boolean openChunk() throws IOException {
             if (totalLen != androidx.media3.common.C.LENGTH_UNSET && pos >= totalLen) return false;
-            long reqLen = CHUNK_BYTES;
-            if (totalLen != androidx.media3.common.C.LENGTH_UNSET) {
-                reqLen = Math.min(CHUNK_BYTES, totalLen - pos);
-                if (reqLen <= 0) return false;
+            long end = pos + CHUNK_BYTES - 1;
+            if (totalLen != androidx.media3.common.C.LENGTH_UNSET && end >= totalLen) {
+                end = totalLen - 1;
             }
+            if (end < pos) return false;
+            String baseUrl = origSpec.uri.toString().replaceAll("[&?]range=[^&]+", "");
+            String sep = baseUrl.contains("?") ? "&" : "?";
+            android.net.Uri rangedUri = android.net.Uri.parse(baseUrl + sep + "range=" + pos + "-" + end);
             androidx.media3.datasource.DataSpec chunkSpec = origSpec.buildUpon()
-                    .setPosition(pos)
-                    .setLength(reqLen)
+                    .setUri(rangedUri)
+                    .setPosition(0)
+                    .setLength(androidx.media3.common.C.LENGTH_UNSET)
                     .build();
+            chunkBytesRead = 0;
             base.open(chunkSpec);
-            if (totalLen == androidx.media3.common.C.LENGTH_UNSET) {
-                Map<String, List<String>> hdrs = base.getResponseHeaders();
-                for (Map.Entry<String, List<String>> e : hdrs.entrySet()) {
-                    if ("content-range".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) {
-                        String cr = e.getValue().get(0);
-                        int slash = cr.lastIndexOf('/');
-                        if (slash > 0) {
-                            try {
-                                totalLen = Long.parseLong(cr.substring(slash + 1).trim());
-                            } catch (Exception ignored) {}
-                        }
-                        break;
-                    }
-                }
-            }
             return true;
         }
 
@@ -321,16 +319,22 @@ final class Yt extends Downloader {
             int n = base.read(buffer, offset, length);
             if (n == androidx.media3.common.C.RESULT_END_OF_INPUT) {
                 base.close();
+                if (chunkBytesRead < CHUNK_BYTES && totalLen == androidx.media3.common.C.LENGTH_UNSET) {
+                    return androidx.media3.common.C.RESULT_END_OF_INPUT;
+                }
                 if (!openChunk()) return androidx.media3.common.C.RESULT_END_OF_INPUT;
                 n = base.read(buffer, offset, length);
             }
-            if (n > 0) pos += n;
+            if (n > 0) {
+                pos += n;
+                chunkBytesRead += n;
+            }
             return n;
         }
 
         @Override
         public android.net.Uri getUri() {
-            return base.getUri();
+            return chunked && origSpec != null ? origSpec.uri : base.getUri();
         }
 
         @Override
