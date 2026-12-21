@@ -796,6 +796,7 @@ function onCatalog(jsonStr){
   renderMoviesGrid();
   loadVidsrcArCatalog();
   loadExpressDiziCatalog();
+  if((S.cw || []).some(w => /[\u0590-\u05FF]/.test(String(w && w.title || '')))) loadVidsrcHeCatalog();
   renderSeriesPills();
   renderSeriesGrid();
   renderFavs();
@@ -1354,9 +1355,53 @@ function clickVod(id){
   if(item) openAny(item);
 }
 
+function _cwPosterMap(){
+  try { return JSON.parse(localStorage.getItem('mtk_cw_posters') || '{}'); } catch(e){ return {}; }
+}
+function _saveCwPoster(title, poster){
+  if(!title || !poster) return;
+  try {
+    const m = _cwPosterMap();
+    const base = String(title).split(' - ')[0].trim();
+    m[title] = poster;
+    if(base) m[base] = poster;
+    const keys = Object.keys(m);
+    if(keys.length > 120) delete m[keys[0]];
+    localStorage.setItem('mtk_cw_posters', JSON.stringify(m));
+  } catch(e){}
+}
+function _resolveCwPoster(w){
+  if(!w) return '';
+  if(w.poster) return w.poster;
+  const t = String(w.title || '').trim();
+  const base = t.split(' - ')[0].split(' · ')[0].trim().toLowerCase();
+  const u = String(w.pageUrl || '');
+  const tmM = u.match(/\/(?:movie|tv)\/(\d+)/) || u.match(/vidsrc:(?:movie|tv):(\d+)/);
+  const tid = tmM ? Number(tmM[1]) : 0;
+  const pools = [
+    S.movies, S.series, S.vsHeMovies, S.vsHeSeries,
+    S.vsArMovies, S.vsArSeries, S.edHeSeries, S.edHeNew,
+    S.t123Series, S.t123New, S.hebMovies, S.hebSeries
+  ];
+  for(const arr of pools){
+    if(!Array.isArray(arr)) continue;
+    for(const it of arr){
+      if(!it) continue;
+      const p = it.poster || it.logo || it.img || it.backdrop || '';
+      if(!p) continue;
+      if(tid && Number(it.tmdb_id) === tid) return p;
+      if(u && it.pageUrl && it.pageUrl === u) return p;
+      const nm = String(it.name || it.title || '').trim().toLowerCase();
+      if(nm && (nm === t.toLowerCase() || (base && nm === base))) return p;
+    }
+  }
+  const saved = _cwPosterMap();
+  return saved[t] || saved[t.split(' - ')[0].trim()] || '';
+}
 function cwCardHtml(w){
+  const poster = _resolveCwPoster(w);
   return `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(w.title)}','${escAttr(w.pageUrl)}')">
-    ${w.poster ? `<img src="${escAttr(w.poster)}" loading="lazy" alt=""/>` : ''}
+    ${poster ? `<img src="${escAttr(poster)}" loading="lazy" alt=""/>` : ''}
     <div class="vposter-grad"></div>
     <span class="vposter-badge">▶ ${esc(w.posTxt||'00:00')}</span>
     <div class="vposter-info">
@@ -1794,6 +1839,7 @@ function loadNewEpisodes(){
       renderSeriesPills();
       if(S.serCat === 'حلقات جديدة · New') renderSeriesGrid();
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+      if(S.tab === 'home') renderHome();
     })
     .catch(() => {})
     .finally(() => { _newEpsLoading = false; });
@@ -2087,6 +2133,7 @@ function loadTurkish123Catalog(){
         pageUrl: x.url || '', badge: 'חדש', source: 'turkish123', genre: 'חדש'
       }));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+      if(S.tab === 'home') renderHome();
     }).catch(() => { _t123Loading = false; });
 }
 let _hebEnLoaded = false, _hebEnLoading = false;
@@ -2110,6 +2157,7 @@ function loadHebrewEnCatalog(){
         pageUrl: x.url || '', badge: 'חדש', source: 'hebrew_en', genre: 'חדש', year: x.year || ''
       }));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+      if(S.tab === 'home') renderHome();
     }).catch(() => { _hebEnLoading = false; });
 }
 let _vsHeLoaded = false, _vsHeLoading = false;
@@ -2132,6 +2180,7 @@ function loadVidsrcHeCatalog(){
       S.vsHeMovies = (d.movies || []).map(x => mapItem(x, 'movie'));
       S.vsHeSeries = (d.series || []).map(x => mapItem(x, 'series'));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+      if(S.tab === 'home') renderHome();
     }).catch(() => { _vsHeLoading = false; });
 }
 let _edLoaded = false, _edLoading = false;
@@ -2169,6 +2218,7 @@ function loadExpressDiziCatalog(){
       _mergeExpressDiziAr();
       renderSeriesPills(); if(S.tab === 'series') renderSeriesGrid();
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+      if(S.tab === 'home') renderHome();
     }).catch(() => { _edLoading = false; });
 }
 let _vsArLoaded = false, _vsArLoading = false;
@@ -2211,6 +2261,7 @@ function loadVidsrcArCatalog(){
       _mergeVidsrcAr();
       renderMoviePills(); if(S.tab === 'movies') renderMoviesGrid();
       renderSeriesPills(); if(S.tab === 'series') renderSeriesGrid();
+      if(S.tab === 'home') renderHome();
     }).catch(() => { _vsArLoading = false; });
 }
 function _hebSectionPool(){
