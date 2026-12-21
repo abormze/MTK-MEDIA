@@ -792,6 +792,7 @@ function onCatalog(jsonStr){
   renderLiveList();
   renderMoviePills();
   renderMoviesGrid();
+  loadVidsrcArCatalog();
   renderSeriesGrid();
   renderFavs();
 }
@@ -800,6 +801,7 @@ function onVodLoaded(jsonStr){
   const d = JSON.parse(jsonStr);
   if(d.movies && d.movies.length) S.movies = d.movies;
   if(d.series && d.series.length) S.series = d.series;
+  _mergeVidsrcAr();
   renderHome();
   renderMoviePills();
   renderMoviesGrid();
@@ -859,6 +861,48 @@ function openEmbedOverlay(title, embedUrl){
   el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
   document.body.appendChild(el);
 }
+function openVidsrcOverlay(title, servers){
+  if(!servers || !servers.length){ showToast('Stream unavailable'); return; }
+  closeYtOverlay(true);
+  try{ history.pushState({ytOverlay:1}, ''); }catch(e){}
+  const el = document.createElement('div');
+  el.id = 'ytOverlay';
+  el.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;z-index:99999;background:#000;display:flex;flex-direction:column';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(10,12,16,.92);border-bottom:1px solid rgba(255,255,255,.1);overflow-x:auto;flex-shrink:0;z-index:2';
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = '✕';
+  closeBtn.style.cssText = 'padding:5px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(239,68,68,.25);color:#fff;font-weight:800;cursor:pointer;flex-shrink:0';
+  closeBtn.onclick = () => closeYtOverlay();
+  bar.appendChild(closeBtn);
+  const ttl = document.createElement('span');
+  ttl.textContent = title || '';
+  ttl.style.cssText = 'color:#fff;font-weight:700;font-size:13px;white-space:nowrap;margin-inline-end:8px';
+  bar.appendChild(ttl);
+  const frame = document.createElement('iframe');
+  frame.id = 'ytOverlayFrame';
+  frame.style.cssText = 'flex:1;width:100%;border:0;background:#000';
+  frame.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
+  frame.setAttribute('allowfullscreen', '');
+  frame.setAttribute('referrerpolicy', 'origin');
+  const btns = [];
+  servers.forEach((srv, idx) => {
+    const b = document.createElement('button');
+    b.textContent = srv.name;
+    b.style.cssText = 'padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:' + (idx===0?'#10B981':'rgba(255,255,255,.08)') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0';
+    b.onclick = () => {
+      btns.forEach(x => x.style.background = 'rgba(255,255,255,.08)');
+      b.style.background = '#10B981';
+      frame.src = srv.url;
+    };
+    btns.push(b);
+    bar.appendChild(b);
+  });
+  frame.src = servers[0].url;
+  el.appendChild(bar);
+  el.appendChild(frame);
+  document.body.appendChild(el);
+}
 function openYtOverlay(title, vid){
   const isHe = (S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '');
   openEmbedOverlay(title, `https://panel.greentv.uk/yt/${encodeURIComponent(vid)}?he=${isHe?1:0}`);
@@ -903,6 +947,23 @@ function playVodUrl(title, pageUrl, keepModal){
   if(u.startsWith('hl_dm:')){
     openEmbedOverlay(title, 'https://geo.dailymotion.com/player/xaikw.html?video=' + encodeURIComponent(u.slice(6)));
     return;
+  }
+  if(u.startsWith('vidsrc:')){
+    const parts = u.split(':');
+    let apiUrl = '';
+    if(parts[1] === 'movie'){
+      apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=movie&id=' + encodeURIComponent(parts[2]) + '&lang=' + encodeURIComponent(parts[3] || 'he');
+    } else if(parts[1] === 'ep'){
+      apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id=' + encodeURIComponent(parts[2]) + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(parts[5] || 'he');
+    }
+    if(apiUrl){
+      showToast('Loading Vidsrc...');
+      fetch(apiUrl)
+        .then(r => r.json())
+        .then(d => { showToast(''); openVidsrcOverlay(title, d.servers || []); })
+        .catch(() => showToast('Stream unavailable'));
+      return;
+    }
   }
   if(u.startsWith('t123:')){
     showToast('Loading 1080p stream...');
@@ -1120,7 +1181,20 @@ function toggleCurFav(){
 }
 
 function openAny(item){
-  if(item.source === 'hebrew_en' && item.is_episode && item.pageUrl){
+  if(item.source === 'vidsrc' && item.kind === 'series' && item.tmdb_id){
+    showToast('Loading episodes...');
+    const lc = item.lang || (S.tab === 'hebrew' ? 'he' : 'ar');
+    fetch('https://panel.greentv.uk/api/v1/vidsrc/tv/' + encodeURIComponent(item.tmdb_id) + '?lang=' + lc)
+      .then(r => r.json())
+      .then(d => {
+        showToast('');
+        const eps = (d.episodes || []).map(e => ({title: item.name + ' - ' + e.title, label: e.title, url: e.url}));
+        if(eps.length) onEpisodes(item.name, JSON.stringify(eps));
+        else showToast('No episodes available yet');
+      }).catch(() => showToast('Could not load episodes'));
+  } else if(item.source === 'vidsrc' && item.pageUrl){
+    playVodUrl(item.name, item.pageUrl);
+  } else if(item.source === 'hebrew_en' && item.is_episode && item.pageUrl){
     playVodUrl(item.name, 'heben:' + encodeURIComponent(JSON.stringify({url: item.pageUrl, show: item.show, season: item.season, ep: item.ep})));
   } else if(item.source === 'hebrew_en' && item.sid){
     showToast('Loading episodes...');
@@ -1941,12 +2015,84 @@ function loadHebrewEnCatalog(){
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
     }).catch(() => { _hebEnLoading = false; });
 }
+let _vsHeLoaded = false, _vsHeLoading = false;
+function loadVidsrcHeCatalog(){
+  if(_vsHeLoaded || _vsHeLoading) return;
+  _vsHeLoading = true;
+  fetch('https://panel.greentv.uk/api/v1/vidsrc/catalog?lang=he')
+    .then(r => r.json())
+    .then(d => {
+      _vsHeLoading = false; _vsHeLoaded = true;
+      const mapItem = (x, kind) => ({
+        id: x.id, tmdb_id: x.tmdb_id, lang: 'he', name: x.name,
+        group: kind === 'movie' ? 'Vidsrc · סרטים' : 'Vidsrc · סדרות',
+        kind, poster: x.logo || '', backdrop: x.backdrop || x.logo || '',
+        pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
+        source: 'vidsrc', cat: x.cat || kind, cats: x.cats || [x.cat || kind],
+        genre: x.cat === 'doc' ? 'דוקומנטרי' : (x.cat === 'kids' ? 'ילדים' : (x.cat === 'israeli' ? 'ישראלי' : (kind==='movie'?'סרטים':'סדרות'))),
+        year: x.year || ''
+      });
+      S.vsHeMovies = (d.movies || []).map(x => mapItem(x, 'movie'));
+      S.vsHeSeries = (d.series || []).map(x => mapItem(x, 'series'));
+      if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+    }).catch(() => { _vsHeLoading = false; });
+}
+let _vsArLoaded = false, _vsArLoading = false;
+function _mergeVidsrcAr(){
+  const vm = S.vsArMovies || [], vs = S.vsArSeries || [];
+  if(vm.length){
+    const existingM = new Set((S.movies || []).map(x => x.id));
+    const addM = vm.filter(x => !existingM.has(x.id));
+    if(addM.length) S.movies = [...(S.movies || []), ...addM];
+  }
+  if(vs.length){
+    const existingS = new Set((S.series || []).map(x => x.id));
+    const addS = vs.filter(x => !existingS.has(x.id));
+    if(addS.length) S.series = [...(S.series || []), ...addS];
+  }
+}
+function loadVidsrcArCatalog(){
+  if(_vsArLoaded || _vsArLoading) return;
+  _vsArLoading = true;
+  fetch('https://panel.greentv.uk/api/v1/vidsrc/catalog?lang=ar')
+    .then(r => r.json())
+    .then(d => {
+      _vsArLoading = false; _vsArLoaded = true;
+      S.vsArMovies = (d.movies || []).map(x => ({
+        id: x.id, tmdb_id: x.tmdb_id, lang: 'ar', name: x.name,
+        group: x.cat === 'doc' ? 'Vidsrc · وثائقي' : (x.cat === 'kids' ? 'Vidsrc · أطفال' : 'Vidsrc · أفلام'),
+        kind: 'movie', poster: x.logo || '', backdrop: x.backdrop || x.logo || '',
+        pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
+        source: 'vidsrc', year: x.year || ''
+      }));
+      S.vsArSeries = (d.series || []).map(x => ({
+        id: x.id, tmdb_id: x.tmdb_id, lang: 'ar', name: x.name,
+        group: x.cat === 'doc' ? 'Vidsrc · وثائقي' : (x.cat === 'kids' ? 'Vidsrc · أطفال' : 'Vidsrc · مسلسلات'),
+        kind: 'series', poster: x.logo || '', backdrop: x.backdrop || x.logo || '',
+        pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
+        source: 'vidsrc', year: x.year || ''
+      }));
+      _mergeVidsrcAr();
+      renderMoviePills(); if(S.tab === 'movies') renderMoviesGrid();
+      renderSeriesPills(); if(S.tab === 'series') renderSeriesGrid();
+    }).catch(() => { _vsArLoading = false; });
+}
 function _hebSectionPool(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const t123S = S.t123Series || [], t123N = S.t123New || [];
   const enS = S.hebEnSeries || [], enN = S.hebEnNew || [];
+  const vsM = S.vsHeMovies || [], vsS = S.vsHeSeries || [];
+  const vsAll = [...vsM, ...vsS];
+  const vsDoc = vsAll.filter(x => (x.cats || []).includes('doc'));
+  const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
+  const vsIl = vsAll.filter(x => (x.cats || []).includes('israeli'));
   const hebN = _getHebrewNewEpisodes();
   if(S.hebCat === 'חדש · ישראלי') return hebN;
+  if(S.hebCat === 'Vidsrc · סרטים') return vsM;
+  if(S.hebCat === 'Vidsrc · סדרות') return vsS;
+  if(S.hebCat === 'Vidsrc · דוקומנטרי') return vsDoc;
+  if(S.hebCat === 'Vidsrc · ילדים ואנימציה') return vsKids;
+  if(S.hebCat === 'Vidsrc · ישראלי') return vsIl;
   if(S.hebCat === 'חדש · אנגלית') return enN;
   if(S.hebCat === 'סדרות באנגלית · מלאות') return enS;
   if(S.hebCat === 'חדש · פרקים חדשים') return t123N;
@@ -1959,8 +2105,8 @@ function _hebSectionPool(){
   if(S.hebCat === 'רשת 13 · סדרות') return r13;
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
   if(S.hebCat === 'כאן חינוכית · ילדים') return kankids;
-  if(S.hebCat === 'סרטים') return mov;
-  if(S.hebCat === 'הכל') return [...hebN, ...enN, ...enS, ...t123N, ...t123S, ...serAll, ...mov];
+  if(S.hebCat === 'סרטים') return [...mov, ...vsM];
+  if(S.hebCat === 'הכל') return [...hebN, ...enN, ...enS, ...t123N, ...t123S, ...vsAll, ...serAll, ...mov];
   return kan;
 }
 function renderHebrewSection(){
@@ -1971,6 +2117,7 @@ function renderHebrewSection(){
   if(!S.newEps) loadNewEpisodes();
   loadTurkish123Catalog();
   loadHebrewEnCatalog();
+  loadVidsrcHeCatalog();
   renderHebrewPills();
   renderHebrewGenres();
   renderHebrewGrid();
@@ -1979,16 +2126,26 @@ function renderHebrewPills(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const t123S = S.t123Series || [], t123N = S.t123New || [];
   const enS = S.hebEnSeries || [], enN = S.hebEnNew || [];
+  const vsM = S.vsHeMovies || [], vsS = S.vsHeSeries || [];
+  const vsAll = [...vsM, ...vsS];
+  const vsDoc = vsAll.filter(x => (x.cats || []).includes('doc'));
+  const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
+  const vsIl = vsAll.filter(x => (x.cats || []).includes('israeli'));
   const hebN = _getHebrewNewEpisodes();
   const cats = [
     {k:'חדש · ישראלי', cnt:hebN.length},
+    {k:'Vidsrc · סרטים', cnt:vsM.length},
+    {k:'Vidsrc · סדרות', cnt:vsS.length},
+    {k:'Vidsrc · דוקומנטרי', cnt:vsDoc.length},
+    {k:'Vidsrc · ילדים ואנימציה', cnt:vsKids.length},
+    {k:'Vidsrc · ישראלי', cnt:vsIl.length},
     {k:'חדש · פרקים חדשים', cnt:t123N.length},
     {k:'דרמה טורקית VIP', cnt:t123S.length + vipTr.length},
     {k:'חדש · אנגלית', cnt:enN.length},
     {k:'סדרות באנגלית · מלאות', cnt:enS.length},
     {k:'דרמה לטינית VIP', cnt:vipLat.length},
     {k:'צפייה גבוהה VIP', cnt:vipTop.length},
-    {k:'סרטים', cnt:mov.length},
+    {k:'סרטים', cnt:mov.length + vsM.length},
     {k:'כאן 11 · סדרות', cnt:kan.length},
     {k:'yes · סדרות', cnt:yes.length},
     {k:'HOT · סדרות', cnt:hot.length},
@@ -1996,7 +2153,7 @@ function renderHebrewPills(){
     {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'ערוץ 14 · C14', cnt:c14.length},
     {k:'כאן חינוכית · ילדים', cnt:kankids.length},
-    {k:'הכל', cnt:hebN.length + enN.length + enS.length + t123N.length + t123S.length + serAll.length + mov.length}
+    {k:'הכל', cnt:hebN.length + enN.length + enS.length + t123N.length + t123S.length + vsAll.length + serAll.length + mov.length}
   ];
   document.getElementById('hebPills').innerHTML = cats.map(c =>
     `<div class="pill${c.k===S.hebCat?' on':''}" tabindex="0" onclick="pickHebCat('${escAttr(c.k)}')">${esc(c.k)} <span style="opacity:.65;font-size:11px">(${c.cnt})</span></div>`
