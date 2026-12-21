@@ -607,6 +607,7 @@ function _serPlatform(item){
   if(item._plat !== undefined) return item._plat;
   const nt = _normPlatTitle(item.name || '');
   let pid = PLAT_MAP[nt] || '';
+  if(!pid && (item.cats || []).includes('netflix')) pid = 'netflix';
   if(!pid){
     const g = String(item.group || '').toLowerCase();
     if(g.includes('نتفلكس') || g.includes('netflix')) pid = 'netflix';
@@ -619,6 +620,7 @@ function _serPlatform(item){
   return pid;
 }
 function _resetPlatCache(){
+  (S.movies || []).forEach(m => { delete m._plat; });
   (S.series || []).forEach(s => { delete s._plat; });
 }
 let _platLoaded = false;
@@ -633,6 +635,9 @@ function loadPlatformsMap(){
         try { localStorage.setItem('mtk_plat_map_v1', JSON.stringify(PLAT_MAP)); } catch(e){}
         _resetPlatCache();
         renderPlatformBars();
+        renderMoviePills();
+        renderSeriesPills();
+        if(S.tab === 'movies') renderMoviesGrid();
         if(S.tab === 'series') renderSeriesGrid();
       }
     }).catch(() => {});
@@ -1738,6 +1743,25 @@ function clickLive(id){
   syncLiveMatchBar(ch);
 }
 
+function _isNetflixCatName(c){
+  const s = String(c || '').toLowerCase();
+  return s.includes('نتفلكس') || s.includes('netflix');
+}
+function _isNetflixItem(item){
+  if(!item) return false;
+  if((item.cats || []).includes('netflix')) return true;
+  if(_isNetflixCatName(item.group)) return true;
+  return _serPlatform(item) === 'netflix';
+}
+function _dedupeByName(list){
+  const seen = new Set();
+  return list.filter(x => {
+    const k = _normPlatTitle(x && x.name || '') || (x && x.id) || '';
+    if(!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
 function renderMoviePills(){
   _mergeVidsrcAr();
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
@@ -1754,6 +1778,9 @@ function renderMoviePills(){
       counts[m.group] = (counts[m.group]||0) + 1;
       if(!cats.includes(m.group)) cats.push(m.group);
     }
+  });
+  cats.forEach(c => {
+    if(_isNetflixCatName(c)) counts[c] = _dedupeByName(regMov.filter(m => m.group === c || _isNetflixItem(m))).length;
   });
   plusCats.forEach(g => { if(counts[g] && !cats.includes(g)) cats.push(g); });
   if(!cats.includes(S.movCat)) S.movCat = 'All';
@@ -1791,11 +1818,14 @@ function _matchArMovCat(m, cat){
   if(cat === 'Plus+ · أفلام') return m.source === 'vidsrc';
   if(cat === 'Plus+ · وثائقي') return m.source === 'vidsrc' && (m.cats||[]).includes('doc');
   if(cat === 'Plus+ · أطفال') return m.source === 'vidsrc' && (m.cats||[]).includes('kids');
+  if(_isNetflixCatName(cat)) return m.group === cat || _isNetflixItem(m);
   return m.group === cat;
 }
 function renderMoviesGrid(){
   const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
-  const list = _prioritizeNew((S.movies || []).filter(m => !_isHebItem(m) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q))));
+  let raw = (S.movies || []).filter(m => !_isHebItem(m) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q)));
+  if(_isNetflixCatName(S.movCat)) raw = _dedupeByName(raw);
+  const list = _prioritizeNew(raw);
   S.movFiltered = list;
   const lim = S.movLimit || 60;
   const shown = list.slice(0, lim);
@@ -1899,6 +1929,9 @@ function renderSeriesPills(){
       if(!tailCats.includes(s.group) && !cats.includes(s.group)) cats.push(s.group);
     }
   });
+  cats.forEach(c => {
+    if(_isNetflixCatName(c)) counts[c] = _dedupeByName(regSer.filter(s => s.group === c || _isNetflixItem(s))).length;
+  });
   tailCats.forEach(g => { if(counts[g] && !cats.includes(g)) cats.push(g); });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
   document.getElementById('serPills').innerHTML = cats.map(c => {
@@ -1929,15 +1962,17 @@ function renderSeriesGrid(){
     const allNew = _getNewEpisodes();
     base = (!S.serNewSub || S.serNewSub === 'الكل') ? allNew : allNew.filter(x => _newEpBucket(x) === S.serNewSub);
   } else if(S.serPlat){
-    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === S.serPlat);
+    base = _dedupeByName(S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === S.serPlat));
   } else {
     base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && (
       S.serCat==='All'
       || (S.serCat==='Plus+ · مسلسلات' ? s.source==='vidsrc'
         : S.serCat==='Plus+ · وثائقي' ? (s.source==='vidsrc' && (s.cats||[]).includes('doc'))
         : S.serCat==='Plus+ · أطفال' ? (s.source==='vidsrc' && (s.cats||[]).includes('kids'))
+        : _isNetflixCatName(S.serCat) ? (s.group===S.serCat || _isNetflixItem(s))
         : s.group===S.serCat)
     ));
+    if(_isNetflixCatName(S.serCat)) base = _dedupeByName(base);
   }
   const list = isNewTab
     ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
