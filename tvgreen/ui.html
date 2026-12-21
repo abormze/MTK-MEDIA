@@ -781,6 +781,8 @@ function onCatalog(jsonStr){
   S.live = d.live || [];
   S.movies = d.movies || [];
   S.series = d.series || [];
+  _mergeVidsrcAr();
+  _mergeExpressDiziAr();
   S.favs = d.favs || [];
   S.recents = d.recents || [];
   S.cw = d.cw || [];
@@ -794,6 +796,7 @@ function onCatalog(jsonStr){
   renderMoviesGrid();
   loadVidsrcArCatalog();
   loadExpressDiziCatalog();
+  renderSeriesPills();
   renderSeriesGrid();
   renderFavs();
 }
@@ -1691,17 +1694,23 @@ function clickLive(id){
 }
 
 function renderMoviePills(){
+  _mergeVidsrcAr();
+  if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   const regMov = (S.movies || []).filter(m => !_isHebItem(m));
   const counts = {};
   const cats = ['All'];
-  const priority = ['Plus+ · أفلام', 'Plus+ · وثائقي', 'Plus+ · أطفال'];
+  const plusCats = ['Plus+ · أفلام', 'Plus+ · وثائقي', 'Plus+ · أطفال'];
   regMov.forEach(m => {
-    if(m.group) counts[m.group] = (counts[m.group]||0) + 1;
+    if(m.source === 'vidsrc'){
+      counts['Plus+ · أفلام'] = (counts['Plus+ · أفلام']||0) + 1;
+      if((m.cats||[]).includes('doc')) counts['Plus+ · وثائقي'] = (counts['Plus+ · وثائقي']||0) + 1;
+      if((m.cats||[]).includes('kids')) counts['Plus+ · أطفال'] = (counts['Plus+ · أطفال']||0) + 1;
+    } else if(m.group){
+      counts[m.group] = (counts[m.group]||0) + 1;
+      if(!cats.includes(m.group)) cats.push(m.group);
+    }
   });
-  priority.forEach(g => { if(counts[g]) cats.push(g); });
-  regMov.forEach(m => {
-    if(m.group && !cats.includes(m.group)) cats.push(m.group);
-  });
+  plusCats.forEach(g => { if(counts[g] && !cats.includes(g)) cats.push(g); });
   if(!cats.includes(S.movCat)) S.movCat = 'All';
   document.getElementById('movPills').innerHTML = cats.map(c => {
     const cnt = c==='All' ? regMov.length : (counts[c]||0);
@@ -1732,9 +1741,16 @@ function _prioritizeNew(list){
   for(const x of list){ (_isNewItem(x) ? fresh : rest).push(x); }
   return fresh.length ? fresh.concat(rest) : list;
 }
+function _matchArMovCat(m, cat){
+  if(cat === 'All') return true;
+  if(cat === 'Plus+ · أفلام') return m.source === 'vidsrc';
+  if(cat === 'Plus+ · وثائقي') return m.source === 'vidsrc' && (m.cats||[]).includes('doc');
+  if(cat === 'Plus+ · أطفال') return m.source === 'vidsrc' && (m.cats||[]).includes('kids');
+  return m.group === cat;
+}
 function renderMoviesGrid(){
   const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
-  const list = _prioritizeNew((S.movies || []).filter(m => !_isHebItem(m) && (S.movCat==='All' || m.group===S.movCat) && (!q || m.name.toLowerCase().includes(q))));
+  const list = _prioritizeNew((S.movies || []).filter(m => !_isHebItem(m) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q))));
   S.movFiltered = list;
   const lim = S.movLimit || 60;
   const shown = list.slice(0, lim);
@@ -1821,15 +1837,23 @@ function renderSeriesPills(){
   renderPlatformBars();
   const newEps = _getNewEpisodes();
   if(!S.newEps) loadNewEpisodes();
+  _mergeVidsrcAr();
+  if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
-  const priority = ['Plus+ · مسلسلات', 'Turk+ · تركي VIP', 'Plus+ · وثائقي', 'Plus+ · أطفال'];
-  regSer.forEach(s => { if(s.group) counts[s.group] = (counts[s.group]||0) + 1; });
-  priority.forEach(g => { if(counts[g]) cats.push(g); });
+  const tailCats = ['Plus+ · مسلسلات', 'Plus+ · وثائقي', 'Plus+ · أطفال', 'Turk+ · تركي VIP'];
   regSer.forEach(s => {
-    if(s.group && !cats.includes(s.group)) cats.push(s.group);
+    if(s.source === 'vidsrc'){
+      counts['Plus+ · مسلسلات'] = (counts['Plus+ · مسلسلات']||0) + 1;
+      if((s.cats||[]).includes('doc')) counts['Plus+ · وثائقي'] = (counts['Plus+ · وثائقي']||0) + 1;
+      if((s.cats||[]).includes('kids')) counts['Plus+ · أطفال'] = (counts['Plus+ · أطفال']||0) + 1;
+    } else if(s.group){
+      counts[s.group] = (counts[s.group]||0) + 1;
+      if(!tailCats.includes(s.group) && !cats.includes(s.group)) cats.push(s.group);
+    }
   });
+  tailCats.forEach(g => { if(counts[g] && !cats.includes(g)) cats.push(g); });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
   document.getElementById('serPills').innerHTML = cats.map(c => {
     const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='All' ? regSer.length : (counts[c]||0));
@@ -1861,7 +1885,13 @@ function renderSeriesGrid(){
   } else if(S.serPlat){
     base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === S.serPlat);
   } else {
-    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && (S.serCat==='All' || s.group===S.serCat));
+    base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && (
+      S.serCat==='All'
+      || (S.serCat==='Plus+ · مسلسلات' ? s.source==='vidsrc'
+        : S.serCat==='Plus+ · وثائقي' ? (s.source==='vidsrc' && (s.cats||[]).includes('doc'))
+        : S.serCat==='Plus+ · أطفال' ? (s.source==='vidsrc' && (s.cats||[]).includes('kids'))
+        : s.group===S.serCat)
+    ));
   }
   const list = isNewTab
     ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
@@ -2165,6 +2195,7 @@ function loadVidsrcArCatalog(){
       S.vsArMovies = (d.movies || []).map(x => ({
         id: x.id, tmdb_id: x.tmdb_id, lang: 'ar', name: x.name,
         group: x.cat === 'doc' ? 'Plus+ · وثائقي' : (x.cat === 'kids' ? 'Plus+ · أطفال' : 'Plus+ · أفلام'),
+        cats: x.cats || [x.cat || 'movie'],
         kind: 'movie', poster: x.logo || '', backdrop: x.backdrop || x.logo || '',
         pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
         source: 'vidsrc', year: x.year || ''
@@ -2172,6 +2203,7 @@ function loadVidsrcArCatalog(){
       S.vsArSeries = (d.series || []).map(x => ({
         id: x.id, tmdb_id: x.tmdb_id, lang: 'ar', name: x.name,
         group: x.cat === 'doc' ? 'Plus+ · وثائقي' : (x.cat === 'kids' ? 'Plus+ · أطفال' : 'Plus+ · مسلسلات'),
+        cats: x.cats || [x.cat || 'series'],
         kind: 'series', poster: x.logo || '', backdrop: x.backdrop || x.logo || '',
         pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
         source: 'vidsrc', year: x.year || ''
