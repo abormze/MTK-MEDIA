@@ -1331,7 +1331,7 @@ function liveCardHtml(c){
 
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id){
-  const item = (S.hebEnNew||[]).find(x=>x.id===id) || (S.hebEnSeries||[]).find(x=>x.id===id) || (S.t123New||[]).find(x=>x.id===id) || (S.t123Series||[]).find(x=>x.id===id) || (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+  const item = (S.edHeNew||[]).find(x=>x.id===id) || (S.edHeSeries||[]).find(x=>x.id===id) || (S.vsHeMovies||[]).find(x=>x.id===id) || (S.vsHeSeries||[]).find(x=>x.id===id) || (S.hebEnNew||[]).find(x=>x.id===id) || (S.hebEnSeries||[]).find(x=>x.id===id) || (S.t123New||[]).find(x=>x.id===id) || (S.t123Series||[]).find(x=>x.id===id) || (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
   if(item) openAny(item);
 }
 
