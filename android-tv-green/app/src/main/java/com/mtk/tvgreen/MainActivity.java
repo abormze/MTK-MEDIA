@@ -22,6 +22,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -297,7 +298,29 @@ public class MainActivity extends Activity {
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         webView.addJavascriptInterface(new Bridge(), "Native");
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
+                return false;
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String scheme = req.getUrl().getScheme() != null ? req.getUrl().getScheme().toLowerCase() : "";
+                if (!scheme.equals("http") && !scheme.equals("https") && !scheme.equals("file")) return true;
+                String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
+                if (req.isForMainFrame() && !scheme.equals("file")
+                        && !host.endsWith("abormze.github.io") && !host.endsWith("panel.greentv.uk")) {
+                    return true;
+                }
+                return isBlockedAdHost(host);
+            }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
+                if (isBlockedAdHost(host)) {
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                }
+                return null;
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 pushInitState();
                 if (panel.isActivated()) {
@@ -374,6 +397,11 @@ public class MainActivity extends Activity {
                 + "var sb=d.subtitles||{};var s=sb['ar']||sb['ar2']||Object.values(sb)[0]||'';"
                 + "if(v&&window.VodBridge)VodBridge.onIwaatchFiles(v,s);"
                 + "}).catch(function(){});}}catch(e){}return r;});};})();";
+        vodResolver.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
+                return false;
+            }
+        });
         vodResolver.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
@@ -391,11 +419,18 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String scheme = req.getUrl().getScheme() != null ? req.getUrl().getScheme().toLowerCase() : "";
+                if (!scheme.equals("http") && !scheme.equals("https")) return true;
                 String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
+                if (isBlockedAdHost(host)) return true;
                 if (!req.isForMainFrame()) return false;
                 if ("3isk".equals(pendingVodSource)) {
-                    return host.contains("doubleclick") || host.contains("googlesyndication") || host.contains("popads")
-                            || host.contains("adsterra") || host.contains("exoclick") || host.contains("propellerads");
+                    return isBlockedAdHost(host);
+                }
+                if ("plus".equals(pendingVodSource)) {
+                    return !(host.contains("vidlink") || host.contains("vidfast") || host.contains("vidsrc")
+                            || host.contains("primesrc") || host.contains("cinesrc") || host.contains("hakunaymatata")
+                            || host.contains("cloudflare") || host.contains("jwplayer"));
                 }
                 return !(host.contains("vidhls") || host.contains("iwaatch") || host.contains("shoofmax")
                         || host.contains("dimakids") || host.contains("moviztime") || host.contains("fasel")
@@ -408,19 +443,18 @@ public class MainActivity extends Activity {
                 String u = req.getUrl().toString();
                 String low = u.toLowerCase();
                 String host = req.getUrl().getHost() != null ? req.getUrl().getHost().toLowerCase() : "";
-                if (host.contains("doubleclick") || host.contains("googlesyndication") || host.contains("popads")
-                        || host.contains("adsterra") || host.contains("exoclick") || host.contains("propellerads")
-                        || host.contains("histats") || host.contains("mc.yandex")) {
+                if (isBlockedAdHost(host)) {
                     return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
                 }
                 String path = req.getUrl().getPath() != null ? req.getUrl().getPath().toLowerCase() : "";
-                if (path.endsWith(".vtt") || path.endsWith(".srt") || low.contains(".vtt?") || low.contains(".srt?")) {
+                if (!"plus".equals(pendingVodSource) && (path.endsWith(".vtt") || path.endsWith(".srt") || low.contains(".vtt?") || low.contains(".srt?"))) {
                     if (pendingSubUrl.isEmpty() || low.contains("ar") || low.contains("arab")) {
                         pendingSubUrl = u;
                     }
                 }
-                if (vodResolving && "GET".equals(req.getMethod()) && (path.endsWith("/master.txt")
-                        || path.endsWith(".m3u8") || low.contains(".m3u8?") || path.endsWith(".mp4"))) {
+                boolean isMediaReq = path.endsWith("/master.txt") || path.endsWith(".m3u8") || low.contains(".m3u8?")
+                        || path.endsWith(".mp4") || ("plus".equals(pendingVodSource) && (low.contains(".mp4?") || low.contains("/playlist") || low.contains("master.m3u8")));
+                if (vodResolving && "GET".equals(req.getMethod()) && isMediaReq) {
                     vodResolving = false;
                     Map<String, String> hdrs = new HashMap<>();
                     Map<String, String> orig = req.getRequestHeaders();
@@ -448,7 +482,18 @@ public class MainActivity extends Activity {
                     String ck = CookieManager.getInstance().getCookie(u);
                     if (ck != null && !ck.isEmpty()) hdrs.put("Cookie", ck);
                     final String sub = pendingSubUrl;
+                    final boolean isPlus = "plus".equals(pendingVodSource);
                     ui.postDelayed(() -> {
+                        if (isPlus) {
+                            android.util.Log.i("TVONAIR_SUB", "plus intercept video=" + u + " sub=" + sub);
+                            closeVodWeb();
+                            evalJs("showToast('')");
+                            currentChannel = null;
+                            if (fsTitle != null) fsTitle.setText(pendingVodTitle);
+                            enterFullscreen();
+                            startExoUrl(u, WEB_UA, hdrs, sub);
+                            return;
+                        }
                         vodResolver.evaluateJavascript(
                                 "(function(){var t=document.querySelector('track[srclang=\"ar\"],track[src*=\"caption_ar\"],track[src*=\"ar.vtt\"],track[kind=\"subtitles\"],track[src]');return t?t.src:'';})()",
                                 val -> {
@@ -1732,6 +1777,61 @@ public class MainActivity extends Activity {
             return;
         }
 
+        // 0.5) Plus+ (VidLink / VidFast / VidSrc) Hidden Ad-Free Native ExoPlayer Extractor!
+        if (pageUrl.startsWith("plus:")) {
+            String rest = pageUrl.substring(5);
+            final boolean forceHe = rest.contains("#he_sub");
+            rest = rest.replace("#he_sub", "");
+            String extSub = "";
+            int subI = rest.indexOf("#sub=");
+            if (subI >= 0) {
+                String tail = rest.substring(subI + 5);
+                int nh = tail.indexOf('#');
+                if (nh >= 0) tail = tail.substring(0, nh);
+                try { extSub = java.net.URLDecoder.decode(tail, "UTF-8"); } catch (Exception ignored) {}
+                rest = rest.substring(0, subI) + (nh >= 0 ? rest.substring(subI + 5 + nh) : "");
+            }
+            String fbEmb = "";
+            int fbI = rest.indexOf("#fb=");
+            if (fbI >= 0) {
+                String tail = rest.substring(fbI + 4);
+                int nh = tail.indexOf('#');
+                if (nh >= 0) tail = tail.substring(0, nh);
+                try { fbEmb = java.net.URLDecoder.decode(tail, "UTF-8"); } catch (Exception ignored) {}
+                rest = rest.substring(0, fbI);
+            }
+            final String primaryEmb = rest;
+            final String secondaryEmb = fbEmb;
+            final String finalExtSub = extSub;
+            ui.post(() -> {
+                if (player != null) player.pause();
+                pendingVodSource = "plus";
+                pendingVodTitle = title;
+                pendingVodForceHe = forceHe;
+                pendingSubUrl = finalExtSub;
+                vodResolving = true;
+                Map<String, String> h = new HashMap<>();
+                h.put("Referer", "https://vidsrc.win/");
+                vodResolver.loadUrl(primaryEmb, h);
+                if (!secondaryEmb.isEmpty()) {
+                    ui.postDelayed(() -> {
+                        if (vodResolving && "plus".equals(pendingVodSource) && title.equals(pendingVodTitle)) {
+                            Map<String, String> h2 = new HashMap<>();
+                            h2.put("Referer", "https://vidsrc.win/");
+                            vodResolver.loadUrl(secondaryEmb, h2);
+                        }
+                    }, 7000);
+                }
+                ui.postDelayed(() -> {
+                    if (vodResolving && "plus".equals(pendingVodSource) && title.equals(pendingVodTitle)) {
+                        closeVodWeb();
+                        evalJs("showToast('Stream unavailable — try another title')");
+                    }
+                }, 17000);
+            });
+            return;
+        }
+
         // 1) Ad-Free Native YouTube Extractor (Arabic / Turkish / Wadi / Doc / Hebrew VIP) -> Native ExoPlayer!
         if (pageUrl.startsWith("yt:")) {
             final boolean forceHe = pageUrl.contains("#he_sub") || (title != null && title.matches(".*[\\u0590-\\u05FF].*"));
@@ -2001,10 +2101,11 @@ public class MainActivity extends Activity {
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(12000)
                 .setReadTimeoutMs(20000);
+        boolean isHls = videoUrl != null && (videoUrl.contains(".m3u8") || videoUrl.contains("hls_variant"));
         DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(
-                new androidx.media3.datasource.DefaultDataSource.Factory(this, Yt.rangeFactory(dsf)));
+                new androidx.media3.datasource.DefaultDataSource.Factory(this, isHls ? dsf : Yt.rangeFactory(dsf)));
         MediaItem.Builder vb = new MediaItem.Builder().setUri(Uri.parse(videoUrl));
-        if (videoUrl != null && (videoUrl.contains(".m3u8") || videoUrl.contains("hls_variant"))) {
+        if (isHls) {
             vb.setMimeType(MimeTypes.APPLICATION_M3U8);
         }
         if (subUrl != null && !subUrl.isEmpty()) {
@@ -2241,6 +2342,16 @@ public class MainActivity extends Activity {
         });
     }
 
+    private boolean isBlockedAdHost(String host) {
+        if (host == null || host.isEmpty()) return false;
+        return host.contains("doubleclick") || host.contains("googlesyndication") || host.contains("popads")
+                || host.contains("adsterra") || host.contains("exoclick") || host.contains("propellerads")
+                || host.contains("histats") || host.contains("mc.yandex") || host.contains("yamaexchange")
+                || host.contains("aliexpress") || host.contains("acscdn") || host.contains("dtscout")
+                || host.contains("clickadu") || host.contains("adskeeper") || host.contains("monetag")
+                || host.contains("trafficjunky") || host.contains("tsyndicate") || host.contains("realsrv");
+    }
+
     private void startExoUrl(String url, String ua, Map<String, String> hdrs, String subUrl) {
         if (player == null) return;
         DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
@@ -2250,18 +2361,22 @@ public class MainActivity extends Activity {
                 .setReadTimeoutMs(25000)
                 .setDefaultRequestProperties(hdrs);
 
-        if (pendingVodForceHe && subUrl != null && !subUrl.isEmpty() && !subUrl.contains("/subtitles/he.vtt")) {
+        boolean alreadyPanelVtt = subUrl != null && (subUrl.contains("/subtitles/he.vtt")
+                || subUrl.contains("/api/v1/expressdizi/sub")
+                || subUrl.contains("/api/v1/vidsrc/vtt"));
+        if (pendingVodForceHe && subUrl != null && !subUrl.isEmpty() && !alreadyPanelVtt) {
             try {
                 subUrl = "https://panel.greentv.uk/api/v1/subtitles/he.vtt?src=" + java.net.URLEncoder.encode(subUrl, "UTF-8");
             } catch (Exception ignored) {}
         }
-        boolean isHeSub = pendingVodForceHe || (subUrl != null && subUrl.contains("/subtitles/he.vtt"));
-        boolean isHlsLive = (subUrl == null || subUrl.isEmpty())
-                && (url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/"));
+        boolean isHeSub = pendingVodForceHe || (subUrl != null && (subUrl.contains("/subtitles/he.vtt") || subUrl.contains("lang=he")));
+        boolean looksHls = url.contains(".m3u8") || url.contains("master.txt") || url.contains("/api/v1/edge/play/");
+        boolean isHlsLive = (subUrl == null || subUrl.isEmpty()) && looksHls;
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
+        if (looksHls) mb.setMimeType(MimeTypes.APPLICATION_M3U8);
         if (subUrl != null && !subUrl.isEmpty()) {
             android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
-            String mime = (!isHeSub && subUrl.toLowerCase().contains(".srt")) ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
+            String mime = (!isHeSub && !alreadyPanelVtt && subUrl.toLowerCase().contains(".srt")) ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
             MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
                     .setMimeType(mime)
                     .setLanguage(isHeSub ? "he" : "ar")

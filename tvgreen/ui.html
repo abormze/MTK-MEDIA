@@ -990,10 +990,27 @@ function playVodUrl(title, pageUrl, keepModal){
       apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id=' + encodeURIComponent(parts[2]) + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(parts[5] || 'he');
     }
     if(apiUrl){
-      showToast('Loading Vidsrc...');
+      showToast('Loading Plus+...');
       fetch(apiUrl)
         .then(r => r.json())
-        .then(d => { showToast(''); openVidsrcOverlay(title, d.servers || []); })
+        .then(d => {
+          const srvs = (d && d.servers) || [];
+          if(!srvs.length){ showToast('Stream unavailable'); return; }
+          if(window.Native && typeof Native.playVod === 'function'){
+            const s1 = srvs[0].url;
+            const s2 = srvs[1] ? srvs[1].url : '';
+            const sub = (d && d.sub_vtt) ? d.sub_vtt : '';
+            const isHe = (d && d.lang === 'he');
+            const payload = 'plus:' + s1
+              + (s2 ? '#fb=' + encodeURIComponent(s2) : '')
+              + (sub ? '#sub=' + encodeURIComponent(sub) : '')
+              + (isHe ? '#he_sub' : '');
+            Native.playVod(title, payload);
+          } else {
+            showToast('');
+            openVidsrcOverlay(title, srvs);
+          }
+        })
         .catch(() => showToast('Stream unavailable'));
       return;
     }

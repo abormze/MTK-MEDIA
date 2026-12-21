@@ -1,7 +1,7 @@
 {
-  "versionCode": 59,
-  "versionName": "5.25",
+  "versionCode": 60,
+  "versionName": "5.26",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.25 — إصلاح تشغيل بث يوتيوب HLS السريع بدون خطأ Stream unavailable + تقطيع &range= 2MB السريع لحلقات يوتيوب الطويلة"
+  "notes": "TV GREEN v5.26 — تشغيل Plus+ مباشرة عبر ExoPlayer الأصلي في الخلفية بدون إعلانات أو كتم صوت مع شاشة كاملة وترجمة عبرية/عربية تلقائية + حظر النوافذ المنبثقة وروابط aliexpress + إصلاح HLS مع الترجمة في Turk+"
 }
