@@ -846,6 +846,7 @@ function closeEpModal(){
 function closeYtOverlay(fromPop){
   const el = document.getElementById('ytOverlay');
   if(el){
+    try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){}
     const f = document.getElementById('ytOverlayFrame');
     if(f) f.src = 'about:blank';
     el.remove();
@@ -912,6 +913,10 @@ function openVidsrcOverlay(title, servers){
   el.appendChild(topTrigger);
   el.appendChild(bar);
   document.body.appendChild(el);
+  try{
+    if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }catch(e){}
   showBar();
 }
 function openYtOverlay(title, vid){
