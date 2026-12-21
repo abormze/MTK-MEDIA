@@ -1757,7 +1757,7 @@ public class MainActivity extends Activity {
             final String fallbackMedia = fbUrl;
             bg.execute(() -> {
                 try {
-                    Yt.Res r = Yt.resolve(vid);
+                    Yt.Res r = Yt.resolve(vid, serverSub == null || serverSub.isEmpty());
                     final String bestSub = (serverSub != null && !serverSub.isEmpty())
                             ? serverSub
                             : ((forceHe && r.subHe != null) ? Yt.downloadHeVtt(MainActivity.this, r.subHe) : null);
@@ -2002,7 +2002,7 @@ public class MainActivity extends Activity {
                 .setConnectTimeoutMs(12000)
                 .setReadTimeoutMs(20000);
         DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(
-                new androidx.media3.datasource.DefaultDataSource.Factory(this, dsf));
+                new androidx.media3.datasource.DefaultDataSource.Factory(this, Yt.rangeFactory(dsf)));
         MediaItem.Builder vb = new MediaItem.Builder().setUri(Uri.parse(videoUrl));
         if (subUrl != null && !subUrl.isEmpty()) {
             MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))

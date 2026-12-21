@@ -195,13 +195,28 @@ final class Yt extends Downloader {
     }
 
     static Res resolve(String id) throws Exception {
+        return resolve(id, true);
+    }
+
+    static Res resolve(String id, boolean needSub) throws Exception {
         init();
         StreamInfo i = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=" + id);
         Res r = new Res();
-        r.subHe = pickHebrewSub(i);
-        if (r.subHe == null || r.subHe.isEmpty()) {
-            r.subHe = fetchWatchCaptionHeUrl(id);
+        if (needSub) {
+            r.subHe = pickHebrewSub(i);
+            if (r.subHe == null || r.subHe.isEmpty()) {
+                r.subHe = fetchWatchCaptionHeUrl(id);
+            }
         }
+        try {
+            String hls = i.getHlsUrl();
+            if (hls != null && !hls.isEmpty() && hls.startsWith("http")) {
+                r.video = hls;
+                r.audio = null;
+                r.height = 720;
+                return r;
+            }
+        } catch (Exception ignored) {}
         VideoStream bv = null;
         for (VideoStream v : i.getVideoOnlyStreams()) {
             if (v.getDeliveryMethod() != DeliveryMethod.PROGRESSIVE_HTTP || !v.isUrl()) continue;
@@ -232,5 +247,100 @@ final class Yt extends Downloader {
         r.video = bm.getContent();
         r.height = bm.getHeight();
         return r;
+    }
+
+    static androidx.media3.datasource.DataSource.Factory rangeFactory(androidx.media3.datasource.HttpDataSource.Factory upstream) {
+        return () -> new RangeDataSource(upstream.createDataSource());
+    }
+
+    /** Splits open-ended googlevideo.com requests into 2 MB HTTP Range chunks to bypass YouTube stream throttling. */
+    static final class RangeDataSource implements androidx.media3.datasource.DataSource {
+        private static final long CHUNK_BYTES = 2L * 1024L * 1024L;
+        private final androidx.media3.datasource.HttpDataSource base;
+        private androidx.media3.datasource.DataSpec origSpec;
+        private boolean chunked;
+        private long pos;
+        private long totalLen = androidx.media3.common.C.LENGTH_UNSET;
+
+        RangeDataSource(androidx.media3.datasource.HttpDataSource base) {
+            this.base = base;
+        }
+
+        @Override
+        public void addTransferListener(androidx.media3.datasource.TransferListener tl) {
+            base.addTransferListener(tl);
+        }
+
+        @Override
+        public long open(androidx.media3.datasource.DataSpec ds) throws IOException {
+            origSpec = ds;
+            String host = ds.uri != null && ds.uri.getHost() != null ? ds.uri.getHost().toLowerCase() : "";
+            chunked = host.contains("googlevideo.com") && ds.length == androidx.media3.common.C.LENGTH_UNSET;
+            if (!chunked) {
+                return base.open(ds);
+            }
+            pos = ds.position;
+            totalLen = androidx.media3.common.C.LENGTH_UNSET;
+            openChunk();
+            return totalLen != androidx.media3.common.C.LENGTH_UNSET ? Math.max(0L, totalLen - pos) : androidx.media3.common.C.LENGTH_UNSET;
+        }
+
+        private boolean openChunk() throws IOException {
+            if (totalLen != androidx.media3.common.C.LENGTH_UNSET && pos >= totalLen) return false;
+            long reqLen = CHUNK_BYTES;
+            if (totalLen != androidx.media3.common.C.LENGTH_UNSET) {
+                reqLen = Math.min(CHUNK_BYTES, totalLen - pos);
+                if (reqLen <= 0) return false;
+            }
+            androidx.media3.datasource.DataSpec chunkSpec = origSpec.buildUpon()
+                    .setPosition(pos)
+                    .setLength(reqLen)
+                    .build();
+            base.open(chunkSpec);
+            if (totalLen == androidx.media3.common.C.LENGTH_UNSET) {
+                Map<String, List<String>> hdrs = base.getResponseHeaders();
+                for (Map.Entry<String, List<String>> e : hdrs.entrySet()) {
+                    if ("content-range".equalsIgnoreCase(e.getKey()) && e.getValue() != null && !e.getValue().isEmpty()) {
+                        String cr = e.getValue().get(0);
+                        int slash = cr.lastIndexOf('/');
+                        if (slash > 0) {
+                            try {
+                                totalLen = Long.parseLong(cr.substring(slash + 1).trim());
+                            } catch (Exception ignored) {}
+                        }
+                        break;
+                    }
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int length) throws IOException {
+            if (!chunked) return base.read(buffer, offset, length);
+            int n = base.read(buffer, offset, length);
+            if (n == androidx.media3.common.C.RESULT_END_OF_INPUT) {
+                base.close();
+                if (!openChunk()) return androidx.media3.common.C.RESULT_END_OF_INPUT;
+                n = base.read(buffer, offset, length);
+            }
+            if (n > 0) pos += n;
+            return n;
+        }
+
+        @Override
+        public android.net.Uri getUri() {
+            return base.getUri();
+        }
+
+        @Override
+        public Map<String, List<String>> getResponseHeaders() {
+            return base.getResponseHeaders();
+        }
+
+        @Override
+        public void close() throws IOException {
+            base.close();
+        }
     }
 }
