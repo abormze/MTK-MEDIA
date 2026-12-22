@@ -602,10 +602,10 @@ function renderLive(root){
 function renderMovies(root){
   const allPool = [...S.xuiMovies, ...S.iwaatch, ...S.akwamMovies];
   const srcs = [
-    ["collections", `🎬 سلاسل الأفلام`],
-    ["top250", `🏆 أفضل 250 فيلم`],
     ["all", `الكل`],
     ["xui", `XUI (${S.xuiMovies.length})`],
+    ["collections", `🎬 سلاسل الأفلام`],
+    ["top250", `🏆 أفضل 250 فيلم`],
     ["akwam", `أكوام (${S.akwamMovies.length})`],
     ["iwaatch", `iwaatch (${S.iwaatch.length})`],
   ];
@@ -678,8 +678,8 @@ async function loadMoreIwaatch(){
 function renderSeries(root){
   const srcs = [
     ["all", "الكل"],
-    ["ru", "🇷🇺 روسية مدبلجة"],
     ["new", `حلقات جديدة (${S.newEpisodes.length})`],
+    ["ru", "🇷🇺 روسية مدبلجة"],
     ["xui", `XUI (${S.xuiSeries.length})`],
     ["akwam", `أكوام (${S.akwamSeries.length})`],
   ];

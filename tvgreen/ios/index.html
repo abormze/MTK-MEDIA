@@ -529,7 +529,7 @@ function render(){
 
   if(S.tab === 'movies'){
     const all = getAllMoviesAr();
-    const cats = ['🎬 سلاسل الأفلام', '🏆 أفضل 250 فيلم', 'الكل', 'Netflix', 'Plus+', ...Array.from(new Set(S.panelMovies.map(x=>x.cat)))];
+    const cats = ['الكل', 'Netflix', 'Plus+', '🎬 سلاسل الأفلام', '🏆 أفضل 250 فيلم', ...Array.from(new Set(S.panelMovies.map(x=>x.cat)))];
     const q = S.q.trim().toLowerCase();
     if(S.movieCat === '🎬 سلاسل الأفلام' && window.MTK_COLLECTIONS){
       const cols = window.MTK_COLLECTIONS.buildCollections(all);
@@ -575,7 +575,7 @@ function render(){
 
   if(S.tab === 'series'){
     const all = getAllSeriesAr();
-    const cats = ['الكل', '🇷🇺 روسية مدبلجة', 'Netflix', 'تركية', 'Plus+', ...Array.from(new Set(S.panelSeries.map(x=>x.cat)))];
+    const cats = ['الكل', 'Netflix', 'تركية', 'Plus+', '🇷🇺 روسية مدبلجة', ...Array.from(new Set(S.panelSeries.map(x=>x.cat)))];
     const q = S.q.trim().toLowerCase();
     if(S.seriesCat === '🇷🇺 روسية مدبلجة'){
       if(!S.ruLoaded && !S.ruLoading){

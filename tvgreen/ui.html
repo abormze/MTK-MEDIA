@@ -100,7 +100,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .rail::-webkit-scrollbar{display:none}
 
 /* 2:3 Vertical Netflix Movie/Series Poster */
-.vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;transition:.16s}
+.vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint}
 .vposter:hover,.vposter:focus{border-color:var(--red);transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,185,129,.26);outline:none}
 .vposter img{width:100%;height:100%;object-fit:cover;display:block}
 .vposter-grad{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
@@ -168,7 +168,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .pill{background:#161821;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
 .pill.on{background:var(--red);color:#fff;border-color:var(--red)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:14px;margin-top:12px}
-.vgrid .vposter{flex:none;width:100%;height:224px;contain:layout style paint}
+.vgrid .vposter,.vgrid .vcard{flex:none;width:100%;height:224px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:156px 224px}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
 
 /* EPISODES MODAL */
@@ -280,8 +280,8 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .pod-sec span{font-size:12px;color:var(--muted);font-weight:600}
 .pod-rail{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
 .pod-rail::-webkit-scrollbar{display:none}
-.pod-ep-card{flex:0 0 268px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s}
-.pod-ep-card:hover,.pod-ep-card:focus,.pod-ep-card.tv-focus{transform:scale(1.03);border-color:var(--red);outline:none}
+.pod-ep-card{flex:0 0 268px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:268px 230px}
+.pod-ep-card:hover,.pod-ep-card:focus,.pod-ep-card.tv-focus{transform:scale(1.02);border-color:var(--red);outline:none}
 .pod-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#0b1118;overflow:hidden}
 .pod-thumb{width:100%;height:100%;object-fit:cover;display:block}
 .pod-dur{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
@@ -290,8 +290,8 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .pod-ep-title{font-size:13px;font-weight:700;color:#fff;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
 .pod-ep-sub{font-size:11px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:8px}
 .pod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
-.pod-show-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s}
-.pod-show-card:hover,.pod-show-card:focus,.pod-show-card.tv-focus{transform:scale(1.03);border-color:var(--red);outline:none}
+.pod-show-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:215px 220px}
+.pod-show-card:hover,.pod-show-card:focus,.pod-show-card.tv-focus{transform:scale(1.02);border-color:var(--red);outline:none}
 .pod-show-body{padding:12px}
 .pod-show-name{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pod-show-creator{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1164,24 +1164,45 @@ function loadYtHub(k, force){
     .then(d => { st.loading = false; st.loaded = true; st.data = d; st.showCache = {}; renderYtHub(k); })
     .catch(() => { st.loading = false; if(root) root.innerHTML = '<div class="pod-sub">تعذّر التحميل — أعد المحاولة</div>'; });
 }
-function pickYtCat(k, cat){ const st = YTH[k]; st.cat = cat; st.showId = ''; renderYtHub(k); }
+function pickYtCat(k, cat){
+  const st = YTH[k]; st.cat = cat; st.showId = ''; renderYtHub(k);
+  const root = document.getElementById(st.rootId);
+  const on = root && root.querySelector('.pod-pills .pill.on');
+  if(on && window.tvSetFocus) window.tvSetFocus(on);
+}
 function openYtShow(k, id){
   const st = YTH[k];
   st.showId = id; st.showQ = ''; st.showSort = 'newest';
   renderYtHub(k);
   window.scrollTo({top:0, behavior:'instant'});
+  const root = document.getElementById(st.rootId);
+  const f = root && (root.querySelector('.pod-ep-card') || root.querySelector('.pod-back-btn'));
+  if(f && window.tvSetFocus) window.tvSetFocus(f);
   if(!st.showCache[id]){
     const sh = ((st.data && st.data.shows) || []).find(x => x.id === id);
     if(sh && sh.file){
-      const bust = Math.floor(Date.now() / 1800000);
-      fetch(st.base + sh.file + '?v=' + bust)
+      const bust = Date.now();
+      fetch(st.base + sh.file + '?v=' + bust, {cache:'no-store'})
         .then(r => r.json())
-        .then(full => { st.showCache[id] = full; if(st.showId === id) renderYtHub(k); })
+        .then(full => {
+          st.showCache[id] = full;
+          if(st.showId === id){
+            renderYtHub(k);
+            const r2 = document.getElementById(st.rootId);
+            const f2 = r2 && (r2.querySelector('.pod-ep-card') || r2.querySelector('.pod-back-btn'));
+            if(f2 && window.tvSetFocus) window.tvSetFocus(f2);
+          }
+        })
         .catch(() => {});
     }
   }
 }
-function closeYtShow(k){ YTH[k].showId = ''; renderYtHub(k); }
+function closeYtShow(k){
+  YTH[k].showId = ''; renderYtHub(k);
+  const root = document.getElementById(YTH[k].rootId);
+  const f = root && (root.querySelector('.pod-pills .pill.on') || root.querySelector('.pod-show-card'));
+  if(f && window.tvSetFocus) window.tvSetFocus(f);
+}
 function playPodEp(vid, title){
   if(!vid) return;
   playVodUrl(title || 'Video', 'yt:' + vid, true);
@@ -1217,7 +1238,7 @@ function renderYtHub(k){
           ${eps.map((e, i) => `
             <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(meta.name + ' - ' + e.title)}')">
               <div class="pod-thumb-wrap">
-                <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy"/>
+                <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
                 <span class="pod-badge">#${i + 1}</span>
                 ${e.duration ? `<span class="pod-dur">${esc(e.duration)}</span>` : ''}
               </div>
@@ -1246,7 +1267,7 @@ function renderYtHub(k){
   const cardHtml = sh => `
     <div class="pod-show-card" tabindex="0" onclick="openYtShow('${k}','${escAttr(sh.id)}')">
       <div class="pod-thumb-wrap">
-        <img class="pod-thumb" src="${escAttr(sh.avatar)}" loading="lazy"/>
+        <img class="pod-thumb" src="${escAttr(sh.avatar)}" loading="lazy" decoding="async"/>
         <span class="pod-badge">${sh.episode_count} حلقة</span>
       </div>
       <div class="pod-show-body">
@@ -1296,7 +1317,7 @@ function renderYtHub(k){
         ${latest.slice(0, 32).map(e => `
           <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(e.show_name + ' - ' + e.title)}')">
             <div class="pod-thumb-wrap">
-              <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy"/>
+              <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
               <span class="pod-badge">${esc(e.show_name)}</span>
               ${e.duration ? `<span class="pod-dur">${esc(e.duration)}</span>` : ''}
             </div>
@@ -1990,7 +2011,7 @@ function renderMoviePills(){
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   const regMov = (S.movies || []).filter(m => !_isHebItem(m));
   const counts = {};
-  const cats = ['🎬 سلاسل الأفلام', '🏆 أفضل 250 فيلم', 'All'];
+  const cats = ['All'];
   const plusCats = ['Plus+ · أفلام', 'Plus+ · وثائقي', 'Plus+ · أطفال'];
   regMov.forEach(m => {
     if(m.source === 'vidsrc'){
@@ -2007,6 +2028,8 @@ function renderMoviePills(){
     S._movTop250 = window.MTK_COLLECTIONS.buildTop250(regMov);
     counts['🎬 سلاسل الأفلام'] = S._movCols.length;
     counts['🏆 أفضل 250 فيلم'] = S._movTop250.length;
+    const midIdx = Math.min(3, cats.length);
+    cats.splice(midIdx, 0, '🎬 سلاسل الأفلام', '🏆 أفضل 250 فيلم');
   }
   cats.forEach(c => {
     if(_isNetflixCatName(c)) counts[c] = _dedupeByName(regMov.filter(m => m.group === c || _isNetflixItem(m))).length;
@@ -2018,9 +2041,24 @@ function renderMoviePills(){
     return `<div class="pill${c===S.movCat?' on':''}" tabindex="0" onclick="pickMovCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
 }
-function pickMovCat(c){ S.movCat = c; S.movColId = ''; S.movColSub = 'الكل'; S.movLimit = 60; renderMoviePills(); renderMoviesGrid(); }
-function openMovCol(id){ S.movColId = id; renderMoviesGrid(); }
-function pickMovColSub(sub){ S.movColSub = sub; S.movColId = ''; renderMoviesGrid(); }
+function pickMovCat(c){
+  S.movCat = c; S.movColId = ''; S.movColSub = 'الكل'; S.movLimit = 60;
+  renderMoviePills(); renderMoviesGrid();
+  const on = document.querySelector('#movPills .pill.on');
+  if(on && window.tvSetFocus) window.tvSetFocus(on);
+}
+function openMovCol(id){
+  S.movColId = id; renderMoviesGrid();
+  const g = document.getElementById('gridMovies');
+  const f = g && (g.querySelector('.vposter') || g.querySelector('.vcard') || g.querySelector('.pill'));
+  if(f && window.tvSetFocus) window.tvSetFocus(f);
+}
+function pickMovColSub(sub){
+  S.movColSub = sub; S.movColId = ''; renderMoviesGrid();
+  const g = document.getElementById('gridMovies');
+  const on = g && g.querySelector('.pill.on');
+  if(on && window.tvSetFocus) window.tvSetFocus(on);
+}
 function appendMoreMovies(){
   const list = S.movFiltered || [];
   const cur = S.movRendered || 0;
@@ -2204,7 +2242,7 @@ function renderSeriesPills(){
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
-  const cats = ['حلقات جديدة · New', '🇷🇺 مسلسلات روسية مدبلجة', 'All'];
+  const cats = ['حلقات جديدة · New', 'All'];
   if(!S.ruLoaded && !S.ruLoading) loadRussianSeries();
   const tailCats = ['Plus+ · مسلسلات', 'Plus+ · وثائقي', 'Plus+ · أطفال', 'Turk+ · تركي VIP'];
   regSer.forEach(s => {
@@ -2217,6 +2255,7 @@ function renderSeriesPills(){
       if(!tailCats.includes(s.group) && !cats.includes(s.group)) cats.push(s.group);
     }
   });
+  cats.splice(Math.min(4, cats.length), 0, '🇷🇺 مسلسلات روسية مدبلجة');
   cats.forEach(c => {
     if(_isNetflixCatName(c)) counts[c] = _dedupeByName(regSer.filter(s => s.group === c || _isNetflixItem(s))).length;
   });
@@ -2244,14 +2283,29 @@ function openRuShow(id){
       document.getElementById('gridSeries').innerHTML = '<div class="empty">جاري تحميل حلقات المسلسل...</div>';
       fetch('https://abormze.github.io/MTK-MEDIA/russian_series/' + sh.file + '?v=' + Date.now(), {cache:'no-store'})
         .then(r => r.json())
-        .then(d => { S.ruCache = S.ruCache || {}; S.ruCache[id] = d; renderSeriesGrid(); })
+        .then(d => {
+          S.ruCache = S.ruCache || {}; S.ruCache[id] = d; renderSeriesGrid();
+          const g = document.getElementById('gridSeries');
+          const f = g && (g.querySelector('.vcard') || g.querySelector('.pill'));
+          if(f && window.tvSetFocus) window.tvSetFocus(f);
+        })
         .catch(() => { document.getElementById('gridSeries').innerHTML = '<div class="empty">تعذّر تحميل الحلقات</div>'; });
       return;
     }
   }
   renderSeriesGrid();
+  const g = document.getElementById('gridSeries');
+  const f = g && (g.querySelector('.vcard') || g.querySelector('.pill'));
+  if(f && window.tvSetFocus) window.tvSetFocus(f);
 }
-function pickSerCat(c){ S.serCat = c; S.serPlat = ''; S.ruShowId = ''; S.serLimit = 60; if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes(); if(c==='🇷🇺 مسلسلات روسية مدبلجة' && !S.ruLoaded) loadRussianSeries(); renderPlatformBars(); renderSeriesPills(); renderSeriesGrid(); }
+function pickSerCat(c){
+  S.serCat = c; S.serPlat = ''; S.ruShowId = ''; S.serLimit = 60;
+  if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes();
+  if(c==='🇷🇺 مسلسلات روسية مدبلجة' && !S.ruLoaded) loadRussianSeries();
+  renderPlatformBars(); renderSeriesPills(); renderSeriesGrid();
+  const on = document.querySelector('#serPills .pill.on');
+  if(on && window.tvSetFocus) window.tvSetFocus(on);
+}
 function appendMoreSeries(){
   const list = S.serFiltered || [];
   const cur = S.serRendered || 0;
@@ -2789,9 +2843,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
   let curEl = null;
 
   function isVisible(el){
-    if(!el || !el.isConnected) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
+    return !!(el && el.isConnected && el.offsetWidth > 0 && el.offsetHeight > 0);
   }
 
   function setFocus(el){
@@ -2800,7 +2852,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     curEl = el;
     el.classList.add("tv-focus");
     try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
-    try { el.scrollIntoView({block:"nearest", inline:"nearest"}); } catch(e){}
+    try { el.scrollIntoView({block:"nearest", inline:"nearest", behavior:"auto"}); } catch(e){}
     if(el.classList.contains("vposter")){
       const g = el.parentElement;
       if(g && (g.id === "gridMovies" || g.id === "gridSeries" || g.id === "gridIslamic")){
@@ -2830,16 +2882,35 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     const view = document.querySelector(".view.on");
     if(!view) return navItems();
-    return Array.from(view.querySelectorAll("button, .plat-item, .match-card, .by-card, .vposter, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
+    return Array.from(view.querySelectorAll("button, .plat-item, .match-card, .by-card, .vposter, .vcard, .pod-show-card, .pod-ep-card, .pod-back-btn, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
   }
 
   function moveSpatial(fromEl, list, dir){
     if(!list.length) return null;
     if(!fromEl || !isVisible(fromEl)) return list[0];
+    const isHoriz = (dir === "left" || dir === "right");
+    // Ultra-fast O(1) path for horizontal moves inside same container (pills, rails, grids)
+    if(isHoriz && fromEl.parentElement){
+      const fr = fromEl.getBoundingClientRect();
+      const fy = fr.top + fr.height/2, fx = fr.left + fr.width/2;
+      const sibs = [fromEl.previousElementSibling, fromEl.nextElementSibling];
+      for(let s = 0; s < sibs.length; s++){
+        const el = sibs[s];
+        if(!el || !isVisible(el)) continue;
+        const r = el.getBoundingClientRect();
+        const dy = Math.abs((r.top + r.height/2) - fy);
+        const dx = (r.left + r.width/2) - fx;
+        if(dy < Math.max(fr.height, r.height) * 0.7 && ((dir === "right" && dx > 4) || (dir === "left" && dx < -4))){
+          return el;
+        }
+      }
+    }
     const fr = fromEl.getBoundingClientRect();
     const fx = fr.left + fr.width/2, fy = fr.top + fr.height/2;
+    const crossW = isHoriz ? 3.2 : (fromEl.classList.contains("pill") ? 1.2 : 2.2);
     let best = null, bestScore = 1e18;
-    for(const el of list){
+    for(let i = 0; i < list.length; i++){
+      const el = list[i];
       if(el === fromEl) continue;
       const r = el.getBoundingClientRect();
       const cx = r.left + r.width/2, cy = r.top + r.height/2;
@@ -2848,9 +2919,9 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(dir === "left"  && dx >= -6) continue;
       if(dir === "down"  && dy <= 6) continue;
       if(dir === "up"    && dy >= -6) continue;
-      const primary = (dir === "left" || dir === "right") ? Math.abs(dx) : Math.abs(dy);
-      const cross   = (dir === "left" || dir === "right") ? Math.abs(dy) : Math.abs(dx);
-      const score = primary + cross * 2.8;
+      const primary = isHoriz ? Math.abs(dx) : Math.abs(dy);
+      const cross   = isHoriz ? Math.abs(dy) : Math.abs(dx);
+      const score = primary + cross * crossW;
       if(score < bestScore){ bestScore = score; best = el; }
     }
     return best;
@@ -2895,6 +2966,10 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
         const c = document.querySelector("#liveCats .cat-row.on") || liveCats()[0];
         if(c){ setFocus(c); return; }
       }
+      if(S && S.tab === "podcast" && YTH.pod.showId){ closeYtShow('pod'); return; }
+      if(S && S.tab === "programs" && YTH.prog.showId){ closeYtShow('prog'); return; }
+      if(S && S.tab === "movies" && S.movColId){ openMovCol(''); return; }
+      if(S && S.tab === "series" && S.ruShowId){ openRuShow(''); return; }
       if(S && S.tab && S.tab !== "home"){
         switchTab("home");
         setFocus(document.querySelector(".nav-item[data-tab=\"home\"]"));
@@ -3031,7 +3106,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
   // Keep curEl synced on touch/mouse clicks too
   document.addEventListener("click", function(e){
-    const t = e.target.closest(".nav-item, .cat-row, .ch-row, .vposter, .lcard, .top10-wrap, .pill, button, .ep-item");
+    const t = e.target.closest(".nav-item, .cat-row, .ch-row, .vposter, .vcard, .pod-show-card, .pod-ep-card, .pod-back-btn, .lcard, .top10-wrap, .pill, button, .ep-item");
     if(t) setFocus(t);
   }, true);
 })();
