@@ -625,9 +625,12 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
 let S = {live:[], movies:[], series:[], islamic:[], favs:[], recents:[], curId:'', tab:'home', cat:'All', movCat:'All', serCat:'All', serPlat:'', islCat:'All', heroIdx:0, info:{}};
 let PLAT_MAP = {};
 try { const _pm = localStorage.getItem('mtk_plat_map_v1'); if(_pm) PLAT_MAP = JSON.parse(_pm); } catch(e){}
+let SHAHID_MAP = {};
+try { const _sm = localStorage.getItem('mtk_shahid_map_v1'); if(_sm) SHAHID_MAP = JSON.parse(_sm); } catch(e){}
 const PLAT_DEFS = [
   {id:'netflix',   name:'NETFLIX',     ar:'نتفلكس',      bg:'radial-gradient(circle at 30% 25%,#23090c,#09090d 72%)', html:'<span style="color:#e50914;font-size:32px;font-weight:900;letter-spacing:-1px;text-shadow:0 2px 12px rgba(229,9,20,.65)">N</span>'},
   {id:'shahid',    name:'Shahid VIP',  ar:'شاهد VIP',    bg:'linear-gradient(135deg,#00e084,#00a862)', html:'<div style="display:flex;gap:3px;margin-bottom:3px"><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span></div><span style="color:#fff;font-size:11px;font-weight:900;letter-spacing:.3px">SHAHID</span>'},
+  {id:'shahid_new', name:'Shahid New', ar:'شاهد new', bg:'linear-gradient(135deg,#00e084,#00a862)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">NEW</span><span style="color:#eafff5;font-size:11px;font-weight:800">شاهد</span>'},
   {id:'hbomax',    name:'HBO Max',     ar:'HBO Max',     bg:'radial-gradient(circle at 30% 25%,#3b146b,#12071f 75%)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">HBO</span><span style="color:#c084fc;font-size:12px;font-weight:800;line-height:1">max</span>'},
   {id:'disney',    name:'Disney+',     ar:'ديزني+',      bg:'linear-gradient(145deg,#0a1e5e,#1659b8)', html:'<span style="color:#fff;font-size:13px;font-weight:800;font-style:italic;letter-spacing:.2px">Disney+</span>'},
   {id:'prime',     name:'Prime Video', ar:'برايم فيديو', bg:'linear-gradient(145deg,#00b4ec,#007eb9)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1.05">prime</span><span style="color:#e0f2fe;font-size:10px;font-weight:700;line-height:1.05">video</span>'},
@@ -651,7 +654,7 @@ function _serPlatform(item){
   if(!item) return '';
   if(item._plat !== undefined) return item._plat;
   const nt = _normPlatTitle(item.name || '');
-  let pid = PLAT_MAP[nt] || '';
+  let pid = SHAHID_MAP[nt] || PLAT_MAP[nt] || '';
   if(!pid && (item.cats || []).includes('netflix')) pid = 'netflix';
   if(!pid){
     const g = String(item.group || '').toLowerCase();
@@ -663,6 +666,10 @@ function _serPlatform(item){
   }
   item._plat = pid;
   return pid;
+}
+function _isShahidName(n){
+  const nt = _normPlatTitle(n);
+  return !!nt && (SHAHID_MAP[nt] === 'shahid' || PLAT_MAP[nt] === 'shahid');
 }
 function _resetPlatCache(){
   (S.movies || []).forEach(m => { delete m._plat; });
@@ -686,6 +693,18 @@ function loadPlatformsMap(){
         if(S.tab === 'series') renderSeriesGrid();
       }
     }).catch(() => {});
+  fetch('https://abormze.github.io/MTK-MEDIA/vod/shahid.json?t=' + Date.now())
+    .then(r => r.json())
+    .then(d => {
+      if(d && d.by_title){
+        SHAHID_MAP = d.by_title;
+        try { localStorage.setItem('mtk_shahid_map_v1', JSON.stringify(SHAHID_MAP)); } catch(e){}
+        _resetPlatCache();
+        renderPlatformBars();
+        renderSeriesPills();
+        if(S.tab === 'series') renderSeriesGrid();
+      }
+    }).catch(() => {});
 }
 function _isHebItem(s){
   if(!s) return false;
@@ -700,6 +719,7 @@ function renderPlatformBars(){
     const pid = _serPlatform(s);
     if(pid) counts[pid] = (counts[pid] || 0) + 1;
   });
+  counts.shahid_new = _getShahidNewEpisodes().length;
   const avail = PLAT_DEFS.filter(p => (counts[p.id] || 0) > 0);
   const mkHtml = (fromHome) => {
     const allBtn = fromHome ? '' : `<div class="plat-item${!S.serPlat?' on':''}" tabindex="0" onclick="pickSerPlatform('')">
@@ -2167,6 +2187,7 @@ function _newEpBucket(item){
   const url = String(item.pageUrl || item.url || '').toLowerCase();
   const nm = String(item.name || '');
   if(src === 'עברית' || grp === 'עברית' || url.includes('/hebrew') || /[\u0590-\u05FF]/.test(nm)) return 'עברית';
+  if(_isShahidName(item.series || nm.replace(/\s*-\s*الحلقة.*$/, ''))) return 'شاهد new';
   if(src === 'نتفلكس' || grp === 'نتفلكس' || url.includes('myseed')) return 'جديد نتفلكس';
   if(src === 'مسلسلات تركية' || grp === 'مسلسلات تركية' || url.includes('3isk') || url.includes('turk') || nm.includes('مدبلج')) return 'جديد تركي';
   if(src === 'مسلسلات عربية' || grp === 'مسلسلات عربية' || url.includes('akwam') || url.includes('arab')) return 'جديد عربي';
@@ -2183,6 +2204,7 @@ function loadNewEpisodes(){
       S.newEps = items.map(x => ({
         id: x.id || ('newep_' + Math.random().toString(36).slice(2,8)),
         name: x.name || '',
+        series: x.series || '',
         group: 'حلقات جديدة · New',
         source: x.source || '',
         newSource: x.source || '',
@@ -2192,7 +2214,7 @@ function loadNewEpisodes(){
         badge: x.badge || 'جديد'
       }));
       renderSeriesPills();
-      if(S.serCat === 'حلقات جديدة · New') renderSeriesGrid();
+      if(S.serCat === 'حلقات جديدة · New' || S.serPlat === 'shahid_new') renderSeriesGrid();
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
       if(S.tab === 'home') renderHome();
     })
@@ -2206,6 +2228,9 @@ function _getAllNewEpisodes(){
 }
 function _getNewEpisodes(){
   return _getAllNewEpisodes().filter(x => _newEpBucket(x) !== 'עברית');
+}
+function _getShahidNewEpisodes(){
+  return _getNewEpisodes().filter(x => _newEpBucket(x) === 'شاهد new');
 }
 function _getHebrewNewEpisodes(){
   return _getAllNewEpisodes().filter(x => _newEpBucket(x) === 'עברית');
@@ -2221,7 +2246,7 @@ function renderSeriesNewSubPills(){
   const list = _getNewEpisodes();
   const counts = {};
   list.forEach(x => { const b = _newEpBucket(x); counts[b] = (counts[b]||0) + 1; });
-  const order = ['جديد تركي', 'جديد عربي', 'جديد نتفلكس', 'جديد أجنبي'];
+  const order = ['شاهد new', 'جديد تركي', 'جديد عربي', 'جديد نتفلكس', 'جديد أجنبي'];
   const subCats = ['الكل'];
   order.forEach(k => { if(counts[k]) subCats.push(k); });
   Object.keys(counts).forEach(k => { if(!subCats.includes(k)) subCats.push(k); });
@@ -2252,6 +2277,7 @@ function renderSeriesPills(){
       if((s.cats||[]).includes('doc')) counts['Plus+ · وثائقي'] = (counts['Plus+ · وثائقي']||0) + 1;
       if((s.cats||[]).includes('kids')) counts['Plus+ · أطفال'] = (counts['Plus+ · أطفال']||0) + 1;
     } else if(s.group){
+      if(s.group === 'مسلسلات عربية' && _serPlatform(s) === 'shahid') return;
       counts[s.group] = (counts[s.group]||0) + 1;
       if(!tailCats.includes(s.group) && !cats.includes(s.group)) cats.push(s.group);
     }
@@ -2438,9 +2464,11 @@ function renderSeriesGrid(){
       </div>`).join('') : '<div class="empty">لا توجد مسلسلات روسية مطابقة</div>';
     return;
   }
-  const isNewTab = S.serCat === 'حلقات جديدة · New';
+  const isNewTab = S.serCat === 'حلقات جديدة · New' || S.serPlat === 'shahid_new';
   let base;
-  if(isNewTab){
+  if(S.serPlat === 'shahid_new'){
+    base = _getShahidNewEpisodes();
+  } else if(isNewTab){
     const allNew = _getNewEpisodes();
     base = (!S.serNewSub || S.serNewSub === 'الكل') ? allNew : allNew.filter(x => _newEpBucket(x) === S.serNewSub);
   } else if(S.serPlat){
@@ -2452,7 +2480,7 @@ function renderSeriesGrid(){
         : S.serCat==='Plus+ · وثائقي' ? (s.source==='vidsrc' && (s.cats||[]).includes('doc'))
         : S.serCat==='Plus+ · أطفال' ? (s.source==='vidsrc' && (s.cats||[]).includes('kids'))
         : _isNetflixCatName(S.serCat) ? (s.group===S.serCat || _isNetflixItem(s))
-        : s.group===S.serCat)
+        : (s.group===S.serCat && !(S.serCat==='مسلسلات عربية' && _serPlatform(s)==='shahid')))
     ));
     if(_isNetflixCatName(S.serCat)) base = _dedupeByName(base);
   }
