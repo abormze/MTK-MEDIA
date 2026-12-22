@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
+  "versionCode": 9,
+  "versionName": "1.8",
   "url": "https://abormze.github.io/MTK-MEDIA/store/MTK-STORE.apk",
-  "notes": "MTK STORE 1.7: فحص البوكس بيفحص الشاشة كمان"
+  "notes": "MTK STORE 1.8: منع تكرار التنزيل وتضارب النسبة عند الضغط على تحديث"
 }

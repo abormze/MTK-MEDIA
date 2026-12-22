@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private final List<App> apps = new ArrayList<>();
     private final ArrayDeque<App> queue = new ArrayDeque<>();
     private App current;
+    private volatile int dlGen = 0;
     private LinearLayout list;
     private TextView head;
     private Button all, sil;
@@ -319,7 +320,10 @@ public class MainActivity extends Activity {
                     Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(x.pkg);
                     if (i == null) i = getPackageManager().getLaunchIntentForPackage(x.pkg);
                     if (i != null) startActivity(i);
-                } else { queue.clear(); queue.add(x); next(); }
+                } else {
+                    if (current != null) { head.setText("في تنزيل شغّال حالياً، استنى ليخلص..."); return; }
+                    queue.clear(); queue.add(x); next();
+                }
             });
             if (phone) {
                 x.btn.setTextSize(14);
@@ -572,6 +576,7 @@ public class MainActivity extends Activity {
     }
 
     private void installSel() {
+        if (current != null) { head.setText("في تنزيل شغّال حالياً، استنى ليخلص..."); return; }
         if (chosen.isEmpty()) { head.setText("حدّد تطبيق أو أكتر بالمربع ☐ يلي جنبو."); return; }
         if (shzAsk(this::installSel)) return;
         adbOk = null;
@@ -652,6 +657,7 @@ public class MainActivity extends Activity {
     }
 
     private void installAll() {
+        if (current != null) { head.setText("في تنزيل شغّال حالياً، استنى ليخلص..."); return; }
         if (shzAsk(this::installAll)) return;
         adbOk = null;
         queue.clear();
@@ -675,10 +681,12 @@ public class MainActivity extends Activity {
         current = queue.poll();
         if (current == null) { render(); return; }
         final App x = current;
+        final int gen = ++dlGen;
         head.setText("عم نزّل " + x.name + "... " + (queue.isEmpty() ? "" : "(بعدو " + queue.size() + ")"));
-        if (x.status != null) x.status.setText("0%");
+        if (x.status != null) x.status.setText("عم ينزل 0%");
+        if (x.btn != null) { x.btn.setEnabled(false); x.btn.setAlpha(.5f); }
         new Thread(() -> {
-            File f = new File(getCacheDir(), "app.apk");
+            File f = new File(getCacheDir(), "app_" + gen + ".apk");
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(x.apk + "?t=" + System.currentTimeMillis()).openConnection();
                 c.setConnectTimeout(15000);
@@ -689,20 +697,23 @@ public class MainActivity extends Activity {
                     long done = 0;
                     int n, last = -1;
                     while ((n = in.read(b)) > 0) {
+                        if (gen != dlGen) return;
                         out.write(b, 0, n);
                         done += n;
                         int pc = total > 0 ? (int) (done * 100 / total) : -1;
                         if (pc != last) {
                             last = pc;
                             final int v = pc;
-                            ui.post(() -> { if (x.status != null) x.status.setText(v >= 0 ? "عم ينزل " + v + "%" : "عم ينزل..."); });
+                            ui.post(() -> { if (gen == dlGen && x.status != null) x.status.setText(v >= 0 ? "عم ينزل " + v + "%" : "عم ينزل..."); });
                         }
                     }
                 }
             } catch (Exception e) {
+                if (gen != dlGen) return;
                 ui.post(() -> { if (x.status != null) x.status.setText("فشل التنزيل"); next(); });
                 return;
             }
+            if (gen != dlGen) return;
             ui.post(() -> { if (x.status != null) x.status.setText("عم يثبّت..."); });
             if (silent(f)) {
                 ui.post(() -> { if (x.status != null) x.status.setText("انثبّت ✓"); ui.postDelayed(this::next, 300); });
