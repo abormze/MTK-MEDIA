@@ -334,6 +334,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
       <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
+      <button class="nav-item" data-tab="programs" onclick="switchTab('programs')">برامج ومسرح</button>
       <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
       <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
     </div>
@@ -497,6 +498,11 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   <!-- PODCAST -->
   <div id="view-podcast" class="view">
     <div class="pod-wrap" id="podRoot"><div class="pod-sub">جاري تحميل مكتبة البودكاست العربي...</div></div>
+  </div>
+
+  <!-- PROGRAMS & THEATER -->
+  <div id="view-programs" class="view">
+    <div class="pod-wrap" id="prgRoot"><div class="pod-sub">جاري تحميل مكتبة البرامج والمسرحيات العربية...</div></div>
   </div>
 
   <div id="view-islamic" class="view">
@@ -804,48 +810,94 @@ function switchTab(tab){
   if(tab === 'hebrew') renderHebrewSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
   if(tab === 'highlights') loadHighlights(!HL.loaded);
-  if(tab === 'podcast') loadPodcasts(!POD.loaded);
+  if(tab === 'podcast') loadYtHub('podcast', !YTH.podcast.loaded);
+  if(tab === 'programs') loadYtHub('programs', !YTH.programs.loaded);
   syncPreviewHole();
 }
 
-const POD = {loaded:false, loading:false, cat:'الكل', q:'', showId:'', data:null};
-function loadPodcasts(force){
-  if(POD.loading) return;
-  if(POD.loaded && !force){ renderPodcasts(); return; }
-  POD.loading = true;
-  const root = document.getElementById('podRoot');
-  if(root && !POD.data) root.innerHTML = '<div class="pod-sub">جاري تحميل أقوى البودكاست العربي...</div>';
+const YTH = {
+  podcast: {
+    base:'https://abormze.github.io/MTK-MEDIA/podcasts/',
+    rootId:'podRoot',
+    title:'🎙️ بودكاست وصنّاع محتوى عرب',
+    latestTitle:'🔥 الجديد والحديث · أحدث الحلقات المنفصلة',
+    gridTitle:'⭐ قوائم صنّاع المحتوى والبرامج',
+    loaded:false, loading:false, cat:'الكل', q:'', showId:'', showQ:'', showSort:'newest', data:null, showCache:{}
+  },
+  programs: {
+    base:'https://abormze.github.io/MTK-MEDIA/programs/',
+    rootId:'prgRoot',
+    title:'🎭 برامج الزمن الجميل والمسرح العربي',
+    latestTitle:'🔥 مختارات مميزة · الحصن · حلها واحتلها · كان يا مكان · مسرحيات',
+    gridTitle:'⭐ البرامج والمسرحيات الكاملة',
+    loaded:false, loading:false, cat:'الكل', q:'', showId:'', showQ:'', showSort:'newest', data:null, showCache:{}
+  }
+};
+function loadYtHub(k, force){
+  const st = YTH[k];
+  if(!st || st.loading) return;
+  if(st.loaded && !force){ renderYtHub(k); return; }
+  st.loading = true;
+  const root = document.getElementById(st.rootId);
+  if(root && !st.data) root.innerHTML = '<div class="pod-sub">جاري التحميل...</div>';
   const bust = Math.floor(Date.now() / 1800000);
-  fetch('https://abormze.github.io/MTK-MEDIA/podcasts/catalog.json?v=' + bust)
+  fetch(st.base + 'catalog.json?v=' + bust)
     .then(r => r.json())
-    .then(d => { POD.loading = false; POD.loaded = true; POD.data = d; renderPodcasts(); })
-    .catch(() => { POD.loading = false; if(root) root.innerHTML = '<div class="pod-sub">تعذّر تحميل مكتبة البودكاست — أعد المحاولة</div>'; });
+    .then(d => { st.loading = false; st.loaded = true; st.data = d; renderYtHub(k); })
+    .catch(() => { st.loading = false; if(root) root.innerHTML = '<div class="pod-sub">تعذّر التحميل — أعد المحاولة</div>'; });
 }
-function pickPodCat(cat){ POD.cat = cat; POD.showId = ''; renderPodcasts(); }
-function openPodShow(id){ POD.showId = id; renderPodcasts(); window.scrollTo({top:0,behavior:'instant'}); }
-function closePodShow(){ POD.showId = ''; renderPodcasts(); }
+function pickYtCat(k, cat){ const st = YTH[k]; st.cat = cat; st.showId = ''; renderYtHub(k); }
+function openYtShow(k, id){
+  const st = YTH[k];
+  st.showId = id; st.showQ = ''; st.showSort = 'newest';
+  renderYtHub(k);
+  window.scrollTo({top:0, behavior:'instant'});
+  if(!st.showCache[id]){
+    const sh = ((st.data && st.data.shows) || []).find(x => x.id === id);
+    if(sh && sh.file){
+      const bust = Math.floor(Date.now() / 1800000);
+      fetch(st.base + sh.file + '?v=' + bust)
+        .then(r => r.json())
+        .then(full => { st.showCache[id] = full; if(st.showId === id) renderYtHub(k); })
+        .catch(() => {});
+    }
+  }
+}
+function closeYtShow(k){ YTH[k].showId = ''; renderYtHub(k); }
 function playPodEp(vid, title){
   if(!vid) return;
-  playVodUrl(title || 'Podcast', 'yt:' + vid, true);
+  playVodUrl(title || 'Video', 'yt:' + vid, true);
 }
-function renderPodcasts(){
-  const root = document.getElementById('podRoot');
-  if(!root || !POD.data) return;
-  const d = POD.data;
-  if(POD.showId){
-    const sh = (d.shows || []).find(x => x.id === POD.showId);
-    if(sh){
+function renderYtHub(k){
+  const st = YTH[k];
+  const root = document.getElementById(st.rootId);
+  if(!root || !st.data) return;
+  const d = st.data;
+  if(st.showId){
+    const meta = (d.shows || []).find(x => x.id === st.showId);
+    const full = st.showCache[st.showId];
+    if(meta){
+      let eps = (full && full.episodes) ? full.episodes.slice() : (meta.episodes || []);
+      const sq = (st.showQ || '').trim().toLowerCase();
+      if(sq) eps = eps.filter(e => (e.title || '').toLowerCase().includes(sq));
+      if(st.showSort === 'views') eps.sort((a,b) => (b.views||0) - (a.views||0));
       root.innerHTML = `
-        <div class="pod-detail-bar">
-          <button class="pod-back-btn" tabindex="0" onclick="closePodShow()">← رجوع لكل البودكاست</button>
-          <div style="flex:1;min-width:0">
-            <div class="pod-title" style="font-size:20px">${esc(sh.name)}</div>
-            <div class="pod-sub">${esc(sh.creator)} · ${esc(sh.category)} · ${sh.episode_count} حلقة</div>
+        <div class="pod-detail-bar" style="flex-wrap:wrap">
+          <button class="pod-back-btn" tabindex="0" onclick="closeYtShow('${k}')">← رجوع للقائمة</button>
+          <div style="flex:1;min-width:200px">
+            <div class="pod-title" style="font-size:20px">${esc(meta.name)}</div>
+            <div class="pod-sub">${esc(meta.creator)} · ${esc(meta.category)} · ${meta.episode_count} حلقة</div>
+          </div>
+          <input class="pod-search" style="min-width:190px" placeholder="ابحث داخل الحلقات..." value="${escAttr(st.showQ)}" oninput="YTH.${k}.showQ=this.value;renderYtHub('${k}')"/>
+          <div style="display:flex;gap:6px">
+            <button class="pill${st.showSort==='newest'?' on':''}" onclick="YTH.${k}.showSort='newest';renderYtHub('${k}')">الأحدث</button>
+            <button class="pill${st.showSort==='views'?' on':''}" onclick="YTH.${k}.showSort='views';renderYtHub('${k}')">الأكثر مشاهدة</button>
           </div>
         </div>
+        ${!full && !eps.length ? '<div class="pod-sub">جاري تحميل جميع الحلقات...</div>' : `
         <div class="pod-ep-grid">
-          ${(sh.episodes || []).map((e, i) => `
-            <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(sh.name + ' - ' + e.title)}')">
+          ${eps.map((e, i) => `
+            <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(meta.name + ' - ' + e.title)}')">
               <div class="pod-thumb-wrap">
                 <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy"/>
                 <span class="pod-badge">#${i + 1}</span>
@@ -853,41 +905,40 @@ function renderPodcasts(){
               </div>
               <div class="pod-ep-meta">
                 <div class="pod-ep-title">${esc(e.title)}</div>
-                <div class="pod-ep-sub"><span>${esc(sh.name)}</span><span>${e.views_txt ? '👁 ' + esc(e.views_txt) : ''}</span></div>
+                <div class="pod-ep-sub"><span>${esc(meta.name)}</span><span>${e.views_txt ? '👁 ' + esc(e.views_txt) : ''}</span></div>
               </div>
             </div>`).join('')}
-        </div>`;
+        </div>`}`;
       return;
     }
   }
-  const q = (POD.q || '').trim().toLowerCase();
+  const q = (st.q || '').trim().toLowerCase();
   const cats = d.categories || ['الكل'];
   const shows = (d.shows || []).filter(sh => {
-    if(POD.cat !== 'الكل' && sh.category !== POD.cat) return false;
+    if(st.cat !== 'الكل' && sh.category !== st.cat) return false;
     if(!q) return true;
-    return (sh.name + ' ' + sh.creator + ' ' + sh.category).toLowerCase().includes(q)
-      || (sh.episodes || []).some(e => (e.title || '').toLowerCase().includes(q));
+    return (sh.name + ' ' + sh.creator + ' ' + sh.category).toLowerCase().includes(q);
   });
   const latest = (d.latest || []).filter(e => {
-    if(POD.cat !== 'الكل' && e.category !== POD.cat) return false;
+    if(st.cat !== 'الكل' && e.category !== st.cat) return false;
     if(!q) return true;
     return (e.title + ' ' + e.show_name + ' ' + e.creator).toLowerCase().includes(q);
   });
   root.innerHTML = `
     <div class="pod-hd">
       <div>
-        <div class="pod-title">🎙️ بودكاست عربي مميّز</div>
-        <div class="pod-sub">${d.total_shows || shows.length} صانع محتوى وبرنامج · ${d.total_episodes || 0} حلقة مختارة · تحديث مستمر</div>
+        <div class="pod-title">${st.title}</div>
+        <div class="pod-sub">${d.total_shows || shows.length} قائمة وبرنامج · ${(d.total_episodes || 0).toLocaleString()} حلقة كاملة · تحديث مستمر</div>
       </div>
-      <input class="pod-search" placeholder="ابحث عن بودكاست أو حلقة..." value="${escAttr(POD.q)}" oninput="POD.q=this.value;renderPodcasts()"/>
+      <input class="pod-search" placeholder="ابحث عن صانع محتوى أو برنامج..." value="${escAttr(st.q)}" oninput="YTH.${k}.q=this.value;renderYtHub('${k}')"/>
     </div>
     <div class="pod-pills">
-      ${cats.map(c => `<button class="pill${POD.cat===c?' on':''}" tabindex="0" onclick="pickPodCat('${escAttr(c)}')">${esc(c)}</button>`).join('')}
+      ${cats.map(c => `<button class="pill${st.cat===c?' on':''}" tabindex="0" onclick="pickYtCat('${k}','${escAttr(c)}')">${esc(c)}</button>`).join('')}
     </div>
     ${latest.length ? `
-      <div class="pod-sec">🔥 الجديد والحديث · أحدث الحلقات المنفصلة <span>${latest.length} حلقة حديثة</span></div>
+      <div class="pod-sec">${st.latestTitle} <span>${latest.length} حلقة</span></div>
       <div class="pod-rail">
-        ${latest.slice(0, 28).map(e => `
+        ${latest.slice(0, 32).map(e => `
           <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(e.show_name + ' - ' + e.title)}')">
             <div class="pod-thumb-wrap">
               <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy"/>
@@ -900,10 +951,10 @@ function renderPodcasts(){
             </div>
           </div>`).join('')}
       </div>` : ''}
-    <div class="pod-sec">⭐ صنّاع المحتوى والبرامج <span>اضغط على أي برنامج لعرض كل حلقاته</span></div>
+    <div class="pod-sec">${st.gridTitle} <span>اضغط على أي اسم لفتح جميع حلقاته</span></div>
     <div class="pod-grid">
       ${shows.map(sh => `
-        <div class="pod-show-card" tabindex="0" onclick="openPodShow('${escAttr(sh.id)}')">
+        <div class="pod-show-card" tabindex="0" onclick="openYtShow('${k}','${escAttr(sh.id)}')">
           <div class="pod-thumb-wrap">
             <img class="pod-thumb" src="${escAttr(sh.avatar)}" loading="lazy"/>
             <span class="pod-badge">${sh.episode_count} حلقة</span>
