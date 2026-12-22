@@ -168,6 +168,31 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .pill{background:#161821;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
 .pill.on{background:var(--red);color:#fff;border-color:var(--red)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:14px;margin-top:12px}
+.sh-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:2px 0 14px;direction:rtl}
+.sh-logo{font-size:30px;font-weight:900;color:#fff;letter-spacing:.3px;white-space:nowrap}
+.sh-logo span{color:#00e084;font-size:15px;margin-right:8px;border:2px solid #00e084;border-radius:6px;padding:1px 7px;vertical-align:middle}
+.sh-hero{position:relative;height:380px;border-radius:18px;overflow:hidden;margin-bottom:24px;background:#07100c;border:1px solid rgba(0,224,132,.18)}
+.sh-hero-bg{position:absolute;top:0;right:0;bottom:0;left:0;background-size:cover;background-position:center 25%;transition:opacity .4s}
+.sh-hero-shade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(270deg,rgba(4,9,7,.97) 0%,rgba(4,9,7,.78) 40%,rgba(4,9,7,.12) 78%),linear-gradient(0deg,rgba(4,9,7,.95) 0%,transparent 50%)}
+.sh-hero-body{position:absolute;right:34px;bottom:26px;max-width:54%;direction:rtl;text-align:right}
+.sh-hero-tag{display:inline-block;background:#00e084;color:#03140b;font-weight:900;font-size:12px;padding:3px 10px;border-radius:5px}
+.sh-hero-title{font-size:34px;font-weight:900;color:#fff;margin:10px 0 6px;line-height:1.2}
+.sh-hero-info{font-size:13px;color:#86efac;font-weight:700}
+.sh-hero-desc{font-size:13.5px;color:#d1d5db;margin-top:8px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sh-hero-btns{display:flex;gap:10px;margin-top:14px}
+.sh-btn{background:rgba(255,255,255,.14);color:#fff;border:2px solid transparent;border-radius:10px;padding:10px 22px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+.sh-btn.sh-play{background:#00e084;color:#03140b}
+.sh-btn:hover,.sh-btn:focus,.sh-btn.tv-focus{border-color:#fff;transform:scale(1.05);outline:none}
+.sh-dots{display:flex;gap:6px;margin-top:14px}
+.sh-dots span{width:8px;height:8px;border-radius:5px;background:rgba(255,255,255,.3)}
+.sh-dots span.on{background:#00e084;width:22px}
+.sh-row{margin-bottom:22px}
+.sh-row-hd{font-size:19px;font-weight:900;color:#fff;margin:0 0 10px;direction:rtl;text-align:right;border-right:4px solid #00e084;padding-right:10px}
+.sh-row-hd small{color:#9ca3af;font-size:12px;font-weight:700;margin-right:6px}
+#view-shahid .rail,#view-shahid .vgrid{direction:rtl}
+#view-shahid .vposter-badge{background:#00e084;color:#03140b}
+#view-shahid .vposter:hover,#view-shahid .vposter:focus,#view-shahid .vposter.tv-focus{border-color:#00e084;box-shadow:0 10px 26px rgba(0,224,132,.3)}
+.sh-more{display:block;margin:16px auto 0}
 .vgrid .vposter,.vgrid .vcard{flex:none;width:100%;height:224px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:156px 224px}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
 
@@ -539,6 +564,19 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="vgrid" id="gridSeries"></div>
   </div>
 
+  <!-- SHAHID VIP -->
+  <div id="view-shahid" class="view">
+    <div class="sh-top">
+      <div class="sh-logo">شاهد<span>VIP</span></div>
+      <input id="shSearch" class="search-inp" style="max-width:340px;direction:rtl" placeholder="ابحث في مسلسلات شاهد..." oninput="renderShahidGrid()"/>
+    </div>
+    <div class="sh-hero" id="shHero"></div>
+    <div id="shRows"></div>
+    <div class="sh-row-hd">كل مسلسلات شاهد <small id="shAllCnt"></small></div>
+    <div class="vgrid" id="shGrid"></div>
+    <button class="sh-btn sh-more" id="shMore" onclick="S.shLimit=(S.shLimit||60)+60;renderShahidGrid()">عرض المزيد</button>
+  </div>
+
   <!-- PODCAST -->
   <div id="view-podcast" class="view">
     <div class="pod-wrap" id="podRoot"><div class="pod-sub">جاري تحميل مكتبة البودكاست العربي...</div></div>
@@ -626,6 +664,8 @@ let S = {live:[], movies:[], series:[], islamic:[], favs:[], recents:[], curId:'
 let PLAT_MAP = {};
 try { const _pm = localStorage.getItem('mtk_plat_map_v1'); if(_pm) PLAT_MAP = JSON.parse(_pm); } catch(e){}
 let SHAHID_MAP = {};
+let SHAHID_META = {};
+try { const _sx = localStorage.getItem('mtk_shahid_meta_v1'); if(_sx) SHAHID_META = JSON.parse(_sx); } catch(e){}
 try { const _sm = localStorage.getItem('mtk_shahid_map_v1'); if(_sm) SHAHID_MAP = JSON.parse(_sm); } catch(e){}
 const PLAT_DEFS = [
   {id:'netflix',   name:'NETFLIX',     ar:'نتفلكس',      bg:'radial-gradient(circle at 30% 25%,#23090c,#09090d 72%)', html:'<span style="color:#e50914;font-size:32px;font-weight:900;letter-spacing:-1px;text-shadow:0 2px 12px rgba(229,9,20,.65)">N</span>'},
@@ -698,11 +738,13 @@ function loadPlatformsMap(){
     .then(d => {
       if(d && d.by_title){
         SHAHID_MAP = d.by_title;
-        try { localStorage.setItem('mtk_shahid_map_v1', JSON.stringify(SHAHID_MAP)); } catch(e){}
+        SHAHID_META = d.meta || {};
+        try { localStorage.setItem('mtk_shahid_map_v1', JSON.stringify(SHAHID_MAP)); localStorage.setItem('mtk_shahid_meta_v1', JSON.stringify(SHAHID_META)); } catch(e){}
         _resetPlatCache();
         renderPlatformBars();
         renderSeriesPills();
         if(S.tab === 'series') renderSeriesGrid();
+        if(S.tab === 'shahid') renderShahidPage();
       }
     }).catch(() => {});
 }
@@ -755,7 +797,104 @@ function renderPlatformBars(){
     }
   }
 }
+const SH_ROWS = [
+  {t:'مسلسلات مصرية',  f:(m) => /مصر/.test(m.country || '')},
+  {t:'مسلسلات خليجية', f:(m) => /السعودي|الكويت|الامارات|الإمارات|قطر|البحرين|عمان|العراق/.test(m.country || '')},
+  {t:'مسلسلات شامية',  f:(m) => /سوري|لبنان|الاردن|الأردن|فلسطين/.test(m.country || '')},
+  {t:'مسلسلات مغاربية', f:(m) => /المغرب|الجزائر|تونس|ليبيا/.test(m.country || '')},
+  {t:'تركي مدبلج',     f:(m, s) => /مدبلج/.test(s.name) || /تركيا/.test(m.country || '')},
+  {t:'كوميدي',         f:(m) => (m.genres || []).some(g => /كوميدي/.test(g))},
+  {t:'جريمة وإثارة',   f:(m) => (m.genres || []).some(g => /جريمة|اثارة|إثارة|اكشن|أكشن|غموض/.test(g))},
+  {t:'رومانسي',        f:(m) => (m.genres || []).some(g => /رومانسي/.test(g))}
+];
+let _shHeroIdx = 0, _shHeroTimer = null, _shHeroList = [];
+function _shMeta(s){
+  const m = String((s && s.pageUrl) || '').match(/akwam\/series\/(\d+)/);
+  return (m && SHAHID_META[m[1]]) || {};
+}
+function _shItems(){
+  const seen = new Set();
+  return (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === 'shahid' && !seen.has(s.name) && seen.add(s.name));
+}
+function _shCard(s, badge){
+  const m = _shMeta(s);
+  return vodCardHtml(Object.assign({}, s, {group: m.country || 'شاهد VIP'}), badge);
+}
+function _shHeroHtml(){
+  const s = _shHeroList[_shHeroIdx];
+  if(!s) return '';
+  const m = _shMeta(s);
+  const bg = m.wide || s.poster || '';
+  const info = [m.year || s.year, m.country, (m.genres || []).slice(0, 3).join(' · '), m.rating ? ('★ ' + m.rating) : ''].filter(Boolean).join('   |   ');
+  return `<div class="sh-hero-bg" style="background-image:url('${escAttr(bg)}')"></div><div class="sh-hero-shade"></div>
+    <div class="sh-hero-body">
+      <div class="sh-hero-tag">شاهد VIP${m.eps ? ' · ' + m.eps + ' حلقة' : ''}</div>
+      <div class="sh-hero-title">${esc(s.name)}</div>
+      <div class="sh-hero-info">${esc(info)}</div>
+      <div class="sh-hero-desc">${esc(m.desc || '')}</div>
+      <div class="sh-hero-btns">
+        <button class="sh-btn sh-play" onclick="clickVod('${escAttr(s.id)}')">▶ شاهد الآن</button>
+        <button class="sh-btn sh-next" onclick="shHeroGo(1, true)">التالي ‹</button>
+      </div>
+      <div class="sh-dots">${_shHeroList.map((_, i) => `<span class="${i === _shHeroIdx ? 'on' : ''}"></span>`).join('')}</div>
+    </div>`;
+}
+function shHeroGo(d, keepFocus){
+  if(!_shHeroList.length) return;
+  _shHeroIdx = (_shHeroIdx + d + _shHeroList.length) % _shHeroList.length;
+  const h = document.getElementById('shHero');
+  if(h) h.innerHTML = _shHeroHtml();
+  if(keepFocus && window.tvSetFocus) window.tvSetFocus(document.querySelector('#shHero .sh-next'));
+}
+function openShahid(){
+  S.shLimit = 60;
+  switchTab('shahid');
+  renderShahidPage();
+  const v = document.getElementById('view-shahid');
+  if(v) v.scrollTop = 0;
+  if(window.tvSetFocus) window.tvSetFocus(document.querySelector('#shHero .sh-play'));
+}
+function renderShahidPage(){
+  loadPlatformsMap();
+  if(!S.newEps) loadNewEpisodes();
+  const all = _shItems().map(s => [s, _shMeta(s)]);
+  const byNew = all.slice().sort((a, b) => ((b[1].updated || 0) - (a[1].updated || 0)) || ((+(b[0].year || b[1].year) || 0) - (+(a[0].year || a[1].year) || 0)));
+  _shHeroList = byNew.filter(x => x[1].wide).slice(0, 6).map(x => x[0]);
+  if(!_shHeroList.length) _shHeroList = byNew.slice(0, 6).map(x => x[0]);
+  if(_shHeroIdx >= _shHeroList.length) _shHeroIdx = 0;
+  const hero = document.getElementById('shHero');
+  if(hero && !hero.querySelector('.tv-focus')) hero.innerHTML = _shHeroHtml();
+  if(hero) hero.style.display = _shHeroList.length ? 'block' : 'none';
+  const row = (t, cards, n) => cards ? `<div class="sh-row"><div class="sh-row-hd">${esc(t)}${n ? ` <small>(${n})</small>` : ''}</div><div class="rail">${cards}</div></div>` : '';
+  const newEps = _getShahidNewEpisodes();
+  let html = row('شاهد new · حلقات جديدة', newEps.slice(0, 30).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length);
+  const top = all.filter(x => x[1].votes).sort((a, b) => b[1].votes - a[1].votes).slice(0, 10);
+  html += row('الأكثر مشاهدة على شاهد', top.map((x, i) => top10CardHtml(Object.assign({}, x[0], {group: x[1].country || 'شاهد VIP'}), i + 1)).join(''));
+  html += row('أحدث مسلسلات شاهد', byNew.slice(0, 24).map(x => _shCard(x[0], 'جديد')).join(''));
+  SH_ROWS.forEach(r => {
+    const l = byNew.filter(x => r.f(x[1], x[0]));
+    if(l.length >= 4) html += row(r.t, l.slice(0, 30).map(x => _shCard(x[0], 'شاهد')).join(''), l.length);
+  });
+  const rows = document.getElementById('shRows');
+  if(rows && !rows.querySelector('.tv-focus')) rows.innerHTML = html;
+  renderShahidGrid();
+  if(!_shHeroTimer) _shHeroTimer = setInterval(() => {
+    if(S.tab === 'shahid' && !document.querySelector('#shHero .tv-focus')) shHeroGo(1);
+  }, 8000);
+}
+function renderShahidGrid(){
+  const q = ((document.getElementById('shSearch') || {}).value || '').trim().toLowerCase();
+  const list = _shItems().filter(s => !q || s.name.toLowerCase().includes(q));
+  const lim = S.shLimit || 60;
+  const g = document.getElementById('shGrid');
+  if(g) g.innerHTML = list.length ? list.slice(0, lim).map(s => _shCard(s, 'شاهد')).join('') : '<div class="empty">جاري تحميل مسلسلات شاهد...</div>';
+  const c = document.getElementById('shAllCnt');
+  if(c) c.textContent = '(' + list.length + ')';
+  const mb = document.getElementById('shMore');
+  if(mb) mb.style.display = list.length > lim ? 'block' : 'none';
+}
 function openHomePlatform(pid){
+  if(pid === 'shahid'){ openShahid(); return; }
   S.serPlat = pid;
   S.serCat = 'All';
   S.serLimit = 60;
@@ -765,6 +904,7 @@ function openHomePlatform(pid){
   renderSeriesGrid();
 }
 function pickSerPlatform(pid){
+  if(pid === 'shahid'){ openShahid(); return; }
   S.serPlat = (S.serPlat === pid && pid) ? '' : pid;
   if(S.serPlat) S.serCat = 'All';
   S.serLimit = 60;
@@ -2215,6 +2355,7 @@ function loadNewEpisodes(){
       }));
       renderSeriesPills();
       if(S.serCat === 'حلقات جديدة · New' || S.serPlat === 'shahid_new') renderSeriesGrid();
+      if(S.tab === 'shahid') renderShahidPage();
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
       if(S.tab === 'home') renderHome();
     })
