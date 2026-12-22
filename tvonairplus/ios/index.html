@@ -680,10 +680,36 @@ function renderSeries(root){
     ["all", "الكل"],
     ["new", `حلقات جديدة (${S.newEpisodes.length})`],
     ["ru", "🇷🇺 روسية مدبلجة"],
+    ["ir", "🇮🇷 إيرانية مدبلجة"],
     ["xui", `XUI (${S.xuiSeries.length})`],
     ["akwam", `أكوام (${S.akwamSeries.length})`],
   ];
   const q = S.seriesQ.trim().toLowerCase();
+  if (S.seriesSrc === "ir") {
+    if (!S.irLoaded && !S.irLoading) {
+      S.irLoading = true;
+      fetch("https://abormze.github.io/MTK-MEDIA/iranian_series/catalog.json?v=" + Date.now(), {cache:"no-store"})
+        .then(r => r.json()).then(d => { S.irLoading = false; S.irLoaded = true; S.irShows = d.shows || []; S.irCache = {}; if (S.tab === "series") renderSeries(document.getElementById("app")); })
+        .catch(() => { S.irLoading = false; });
+      root.innerHTML = `<div class="empty">جاري تحميل المسلسلات الإيرانية المدبلجة...</div>`;
+      return;
+    }
+    if (S.irShowId && S.irCache && S.irCache[S.irShowId]) {
+      const sh = S.irCache[S.irShowId];
+      const eps = (sh.episodes || []).filter(e => !q || (e.title || "").toLowerCase().includes(q));
+      root.innerHTML = `
+        <div class="search-wrap"><input class="search-inp" placeholder="ابحث داخل الحلقات..." value="${esc(S.seriesQ)}" oninput="S.seriesQ=this.value;renderSeries(document.getElementById('app'))"/></div>
+        <div class="sec-hd"><h3>${esc(sh.name)} (${eps.length})</h3><button class="icon-btn" onclick="S.irShowId='';renderSeries(document.getElementById('app'))">◀ المسلسلات الإيرانية</button></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e, idx) => `<div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name + " - " + e.title)}')"><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><span class="pbadge">الحلقة ${idx + 1}</span><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration || "")}</div></div></div>`).join("")}</div>`;
+      return;
+    }
+    const list = (S.irShows || []).filter(sh => !q || (sh.name + " " + sh.category).toLowerCase().includes(q));
+    root.innerHTML = `
+      <div class="search-wrap"><input class="search-inp" placeholder="ابحث عن مسلسل إيراني مدبلج..." value="${esc(S.seriesQ)}" oninput="S.seriesQ=this.value;renderSeries(document.getElementById('app'))"/></div>
+      <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.seriesSrc === k ? "on" : ""}" onclick="S.seriesSrc='${k}';S.ruShowId='';S.irShowId='';renderSeries(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">${list.map(sh => `<div class="pcard" onclick="S.irShowId='${esc(sh.id)}';if(!S.irCache['${esc(sh.id)}']){fetch('https://abormze.github.io/MTK-MEDIA/iranian_series/${esc(sh.file)}?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{S.irCache['${esc(sh.id)}']=d;renderSeries(document.getElementById('app'));});}else{renderSeries(document.getElementById('app'));}"><img class="pimg" style="aspect-ratio:16/9" src="${esc(sh.avatar)}" loading="lazy"/><span class="pbadge">${sh.episode_count} حلقة</span><div class="pmeta"><div class="ptitle">${esc(sh.name)}</div><div class="psub">🇮🇷 ${esc(sh.category)}</div></div></div>`).join("")}</div>`;
+    return;
+  }
   if (S.seriesSrc === "ru") {
     if (!S.ruLoaded && !S.ruLoading) {
       S.ruLoading = true;

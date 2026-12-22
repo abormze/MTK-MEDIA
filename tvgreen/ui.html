@@ -2244,6 +2244,7 @@ function renderSeriesPills(){
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
   if(!S.ruLoaded && !S.ruLoading) loadRussianSeries();
+  if(!S.irLoaded && !S.irLoading) loadIranianSeries();
   const tailCats = ['Plus+ · مسلسلات', 'Plus+ · وثائقي', 'Plus+ · أطفال', 'Turk+ · تركي VIP'];
   regSer.forEach(s => {
     if(s.source === 'vidsrc'){
@@ -2255,14 +2256,14 @@ function renderSeriesPills(){
       if(!tailCats.includes(s.group) && !cats.includes(s.group)) cats.push(s.group);
     }
   });
-  cats.splice(Math.min(4, cats.length), 0, '🇷🇺 مسلسلات روسية مدبلجة');
+  cats.splice(Math.min(4, cats.length), 0, '🇷🇺 مسلسلات روسية مدبلجة', '🇮🇷 مسلسلات إيرانية مدبلجة');
   cats.forEach(c => {
     if(_isNetflixCatName(c)) counts[c] = _dedupeByName(regSer.filter(s => s.group === c || _isNetflixItem(s))).length;
   });
   tailCats.forEach(g => { if(counts[g] && !cats.includes(g)) cats.push(g); });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
   document.getElementById('serPills').innerHTML = cats.map(c => {
-    const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='🇷🇺 مسلسلات روسية مدبلجة' ? (S.ruShows ? S.ruShows.length : 59) : (c==='All' ? regSer.length : (counts[c]||0)));
+    const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='🇷🇺 مسلسلات روسية مدبلجة' ? (S.ruShows ? S.ruShows.length : 59) : (c==='🇮🇷 مسلسلات إيرانية مدبلجة' ? (S.irShows ? S.irShows.length : 49) : (c==='All' ? regSer.length : (counts[c]||0))));
     return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
   renderSeriesNewSubPills();
@@ -2298,10 +2299,42 @@ function openRuShow(id){
   const f = g && (g.querySelector('.vcard') || g.querySelector('.pill'));
   if(f && window.tvSetFocus) window.tvSetFocus(f);
 }
+function loadIranianSeries(){
+  if(S.irLoading) return;
+  S.irLoading = true;
+  fetch('https://abormze.github.io/MTK-MEDIA/iranian_series/catalog.json?v=' + Date.now(), {cache:'no-store'})
+    .then(r => r.json())
+    .then(d => { S.irLoading = false; S.irLoaded = true; S.irShows = d.shows || []; S.irCache = S.irCache || {}; renderSeriesPills(); if(S.serCat === '🇮🇷 مسلسلات إيرانية مدبلجة') renderSeriesGrid(); })
+    .catch(() => { S.irLoading = false; });
+}
+function openIrShow(id){
+  S.irShowId = id;
+  if(id && !(S.irCache && S.irCache[id])){
+    const sh = (S.irShows || []).find(x => x.id === id);
+    if(sh){
+      document.getElementById('gridSeries').innerHTML = '<div class="empty">جاري تحميل حلقات المسلسل...</div>';
+      fetch('https://abormze.github.io/MTK-MEDIA/iranian_series/' + sh.file + '?v=' + Date.now(), {cache:'no-store'})
+        .then(r => r.json())
+        .then(d => {
+          S.irCache = S.irCache || {}; S.irCache[id] = d; renderSeriesGrid();
+          const g = document.getElementById('gridSeries');
+          const f = g && (g.querySelector('.vcard') || g.querySelector('.pill'));
+          if(f && window.tvSetFocus) window.tvSetFocus(f);
+        })
+        .catch(() => { document.getElementById('gridSeries').innerHTML = '<div class="empty">تعذّر تحميل الحلقات</div>'; });
+      return;
+    }
+  }
+  renderSeriesGrid();
+  const g = document.getElementById('gridSeries');
+  const f = g && (g.querySelector('.vcard') || g.querySelector('.pill'));
+  if(f && window.tvSetFocus) window.tvSetFocus(f);
+}
 function pickSerCat(c){
-  S.serCat = c; S.serPlat = ''; S.ruShowId = ''; S.serLimit = 60;
+  S.serCat = c; S.serPlat = ''; S.ruShowId = ''; S.irShowId = ''; S.serLimit = 60;
   if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes();
   if(c==='🇷🇺 مسلسلات روسية مدبلجة' && !S.ruLoaded) loadRussianSeries();
+  if(c==='🇮🇷 مسلسلات إيرانية مدبلجة' && !S.irLoaded) loadIranianSeries();
   renderPlatformBars(); renderSeriesPills(); renderSeriesGrid();
   const on = document.querySelector('#serPills .pill.on');
   if(on && window.tvSetFocus) window.tvSetFocus(on);
@@ -2321,6 +2354,48 @@ function appendMoreSeries(){
 
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
+  if(S.serCat === '🇮🇷 مسلسلات إيرانية مدبلجة'){
+    const grid = document.getElementById('gridSeries');
+    S.serFiltered = []; S.serRendered = 0;
+    if(!S.irLoaded){ loadIranianSeries(); grid.innerHTML = '<div class="empty">جاري تحميل المسلسلات الإيرانية المدبلجة...</div>'; return; }
+    if(S.irShowId && S.irCache && S.irCache[S.irShowId]){
+      const sh = S.irCache[S.irShowId];
+      const eps = (sh.episodes || []).filter(e => !q || (e.title||'').toLowerCase().includes(q));
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:8px 0 14px;direction:rtl">
+          <div>
+            <div style="font-size:20px;font-weight:800">${esc(sh.name)}</div>
+            <div style="font-size:13px;opacity:.7">${eps.length} حلقة مدبلجة للعربية</div>
+          </div>
+          <button class="pill on" tabindex="0" onclick="openIrShow('')">◀ رجوع إلى المسلسلات الإيرانية</button>
+        </div>
+        ${eps.map((e, idx) => `
+          <div class="vcard" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(sh.name + ' - ' + e.title)}')">
+            <div class="vposter" style="aspect-ratio:16/9">
+              <img src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
+              <span class="vbadge">الحلقة ${idx + 1}</span>
+            </div>
+            <div class="vmeta" style="direction:rtl">
+              <div class="vname">${esc(e.title)}</div>
+              <div class="vsub">${esc(e.duration || '')} ${e.views_txt ? '· 👁 ' + esc(e.views_txt) : ''}</div>
+            </div>
+          </div>`).join('')}`;
+      return;
+    }
+    const list = (S.irShows || []).filter(sh => !q || (sh.name + ' ' + sh.category).toLowerCase().includes(q));
+    grid.innerHTML = list.length ? list.map(sh => `
+      <div class="vcard" tabindex="0" onclick="openIrShow('${escAttr(sh.id)}')">
+        <div class="vposter" style="aspect-ratio:16/9">
+          <img src="${escAttr(sh.avatar)}" loading="lazy" decoding="async"/>
+          <span class="vbadge">${sh.episode_count} حلقة</span>
+        </div>
+        <div class="vmeta" style="direction:rtl">
+          <div class="vname">${esc(sh.name)}</div>
+          <div class="vsub">🇮🇷 ${esc(sh.category)}</div>
+        </div>
+      </div>`).join('') : '<div class="empty">لا توجد مسلسلات إيرانية مطابقة</div>';
+    return;
+  }
   if(S.serCat === '🇷🇺 مسلسلات روسية مدبلجة'){
     const grid = document.getElementById('gridSeries');
     S.serFiltered = []; S.serRendered = 0;
@@ -2970,6 +3045,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(S && S.tab === "programs" && YTH.prog.showId){ closeYtShow('prog'); return; }
       if(S && S.tab === "movies" && S.movColId){ openMovCol(''); return; }
       if(S && S.tab === "series" && S.ruShowId){ openRuShow(''); return; }
+      if(S && S.tab === "series" && S.irShowId){ openIrShow(''); return; }
       if(S && S.tab && S.tab !== "home"){
         switchTab("home");
         setFocus(document.querySelector(".nav-item[data-tab=\"home\"]"));
