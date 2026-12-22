@@ -592,7 +592,7 @@ function render(){
         m.innerHTML = `
           <input class="search-inp" placeholder="ابحث داخل الحلقات..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
           <div class="sec-hd"><h2>${esc(sh.name)} (${eps.length})</h2><button class="more" onclick="S.irShowId='';render()">◀ المسلسلات الإيرانية</button></div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e,idx)=>`<div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name+' - '+e.title)}')"><span class="pbadge">الحلقة ${idx+1}</span><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration||'')}</div></div></div>`).join('')}</div>`;
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e,idx)=>`<div class="pcard" onclick="${e.url?`startVideo('${esc(sh.name+' - '+e.title)}','${esc(e.url)}','','')`:`playPodcastIos('${esc(e.vid)}','${esc(sh.name+' - '+e.title)}')`}"><span class="pbadge">الحلقة ${idx+1}</span><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration||'')}</div></div></div>`).join('')}</div>`;
         return;
       }
       const list = (S.irShows||[]).filter(sh=>!q||(sh.name+' '+sh.category).toLowerCase().includes(q));
@@ -617,7 +617,7 @@ function render(){
         m.innerHTML = `
           <input class="search-inp" placeholder="ابحث داخل الحلقات..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
           <div class="sec-hd"><h2>${esc(sh.name)} (${eps.length})</h2><button class="more" onclick="S.ruShowId='';render()">◀ المسلسلات الروسية</button></div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e,idx)=>`<div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name+' - '+e.title)}')"><span class="pbadge">الحلقة ${idx+1}</span><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration||'')}</div></div></div>`).join('')}</div>`;
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e,idx)=>`<div class="pcard" onclick="${e.url?`startVideo('${esc(sh.name+' - '+e.title)}','${esc(e.url)}','','')`:`playPodcastIos('${esc(e.vid)}','${esc(sh.name+' - '+e.title)}')`}"><span class="pbadge">الحلقة ${idx+1}</span><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration||'')}</div></div></div>`).join('')}</div>`;
         return;
       }
       const list = (S.ruShows||[]).filter(sh=>!q||(sh.name+' '+sh.category).toLowerCase().includes(q));

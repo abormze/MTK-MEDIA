@@ -2370,7 +2370,7 @@ function renderSeriesGrid(){
           <button class="pill on" tabindex="0" onclick="openIrShow('')">◀ رجوع إلى المسلسلات الإيرانية</button>
         </div>
         ${eps.map((e, idx) => `
-          <div class="vcard" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(sh.name + ' - ' + e.title)}')">
+          <div class="vcard" tabindex="0" onclick="${e.url ? `playVodUrl('${escAttr(sh.name + ' - ' + e.title)}','${escAttr(e.url)}',true)` : `playPodEp('${escAttr(e.vid)}','${escAttr(sh.name + ' - ' + e.title)}')`}">
             <div class="vposter" style="aspect-ratio:16/9">
               <img src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
               <span class="vbadge">الحلقة ${idx + 1}</span>
@@ -2412,7 +2412,7 @@ function renderSeriesGrid(){
           <button class="pill on" tabindex="0" onclick="openRuShow('')">◀ رجوع إلى المسلسلات الروسية</button>
         </div>
         ${eps.map((e, idx) => `
-          <div class="vcard" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(sh.name + ' - ' + e.title)}')">
+          <div class="vcard" tabindex="0" onclick="${e.url ? `playVodUrl('${escAttr(sh.name + ' - ' + e.title)}','${escAttr(e.url)}',true)` : `playPodEp('${escAttr(e.vid)}','${escAttr(sh.name + ' - ' + e.title)}')`}">
             <div class="vposter" style="aspect-ratio:16/9">
               <img src="${escAttr(e.thumb)}" loading="lazy"/>
               <span class="vbadge">الحلقة ${idx + 1}</span>

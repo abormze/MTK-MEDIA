@@ -700,7 +700,7 @@ function renderSeries(root){
       root.innerHTML = `
         <div class="search-wrap"><input class="search-inp" placeholder="ابحث داخل الحلقات..." value="${esc(S.seriesQ)}" oninput="S.seriesQ=this.value;renderSeries(document.getElementById('app'))"/></div>
         <div class="sec-hd"><h3>${esc(sh.name)} (${eps.length})</h3><button class="icon-btn" onclick="S.irShowId='';renderSeries(document.getElementById('app'))">◀ المسلسلات الإيرانية</button></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e, idx) => `<div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name + " - " + e.title)}')"><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><span class="pbadge">الحلقة ${idx + 1}</span><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration || "")}</div></div></div>`).join("")}</div>`;
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e, idx) => `<div class="pcard" onclick="${e.url ? `startPlayer('${esc(sh.name + " - " + e.title)}','iFilm','${esc(e.url)}',true,'')` : `playPodcastIos('${esc(e.vid)}','${esc(sh.name + " - " + e.title)}')`}"><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><span class="pbadge">الحلقة ${idx + 1}</span><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration || "")}</div></div></div>`).join("")}</div>`;
       return;
     }
     const list = (S.irShows || []).filter(sh => !q || (sh.name + " " + sh.category).toLowerCase().includes(q));
@@ -725,7 +725,7 @@ function renderSeries(root){
       root.innerHTML = `
         <div class="search-wrap"><input class="search-inp" placeholder="ابحث داخل الحلقات..." value="${esc(S.seriesQ)}" oninput="S.seriesQ=this.value;renderSeries(document.getElementById('app'))"/></div>
         <div class="sec-hd"><h3>${esc(sh.name)} (${eps.length})</h3><button class="icon-btn" onclick="S.ruShowId='';renderSeries(document.getElementById('app'))">◀ المسلسلات الروسية</button></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e, idx) => `<div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name + " - " + e.title)}')"><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><span class="pbadge">الحلقة ${idx + 1}</span><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration || "")}</div></div></div>`).join("")}</div>`;
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e, idx) => `<div class="pcard" onclick="${e.url ? `startPlayer('${esc(sh.name + " - " + e.title)}','iFilm','${esc(e.url)}',true,'')` : `playPodcastIos('${esc(e.vid)}','${esc(sh.name + " - " + e.title)}')`}"><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><span class="pbadge">الحلقة ${idx + 1}</span><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration || "")}</div></div></div>`).join("")}</div>`;
       return;
     }
     const list = (S.ruShows || []).filter(sh => !q || (sh.name + " " + sh.category).toLowerCase().includes(q));

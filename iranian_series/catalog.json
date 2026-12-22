@@ -1,9 +1,953 @@
 {
-  "version": 1,
-  "updated_at": "2026-12-22T10:54:48Z",
-  "total_shows": 45,
-  "total_episodes": 1583,
+  "updated_at": 1797975024,
+  "total_shows": 142,
+  "total_episodes": 4022,
   "shows": [
+    {
+      "id": "ifilm_62163",
+      "name": "غريبة معي (2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/24-08-1445/MeduimSize/17_29_385.jpg",
+      "episode_count": 20,
+      "file": "shows/ifilm_62163.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_22706",
+      "name": "المشاكل الكبرى 1 (2014)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/16-07-1443/MeduimSize/13_02_242816.jpg",
+      "episode_count": 20,
+      "file": "shows/ifilm_22706.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_54363",
+      "name": "لعبة القدر (2) (2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-06-1443/MeduimSize/19_00_26azsarnevesht1newposterfasle-2.jpg",
+      "episode_count": 7,
+      "file": "shows/ifilm_54363.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_70677",
+      "name": "مستوران2 (2023)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/27-06-1448/MeduimSize/08_04_55511_31_29.jpg",
+      "episode_count": 16,
+      "file": "shows/ifilm_70677.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_75034",
+      "name": "الأخطبوط(2024)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/15-06-1448/MeduimSize/13_46_20201358.jpg",
+      "episode_count": 18,
+      "file": "shows/ifilm_75034.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_75082",
+      "name": "أيام الشباب 2 (1999)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/03-07-1448/MeduimSize/09_34_57113_59_43.jpg",
+      "episode_count": 13,
+      "file": "shows/ifilm_75082.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_74904",
+      "name": "أهل ايران(2026)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/21-05-1448/MeduimSize/08_06_42147.jpg",
+      "episode_count": 12,
+      "file": "shows/ifilm_74904.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_74718",
+      "name": "حجر بن عدي (2002)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/25-04-1448/MeduimSize/12_07_48412_01_33.jpg",
+      "episode_count": 10,
+      "file": "shows/ifilm_74718.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_74467",
+      "name": "العاصمة 7 (2024)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/20-03-1448/MeduimSize/07_30_009898.jpg",
+      "episode_count": 23,
+      "file": "shows/ifilm_74467.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_74368",
+      "name": "مهندس أفندي 4 (2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/20-03-1448/MeduimSize/07_32_1085452514.jpg",
+      "episode_count": 30,
+      "file": "shows/ifilm_74368.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_74305",
+      "name": "على مفترق طرق(2019)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/27-02-1448/MeduimSize/07_18_4897878.jpg",
+      "episode_count": 19,
+      "file": "shows/ifilm_74305.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73984",
+      "name": "العشق الكوفي(2023)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/07-01-1448/MeduimSize/14_13_1114_28_32photo_2026-06-21_14-26-59.jpg",
+      "episode_count": 15,
+      "file": "shows/ifilm_73984.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73801",
+      "name": "طوبى (2024)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/08-12-1447/MeduimSize/11_24_20photo_2026-05-25_11-23-02.jpg",
+      "episode_count": 54,
+      "file": "shows/ifilm_73801.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73650",
+      "name": "أخضر، أبيض، أحمر(2026)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/19-11-1447/MeduimSize/07_47_2158123013_40_20.jpg",
+      "episode_count": 4,
+      "file": "shows/ifilm_73650.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73567",
+      "name": "يوم الدم (2024)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/25-11-1447/MeduimSize/10_50_31888.jpg",
+      "episode_count": 7,
+      "file": "shows/ifilm_73567.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73380",
+      "name": "الدفينة 4 (2023)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/27-08-1447/MeduimSize/13_48_06522_06_07.jpg",
+      "episode_count": 17,
+      "file": "shows/ifilm_73380.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73332",
+      "name": "شريك الظل(2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/01-09-1447/MeduimSize/11_52_05Hamsayeh10_46_33.jpg",
+      "episode_count": 17,
+      "file": "shows/ifilm_73332.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73181",
+      "name": "النار في الجنان(2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-07-1447/MeduimSize/14_25_32014_08_53.jpg",
+      "episode_count": 22,
+      "file": "shows/ifilm_73181.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_73058",
+      "name": "حکایات کمال(2019)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/03-07-1447/MeduimSize/10_28_30209_18_16.jpg",
+      "episode_count": 34,
+      "file": "shows/ifilm_73058.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_72926",
+      "name": "اللقاح السري (2023)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/24-06-1447/MeduimSize/13_56_11108_09_25.jpg",
+      "episode_count": 25,
+      "file": "shows/ifilm_72926.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_72693",
+      "name": "بلا الجميع(2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/24-05-1447/MeduimSize/11_48_2107_30_45baner_website..jpg",
+      "episode_count": 39,
+      "file": "shows/ifilm_72693.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_72531",
+      "name": "مهرآباد (2012)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/20-04-1447/MeduimSize/07_21_4016_52_46baner_website--مهرآباد.jpg",
+      "episode_count": 31,
+      "file": "shows/ifilm_72531.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_72256",
+      "name": "بعد الحرية (2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/17-03-1447/MeduimSize/11_09_13بعد-از-آزادی--baner_website09_29_04.jpg",
+      "episode_count": 35,
+      "file": "shows/ifilm_72256.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_72052",
+      "name": "النار والريح(2022)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/17-02-1447/MeduimSize/14_53_19atash-va-baad-baner_website07_36_36.jpg",
+      "episode_count": 57,
+      "file": "shows/ifilm_72052.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_71956",
+      "name": "شهباز(2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-12-1447/MeduimSize/06_59_48407_05_55.jpg",
+      "episode_count": 31,
+      "file": "shows/ifilm_71956.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_71811",
+      "name": "العقيق (2017)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/23-12-1447/MeduimSize/08_32_2909_45_541-1.jpg",
+      "episode_count": 12,
+      "file": "shows/ifilm_71811.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_71649",
+      "name": "الخط الأصفر2 (2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/11-01-1447/MeduimSize/15_54_511.jpg",
+      "episode_count": 30,
+      "file": "shows/ifilm_71649.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_71208",
+      "name": "مشاكل عائلية (2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/07-05-1447/MeduimSize/13_23_10baner_website-با-خانمان-عربی07_19_14.jpg",
+      "episode_count": 30,
+      "file": "shows/ifilm_71208.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_71197",
+      "name": "وراء الجبال الشاهقة (2019)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/13-11-1446/MeduimSize/08_59_01پشت-کوه-های-بلند...قالب-جدید..jpg",
+      "episode_count": 46,
+      "file": "shows/ifilm_71197.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_70268",
+      "name": "مستوران (2022)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/18-08-1446/MeduimSize/12_06_37مستوران13_53_49.jpg",
+      "episode_count": 25,
+      "file": "shows/ifilm_70268.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_69615",
+      "name": "مالك الحزين 2021",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/28-06-1446/MeduimSize/17_29_31bootimar-new-poster11_49_12.jpg",
+      "episode_count": 21,
+      "file": "shows/ifilm_69615.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_68915",
+      "name": "بلا عنوان (2022)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/26-04-1446/MeduimSize/10_23_23d8093403-2c2d-4d1d-affd-172bc64e5c0c(1).jpg",
+      "episode_count": 35,
+      "file": "shows/ifilm_68915.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_68011",
+      "name": "المال القذر (2006)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/16-05-1448/MeduimSize/07_56_52pool-e-kasif-new-poster09_08_51.jpg",
+      "episode_count": 28,
+      "file": "shows/ifilm_68011.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_65532",
+      "name": "السمكري (2018)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/27-08-1447/MeduimSize/13_56_53Dang-fang-Rozegar19_09_27.jpg",
+      "episode_count": 17,
+      "file": "shows/ifilm_65532.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_65531",
+      "name": "جلّنار (2022)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/22-06-1446/MeduimSize/13_44_08gildokht-new-poster19_11_19.jpg",
+      "episode_count": 1,
+      "file": "shows/ifilm_65531.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_64323",
+      "name": "الأخوة (2019)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/06-06-1445/MeduimSize/20_31_54baradar-jan13_13_49.jpg",
+      "episode_count": 21,
+      "file": "shows/ifilm_64323.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_64313",
+      "name": "كوخ في الضباب (2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/04-01-1447/MeduimSize/19_32_30کلبه-ای-در-مه.قالب-جدید..jpg",
+      "episode_count": 34,
+      "file": "shows/ifilm_64313.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_63016",
+      "name": "دورية الشرطة(2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/08-03-1445/MeduimSize/11_41_500109.jpg",
+      "episode_count": 7,
+      "file": "shows/ifilm_63016.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_61314",
+      "name": "شجرة القيقب (2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/06-12-1444/MeduimSize/12_19_221235.jpg",
+      "episode_count": 38,
+      "file": "shows/ifilm_61314.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_61177",
+      "name": "الدفينة 3 (2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/13-10-1444/MeduimSize/10_46_31zirkhaki3-new-poster14_52_22.jpg",
+      "episode_count": 15,
+      "file": "shows/ifilm_61177.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_60221",
+      "name": "ستارخان (2017)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/02-11-1446/MeduimSize/08_12_10ستارخان...قالب-جدید..jpg",
+      "episode_count": 12,
+      "file": "shows/ifilm_60221.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_60036",
+      "name": "مهندس أفندي 3 (2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/20-01-1448/MeduimSize/13_05_40bache-mohandes-321_10_5922_03_31.jpg",
+      "episode_count": 36,
+      "file": "shows/ifilm_60036.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_59417",
+      "name": "حرس السواحل (2005)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/03-05-1448/MeduimSize/08_45_033.jpg",
+      "episode_count": 14,
+      "file": "shows/ifilm_59417.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_58526",
+      "name": "بيت في الظلام (2002)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/18-07-1447/MeduimSize/07_23_43khaneie-dar-tariki-new-poster14_29_43.jpg",
+      "episode_count": 38,
+      "file": "shows/ifilm_58526.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_57486",
+      "name": "الفرات (2011)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/16-01-1444/MeduimSize/10_09_31forat-new-poster09_03_22.jpg",
+      "episode_count": 9,
+      "file": "shows/ifilm_57486.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_57431",
+      "name": "صباح اليوم الأخير(2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/17-01-1444/MeduimSize/09_31_04Poster-new22_55_14.jpg",
+      "episode_count": 28,
+      "file": "shows/ifilm_57431.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_56940",
+      "name": "القاتل الخفي (2018)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/13-12-1443/MeduimSize/14_43_102104.jpg",
+      "episode_count": 30,
+      "file": "shows/ifilm_56940.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_55194",
+      "name": "غاندو2 (2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/17-08-1443/MeduimSize/11_32_5677777.jpg",
+      "episode_count": 38,
+      "file": "shows/ifilm_55194.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_54394",
+      "name": "الدفينة 2(2021)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/04-07-1443/MeduimSize/20_18_18banner14_27_20.jpg",
+      "episode_count": 17,
+      "file": "shows/ifilm_54394.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_53994",
+      "name": "لعبة القدر (1) (2019)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/13-10-1444/MeduimSize/11_05_0502.09_59_54.jpg",
+      "episode_count": 18,
+      "file": "shows/ifilm_53994.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_53934",
+      "name": "الدفينة (2020)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/03-06-1443/MeduimSize/14_52_380019.jpg",
+      "episode_count": 20,
+      "file": "shows/ifilm_53934.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_53342",
+      "name": "مهندس أفندي (2) (2018)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/18-04-1443/MeduimSize/09_24_100207.jpg",
+      "episode_count": 33,
+      "file": "shows/ifilm_53342.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_52930",
+      "name": "وارش (2018)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/23-04-1448/MeduimSize/09_39_42Varesh14_15_28.jpg",
+      "episode_count": 34,
+      "file": "shows/ifilm_52930.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_52887",
+      "name": "البيت (2009)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/17-03-1443/MeduimSize/17_28_273.jpg",
+      "episode_count": 16,
+      "file": "shows/ifilm_52887.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_52738",
+      "name": "جيلان (2007)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/12-03-1443/MeduimSize/10_17_153.jpg",
+      "episode_count": 8,
+      "file": "shows/ifilm_52738.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_52596",
+      "name": "مهندس أفندي (2017)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/03-03-1443/MeduimSize/19_20_4211.jpg",
+      "episode_count": 32,
+      "file": "shows/ifilm_52596.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_51179",
+      "name": "أربع شقق (2007)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/06-12-1442/MeduimSize/12_10_522521.jpg",
+      "episode_count": 55,
+      "file": "shows/ifilm_51179.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_50911",
+      "name": "الروح الطيبة (2008)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/23-11-1442/MeduimSize/15_34_30roohe-mehraban16_35_11.jpg",
+      "episode_count": 18,
+      "file": "shows/ifilm_50911.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_49967",
+      "name": "الزاوية السابعة (2015)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-09-1442/MeduimSize/19_25_12zavie-haftom21_48_07.jpg",
+      "episode_count": 8,
+      "file": "shows/ifilm_49967.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_49487",
+      "name": "غاندو (2019)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/24-08-1442/MeduimSize/18_18_084.jpg",
+      "episode_count": 31,
+      "file": "shows/ifilm_49487.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_49240",
+      "name": "الجيران (2000)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/07-08-1442/MeduimSize/16_54_38Hamsayeh-Ha08_58_21.jpg",
+      "episode_count": 25,
+      "file": "shows/ifilm_49240.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_45701",
+      "name": "سيدة القصر (2018)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/09-02-1442/MeduimSize/16_17_370.jpg",
+      "episode_count": 35,
+      "file": "shows/ifilm_45701.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_43785",
+      "name": "المال والبنون (2017)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/12-11-1441/MeduimSize/11_52_103.jpg",
+      "episode_count": 31,
+      "file": "shows/ifilm_43785.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_43727",
+      "name": "زوجة الأب (2010)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/10-11-1441/MeduimSize/11_30_5844.jpg",
+      "episode_count": 15,
+      "file": "shows/ifilm_43727.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_43548",
+      "name": "اُصرخ صامتاً (2007)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/02-11-1441/MeduimSize/19_25_41Bi-Seda-Faryad-Kon_New19_13_05.jpg",
+      "episode_count": 15,
+      "file": "shows/ifilm_43548.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_42700",
+      "name": "مغامرات زواج (2017)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/03-10-1441/MeduimSize/18_00_57پنچری16_24_32.jpg",
+      "episode_count": 42,
+      "file": "shows/ifilm_42700.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_42547",
+      "name": "اصحاب الكهف (1998)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/16-09-1441/MeduimSize/15_40_061.jpg",
+      "episode_count": 21,
+      "file": "shows/ifilm_42547.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_41589",
+      "name": "أمي (2017)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/24-08-1441/MeduimSize/14_16_21anam-new-poster16_34_34.jpg",
+      "episode_count": 62,
+      "file": "shows/ifilm_41589.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_39259",
+      "name": "ستايش 3 (2019)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/28-04-1441/MeduimSize/16_36_46ستایش314_13_19.jpg",
+      "episode_count": 42,
+      "file": "shows/ifilm_39259.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_37696",
+      "name": "سارق الروح (2017)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/19-01-1445/MeduimSize/16_41_12saregh-rooh11_57_30.jpg",
+      "episode_count": 21,
+      "file": "shows/ifilm_37696.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_37166",
+      "name": "ستايش (2010)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/27-12-1447/MeduimSize/09_00_22Setayesh210_32_37.jpg",
+      "episode_count": 45,
+      "file": "shows/ifilm_37166.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_31717",
+      "name": "القبعة البهلوية (2012)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/22-08-1440/MeduimSize/18_11_12KalahPahlavi09_32_01.jpg",
+      "episode_count": 55,
+      "file": "shows/ifilm_31717.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_28445",
+      "name": "ذكريات رجل غير مكتمل (2012)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-04-1443/MeduimSize/13_52_031318.jpg",
+      "episode_count": 27,
+      "file": "shows/ifilm_28445.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_26205",
+      "name": "الخط الاصفر (2016)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/24-12-1443/MeduimSize/13_32_5601016.jpg",
+      "episode_count": 25,
+      "file": "shows/ifilm_26205.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_25450",
+      "name": "الطريق القديم (2014)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/18-03-1440/MeduimSize/21_21_002.jpg",
+      "episode_count": 12,
+      "file": "shows/ifilm_25450.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_24958",
+      "name": "الدنيا دوارة (2016)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/24-06-1447/MeduimSize/13_57_37چرخوفلک21_44_14.jpg",
+      "episode_count": 11,
+      "file": "shows/ifilm_24958.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_24239",
+      "name": "القناص (2013)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/07-12-1441/MeduimSize/12_30_44NewsTemplate2.jpg",
+      "episode_count": 12,
+      "file": "shows/ifilm_24239.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_23260",
+      "name": "بستان العقيد(2013)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/21-05-1447/MeduimSize/11_13_15Baghe-Sarhang__new11_58_18.jpg",
+      "episode_count": 30,
+      "file": "shows/ifilm_23260.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_22432",
+      "name": "وداعاً يا ولدي (2012)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/01-09-1447/MeduimSize/13_43_20Poster_khodahafez-bache-new18_35_10.jpg",
+      "episode_count": 17,
+      "file": "shows/ifilm_22432.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_20954",
+      "name": "الأجنحة النديّة(2012)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/05-06-1447/MeduimSize/12_04_34balhaye-khis14_11_42.jpg",
+      "episode_count": 26,
+      "file": "shows/ifilm_20954.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_20112",
+      "name": "التذكّر (2013)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/10-03-1447/MeduimSize/13_15_15yadavari--baner_website08_08_43.jpg",
+      "episode_count": 42,
+      "file": "shows/ifilm_20112.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_20109",
+      "name": "يوسف الصديق(ع) (2004)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-08-1445/MeduimSize/17_59_216.jpg",
+      "episode_count": 45,
+      "file": "shows/ifilm_20109.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_18087",
+      "name": "ثماني دقائق ونصف (2016)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/09-06-1439/MeduimSize/20_27_07هشتونیمدقیقه13_13_33.jpg",
+      "episode_count": 29,
+      "file": "shows/ifilm_18087.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_18086",
+      "name": "بروانه (2012)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/26-05-1442/MeduimSize/20_07_44Poster-new13_14_50.jpg",
+      "episode_count": 19,
+      "file": "shows/ifilm_18086.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_17133",
+      "name": "نفس الحرية (2016)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/07-07-1447/MeduimSize/07_24_23nafas-new-poster21_50_54.jpg",
+      "episode_count": 30,
+      "file": "shows/ifilm_17133.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_16449",
+      "name": "الجرح(2013)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/26-02-1447/MeduimSize/13_21_20zakhm14_51_54.jpg",
+      "episode_count": 14,
+      "file": "shows/ifilm_16449.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_16227",
+      "name": "نغمة باران(2013)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/18-04-1448/MeduimSize/11_29_232.jpg",
+      "episode_count": 42,
+      "file": "shows/ifilm_16227.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_15968",
+      "name": "الشقيق (2016)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/12-07-1441/MeduimSize/20_55_50baradar01a.jpg",
+      "episode_count": 30,
+      "file": "shows/ifilm_15968.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_15163",
+      "name": "المريض المزيف(2015)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-02-1439/MeduimSize/22_23_39bimar-e-estandard-new-poster09_21_32.jpg",
+      "episode_count": 14,
+      "file": "shows/ifilm_15163.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_13979",
+      "name": "الحمى الباردة (2004)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/11-10-2017/MeduimSize/11_54_547.jpg",
+      "episode_count": 21,
+      "file": "shows/ifilm_13979.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_13953",
+      "name": "السايبر (2015)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/02-02-1447/MeduimSize/08_25_5808_06_34baner_website-sayber.jpg",
+      "episode_count": 13,
+      "file": "shows/ifilm_13953.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_13232",
+      "name": "شوق التحليق (2011)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/15-09-2017/MeduimSize/12_58_19ShoghehParvaz11_34_13.jpg",
+      "episode_count": 24,
+      "file": "shows/ifilm_13232.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_12352",
+      "name": "جلال الدين الرومي (2014)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/25-03-1444/MeduimSize/14_43_102820.jpg",
+      "episode_count": 11,
+      "file": "shows/ifilm_12352.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_12332",
+      "name": "ستايش2 (2014)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/16-09-2017/MeduimSize/17_35_25Setayesh2.jpg",
+      "episode_count": 27,
+      "file": "shows/ifilm_12332.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_11340",
+      "name": "أمير كبير (1985)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/19-10-1446/MeduimSize/08_30_50Amirkabir-ar_website.jpg",
+      "episode_count": 14,
+      "file": "shows/ifilm_11340.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_11334",
+      "name": "انا مستأجر (2003)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/25-10-1446/MeduimSize/20_57_43من-یک-مستاجرم...قالب-جدید..jpg",
+      "episode_count": 27,
+      "file": "shows/ifilm_11334.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_9463",
+      "name": "كيميا (2013)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/27-02-1441/MeduimSize/13_26_52232.jpg",
+      "episode_count": 110,
+      "file": "shows/ifilm_9463.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_9165",
+      "name": "سربداران(1984)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/16-11-1447/MeduimSize/08_13_53سربداران10_28_34.jpg",
+      "episode_count": 19,
+      "file": "shows/ifilm_9165.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_6816",
+      "name": "أيام الشباب(1998)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/29-05-1448/MeduimSize/08_32_26roozegar-e-javani-new-poste09_36_06.jpg",
+      "episode_count": 27,
+      "file": "shows/ifilm_6816.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_6508",
+      "name": "بعد المطر (2000)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/12-02-1445/MeduimSize/07_57_522.jpg",
+      "episode_count": 38,
+      "file": "shows/ifilm_6508.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_4605",
+      "name": "المسافات (2009)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/26-04-1443/MeduimSize/19_07_465.jpg",
+      "episode_count": 31,
+      "file": "shows/ifilm_4605.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_752",
+      "name": "الرجل الفضي(2012)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/01-11-1447/MeduimSize/14_32_14marde-noghree10_46_50.jpg",
+      "episode_count": 17,
+      "file": "shows/ifilm_752.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_508",
+      "name": "إطار الذكرى (2013)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/01-01-1442/MeduimSize/07_43_52kap.jpg",
+      "episode_count": 44,
+      "file": "shows/ifilm_508.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_283",
+      "name": "سمائي (2015)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/22-06-1447/MeduimSize/07_50_45718_15_58.jpg",
+      "episode_count": 32,
+      "file": "shows/ifilm_283.json",
+      "source": "ifilm"
+    },
+    {
+      "id": "ifilm_16",
+      "name": "المختار الثقفي (2003)",
+      "category": "مسلسلات آي فيلم المدبلجة",
+      "avatar": "https://ar.ifilmtv.ir/UploadedFiles/Images/12-01-1444/MeduimSize/12_20_50Untitled-1.jpg",
+      "episode_count": 40,
+      "file": "shows/ifilm_16.json",
+      "source": "ifilm"
+    },
     {
       "id": "ir_PLRVtEfJjVm8WqJW9x1OHbnZ",
       "name": "الدائرة الحمراء",
@@ -36,28 +980,6 @@
       "total_views": 193664900,
       "total_views_txt": "193.7M",
       "file": "shows/ir_PL_1qgiBjhHUJAdUg5f6ew9X.json"
-    },
-    {
-      "id": "ir_PL2Gl4k3e_cvIovICcDdSszS",
-      "name": "شوق التحليق",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "مسلسلات تاريخية إيرانية",
-      "avatar": "https://i.ytimg.com/vi/rawwkabhjZI/hqdefault.jpg",
-      "episode_count": 33,
-      "total_views": 112400000,
-      "total_views_txt": "112.4M",
-      "file": "shows/ir_PL2Gl4k3e_cvIovICcDdSszS.json"
-    },
-    {
-      "id": "ir_PL21RKgCL_dsx_1s1IgKw4v3",
-      "name": "المختار الثقفي",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "مسلسلات تاريخية إيرانية",
-      "avatar": "https://i.ytimg.com/vi/lo9K_Ujc9mU/hqdefault.jpg",
-      "episode_count": 40,
-      "total_views": 102700000,
-      "total_views_txt": "102.7M",
-      "file": "shows/ir_PL21RKgCL_dsx_1s1IgKw4v3.json"
     },
     {
       "id": "ir_PLEbF07nYAB8I3d4lV_xK_Y_",
@@ -93,17 +1015,6 @@
       "file": "shows/ir_PL55uFy4KSH5iMTOVKyQPymc.json"
     },
     {
-      "id": "ir_PLIhH7bkdghnVF8Lpcxelq7d",
-      "name": "ذكريات رجل غير مكتمل",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "دراما إيرانية مدبلجة",
-      "avatar": "https://i.ytimg.com/vi/gjU1ALFVAkI/hqdefault.jpg",
-      "episode_count": 65,
-      "total_views": 35689000,
-      "total_views_txt": "35.7M",
-      "file": "shows/ir_PLIhH7bkdghnVF8Lpcxelq7d.json"
-    },
-    {
       "id": "ir_PLpuULagp7jXkxxPe4U28Dci",
       "name": "غريب طوس (الإمام الرضا)",
       "creator": "مسلسل إيراني مدبلج للعربية",
@@ -124,28 +1035,6 @@
       "total_views": 23543000,
       "total_views_txt": "23.5M",
       "file": "shows/ir_PLEbF07nYAB8KzDecl-2slHN.json"
-    },
-    {
-      "id": "ir_PLC1zpCYyMKE63w3P7LtqozX",
-      "name": "أمي",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "دراما إيرانية مدبلجة",
-      "avatar": "https://i.ytimg.com/vi/ZS2xPuz7r6Q/hqdefault.jpg",
-      "episode_count": 31,
-      "total_views": 21287000,
-      "total_views_txt": "21.3M",
-      "file": "shows/ir_PLC1zpCYyMKE63w3P7LtqozX.json"
-    },
-    {
-      "id": "ir_PLp-I46RQeLwhsF2egr48GMX",
-      "name": "الجرح",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "دراما إيرانية مدبلجة",
-      "avatar": "https://i.ytimg.com/vi/4-TWT4jCRy8/hqdefault.jpg",
-      "episode_count": 19,
-      "total_views": 20300000,
-      "total_views_txt": "20.3M",
-      "file": "shows/ir_PLp-I46RQeLwhsF2egr48GMX.json"
     },
     {
       "id": "ir_PLcdxhFHjvoWZm-xSRbleU2f",
@@ -269,17 +1158,6 @@
       "file": "shows/ir_PLB-4A61GlIZJ2atcHliAJDg.json"
     },
     {
-      "id": "ir_PLDz9r9Vc-Uw8trk4gkbaWvA",
-      "name": "أصحاب الكهف",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "مسلسلات تاريخية إيرانية",
-      "avatar": "https://i.ytimg.com/vi/Jr0iHlJxHJs/hqdefault.jpg",
-      "episode_count": 65,
-      "total_views": 4992614,
-      "total_views_txt": "5.0M",
-      "file": "shows/ir_PLDz9r9Vc-Uw8trk4gkbaWvA.json"
-    },
-    {
       "id": "ir_PLcQVQ2Ij_zcEH1zfzp3agVQ",
       "name": "جابر بن حيان",
       "creator": "مسلسل إيراني مدبلج للعربية",
@@ -322,17 +1200,6 @@
       "total_views": 2616000,
       "total_views_txt": "2.6M",
       "file": "shows/ir_PLiw0iOmfKz1xtszMMfd-n18.json"
-    },
-    {
-      "id": "ir_PLiw0iOmfKz1yf1SLbM5YDO0",
-      "name": "سيدة القصر",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "مسلسلات تاريخية إيرانية",
-      "avatar": "https://i.ytimg.com/vi/ZQ-nhGk7MKo/hqdefault.jpg",
-      "episode_count": 51,
-      "total_views": 2394000,
-      "total_views_txt": "2.4M",
-      "file": "shows/ir_PLiw0iOmfKz1yf1SLbM5YDO0.json"
     },
     {
       "id": "ir_PLDwyb60RT1mPbzYHNOM85bh",
@@ -421,17 +1288,6 @@
       "total_views": 301600,
       "total_views_txt": "302K",
       "file": "shows/ir_PLI87mB2YAMVU.json"
-    },
-    {
-      "id": "ir_PLiw0iOmfKz1xzqOlGJ-XaGK",
-      "name": "كيميا",
-      "creator": "مسلسل إيراني مدبلج للعربية",
-      "category": "دراما إيرانية مدبلجة",
-      "avatar": "https://i.ytimg.com/vi/WrzYqkiqm3o/hqdefault.jpg",
-      "episode_count": 17,
-      "total_views": 291800,
-      "total_views_txt": "292K",
-      "file": "shows/ir_PLiw0iOmfKz1xzqOlGJ-XaGK.json"
     },
     {
       "id": "ir_PLYg9erYC5VpZLcgo1w_csn-",
