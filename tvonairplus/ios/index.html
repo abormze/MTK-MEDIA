@@ -245,6 +245,7 @@ a{color:inherit;text-decoration:none}
   background:var(--card);border:1px solid var(--border);font-size:14px;font-weight:700;cursor:pointer;
 }
 </style>
+<script src="https://abormze.github.io/MTK-MEDIA/collections/collections.js?v=1"></script>
 </head>
 <body>
 
@@ -599,19 +600,53 @@ function renderLive(root){
 }
 
 function renderMovies(root){
+  const allPool = [...S.xuiMovies, ...S.iwaatch, ...S.akwamMovies];
   const srcs = [
+    ["collections", `🎬 سلاسل الأفلام`],
+    ["top250", `🏆 أفضل 250 فيلم`],
     ["all", `الكل`],
     ["xui", `XUI (${S.xuiMovies.length})`],
     ["akwam", `أكوام (${S.akwamMovies.length})`],
     ["iwaatch", `iwaatch (${S.iwaatch.length})`],
   ];
+  const q = S.movieQ.trim().toLowerCase();
+  if (S.movieSrc === "collections" && window.MTK_COLLECTIONS) {
+    const cols = window.MTK_COLLECTIONS.buildCollections(allPool);
+    if (S.movColId) {
+      const col = cols.find(c => c.id === S.movColId);
+      if (col) {
+        const eps = q ? col.movies.filter(m => m.name.toLowerCase().includes(q)) : col.movies;
+        window._MOV_SHOWN = eps;
+        root.innerHTML = `
+          <div class="search-wrap"><input class="search-inp" placeholder="ابحث داخل السلسلة..." value="${esc(S.movieQ)}" oninput="S.movieQ=this.value;renderMovies(document.getElementById('app'))"/></div>
+          <div class="sec-hd"><h3>${esc(col.titleAr)} (${eps.length})</h3><button class="icon-btn" onclick="S.movColId='';renderMovies(document.getElementById('app'))">◀ كل السلاسل</button></div>
+          <div class="grid">${eps.map((m, i) => posterCardHtml(m, "movie", `playMovie(window._MOV_SHOWN[${i}])`)).join("")}</div>`;
+        return;
+      }
+    }
+    const shownCols = q ? cols.filter(c => (c.titleAr + " " + c.titleEn).toLowerCase().includes(q)) : cols;
+    root.innerHTML = `
+      <div class="search-wrap"><input class="search-inp" placeholder="ابحث عن سلسلة أفلام أجنبية..." value="${esc(S.movieQ)}" oninput="S.movieQ=this.value;renderMovies(document.getElementById('app'))"/></div>
+      <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.movieSrc === k ? "on" : ""}" onclick="S.movieSrc='${k}';S.movColId='';renderMovies(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
+      <div class="grid">${shownCols.length ? shownCols.map(c => `<div class="pcard" onclick="S.movColId='${esc(c.id)}';renderMovies(document.getElementById('app'))"><img class="pimg" src="${esc(c.poster || FALLBACK_IMG)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'"/><span class="pbadge">${c.count} أفلام</span><div class="pmeta"><div class="ptitle">${esc(c.titleAr)}</div><div class="psub">${esc(c.titleEn)}</div></div></div>`).join("") : `<div class="empty" style="grid-column:1/-1">لا توجد سلاسل مطابقة</div>`}</div>`;
+    return;
+  }
+  if (S.movieSrc === "top250" && window.MTK_COLLECTIONS) {
+    const top = window.MTK_COLLECTIONS.buildTop250(allPool);
+    const filtered = q ? top.filter(x => x.movie.name.toLowerCase().includes(q)) : top;
+    window._MOV_SHOWN = filtered.map(x => x.movie);
+    root.innerHTML = `
+      <div class="search-wrap"><input class="search-inp" placeholder="ابحث في أفضل 250 فيلم..." value="${esc(S.movieQ)}" oninput="S.movieQ=this.value;renderMovies(document.getElementById('app'))"/></div>
+      <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.movieSrc === k ? "on" : ""}" onclick="S.movieSrc='${k}';S.movColId='';renderMovies(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
+      <div class="grid">${filtered.length ? filtered.map((x, i) => posterCardHtml({...x.movie, group: "#" + x.rank + " Top 250"}, "movie", `playMovie(window._MOV_SHOWN[${i}])`)).join("") : `<div class="empty" style="grid-column:1/-1">لا توجد أفلام مطابقة</div>`}</div>`;
+    return;
+  }
   let pool = [];
-  if (S.movieSrc === "all") pool = [...S.xuiMovies, ...S.iwaatch, ...S.akwamMovies];
+  if (S.movieSrc === "all") pool = allPool;
   else if (S.movieSrc === "xui") pool = S.xuiMovies;
   else if (S.movieSrc === "akwam") pool = S.akwamMovies;
   else if (S.movieSrc === "iwaatch") pool = S.iwaatch;
 
-  const q = S.movieQ.trim().toLowerCase();
   const list = q ? pool.filter(m => m.name.toLowerCase().includes(q) || (m.group || "").toLowerCase().includes(q)) : pool;
   const shown = list.slice(0, 150);
   window._MOV_SHOWN = shown;
@@ -620,7 +655,7 @@ function renderMovies(root){
     <div class="search-wrap">
       <input class="search-inp" placeholder="ابحث عن فيلم..." value="${esc(S.movieQ)}" oninput="S.movieQ=this.value;renderMovies(document.getElementById('app'))"/>
     </div>
-    <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.movieSrc === k ? "on" : ""}" onclick="S.movieSrc='${k}';renderMovies(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
+    <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.movieSrc === k ? "on" : ""}" onclick="S.movieSrc='${k}';S.movColId='';renderMovies(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
     <div class="grid">
       ${shown.length ? shown.map((m, i) => posterCardHtml(m, "movie", `playMovie(window._MOV_SHOWN[${i}])`)).join("") : `<div class="empty" style="grid-column:1/-1">لا توجد أفلام</div>`}
     </div>
@@ -643,17 +678,43 @@ async function loadMoreIwaatch(){
 function renderSeries(root){
   const srcs = [
     ["all", "الكل"],
+    ["ru", "🇷🇺 روسية مدبلجة"],
     ["new", `حلقات جديدة (${S.newEpisodes.length})`],
     ["xui", `XUI (${S.xuiSeries.length})`],
     ["akwam", `أكوام (${S.akwamSeries.length})`],
   ];
+  const q = S.seriesQ.trim().toLowerCase();
+  if (S.seriesSrc === "ru") {
+    if (!S.ruLoaded && !S.ruLoading) {
+      S.ruLoading = true;
+      fetch("https://abormze.github.io/MTK-MEDIA/russian_series/catalog.json?v=" + Date.now(), {cache:"no-store"})
+        .then(r => r.json()).then(d => { S.ruLoading = false; S.ruLoaded = true; S.ruShows = d.shows || []; S.ruCache = {}; if (S.tab === "series") renderSeries(document.getElementById("app")); })
+        .catch(() => { S.ruLoading = false; });
+      root.innerHTML = `<div class="empty">جاري تحميل المسلسلات الروسية المدبلجة...</div>`;
+      return;
+    }
+    if (S.ruShowId && S.ruCache && S.ruCache[S.ruShowId]) {
+      const sh = S.ruCache[S.ruShowId];
+      const eps = (sh.episodes || []).filter(e => !q || (e.title || "").toLowerCase().includes(q));
+      root.innerHTML = `
+        <div class="search-wrap"><input class="search-inp" placeholder="ابحث داخل الحلقات..." value="${esc(S.seriesQ)}" oninput="S.seriesQ=this.value;renderSeries(document.getElementById('app'))"/></div>
+        <div class="sec-hd"><h3>${esc(sh.name)} (${eps.length})</h3><button class="icon-btn" onclick="S.ruShowId='';renderSeries(document.getElementById('app'))">◀ المسلسلات الروسية</button></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e, idx) => `<div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name + " - " + e.title)}')"><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><span class="pbadge">الحلقة ${idx + 1}</span><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration || "")}</div></div></div>`).join("")}</div>`;
+      return;
+    }
+    const list = (S.ruShows || []).filter(sh => !q || (sh.name + " " + sh.category).toLowerCase().includes(q));
+    root.innerHTML = `
+      <div class="search-wrap"><input class="search-inp" placeholder="ابحث عن مسلسل روسي مدبلج..." value="${esc(S.seriesQ)}" oninput="S.seriesQ=this.value;renderSeries(document.getElementById('app'))"/></div>
+      <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.seriesSrc === k ? "on" : ""}" onclick="S.seriesSrc='${k}';S.ruShowId='';renderSeries(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">${list.map(sh => `<div class="pcard" onclick="S.ruShowId='${esc(sh.id)}';if(!S.ruCache['${esc(sh.id)}']){fetch('https://abormze.github.io/MTK-MEDIA/russian_series/${esc(sh.file)}?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{S.ruCache['${esc(sh.id)}']=d;renderSeries(document.getElementById('app'));});}else{renderSeries(document.getElementById('app'));}"><img class="pimg" style="aspect-ratio:16/9" src="${esc(sh.avatar)}" loading="lazy"/><span class="pbadge">${sh.episode_count} حلقة</span><div class="pmeta"><div class="ptitle">${esc(sh.name)}</div><div class="psub">🇷🇺 ${esc(sh.category)}</div></div></div>`).join("")}</div>`;
+    return;
+  }
   let pool = [];
   if (S.seriesSrc === "new") pool = S.newEpisodes;
   else if (S.seriesSrc === "xui") pool = S.xuiSeries;
   else if (S.seriesSrc === "akwam") pool = S.akwamSeries;
   else pool = [...S.xuiSeries, ...S.akwamSeries];
 
-  const q = S.seriesQ.trim().toLowerCase();
   const list = q ? pool.filter(s => s.name.toLowerCase().includes(q) || (s.group || "").toLowerCase().includes(q)) : pool;
   const shown = list.slice(0, 150);
   window._SER_SHOWN = shown;
@@ -662,7 +723,7 @@ function renderSeries(root){
     <div class="search-wrap">
       <input class="search-inp" placeholder="ابحث عن مسلسل أو حلقة..." value="${esc(S.seriesQ)}" oninput="S.seriesQ=this.value;renderSeries(document.getElementById('app'))"/>
     </div>
-    <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.seriesSrc === k ? "on" : ""}" onclick="S.seriesSrc='${k}';renderSeries(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
+    <div class="chips">${srcs.map(([k, lbl]) => `<button class="chip ${S.seriesSrc === k ? "on" : ""}" onclick="S.seriesSrc='${k}';S.ruShowId='';renderSeries(document.getElementById('app'))">${esc(lbl)}</button>`).join("")}</div>
     <div class="grid">
       ${shown.length ? shown.map((s, i) => posterCardHtml(
         s,

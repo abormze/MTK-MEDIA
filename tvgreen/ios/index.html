@@ -190,6 +190,7 @@ button,input{font-family:inherit;color:inherit}
   padding:9px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:200;display:none;
 }
 </style>
+<script src="https://abormze.github.io/MTK-MEDIA/collections/collections.js?v=1"></script>
 </head>
 <body>
 
@@ -528,8 +529,37 @@ function render(){
 
   if(S.tab === 'movies'){
     const all = getAllMoviesAr();
-    const cats = ['الكل', 'Netflix', 'Plus+', ...Array.from(new Set(S.panelMovies.map(x=>x.cat)))];
+    const cats = ['🎬 سلاسل الأفلام', '🏆 أفضل 250 فيلم', 'الكل', 'Netflix', 'Plus+', ...Array.from(new Set(S.panelMovies.map(x=>x.cat)))];
     const q = S.q.trim().toLowerCase();
+    if(S.movieCat === '🎬 سلاسل الأفلام' && window.MTK_COLLECTIONS){
+      const cols = window.MTK_COLLECTIONS.buildCollections(all);
+      if(S.movColId){
+        const col = cols.find(c=>c.id===S.movColId);
+        if(col){
+          const eps = q ? col.movies.filter(x=>(x.title||'').toLowerCase().includes(q)) : col.movies;
+          m.innerHTML = `
+            <input class="search-inp" placeholder="ابحث داخل السلسلة..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+            <div class="sec-hd"><h2>${esc(col.titleAr)} (${eps.length})</h2><button class="more" onclick="S.movColId='';render()">◀ كل السلاسل</button></div>
+            <div class="grid">${eps.map((x,idx)=>posterCard(x, `openMovie(${JSON.stringify(x).replace(/"/g,'&quot;')})`, 'الجزء '+(idx+1))).join('')}</div>`;
+          return;
+        }
+      }
+      const shownCols = q ? cols.filter(c=>(c.titleAr+' '+c.titleEn).toLowerCase().includes(q)) : cols;
+      m.innerHTML = `
+        <input class="search-inp" placeholder="ابحث عن سلسلة أفلام أجنبية..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+        <div class="chips">${cats.map(c=>`<button class="chip ${S.movieCat===c?'on':''}" onclick="S.movieCat='${esc(c)}';S.movColId='';render()">${esc(c)}</button>`).join('')}</div>
+        <div class="grid">${shownCols.length ? shownCols.map(c=>`<div class="pcard" onclick="S.movColId='${esc(c.id)}';render()"><span class="pbadge">${c.count} أفلام</span><img class="pimg" src="${esc(c.poster||'')}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(c.titleAr)}</div><div class="psub">${esc(c.titleEn)}</div></div></div>`).join('') : '<div class="empty">لا توجد سلاسل مطابقة</div>'}</div>`;
+      return;
+    }
+    if(S.movieCat === '🏆 أفضل 250 فيلم' && window.MTK_COLLECTIONS){
+      const top = window.MTK_COLLECTIONS.buildTop250(all);
+      const filtered = q ? top.filter(x=>(x.movie.title||'').toLowerCase().includes(q)) : top;
+      m.innerHTML = `
+        <input class="search-inp" placeholder="ابحث في أفضل 250 فيلم..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+        <div class="chips">${cats.map(c=>`<button class="chip ${S.movieCat===c?'on':''}" onclick="S.movieCat='${esc(c)}';S.movColId='';render()">${esc(c)}</button>`).join('')}</div>
+        <div class="grid">${filtered.length ? filtered.map(x=>posterCard(x.movie, `openMovie(${JSON.stringify(x.movie).replace(/"/g,'&quot;')})`, '#'+x.rank)).join('') : '<div class="empty">لا توجد أفلام مطابقة</div>'}</div>`;
+      return;
+    }
     const list = all.filter(x=>{
       if(S.movieCat==='Netflix' && !(x.cats||[]).includes('netflix')) return false;
       else if(S.movieCat==='Plus+' && x.src!=='vidsrc') return false;
@@ -538,15 +568,40 @@ function render(){
     });
     m.innerHTML = `
       <input class="search-inp" placeholder="ابحث عن فيلم..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
-      <div class="chips">${cats.map(c=>`<button class="chip ${S.movieCat===c?'on':''}" onclick="S.movieCat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+      <div class="chips">${cats.map(c=>`<button class="chip ${S.movieCat===c?'on':''}" onclick="S.movieCat='${esc(c)}';S.movColId='';render()">${esc(c)}</button>`).join('')}</div>
       <div class="grid">${list.length ? list.slice(0,120).map(x=>posterCard(x, `openMovie(${JSON.stringify(x).replace(/"/g,'&quot;')})`, x.src==='vidsrc'?'Plus+':'VIP')).join('') : '<div class="empty">لا توجد أفلام مطابقة</div>'}</div>`;
     return;
   }
 
   if(S.tab === 'series'){
     const all = getAllSeriesAr();
-    const cats = ['الكل', 'Netflix', 'تركية', 'Plus+', ...Array.from(new Set(S.panelSeries.map(x=>x.cat)))];
+    const cats = ['الكل', '🇷🇺 روسية مدبلجة', 'Netflix', 'تركية', 'Plus+', ...Array.from(new Set(S.panelSeries.map(x=>x.cat)))];
     const q = S.q.trim().toLowerCase();
+    if(S.seriesCat === '🇷🇺 روسية مدبلجة'){
+      if(!S.ruLoaded && !S.ruLoading){
+        S.ruLoading = true;
+        fetch('https://abormze.github.io/MTK-MEDIA/russian_series/catalog.json?v='+Date.now(), {cache:'no-store'})
+          .then(r=>r.json()).then(d=>{ S.ruLoading=false; S.ruLoaded=true; S.ruShows=d.shows||[]; S.ruCache={}; if(S.tab==='series') render(); })
+          .catch(()=>{ S.ruLoading=false; });
+        m.innerHTML = '<div class="empty">جاري تحميل المسلسلات الروسية المدبلجة...</div>';
+        return;
+      }
+      if(S.ruShowId && S.ruCache && S.ruCache[S.ruShowId]){
+        const sh = S.ruCache[S.ruShowId];
+        const eps = (sh.episodes||[]).filter(e=>!q||(e.title||'').toLowerCase().includes(q));
+        m.innerHTML = `
+          <input class="search-inp" placeholder="ابحث داخل الحلقات..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+          <div class="sec-hd"><h2>${esc(sh.name)} (${eps.length})</h2><button class="more" onclick="S.ruShowId='';render()">◀ المسلسلات الروسية</button></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${eps.map((e,idx)=>`<div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name+' - '+e.title)}')"><span class="pbadge">الحلقة ${idx+1}</span><img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration||'')}</div></div></div>`).join('')}</div>`;
+        return;
+      }
+      const list = (S.ruShows||[]).filter(sh=>!q||(sh.name+' '+sh.category).toLowerCase().includes(q));
+      m.innerHTML = `
+        <input class="search-inp" placeholder="ابحث عن مسلسل روسي مدبلج..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
+        <div class="chips">${cats.map(c=>`<button class="chip ${S.seriesCat===c?'on':''}" onclick="S.seriesCat='${esc(c)}';S.ruShowId='';render()">${esc(c)}</button>`).join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">${list.map(sh=>`<div class="pcard" onclick="S.ruShowId='${esc(sh.id)}';if(!S.ruCache['${esc(sh.id)}']){fetch('https://abormze.github.io/MTK-MEDIA/russian_series/${esc(sh.file)}?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{S.ruCache['${esc(sh.id)}']=d;render();});}else{render();}"><span class="pbadge">${sh.episode_count} حلقة</span><img class="pimg" style="aspect-ratio:16/9" src="${esc(sh.avatar)}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(sh.name)}</div><div class="psub">🇷🇺 ${esc(sh.category)}</div></div></div>`).join('')}</div>`;
+      return;
+    }
     const list = all.filter(x=>{
       if(S.seriesCat==='Netflix' && !(x.cats||[]).includes('netflix')) return false;
       else if(S.seriesCat==='تركية' && x.src!=='ed') return false;
@@ -556,7 +611,7 @@ function render(){
     });
     m.innerHTML = `
       <input class="search-inp" placeholder="ابحث عن مسلسل..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
-      <div class="chips">${cats.map(c=>`<button class="chip ${S.seriesCat===c?'on':''}" onclick="S.seriesCat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+      <div class="chips">${cats.map(c=>`<button class="chip ${S.seriesCat===c?'on':''}" onclick="S.seriesCat='${esc(c)}';S.ruShowId='';render()">${esc(c)}</button>`).join('')}</div>
       <div class="grid">${list.length ? list.slice(0,120).map(x=>posterCard(x, `openSeries(${JSON.stringify(x).replace(/"/g,'&quot;')})`, x.src==='ed'?'تركي':(x.src==='vidsrc'?'Plus+':'VIP'))).join('') : '<div class="empty">لا توجد مسلسلات مطابقة</div>'}</div>`;
     return;
   }
