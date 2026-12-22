@@ -840,10 +840,10 @@ function loadYtHub(k, force){
   st.loading = true;
   const root = document.getElementById(st.rootId);
   if(root && !st.data) root.innerHTML = '<div class="pod-sub">جاري التحميل...</div>';
-  const bust = Math.floor(Date.now() / 1800000);
-  fetch(st.base + 'catalog.json?v=' + bust)
+  const bust = Date.now();
+  fetch(st.base + 'catalog.json?v=' + bust, {cache:'no-store'})
     .then(r => r.json())
-    .then(d => { st.loading = false; st.loaded = true; st.data = d; renderYtHub(k); })
+    .then(d => { st.loading = false; st.loaded = true; st.data = d; st.showCache = {}; renderYtHub(k); })
     .catch(() => { st.loading = false; if(root) root.innerHTML = '<div class="pod-sub">تعذّر التحميل — أعد المحاولة</div>'; });
 }
 function pickYtCat(k, cat){ const st = YTH[k]; st.cat = cat; st.showId = ''; renderYtHub(k); }
@@ -961,7 +961,10 @@ function renderYtHub(k){
         <div class="pod-title">${st.title}</div>
         <div class="pod-sub">${d.total_shows || shows.length} قائمة وبرنامج · ${(d.total_episodes || 0).toLocaleString()} حلقة كاملة · تحديث مستمر</div>
       </div>
-      <input class="pod-search" placeholder="ابحث عن صانع محتوى أو برنامج..." value="${escAttr(st.q)}" oninput="YTH.${k}.q=this.value;renderYtHub('${k}')"/>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="pill" tabindex="0" onclick="loadYtHub('${k}',true)">🔄 تحديث</button>
+        <input class="pod-search" placeholder="ابحث عن صانع محتوى أو برنامج..." value="${escAttr(st.q)}" oninput="YTH.${k}.q=this.value;renderYtHub('${k}')"/>
+      </div>
     </div>
     <div class="pod-pills">
       ${cats.map(c => {

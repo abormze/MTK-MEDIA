@@ -829,8 +829,8 @@ function loadYtHubIos(k){
   const st = YTH_IOS[k];
   if (st.loading) return;
   st.loading = true;
-  const bust = Math.floor(Date.now() / 1800000);
-  fetch(st.base + "catalog.json?v=" + bust)
+  const bust = Date.now();
+  fetch(st.base + "catalog.json?v=" + bust, {cache:"no-store"})
     .then(r => r.json())
     .then(d => { st.loading = false; st.loaded = true; st.data = d; if (S.tab === k) render(); })
     .catch(() => { st.loading = false; if (S.tab === k) document.getElementById("app").innerHTML = `<div class="empty">تعذّر التحميل</div>`; });
