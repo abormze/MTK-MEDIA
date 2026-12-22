@@ -250,6 +250,38 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .md-det-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:10px;margin-bottom:12px}
 .md-tab{background:transparent;border:0;color:#94a3b8;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer}
 .md-tab.on{background:#f5c542;color:#0b1220}
+.pod-wrap{padding:18px 24px 60px;direction:rtl}
+.pod-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.pod-title{font-size:24px;font-weight:800;color:#fff;display:flex;align-items:center;gap:10px}
+.pod-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.pod-search{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:9px 14px;font-size:14px;min-width:240px;font-family:inherit;outline:none}
+.pod-search:focus{border-color:var(--red)}
+.pod-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
+.pod-pills::-webkit-scrollbar{display:none}
+.pod-sec{font-size:18px;font-weight:800;color:#fff;margin:18px 0 10px;display:flex;align-items:center;justify-content:space-between}
+.pod-sec span{font-size:12px;color:var(--muted);font-weight:600}
+.pod-rail{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.pod-rail::-webkit-scrollbar{display:none}
+.pod-ep-card{flex:0 0 268px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s}
+.pod-ep-card:hover,.pod-ep-card:focus,.pod-ep-card.tv-focus{transform:scale(1.03);border-color:var(--red);outline:none}
+.pod-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#0b1118;overflow:hidden}
+.pod-thumb{width:100%;height:100%;object-fit:cover;display:block}
+.pod-dur{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.pod-badge{position:absolute;right:8px;top:8px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;max-width:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-ep-meta{padding:10px 12px}
+.pod-ep-title{font-size:13px;font-weight:700;color:#fff;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.pod-ep-sub{font-size:11px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:8px}
+.pod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+.pod-show-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .16s,border-color .16s}
+.pod-show-card:hover,.pod-show-card:focus,.pod-show-card.tv-focus{transform:scale(1.03);border-color:var(--red);outline:none}
+.pod-show-body{padding:12px}
+.pod-show-name{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-show-creator{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod-show-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:11px;color:#fca5a5;font-weight:700}
+.pod-show-cat{background:rgba(255,255,255,.08);color:#cbd5e1;padding:2px 8px;border-radius:999px;font-weight:600}
+.pod-detail-bar{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.pod-back-btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.pod-ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
 .md-stat{margin-bottom:12px}
 .md-stat-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;color:#e5e7eb}
 .md-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08);gap:3px}
@@ -301,6 +333,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
+      <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
       <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
       <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
     </div>
@@ -461,6 +494,11 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
 
   <!-- HEBREW -->
   
+  <!-- PODCAST -->
+  <div id="view-podcast" class="view">
+    <div class="pod-wrap" id="podRoot"><div class="pod-sub">جاري تحميل مكتبة البودكاست العربي...</div></div>
+  </div>
+
   <div id="view-islamic" class="view">
     <div class="sec-title">Islamic</div>
     <div class="sec-sub">القرآن الكريم • تلاوات خاشعة • تفسير • محاضرات ودروس • سيرة وأذكار</div>
@@ -766,7 +804,120 @@ function switchTab(tab){
   if(tab === 'hebrew') renderHebrewSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
   if(tab === 'highlights') loadHighlights(!HL.loaded);
+  if(tab === 'podcast') loadPodcasts(!POD.loaded);
   syncPreviewHole();
+}
+
+const POD = {loaded:false, loading:false, cat:'الكل', q:'', showId:'', data:null};
+function loadPodcasts(force){
+  if(POD.loading) return;
+  if(POD.loaded && !force){ renderPodcasts(); return; }
+  POD.loading = true;
+  const root = document.getElementById('podRoot');
+  if(root && !POD.data) root.innerHTML = '<div class="pod-sub">جاري تحميل أقوى البودكاست العربي...</div>';
+  const bust = Math.floor(Date.now() / 1800000);
+  fetch('https://abormze.github.io/MTK-MEDIA/podcasts/catalog.json?v=' + bust)
+    .then(r => r.json())
+    .then(d => { POD.loading = false; POD.loaded = true; POD.data = d; renderPodcasts(); })
+    .catch(() => { POD.loading = false; if(root) root.innerHTML = '<div class="pod-sub">تعذّر تحميل مكتبة البودكاست — أعد المحاولة</div>'; });
+}
+function pickPodCat(cat){ POD.cat = cat; POD.showId = ''; renderPodcasts(); }
+function openPodShow(id){ POD.showId = id; renderPodcasts(); window.scrollTo({top:0,behavior:'instant'}); }
+function closePodShow(){ POD.showId = ''; renderPodcasts(); }
+function playPodEp(vid, title){
+  if(!vid) return;
+  playVodUrl(title || 'Podcast', 'yt:' + vid, true);
+}
+function renderPodcasts(){
+  const root = document.getElementById('podRoot');
+  if(!root || !POD.data) return;
+  const d = POD.data;
+  if(POD.showId){
+    const sh = (d.shows || []).find(x => x.id === POD.showId);
+    if(sh){
+      root.innerHTML = `
+        <div class="pod-detail-bar">
+          <button class="pod-back-btn" tabindex="0" onclick="closePodShow()">← رجوع لكل البودكاست</button>
+          <div style="flex:1;min-width:0">
+            <div class="pod-title" style="font-size:20px">${esc(sh.name)}</div>
+            <div class="pod-sub">${esc(sh.creator)} · ${esc(sh.category)} · ${sh.episode_count} حلقة</div>
+          </div>
+        </div>
+        <div class="pod-ep-grid">
+          ${(sh.episodes || []).map((e, i) => `
+            <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(sh.name + ' - ' + e.title)}')">
+              <div class="pod-thumb-wrap">
+                <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy"/>
+                <span class="pod-badge">#${i + 1}</span>
+                ${e.duration ? `<span class="pod-dur">${esc(e.duration)}</span>` : ''}
+              </div>
+              <div class="pod-ep-meta">
+                <div class="pod-ep-title">${esc(e.title)}</div>
+                <div class="pod-ep-sub"><span>${esc(sh.name)}</span><span>${e.views_txt ? '👁 ' + esc(e.views_txt) : ''}</span></div>
+              </div>
+            </div>`).join('')}
+        </div>`;
+      return;
+    }
+  }
+  const q = (POD.q || '').trim().toLowerCase();
+  const cats = d.categories || ['الكل'];
+  const shows = (d.shows || []).filter(sh => {
+    if(POD.cat !== 'الكل' && sh.category !== POD.cat) return false;
+    if(!q) return true;
+    return (sh.name + ' ' + sh.creator + ' ' + sh.category).toLowerCase().includes(q)
+      || (sh.episodes || []).some(e => (e.title || '').toLowerCase().includes(q));
+  });
+  const latest = (d.latest || []).filter(e => {
+    if(POD.cat !== 'الكل' && e.category !== POD.cat) return false;
+    if(!q) return true;
+    return (e.title + ' ' + e.show_name + ' ' + e.creator).toLowerCase().includes(q);
+  });
+  root.innerHTML = `
+    <div class="pod-hd">
+      <div>
+        <div class="pod-title">🎙️ بودكاست عربي مميّز</div>
+        <div class="pod-sub">${d.total_shows || shows.length} صانع محتوى وبرنامج · ${d.total_episodes || 0} حلقة مختارة · تحديث مستمر</div>
+      </div>
+      <input class="pod-search" placeholder="ابحث عن بودكاست أو حلقة..." value="${escAttr(POD.q)}" oninput="POD.q=this.value;renderPodcasts()"/>
+    </div>
+    <div class="pod-pills">
+      ${cats.map(c => `<button class="pill${POD.cat===c?' on':''}" tabindex="0" onclick="pickPodCat('${escAttr(c)}')">${esc(c)}</button>`).join('')}
+    </div>
+    ${latest.length ? `
+      <div class="pod-sec">🔥 الجديد والحديث · أحدث الحلقات المنفصلة <span>${latest.length} حلقة حديثة</span></div>
+      <div class="pod-rail">
+        ${latest.slice(0, 28).map(e => `
+          <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(e.show_name + ' - ' + e.title)}')">
+            <div class="pod-thumb-wrap">
+              <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy"/>
+              <span class="pod-badge">${esc(e.show_name)}</span>
+              ${e.duration ? `<span class="pod-dur">${esc(e.duration)}</span>` : ''}
+            </div>
+            <div class="pod-ep-meta">
+              <div class="pod-ep-title">${esc(e.title)}</div>
+              <div class="pod-ep-sub"><span>${esc(e.creator)}</span><span>${e.views_txt ? '👁 ' + esc(e.views_txt) : ''}</span></div>
+            </div>
+          </div>`).join('')}
+      </div>` : ''}
+    <div class="pod-sec">⭐ صنّاع المحتوى والبرامج <span>اضغط على أي برنامج لعرض كل حلقاته</span></div>
+    <div class="pod-grid">
+      ${shows.map(sh => `
+        <div class="pod-show-card" tabindex="0" onclick="openPodShow('${escAttr(sh.id)}')">
+          <div class="pod-thumb-wrap">
+            <img class="pod-thumb" src="${escAttr(sh.avatar)}" loading="lazy"/>
+            <span class="pod-badge">${sh.episode_count} حلقة</span>
+          </div>
+          <div class="pod-show-body">
+            <div class="pod-show-name">${esc(sh.name)}</div>
+            <div class="pod-show-creator">${esc(sh.creator)}</div>
+            <div class="pod-show-foot">
+              <span class="pod-show-cat">${esc(sh.category)}</span>
+              <span>${sh.total_views_txt ? '👁 ' + esc(sh.total_views_txt) : 'عرض الحلقات ◀'}</span>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`;
 }
 
 const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[]};

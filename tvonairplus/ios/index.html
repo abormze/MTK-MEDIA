@@ -289,6 +289,7 @@ a{color:inherit;text-decoration:none}
   <button class="tab" data-tab="live" onclick="setTab('live')"><span class="ti">◉</span><span>Live</span></button>
   <button class="tab" data-tab="movies" onclick="setTab('movies')"><span class="ti">▶</span><span>Movies</span></button>
   <button class="tab" data-tab="series" onclick="setTab('series')"><span class="ti">▤</span><span>Series</span></button>
+  <button class="tab" data-tab="podcast" onclick="setTab('podcast')"><span class="ti">🎙</span><span>بودكاست</span></button>
   <button class="tab" data-tab="fav" onclick="setTab('fav')"><span class="ti">★</span><span>Favorite</span></button>
   <button class="tab" data-tab="settings" onclick="setTab('settings')"><span class="ti">⚙</span><span>Settings</span></button>
 </nav>
@@ -487,6 +488,7 @@ function render(){
   else if (S.tab === "live") renderLive(root);
   else if (S.tab === "movies") renderMovies(root);
   else if (S.tab === "series") renderSeries(root);
+  else if (S.tab === "podcast") renderPodcastIos(root);
   else if (S.tab === "fav") renderFav(root);
   else if (S.tab === "settings") renderSettings(root);
 }
@@ -770,7 +772,7 @@ async function openSeries(s){
     body.innerHTML = `<div class="empty">تعذّر تحميل الحلقات</div>`;
   }
 }
-function closeSeriesModal(){ document.getElementById("seriesModal").classList.remove("open"); }
+function closeSeriesModal(){ document.getElementById("seriesModal").classList.remove("open"); document.getElementById("smBody").innerHTML = ""; }
 
 /* Playback */
 function playLive(c){
@@ -817,6 +819,70 @@ function openPlayerShell(title, sub, statusTxt){
   document.getElementById("pmSub").textContent = sub || "";
   document.getElementById("playerModal").classList.add("open");
   setPlayerStatus(statusTxt || "");
+}
+const POD = {loaded:false, loading:false, cat:"الكل", q:"", showId:"", data:null};
+function loadPodcastIos(){
+  if (POD.loading) return;
+  POD.loading = true;
+  const bust = Math.floor(Date.now() / 1800000);
+  fetch("https://abormze.github.io/MTK-MEDIA/podcasts/catalog.json?v=" + bust)
+    .then(r => r.json())
+    .then(d => { POD.loading = false; POD.loaded = true; POD.data = d; if (S.tab === "podcast") render(); })
+    .catch(() => { POD.loading = false; if (S.tab === "podcast") document.getElementById("app").innerHTML = `<div class="empty">تعذّر تحميل البودكاست</div>`; });
+}
+function playPodcastIos(vid, title){
+  document.getElementById("smTitle").textContent = title || "بودكاست";
+  document.getElementById("smBody").innerHTML = `<div style="width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden"><iframe style="width:100%;height:100%;border:0" src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  document.getElementById("seriesModal").classList.add("open");
+}
+function renderPodcastIos(root){
+  if (!POD.loaded) { root.innerHTML = `<div class="empty">جاري تحميل مكتبة البودكاست العربي...</div>`; loadPodcastIos(); return; }
+  const d = POD.data || {shows:[], latest:[], categories:["الكل"]};
+  if (POD.showId) {
+    const sh = (d.shows || []).find(x => x.id === POD.showId);
+    if (sh) {
+      root.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;direction:rtl">
+          <button class="icon-btn" onclick="POD.showId='';render()">← رجوع</button>
+          <div><div style="font-weight:800;font-size:15px">${esc(sh.name)}</div><div style="font-size:12px;color:var(--mut)">${esc(sh.creator)} · ${sh.episode_count} حلقة</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;direction:rtl">
+          ${(sh.episodes || []).map((e, i) => `
+            <div class="pcard" onclick="playPodcastIos('${esc(e.vid)}','${esc(sh.name + " - " + e.title)}')">
+              <img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/>
+              <span class="pbadge">#${i+1}${e.duration ? " · " + esc(e.duration) : ""}</span>
+              <div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${e.views_txt ? "👁 " + esc(e.views_txt) : ""}</div></div>
+            </div>`).join("")}
+        </div>`;
+      return;
+    }
+  }
+  const q = (POD.q || "").trim().toLowerCase();
+  const cats = d.categories || ["الكل"];
+  const shows = (d.shows || []).filter(sh => (POD.cat === "الكل" || sh.category === POD.cat) && (!q || (sh.name + " " + sh.creator).toLowerCase().includes(q)));
+  const latest = (d.latest || []).filter(e => (POD.cat === "الكل" || e.category === POD.cat) && (!q || (e.title + " " + e.show_name).toLowerCase().includes(q)));
+  root.innerHTML = `
+    <div style="direction:rtl">
+      <input class="search" style="width:100%;margin-bottom:10px" placeholder="ابحث عن بودكاست أو حلقة..." value="${esc(POD.q)}" oninput="POD.q=this.value;render()"/>
+      <div class="pills">${cats.map(c => `<button class="pill ${POD.cat===c?"on":""}" onclick="POD.cat='${esc(c)}';render()">${esc(c)}</button>`).join("")}</div>
+      ${latest.length ? `
+        <div class="sec-hd"><h3>🔥 أحدث الحلقات المنفصلة</h3><span style="font-size:12px;color:var(--mut)">${latest.length} حلقة</span></div>
+        <div class="rail">${latest.slice(0, 20).map(e => `
+          <div class="pcard" style="flex:0 0 210px" onclick="playPodcastIos('${esc(e.vid)}','${esc(e.show_name + " - " + e.title)}')">
+            <img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/>
+            <span class="pbadge">${esc(e.show_name)}</span>
+            <div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration || "")} ${e.views_txt ? "· 👁 " + esc(e.views_txt) : ""}</div></div>
+          </div>`).join("")}</div>` : ""}
+      <div class="sec-hd"><h3>🎙️ صنّاع المحتوى (${shows.length})</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">
+        ${shows.map(sh => `
+          <div class="pcard" onclick="POD.showId='${esc(sh.id)}';render()">
+            <img class="pimg" style="aspect-ratio:16/9" src="${esc(sh.avatar)}" loading="lazy"/>
+            <span class="pbadge">${sh.episode_count} حلقة</span>
+            <div class="pmeta"><div class="ptitle">${esc(sh.name)}</div><div class="psub">${esc(sh.creator)}</div></div>
+          </div>`).join("")}
+      </div>
+    </div>`;
 }
 function setPlayerStatus(txt){
   const el = document.getElementById("pmStatus");
