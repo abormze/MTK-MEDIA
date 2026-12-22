@@ -663,11 +663,16 @@ function renderYtHubIos(k, m){
   }
   const q = (S.q||'').trim().toLowerCase();
   const cats = d.categories || ['الكل'];
-  const shows = (d.shows||[]).filter(sh=>(st.cat==='الكل'||sh.category===st.cat)&&(!q||(sh.name+' '+sh.creator).toLowerCase().includes(q)));
+  const allShows = d.shows || [];
+  const shows = allShows.filter(sh=>(st.cat==='الكل'||sh.category===st.cat)&&(!q||(sh.name+' '+sh.creator).toLowerCase().includes(q)));
   const latest = (d.latest||[]).filter(e=>(st.cat==='الكل'||e.category===st.cat)&&(!q||(e.title+' '+e.show_name).toLowerCase().includes(q)));
+  const card = sh => `<div class="pcard" onclick="openYtShowIos('${k}','${esc(sh.id)}')"><span class="pbadge">${sh.episode_count} حلقة</span><img class="pimg" style="aspect-ratio:16/9" src="${esc(sh.avatar)}" loading="lazy"/><div class="pmeta"><div class="ptitle">${esc(sh.name)}</div><div class="psub">${esc(sh.creator)}</div></div></div>`;
+  const secHtml = (st.cat==='الكل' && !q)
+    ? cats.filter(c=>c!=='الكل').map(g=>{ const ls=shows.filter(s=>s.category===g); return ls.length ? `<div class="sec-hd"><h2>${esc(g)} (${ls.length})</h2><button class="more" onclick="YTH_IOS.${k}.cat='${esc(g)}';render()">الكل</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:14px">${ls.map(card).join('')}</div>` : ''; }).join('')
+    : `<div class="sec-hd"><h2>${st.cat==='الكل'?st.label:esc(st.cat)} (${shows.length})</h2></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">${shows.map(card).join('')}</div>`;
   m.innerHTML = `
     <input class="search" placeholder="ابحث عن صانع محتوى أو برنامج..." value="${esc(S.q)}" oninput="S.q=this.value;render()"/>
-    <div class="pills">${cats.map(c=>`<button class="pill ${st.cat===c?'on':''}" onclick="YTH_IOS.${k}.cat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+    <div class="pills">${cats.map(c=>{ const cnt=c==='الكل'?allShows.length:allShows.filter(s=>s.category===c).length; return `<button class="pill ${st.cat===c?'on':''}" onclick="YTH_IOS.${k}.cat='${esc(c)}';render()">${esc(c)} (${cnt})</button>`; }).join('')}</div>
     ${latest.length?`
       <div class="sec-hd"><h2>${st.latestLbl}</h2><span style="font-size:12px;color:var(--mut)">${latest.length}</span></div>
       <div class="rail">${latest.slice(0,24).map(e=>`
@@ -676,15 +681,7 @@ function renderYtHubIos(k, m){
           <img class="pimg" style="aspect-ratio:16/9" src="${esc(e.thumb)}" loading="lazy"/>
           <div class="pmeta"><div class="ptitle">${esc(e.title)}</div><div class="psub">${esc(e.duration||'')} ${e.views_txt?'· 👁 '+esc(e.views_txt):''}</div></div>
         </div>`).join('')}</div>`:''}
-    <div class="sec-hd"><h2>${st.label} (${shows.length})</h2><span style="font-size:12px;color:var(--mut)">${(d.total_episodes||0).toLocaleString()} حلقة</span></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px">
-      ${shows.map(sh=>`
-        <div class="pcard" onclick="openYtShowIos('${k}','${esc(sh.id)}')">
-          <span class="pbadge">${sh.episode_count} حلقة</span>
-          <img class="pimg" style="aspect-ratio:16/9" src="${esc(sh.avatar)}" loading="lazy"/>
-          <div class="pmeta"><div class="ptitle">${esc(sh.name)}</div><div class="psub">${esc(sh.creator)}</div></div>
-        </div>`).join('')}
-    </div>`;
+    ${secHtml}`;
 }
 
 function openModal(title, html){

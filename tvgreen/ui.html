@@ -1231,7 +1231,8 @@ function renderYtHub(k){
   }
   const q = (st.q || '').trim().toLowerCase();
   const cats = d.categories || ['الكل'];
-  const shows = (d.shows || []).filter(sh => {
+  const allShows = d.shows || [];
+  const shows = allShows.filter(sh => {
     if(st.cat !== 'الكل' && sh.category !== st.cat) return false;
     if(!q) return true;
     return (sh.name + ' ' + sh.creator + ' ' + sh.category).toLowerCase().includes(q);
@@ -1241,6 +1242,36 @@ function renderYtHub(k){
     if(!q) return true;
     return (e.title + ' ' + e.show_name + ' ' + e.creator).toLowerCase().includes(q);
   });
+  const cardHtml = sh => `
+    <div class="pod-show-card" tabindex="0" onclick="openYtShow('${k}','${escAttr(sh.id)}')">
+      <div class="pod-thumb-wrap">
+        <img class="pod-thumb" src="${escAttr(sh.avatar)}" loading="lazy"/>
+        <span class="pod-badge">${sh.episode_count} حلقة</span>
+      </div>
+      <div class="pod-show-body">
+        <div class="pod-show-name">${esc(sh.name)}</div>
+        <div class="pod-show-creator">${esc(sh.creator)}</div>
+        <div class="pod-show-foot">
+          <span class="pod-show-cat">${esc(sh.category)}</span>
+          <span>${sh.total_views_txt ? '👁 ' + esc(sh.total_views_txt) : 'عرض الحلقات ◀'}</span>
+        </div>
+      </div>
+    </div>`;
+  let sectionsHtml = '';
+  if(st.cat === 'الكل' && !q){
+    const groups = cats.filter(c => c !== 'الكل');
+    sectionsHtml = groups.map(g => {
+      const list = shows.filter(sh => sh.category === g);
+      if(!list.length) return '';
+      return `
+        <div class="pod-sec" style="margin-top:24px">${esc(g)} <span style="cursor:pointer;color:var(--red)" onclick="pickYtCat('${k}','${escAttr(g)}')">عرض الكل (${list.length}) ◀</span></div>
+        <div class="pod-grid">${list.map(cardHtml).join('')}</div>`;
+    }).join('');
+  } else {
+    sectionsHtml = `
+      <div class="pod-sec">${st.cat === 'الكل' ? st.gridTitle : esc(st.cat)} <span>${shows.length} قائمة · اضغط على أي اسم لعرض جميع حلقاته</span></div>
+      <div class="pod-grid">${shows.map(cardHtml).join('')}</div>`;
+  }
   root.innerHTML = `
     <div class="pod-hd">
       <div>
@@ -1250,7 +1281,10 @@ function renderYtHub(k){
       <input class="pod-search" placeholder="ابحث عن صانع محتوى أو برنامج..." value="${escAttr(st.q)}" oninput="YTH.${k}.q=this.value;renderYtHub('${k}')"/>
     </div>
     <div class="pod-pills">
-      ${cats.map(c => `<button class="pill${st.cat===c?' on':''}" tabindex="0" onclick="pickYtCat('${k}','${escAttr(c)}')">${esc(c)}</button>`).join('')}
+      ${cats.map(c => {
+        const cnt = c === 'الكل' ? allShows.length : allShows.filter(s => s.category === c).length;
+        return `<button class="pill${st.cat===c?' on':''}" tabindex="0" onclick="pickYtCat('${k}','${escAttr(c)}')">${esc(c)} (${cnt})</button>`;
+      }).join('')}
     </div>
     ${latest.length ? `
       <div class="pod-sec">${st.latestTitle} <span>${latest.length} حلقة</span></div>
@@ -1268,24 +1302,7 @@ function renderYtHub(k){
             </div>
           </div>`).join('')}
       </div>` : ''}
-    <div class="pod-sec">${st.gridTitle} <span>اضغط على أي اسم لفتح جميع حلقاته</span></div>
-    <div class="pod-grid">
-      ${shows.map(sh => `
-        <div class="pod-show-card" tabindex="0" onclick="openYtShow('${k}','${escAttr(sh.id)}')">
-          <div class="pod-thumb-wrap">
-            <img class="pod-thumb" src="${escAttr(sh.avatar)}" loading="lazy"/>
-            <span class="pod-badge">${sh.episode_count} حلقة</span>
-          </div>
-          <div class="pod-show-body">
-            <div class="pod-show-name">${esc(sh.name)}</div>
-            <div class="pod-show-creator">${esc(sh.creator)}</div>
-            <div class="pod-show-foot">
-              <span class="pod-show-cat">${esc(sh.category)}</span>
-              <span>${sh.total_views_txt ? '👁 ' + esc(sh.total_views_txt) : 'عرض الحلقات ◀'}</span>
-            </div>
-          </div>
-        </div>`).join('')}
-    </div>`;
+    ${sectionsHtml}`;
 }
 
 const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[]};
