@@ -2247,7 +2247,7 @@ function renderSeriesPills(){
   if(!S.irLoaded && !S.irLoading) loadIranianSeries();
   const tailCats = ['Plus+ · مسلسلات', 'Plus+ · وثائقي', 'Plus+ · أطفال', 'Turk+ · تركي VIP'];
   regSer.forEach(s => {
-    if(s.source === 'vidsrc'){
+    if(s.source === 'vidsrc' && (!s.group || tailCats.includes(s.group))){
       counts['Plus+ · مسلسلات'] = (counts['Plus+ · مسلسلات']||0) + 1;
       if((s.cats||[]).includes('doc')) counts['Plus+ · وثائقي'] = (counts['Plus+ · وثائقي']||0) + 1;
       if((s.cats||[]).includes('kids')) counts['Plus+ · أطفال'] = (counts['Plus+ · أطفال']||0) + 1;
@@ -2263,7 +2263,7 @@ function renderSeriesPills(){
   tailCats.forEach(g => { if(counts[g] && !cats.includes(g)) cats.push(g); });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
   document.getElementById('serPills').innerHTML = cats.map(c => {
-    const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='🇷🇺 مسلسلات روسية مدبلجة' ? (S.ruShows ? S.ruShows.length : 59) : (c==='🇮🇷 مسلسلات إيرانية مدبلجة' ? (S.irShows ? S.irShows.length : 49) : (c==='All' ? regSer.length : (counts[c]||0))));
+    const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='🇷🇺 مسلسلات روسية مدبلجة' ? (S.ruShows ? S.ruShows.length : 59) : (c==='🇮🇷 مسلسلات إيرانية مدبلجة' ? (S.irShows ? S.irShows.length : 142) : (c==='All' ? regSer.length : (counts[c]||0))));
     return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
   renderSeriesNewSubPills();
@@ -2448,7 +2448,7 @@ function renderSeriesGrid(){
   } else {
     base = S.series.filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && (
       S.serCat==='All'
-      || (S.serCat==='Plus+ · مسلسلات' ? s.source==='vidsrc'
+      || (S.serCat==='Plus+ · مسلسلات' ? (s.source==='vidsrc' && (!s.group || s.group==='Plus+ · مسلسلات'))
         : S.serCat==='Plus+ · وثائقي' ? (s.source==='vidsrc' && (s.cats||[]).includes('doc'))
         : S.serCat==='Plus+ · أطفال' ? (s.source==='vidsrc' && (s.cats||[]).includes('kids'))
         : _isNetflixCatName(S.serCat) ? (s.group===S.serCat || _isNetflixItem(s))
@@ -2769,7 +2769,7 @@ function loadVidsrcArCatalog(){
       }));
       S.vsArSeries = (d.series || []).map(x => ({
         id: x.id, tmdb_id: x.tmdb_id, lang: 'ar', name: x.name,
-        group: x.cat === 'doc' ? 'Plus+ · وثائقي' : (x.cat === 'kids' ? 'Plus+ · أطفال' : 'Plus+ · مسلسلات'),
+        group: x.group || (x.cat === 'doc' ? 'Plus+ · وثائقي' : (x.cat === 'kids' ? 'Plus+ · أطفال' : 'Plus+ · مسلسلات')),
         cats: x.cats || [x.cat || 'series'],
         kind: 'series', poster: x.logo || '', backdrop: x.backdrop || x.logo || '',
         pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
