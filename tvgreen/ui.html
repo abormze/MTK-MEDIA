@@ -757,13 +757,12 @@ function loadPlatformsMap(){
     .then(d => {
       if(d && d.by_title){
         PLAT_MAP = d.by_title;
-        try { localStorage.setItem('mtk_plat_map_v1', JSON.stringify(PLAT_MAP)); } catch(e){}
+        setTimeout(() => { try { localStorage.setItem('mtk_plat_map_v1', JSON.stringify(PLAT_MAP)); } catch(e){} }, 2500);
         _resetPlatCache();
-        renderPlatformBars();
-        renderMoviePills();
-        renderSeriesPills();
-        if(S.tab === 'movies') renderMoviesGrid();
-        if(S.tab === 'series') renderSeriesGrid();
+        _tabDirty.movies = _tabDirty.series = true;
+        if(S.tab === 'home') scheduleHomeRender();
+        else if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
+        else if(S.tab === 'series'){ renderPlatformBars(); renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
       }
     }).catch(() => {});
   fetch('https://abormze.github.io/MTK-MEDIA/vod/shahid.json?t=' + Date.now())
@@ -772,12 +771,12 @@ function loadPlatformsMap(){
       if(d && d.by_title){
         SHAHID_MAP = d.by_title;
         SHAHID_META = d.meta || {};
-        try { localStorage.setItem('mtk_shahid_map_v1', JSON.stringify(SHAHID_MAP)); localStorage.setItem('mtk_shahid_meta_v1', JSON.stringify(SHAHID_META)); } catch(e){}
+        setTimeout(() => { try { localStorage.setItem('mtk_shahid_map_v1', JSON.stringify(SHAHID_MAP)); localStorage.setItem('mtk_shahid_meta_v1', JSON.stringify(SHAHID_META)); } catch(e){} }, 3000);
         _resetPlatCache();
-        renderPlatformBars();
-        renderSeriesPills();
-        if(S.tab === 'series') renderSeriesGrid();
-        if(S.tab === 'shahid') renderShahidPage();
+        _tabDirty.series = true;
+        if(S.tab === 'home') scheduleHomeRender();
+        else if(S.tab === 'series'){ renderPlatformBars(); renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
+        else if(S.tab === 'shahid') renderShahidPage();
       }
     }).catch(() => {});
 }
@@ -1329,6 +1328,29 @@ function onActivateResult(ok, msg){
   }
 }
 
+const _tabDirty = { home: true, live: true, movies: true, series: true, fav: true };
+let _homeRenderTimer = 0;
+function scheduleHomeRender(){
+  _tabDirty.home = true;
+  if(S.tab !== 'home') return;
+  clearTimeout(_homeRenderTimer);
+  const idle = Date.now() - (window._lastNavAt || 0);
+  const delay = idle < 750 ? (800 - idle) : 260;
+  _homeRenderTimer = setTimeout(() => {
+    if(S.tab !== 'home') return;
+    if(Date.now() - (window._lastNavAt || 0) < 700){ scheduleHomeRender(); return; }
+    renderHome();
+  }, delay);
+}
+function _renderActiveTabIfDirty(){
+  const t = S.tab;
+  if(t === 'home' && _tabDirty.home){ scheduleHomeRender(); }
+  else if(t === 'live' && _tabDirty.live){ renderLiveCats(); renderLiveList(); _tabDirty.live = false; }
+  else if(t === 'movies' && _tabDirty.movies){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
+  else if(t === 'series' && _tabDirty.series){ renderPlatformBars(); renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
+  else if(t === 'fav' && _tabDirty.fav){ renderFavs(); _tabDirty.fav = false; }
+}
+
 function onCatalog(jsonStr){
   const d = JSON.parse(jsonStr);
   S.live = d.live || [];
@@ -1342,17 +1364,12 @@ function onCatalog(jsonStr){
   S.taste = d.taste || {};
   if(d.code) document.getElementById('setCode').textContent = 'Code: ' + d.code;
   if(d.expires) document.getElementById('setExp').textContent = 'Expires: ' + d.expires;
-  renderHome();
-  renderLiveCats();
-  renderLiveList();
-  renderMoviePills();
-  renderMoviesGrid();
-  loadVidsrcArCatalog();
-  loadExpressDiziCatalog();
-  if((S.cw || []).some(w => /[\u0590-\u05FF]/.test(String(w && w.title || '')))) loadVidsrcHeCatalog();
-  renderSeriesPills();
-  renderSeriesGrid();
-  renderFavs();
+  _tabDirty.home = _tabDirty.live = _tabDirty.movies = _tabDirty.series = _tabDirty.fav = true;
+  if(S.tab === 'home' && !document.getElementById('railMovies').children.length) renderHome();
+  else _renderActiveTabIfDirty();
+  setTimeout(loadVidsrcArCatalog, 1200);
+  setTimeout(loadExpressDiziCatalog, 2200);
+  if((S.cw || []).some(w => /[\u0590-\u05FF]/.test(String(w && w.title || '')))) setTimeout(loadVidsrcHeCatalog, 2800);
 }
 
 function onVodLoaded(jsonStr){
@@ -1361,18 +1378,14 @@ function onVodLoaded(jsonStr){
   if(d.series && d.series.length) S.series = d.series;
   _mergeVidsrcAr();
   _mergeExpressDiziAr();
-  renderHome();
-  renderMoviePills();
-  renderMoviesGrid();
-  renderSeriesPills();
-  renderSeriesGrid();
-  renderFavs();
+  _tabDirty.home = _tabDirty.movies = _tabDirty.series = _tabDirty.fav = true;
+  _renderActiveTabIfDirty();
 }
 
 function onWatchState(cwStr, tasteStr){
   try { S.cw = JSON.parse(cwStr) || []; } catch(e){}
   try { S.taste = JSON.parse(tasteStr) || {}; } catch(e){}
-  renderHome();
+  scheduleHomeRender();
 }
 
 function onEpisodes(title, jsonStr){
@@ -1644,6 +1657,11 @@ function switchTab(tab){
   document.getElementById('view-' + tab).classList.add('on');
   document.body.classList.toggle('opaque-bg', tab !== 'live');
   if(tab !== 'live') document.body.classList.remove('live-zen', 'zen-quiet');
+  if(tab === 'home' && _tabDirty.home) renderHome();
+  if(tab === 'live' && _tabDirty.live){ renderLiveCats(); renderLiveList(); _tabDirty.live = false; }
+  if(tab === 'movies' && _tabDirty.movies){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
+  if(tab === 'series' && _tabDirty.series){ renderPlatformBars(); renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
+  if(tab === 'fav' && _tabDirty.fav){ renderFavs(); _tabDirty.fav = false; }
   if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
   if(tab === 'hebrew') renderHebrewSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
@@ -1985,8 +2003,9 @@ function renderHero(){
 }
 
 setInterval(()=>{
+  if(S.tab !== 'home' || Date.now() - (window._lastNavAt || 0) < 3500) return;
   const p = heroPool();
-  if(S.tab==='home' && p.length > 1){ S.heroIdx = (S.heroIdx + 1) % p.length; renderHero(); }
+  if(p.length > 1){ S.heroIdx = (S.heroIdx + 1) % p.length; renderHero(); }
 }, 6500);
 
 function watchHero(){
@@ -2291,6 +2310,7 @@ function renderTodHome(){
   }).join('');
 }
 setInterval(() => {
+  if(S.tab !== 'home' || Date.now() - (window._lastNavAt || 0) < 2500) return;
   document.querySelectorAll('.match-pre[data-ko]').forEach(el => {
     const ko = Number(el.getAttribute('data-ko') || 0);
     if(ko > 0) el.textContent = '⏱ ' + fmtCountdown(ko);
@@ -2298,6 +2318,7 @@ setInterval(() => {
 }, 1000);
 
 function renderHome(){
+  _tabDirty.home = false;
   loadPlatformsMap();
   renderPlatformBars();
   renderHero();
@@ -2330,10 +2351,10 @@ function renderHome(){
   document.getElementById('railWatchlistHome').innerHTML = wl.map(m => vodCardHtml(m, '★')).join('');
 
   document.getElementById('moviesWrap').style.display = S.movies.length ? 'block' : 'none';
-  document.getElementById('railMovies').innerHTML = S.movies.slice(0, 18).map(m => vodCardHtml(m, 'HD')).join('');
-  document.getElementById('railLive').innerHTML = S.live.slice(0, 18).map(liveCardHtml).join('');
+  document.getElementById('railMovies').innerHTML = S.movies.slice(0, 12).map(m => vodCardHtml(m, 'HD')).join('');
+  document.getElementById('railLive').innerHTML = S.live.slice(0, 12).map(liveCardHtml).join('');
   document.getElementById('seriesWrap').style.display = S.series.length ? 'block' : 'none';
-  document.getElementById('railSeries').innerHTML = S.series.slice(0, 18).map(s => vodCardHtml(s, 'SERIES')).join('');
+  document.getElementById('railSeries').innerHTML = S.series.slice(0, 12).map(s => vodCardHtml(s, 'SERIES')).join('');
   const recItems = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);
   document.getElementById('recentWrap').style.display = recItems.length ? 'block' : 'none';
   document.getElementById('railRecent').innerHTML = recItems.map(liveCardHtml).join('');
@@ -2731,7 +2752,7 @@ function loadNewEpisodes(){
       if(S.serCat === 'حلقات جديدة · New' || S.serPlat === 'shahid_new') renderSeriesGrid();
       if(S.tab === 'shahid') renderShahidPage();
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
-      if(S.tab === 'home') renderHome();
+      if(S.tab === 'home') scheduleHomeRender();
     })
     .catch(() => {})
     .finally(() => { _newEpsLoading = false; });
@@ -3178,7 +3199,7 @@ function loadTurkish123Catalog(){
         pageUrl: x.url || '', badge: 'חדש', source: 'turkish123', genre: 'חדש'
       }));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
-      if(S.tab === 'home') renderHome();
+      if(S.tab === 'home') scheduleHomeRender();
     }).catch(() => { _t123Loading = false; });
 }
 let _hebEnLoaded = false, _hebEnLoading = false;
@@ -3202,7 +3223,7 @@ function loadHebrewEnCatalog(){
         pageUrl: x.url || '', badge: 'חדש', source: 'hebrew_en', genre: 'חדש', year: x.year || ''
       }));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
-      if(S.tab === 'home') renderHome();
+      if(S.tab === 'home') scheduleHomeRender();
     }).catch(() => { _hebEnLoading = false; });
 }
 let _vsHeLoaded = false, _vsHeLoading = false;
@@ -3225,7 +3246,7 @@ function loadVidsrcHeCatalog(){
       S.vsHeMovies = (d.movies || []).map(x => mapItem(x, 'movie'));
       S.vsHeSeries = (d.series || []).map(x => mapItem(x, 'series'));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
-      if(S.tab === 'home') renderHome();
+      if(S.tab === 'home') scheduleHomeRender();
     }).catch(() => { _vsHeLoading = false; });
 }
 let _edLoaded = false, _edLoading = false;
@@ -3261,9 +3282,10 @@ function loadExpressDiziCatalog(){
         pageUrl: x.url || '', badge: x.badge || '1080p', source: 'expressdizi'
       }));
       _mergeExpressDiziAr();
-      renderSeriesPills(); if(S.tab === 'series') renderSeriesGrid();
+      _tabDirty.series = true;
+      if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
-      if(S.tab === 'home') renderHome();
+      if(S.tab === 'home') scheduleHomeRender();
     }).catch(() => { _edLoading = false; });
 }
 let _vsArLoaded = false, _vsArLoading = false;
@@ -3304,9 +3326,10 @@ function loadVidsrcArCatalog(){
         source: 'vidsrc', year: x.year || '', overview: x.overview || ''
       }));
       _mergeVidsrcAr(); _shWarm();
-      renderMoviePills(); if(S.tab === 'movies') renderMoviesGrid();
-      renderSeriesPills(); if(S.tab === 'series') renderSeriesGrid();
-      if(S.tab === 'home') renderHome();
+      _tabDirty.movies = _tabDirty.series = true;
+      if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
+      if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
+      if(S.tab === 'home') scheduleHomeRender();
       if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid') renderShahidPage();
     }).catch(() => { _vsArLoading = false; });
 }
@@ -3670,6 +3693,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
   };
 
   window.tvNav = function(dir){
+    window._lastNavAt = Date.now();
     if(dir === "back" && document.getElementById("ytOverlay")){
       closeYtOverlay(true);
       return;
