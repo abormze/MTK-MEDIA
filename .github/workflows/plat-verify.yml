@@ -8,6 +8,12 @@ on:
       budget:
         description: seconds per shard
         default: '3000'
+      workers:
+        description: browser pages per shard
+        default: '4'
+      extra:
+        description: extra plat_verify.py args (e.g. --recheck-bad --wait 25)
+        default: ''
 permissions:
   contents: write
 concurrency: plat-verify
@@ -31,7 +37,7 @@ jobs:
           pip install -q playwright==1.47.0
           python3 -m playwright install --with-deps chromium
           sudo apt-get install -y -q xvfb
-          xvfb-run -a python3 tools/plat_verify.py --workers 8 --budget ${{ inputs.budget }} --shard ${{ matrix.shard }}/${{ inputs.shards }} --out play_${{ matrix.shard }}.json
+          xvfb-run -a python3 tools/plat_verify.py --workers ${{ inputs.workers }} --budget ${{ inputs.budget }} ${{ inputs.extra }} --shard ${{ matrix.shard }}/${{ inputs.shards }} --out play_${{ matrix.shard }}.json
       - uses: actions/upload-artifact@v4
         if: matrix.shard < fromJSON(inputs.shards)
         with:

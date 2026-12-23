@@ -101,6 +101,8 @@ async def main():
     ap.add_argument('--workers', type=int, default=10)
     ap.add_argument('--shard', default='0/1', help='i/n: test every n-th candidate starting at i')
     ap.add_argument('--out', default=OUT)
+    ap.add_argument('--recheck-bad', action='store_true', help='only re-test titles that failed before')
+    ap.add_argument('--wait', type=int, default=14, help='seconds to wait for a stream per server')
     ap.add_argument('--merge', nargs='*', help='merge these result files into --out and exit')
     a = ap.parse_args()
     if a.merge is not None:
@@ -113,7 +115,10 @@ async def main():
     bad = res.pop('_bad', {})
     now = time.time()
     si, sn = map(int, a.shard.split('/'))
-    todo = [k for k in candidates(a.extra) if k not in res and now - bad.get(k, 0) > RETRY_BAD][si::sn]
+    if a.recheck_bad:
+        todo = sorted(bad)[si::sn]
+    else:
+        todo = [k for k in candidates(a.extra) if k not in res and now - bad.get(k, 0) > RETRY_BAD][si::sn]
     print('candidates to test', len(todo), 'already ok', len(res), flush=True)
     t0, q, done = time.time(), asyncio.Queue(), [0]
     for k in todo:
@@ -135,7 +140,7 @@ async def main():
                 ok = None
                 try:
                     for name, url in await asyncio.to_thread(servers, k):
-                        if await probe(browser, url, 14):
+                        if await probe(browser, url, a.wait):
                             ok = name
                             break
                 except Exception:
