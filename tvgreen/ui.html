@@ -1395,13 +1395,11 @@ function onEpisodes(title, jsonStr){
 }
 function closeEpModal(){
   document.getElementById('epModal').style.display = 'none';
-  setTimeout(() => {
-    const ret = window._epReturnEl;
-    const target = (ret && ret.isConnected && ret.offsetParent !== null)
-      ? ret
-      : document.querySelector('.view.on .vposter, .view.on .pill, .nav-item.on');
-    if(target && window.tvSetFocus) tvSetFocus(target);
-  }, 20);
+  const ret = window._epReturnEl;
+  const target = (ret && ret.isConnected && ret.offsetParent !== null)
+    ? ret
+    : document.querySelector('.view.on .vposter, .view.on .pill, .nav-item.on');
+  if(target && window.tvSetFocus) tvSetFocus(target);
 }
 
 function closeYtOverlay(fromPop){
@@ -3699,11 +3697,6 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
         const curNav = document.querySelector(".nav-item.on") || navItems()[0];
         if(curNav){ setFocus(curNav); return; }
       }
-      if(S && S.tab && S.tab !== "home"){
-        switchTab("home");
-        setFocus(document.querySelector(".nav-item[data-tab=\"home\"]"));
-        return;
-      }
       return;
     }
 
@@ -3751,9 +3744,6 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(dir === "left" && idx > 0){ setFocus(navs[idx-1]); return; }
       if(dir === "right" && idx < navs.length - 1){ setFocus(navs[idx+1]); return; }
       if(dir === "down"){
-        if(curEl.dataset.tab && S && curEl.dataset.tab !== S.tab){
-          switchTab(curEl.dataset.tab);
-        }
         if(S && S.tab === "live"){
           const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
           if(ch){ setFocus(ch); return; }
