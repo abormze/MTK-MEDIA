@@ -855,7 +855,8 @@ function _m2sItems(pid){
   L.forEach(r => {
     if(r.l === 'he' || /[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const hit = arBy.get(String(r.t));
-    if(hit){ if(!hit._m2sr) hit._m2sr = r.r; out.push(hit); return; }
+    const _tag = o => { if(r.g) o._g = [...new Set([...(o._g || []), ...r.g])]; if(r.v > (o._pv || 0)) o._pv = r.v; return o; };
+    if(hit){ if(!hit._m2sr) hit._m2sr = r.r; out.push(_tag(hit)); return; }
     const id = 'vsx_s_' + r.t;
     if(!_ppExtra[id]) _ppExtra[id] = {id, tmdb_id: r.t, lang: 'ar', kind: 'series', source: 'vidsrc', name: r.a || r.n, group: 'Plus+ · مسلسلات',
       poster: r.p ? 'https://image.tmdb.org/t/p/w342' + r.p : (r.i ? 'https://images.metahub.space/poster/medium/' + r.i + '/img' : ''),
@@ -863,7 +864,7 @@ function _m2sItems(pid){
       cats: _M2S_CAT[r.l] ? [_M2S_CAT[r.l]] : []};
     const x = _ppExtra[id];
     x['_b_' + pid] = x['_b_' + pid] || (pid === 'disney' ? 'plus' : _M2S_PID[pid]);
-    out.push(x);
+    out.push(_tag(x));
   });
   return out;
 }
@@ -914,26 +915,41 @@ function _brandOf(x, pid){
 }
 const PP = {
   shahid:  {logo:'شاهد<span>VIP</span>', label:'شاهد VIP', all:'كل مسلسلات شاهد', search:'ابحث في مسلسلات شاهد...', top:'الأكثر مشاهدة على شاهد', latest:'أحدث مسلسلات شاهد', newT:'شاهد new · حلقات جديدة', badge:'شاهد'},
-  disney:  {logo:'Disney<span>+</span>', label:'Disney+', all:'كل محتوى ديزني', search:'ابحث في ديزني...', top:'الأعلى تقييماً على ديزني', latest:'أحدث إضافات ديزني', newT:'ديزني new · حلقات جديدة', badge:'Disney+'},
-  appletv: {logo:'Apple TV<span>+</span>', label:'Apple TV+', all:'كل مسلسلات Apple TV+', search:'ابحث في Apple TV+...', top:'الأعلى تقييماً على Apple TV+', latest:'أحدث مسلسلات Apple TV+', newT:'Apple TV+ new', badge:'Apple TV+'},
-  prime: {logo:'prime <span>video</span>', label:'Prime Video', all:'كل مسلسلات Prime Video', search:'ابحث في Prime Video...', top:'الأعلى تقييماً على Prime Video', latest:'أحدث مسلسلات Prime Video', newT:'Prime new', badge:'Prime Video'},
-  hbomax: {logo:'HBO <span>Max</span>', label:'HBO Max', all:'كل مسلسلات HBO Max', search:'ابحث في HBO Max...', top:'الأعلى تقييماً على HBO Max', latest:'أحدث مسلسلات HBO Max', newT:'HBO new', badge:'HBO Max'},
-  hulu: {logo:'hulu', label:'Hulu', all:'كل مسلسلات Hulu', search:'ابحث في Hulu...', top:'الأعلى تقييماً على Hulu', latest:'أحدث مسلسلات Hulu', newT:'Hulu new', badge:'Hulu'},
-  paramount: {logo:'Paramount<span>+</span>', label:'Paramount+', all:'كل مسلسلات Paramount+', search:'ابحث في Paramount+...', top:'الأعلى تقييماً على Paramount+', latest:'أحدث مسلسلات Paramount+', newT:'Paramount+ new', badge:'Paramount+'},
-  peacock: {logo:'peacock', label:'Peacock', all:'كل مسلسلات Peacock', search:'ابحث في Peacock...', top:'الأعلى تقييماً على Peacock', latest:'أحدث مسلسلات Peacock', newT:'Peacock new', badge:'Peacock'},
-  bbcone: {logo:'BBC <span>One</span>', label:'BBC One', all:'كل مسلسلات BBC One', search:'ابحث في BBC One...', top:'الأعلى تقييماً على BBC One', latest:'أحدث مسلسلات BBC One', newT:'BBC One new', badge:'BBC One'},
-  channel4: {logo:'Channel <span>4</span>', label:'Channel 4', all:'كل مسلسلات Channel 4', search:'ابحث في Channel 4...', top:'الأعلى تقييماً على Channel 4', latest:'أحدث مسلسلات Channel 4', newT:'Channel 4 new', badge:'Channel 4'},
-  netflix: {logo:'NETFLIX', label:'Netflix', all:'كل محتوى نتفلكس', search:'ابحث في نتفلكس...', top:'الأعلى تقييماً على نتفلكس', latest:'أحدث إضافات نتفلكس', newT:'نتفلكس new · حلقات جديدة', badge:'Netflix'}
+  disney:  {logo:'Disney<span>+</span>', label:'Disney+', all:'كل محتوى ديزني', search:'ابحث في ديزني...', top:'الأعلى مشاهدة على ديزني', latest:'أحدث إضافات ديزني', newT:'ديزني new · حلقات جديدة', badge:'Disney+'},
+  appletv: {logo:'Apple TV<span>+</span>', label:'Apple TV+', all:'كل مسلسلات Apple TV+', search:'ابحث في Apple TV+...', top:'الأعلى مشاهدة على Apple TV+', latest:'أحدث مسلسلات Apple TV+', newT:'Apple TV+ new', badge:'Apple TV+'},
+  prime: {logo:'prime <span>video</span>', label:'Prime Video', all:'كل مسلسلات Prime Video', search:'ابحث في Prime Video...', top:'الأعلى مشاهدة على Prime Video', latest:'أحدث مسلسلات Prime Video', newT:'Prime new', badge:'Prime Video'},
+  hbomax: {logo:'HBO <span>Max</span>', label:'HBO Max', all:'كل مسلسلات HBO Max', search:'ابحث في HBO Max...', top:'الأعلى مشاهدة على HBO Max', latest:'أحدث مسلسلات HBO Max', newT:'HBO new', badge:'HBO Max'},
+  hulu: {logo:'hulu', label:'Hulu', all:'كل مسلسلات Hulu', search:'ابحث في Hulu...', top:'الأعلى مشاهدة على Hulu', latest:'أحدث مسلسلات Hulu', newT:'Hulu new', badge:'Hulu'},
+  paramount: {logo:'Paramount<span>+</span>', label:'Paramount+', all:'كل مسلسلات Paramount+', search:'ابحث في Paramount+...', top:'الأعلى مشاهدة على Paramount+', latest:'أحدث مسلسلات Paramount+', newT:'Paramount+ new', badge:'Paramount+'},
+  peacock: {logo:'peacock', label:'Peacock', all:'كل مسلسلات Peacock', search:'ابحث في Peacock...', top:'الأعلى مشاهدة على Peacock', latest:'أحدث مسلسلات Peacock', newT:'Peacock new', badge:'Peacock'},
+  bbcone: {logo:'BBC <span>One</span>', label:'BBC One', all:'كل مسلسلات BBC One', search:'ابحث في BBC One...', top:'الأعلى مشاهدة على BBC One', latest:'أحدث مسلسلات BBC One', newT:'BBC One new', badge:'BBC One'},
+  channel4: {logo:'Channel <span>4</span>', label:'Channel 4', all:'كل مسلسلات Channel 4', search:'ابحث في Channel 4...', top:'الأعلى مشاهدة على Channel 4', latest:'أحدث مسلسلات Channel 4', newT:'Channel 4 new', badge:'Channel 4'},
+  netflix: {logo:'NETFLIX', label:'Netflix', all:'كل محتوى نتفلكس', search:'ابحث في نتفلكس...', top:'الأعلى مشاهدة على نتفلكس', latest:'أحدث إضافات نتفلكس', newT:'نتفلكس new · حلقات جديدة', badge:'Netflix'}
 };
 const BR_LABEL = {pixar:'Pixar', marvel:'Marvel', starwars:'Star Wars', animation:'Disney Animation', channel:'Disney Channel', plus:'Disney+ Original', nature:'Disneynature', disney:'Disney', star:'Star', netflix:'Netflix', apple:'Apple TV+', prime:'Prime Video', hbo:'HBO Max', hulu:'Hulu', paramount:'Paramount+', peacock:'Peacock', bbc:'BBC One', ch4:'Channel 4'};
 const _isSer = x => x.kind === 'series';
-const _GEN_ROWS = [
-  {t:'الأعلى تقييماً (8+)', f:x => (+String(x.badge || '').replace(/[^\d.]/g, '') || 0) >= 8},
-  {t:'كوري', f:x => (x.cats || []).includes('korean')},
-  {t:'أنمي وياباني', f:x => (x.cats || []).includes('anime')},
-  {t:'هندي', f:x => (x.cats || []).includes('indian')},
-  {t:'كلاسيكيات', f:x => (+x.year || 9999) < 2015}
+const _gHas = (x, g, c) => (x._g || []).includes(g) || (c && (x.cats || []).includes(c));
+const _GENRE_ROWS = [
+  {t:'جريمة', pop:1, f:x => _gHas(x, 'crime')},
+  {t:'إثارة وغموض', pop:1, f:x => _gHas(x, 'thriller')},
+  {t:'أكشن ومغامرة', pop:1, f:x => _gHas(x, 'action')},
+  {t:'دراما', pop:1, f:x => _gHas(x, 'drama')},
+  {t:'كوميدي', pop:1, f:x => _gHas(x, 'comedy')},
+  {t:'خيال علمي وفانتازيا', pop:1, f:x => _gHas(x, 'scifi')},
+  {t:'رعب', pop:1, f:x => _gHas(x, 'horror')},
+  {t:'رومانسي', pop:1, f:x => _gHas(x, 'romance')},
+  {t:'وثائقي', pop:1, f:x => _gHas(x, 'doc', 'doc')},
+  {t:'رياضة', pop:1, f:x => _gHas(x, 'sport')},
+  {t:'تلفزيون الواقع والمسابقات', pop:1, f:x => _gHas(x, 'reality')},
+  {t:'أطفال وعائلة', pop:1, f:x => _gHas(x, 'kids', 'kids') || /kids|أطفال/i.test(x.group || '')},
+  {t:'أنمي', pop:1, f:x => _gHas(x, 'anime', 'anime') || /انمي|أنمي|anime/i.test((x.name || '') + ' ' + (x.group || ''))}
 ];
+const _LANG_ROWS = [
+  {t:'كوري', pop:1, f:x => (x.cats || []).includes('korean')},
+  {t:'هندي', pop:1, f:x => (x.cats || []).includes('indian')},
+  {t:'كلاسيكيات', pop:1, f:x => (+x.year || 9999) < 2015}
+];
+const _GEN_ROWS = [..._GENRE_ROWS, ..._LANG_ROWS];
 const BR_ROWS = {
   appletv: _GEN_ROWS, prime: _GEN_ROWS, hbomax: _GEN_ROWS, hulu: _GEN_ROWS, paramount: _GEN_ROWS, peacock: _GEN_ROWS, bbcone: _GEN_ROWS, channel4: _GEN_ROWS,
   disney: [
@@ -945,19 +961,18 @@ const BR_ROWS = {
     {t:'Disney+ Originals', f:(x, b) => b === 'plus' || b === 'nature'},
     {t:'Star · أفلام ومسلسلات', f:(x, b) => b === 'star'},
     {t:'مدبلج عربي', f:x => /مدبلج|dubbed|arabic\.dub/i.test((x.badge || '') + ' ' + (x.name || '') + ' ' + (x.pageUrl || ''))},
+    ..._GENRE_ROWS,
     {t:'أفلام ديزني', f:x => !_isSer(x)},
     {t:'مسلسلات ديزني', f:x => _isSer(x)}
   ],
   netflix: [
     {t:'أفلام نتفلكس', f:x => !_isSer(x)},
     {t:'مسلسلات نتفلكس', f:x => _isSer(x)},
-    {t:'أنمي', f:x => (x.cats || []).includes('anime') || /انمي|أنمي|anime/i.test((x.name || '') + ' ' + (x.group || ''))},
-    {t:'كوري', f:x => (x.cats || []).includes('korean')},
-    {t:'عربي', f:x => (x.cats || []).includes('arabic') || /عربي/.test(x.group || '')},
-    {t:'تركي', f:x => (x.cats || []).includes('turkish') || /تركي/.test(x.group || '')},
-    {t:'هندي', f:x => (x.cats || []).includes('indian')},
-    {t:'وثائقي', f:x => (x.cats || []).includes('doc')},
-    {t:'أطفال وعائلة', f:x => (x.cats || []).includes('kids') || /kids|أطفال/i.test(x.group || '')}
+    ..._GENRE_ROWS,
+    {t:'كوري', pop:1, f:x => (x.cats || []).includes('korean')},
+    {t:'عربي', pop:1, f:x => (x.cats || []).includes('arabic') || /عربي/.test(x.group || '')},
+    {t:'تركي', pop:1, f:x => (x.cats || []).includes('turkish') || /تركي/.test(x.group || '')},
+    {t:'هندي', pop:1, f:x => (x.cats || []).includes('indian')}
   ]
 };
 function _brMeta(s){
@@ -967,7 +982,7 @@ function _brMeta(s){
   const r = String(s.badge || '').match(/★\s*([\d.]+)/) || (s._m2sr ? [0, String(s._m2sr)] : null);
   return s[k] = {
     wide: (s.backdrop && s.backdrop !== s.poster) ? s.backdrop : (tt ? 'https://images.metahub.space/background/medium/' + tt + '/img' : ''),
-    year: s.year || _itemYear(s) || '', rating: r ? r[1] : '', votes: r ? +r[1] : 0, desc: s.overview || '',
+    year: s.year || _itemYear(s) || '', rating: r ? r[1] : '', votes: s._pv ? 100 + s._pv : (r ? +r[1] : 0), desc: s.overview || '',
     country: BR_LABEL[_brandOf(s, S.pp)] || PP[S.pp].label, genres: [], updated: _itemYear(s)
   };
 }
@@ -1116,8 +1131,9 @@ function renderShahidPage(){
       if(l.length >= 4) html += row(r.t, l.slice(0, 30).map(x => _shCard(x[0], C.badge)).join(''), l.length);
     });
   } else {
+    const byPop = all.slice().sort((a, b) => (b[1].votes - a[1].votes) || ((+(b[0].year || b[1].year) || 0) - (+(a[0].year || a[1].year) || 0)));
     BR_ROWS[S.pp].forEach(r => {
-      const l = byNew.filter(x => r.f(x[0], _brandOf(x[0], S.pp)));
+      const l = (r.pop ? byPop : byNew).filter(x => r.f(x[0], _brandOf(x[0], S.pp)));
       if(l.length >= 4) html += row(r.t, l.slice(0, 30).map(x => _shCard(x[0], C.badge)).join(''), l.length);
     });
   }
