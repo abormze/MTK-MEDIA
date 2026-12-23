@@ -3306,7 +3306,7 @@ function loadVidsrcHeCatalog(){
         genre: x.cat === 'doc' ? 'דוקומנטרי' : (x.cat === 'kids' ? 'ילדים' : (x.cat === 'israeli' ? 'ישראלי' : (kind==='movie'?'סרטים':'סדרות'))),
         year: x.year || ''
       });
-      S.vsHeMovies = (d.movies || []).map(x => mapItem(x, 'movie'));
+      S.vsHeMovies = (d.movies || []).filter(x => !(Number(x.year) >= 2026)).map(x => mapItem(x, 'movie'));
       S.vsHeSeries = (d.series || []).map(x => mapItem(x, 'series'));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
       if(S.tab === 'home') scheduleHomeRender();
@@ -3372,7 +3372,7 @@ function loadVidsrcArCatalog(){
     .then(r => r.json())
     .then(d => {
       _vsArLoading = false; _vsArLoaded = true;
-      S.vsArMovies = (d.movies || []).map(x => ({
+      S.vsArMovies = (d.movies || []).filter(x => !(Number(x.year) >= 2026)).map(x => ({
         id: x.id, tmdb_id: x.tmdb_id, lang: 'ar', name: x.name,
         group: x.cat === 'doc' ? 'Plus+ · وثائقي' : (x.cat === 'kids' ? 'Plus+ · أطفال' : 'Plus+ · أفلام'),
         cats: x.cats || [x.cat || 'movie'],
