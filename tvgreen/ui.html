@@ -760,8 +760,10 @@ function _isHebItem(s){
   if(!s) return false;
   const g = String(s.group || '');
   const id = String(s.id || '');
-  return g.includes('עברית') || id.startsWith('hebs_') || id.startsWith('hebm_');
+  return s.lang === 'he' || g.includes('עברית') || id.startsWith('hebs_') || id.startsWith('hebm_') || /[\u0590-\u05FF]/.test(String(s.name || '') + g);
 }
+const _AR_TABS = {shahid: 1, movies: 1, series: 1};
+function _arOnly(){ return !!_AR_TABS[S.tab]; }
 function renderPlatformBars(){
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
@@ -830,6 +832,7 @@ function loadBrandMap(pid){
       BRAND[pid] = d; _brandLoading[pid] = false;
       [...(S.movies || []), ...(S.series || [])].forEach(x => { delete x['_b_' + pid]; });
       try { renderPlatformBars(); } catch(e){}
+      _shWarm();
       if(S.tab === 'shahid' && S.pp === pid) renderShahidPage();
     }).catch(() => { _brandLoading[pid] = false; });
 }
@@ -936,17 +939,34 @@ function _shMeta(s){
   const m = String((s && s.pageUrl) || '').match(/akwam\/series\/(\d+)/);
   return (m && SHAHID_META[m[1]]) || {};
 }
-function _shItems(){
+const _shIC = {};
+function _is4k(s){ return /2160p|\b4K\b|UHD/i.test(String(s.pageUrl || s.url || '')); }
+function _shItems(pidArg){
+  const pid = pidArg || S.pp || 'shahid';
+  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length;
+  if(!_shIC[pid] || _shIC[pid].k !== ck){ const pp = S.pp; S.pp = pid; _shIC[pid] = {k: ck, v: _shItemsBuild()}; S.pp = pp; }
+  return _shIC[pid].v;
+}
+let _shWarmT = 0;
+setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
+function _shWarm(){
+  clearTimeout(_shWarmT);
+  _shWarmT = setTimeout(() => {
+    const run = () => { const pp = S.pp; ['shahid', 'disney', 'netflix'].forEach(pid => { S.pp = pid; _shItems(); }); S.pp = pp; };
+    window.requestIdleCallback ? requestIdleCallback(run, {timeout: 3000}) : run();
+  }, 800);
+}
+function _shItemsBuild(){
   const seen = new Set();
   if(S.pp && S.pp !== 'shahid'){
-    const pid = S.pp;
-    return [...(S.movies || []), ...(S.series || [])].filter(s => {
-      if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return false;
+    const pid = S.pp, idx = new Map(), out = [];
+    [...(S.movies || []), ...(S.series || [])].forEach(s => {
+      if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return;
       const k = _brNorm(s.name) + '|' + (s.kind === 'series' ? 's' : 'm');
-      if(seen.has(k)) return false;
-      seen.add(k);
-      return true;
+      if(!idx.has(k)){ idx.set(k, out.length); out.push(s); }
+      else if(_is4k(out[idx.get(k)]) && !_is4k(s)) out[idx.get(k)] = s;
     });
+    return out;
   }
   return (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === 'shahid' && !seen.has(s.name) && seen.add(s.name));
 }
@@ -1333,6 +1353,14 @@ function playVodUrl(title, pageUrl, keepModal){
   }
   if(u.startsWith('vidsrc:')){
     const parts = u.split(':');
+    if(_arOnly()){
+      parts[parts[1] === 'movie' ? 3 : 5] = 'ar';
+      if(/[\u0590-\u05FF]/.test(title || '')){
+        const ar = [...(S.vsArMovies || []), ...(S.vsArSeries || [])].find(x => String(x.tmdb_id) === String(parts[2]));
+        const ep = String(title).split(' - ').slice(1).join(' - ');
+        if(ar) title = ar.name + (ep ? ' - ' + ep : '');
+      }
+    }
     let apiUrl = '';
     if(parts[1] === 'movie'){
       apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=movie&id=' + encodeURIComponent(parts[2]) + '&lang=' + encodeURIComponent(parts[3] || 'he');
@@ -1781,11 +1809,11 @@ function toggleCurFav(){
 
 function openAny(item){
   if(item.source === 'expressdizi' && item.is_episode && item.pageUrl){
-    const lc = item.lang || (S.tab === 'hebrew' ? 'he' : 'ar');
+    const lc = _arOnly() ? 'ar' : (item.lang || (S.tab === 'hebrew' ? 'he' : 'ar'));
     playVodUrl(item.name, 'ed:' + lc + ':' + item.pageUrl);
   } else if(item.source === 'expressdizi' && item.slug){
     showToast('Loading episodes...');
-    const lc = item.lang || (S.tab === 'hebrew' ? 'he' : 'ar');
+    const lc = _arOnly() ? 'ar' : (item.lang || (S.tab === 'hebrew' ? 'he' : 'ar'));
     fetch('https://panel.greentv.uk/api/v1/expressdizi/series/' + encodeURIComponent(item.slug))
       .then(r => r.json())
       .then(d => {
@@ -1796,7 +1824,7 @@ function openAny(item){
       }).catch(() => showToast('Could not load episodes'));
   } else if(item.source === 'vidsrc' && item.kind === 'series' && item.tmdb_id){
     showToast('Loading episodes...');
-    const lc = item.lang || (S.tab === 'hebrew' ? 'he' : 'ar');
+    const lc = _arOnly() ? 'ar' : (item.lang || (S.tab === 'hebrew' ? 'he' : 'ar'));
     fetch('https://panel.greentv.uk/api/v1/vidsrc/tv/' + encodeURIComponent(item.tmdb_id) + '?lang=' + lc)
       .then(r => r.json())
       .then(d => {
@@ -1806,7 +1834,7 @@ function openAny(item){
         else showToast('No episodes available yet');
       }).catch(() => showToast('Could not load episodes'));
   } else if(item.source === 'vidsrc' && item.pageUrl){
-    playVodUrl(item.name, item.pageUrl);
+    playVodUrl(item.name, _arOnly() ? item.pageUrl.replace(/:he$/, ':ar') : item.pageUrl);
   } else if(item.source === 'hebrew_en' && item.is_episode && item.pageUrl){
     playVodUrl(item.name, 'heben:' + encodeURIComponent(JSON.stringify({url: item.pageUrl, show: item.show, season: item.season, ep: item.ep})));
   } else if(item.source === 'hebrew_en' && item.sid){
@@ -3085,7 +3113,7 @@ function loadVidsrcArCatalog(){
         pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
         source: 'vidsrc', year: x.year || '', overview: x.overview || ''
       }));
-      _mergeVidsrcAr();
+      _mergeVidsrcAr(); _shWarm();
       renderMoviePills(); if(S.tab === 'movies') renderMoviesGrid();
       renderSeriesPills(); if(S.tab === 'series') renderSeriesGrid();
       if(S.tab === 'home') renderHome();
