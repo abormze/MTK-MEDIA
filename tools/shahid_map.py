@@ -21,6 +21,17 @@ def norm(t):  # same as _normPlatTitle in tvgreen/ui.html
     return clean(STOP.sub(' ', str(t or '')))
 
 
+PRE = re.compile(r'^القصه الكامله( دراما)? ')
+
+
+def sh_key(t):  # loose key for a Shahid title: drops "القصة الكاملة (دراما)" prefix and spaces
+    return PRE.sub('', t).replace(' ', '')
+
+
+def ak_key(t):  # loose key for an akwam name: also drops part/season numbers ("ج3", trailing "2")
+    return re.sub(r'\bج\s*\d+\b|\b\d{1,2}$', '', PRE.sub('', t)).replace(' ', '')
+
+
 def shahid_titles():
     out = set()
     with cf.ThreadPoolExecutor(6) as ex:
@@ -63,6 +74,7 @@ def main():
     if len(sh) < 1000:
         raise SystemExit(f'too few Shahid titles ({len(sh)}), keeping old map')
     padded = [' ' + t + ' ' for t in sh]
+    loose = {k for k in map(sh_key, sh) if len(k) >= 4}
     items = json.loads(get(AKWAM))['items']
     try:
         old_meta = json.load(open('vod/shahid.json')).get('meta', {})
@@ -76,6 +88,8 @@ def main():
         hit = n in sh or any(len(c) >= 4 and c in sh for c in cands)
         if not hit:  # e.g. akwam "القصة الكاملة: جريمة في الزمالك" vs Shahid "القصة الكاملة دراما جريمة في الزمالك"
             hit = any(len(c) >= 10 and c.count(' ') >= 2 and any(' ' + c + ' ' in p for p in padded) for c in cands + [clean(name)])
+        if not hit:  # spacing/part variants: "بنات عبدالغني" vs "بنات عبد الغني", "العتاولة 2", "القصة الكاملة لعبة جهنم"
+            hit = any(len(ak_key(c)) >= 4 and ak_key(c) in loose for c in cands + [clean(name)])
         if hit and n:
             by_title[n] = 'shahid'
             hits.append(a)
