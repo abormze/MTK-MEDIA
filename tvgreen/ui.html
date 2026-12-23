@@ -1252,7 +1252,7 @@ function pickSerPlatform(pid){
   renderPlatformBars();
   renderSeriesPills();
   renderSeriesGrid();
-  const on = document.querySelector('#serPlatRail .plat-item.on') || document.querySelector('#serPlatRail .plat-item');
+  const on = document.querySelector('#serPlatformsRail .plat-item.on') || document.querySelector('#serPlatformsRail .plat-item');
   if(on && window.tvSetFocus) window.tvSetFocus(on);
 }
 
@@ -1636,7 +1636,8 @@ function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspe
 
 function switchTab(tab){
   S.tab = tab;
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const navTab = (tab === 'shahid') ? (S._prevTab || 'series') : tab;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === navTab));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.getElementById('view-' + tab).classList.add('on');
   document.body.classList.toggle('opaque-bg', tab !== 'live');
@@ -3438,7 +3439,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
 /* === ULTRA-FAST NATIVE-SPEED ANDROID TV DPAD ENGINE (<1ms) === */
 (function(){
-  let curEl = null;
+  let curEl = null, _lastBoxId = "", _lastIdx = 0;
 
   function isVisible(el){
     return !!(el && el.isConnected && el.offsetWidth > 0 && el.offsetHeight > 0);
@@ -3577,6 +3578,8 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     if(curEl && curEl !== el) curEl.classList.remove("tv-focus");
     curEl = el;
     el.classList.add("tv-focus");
+    const p = el.parentElement;
+    if(p && p.id){ _lastBoxId = p.id; _lastIdx = Array.prototype.indexOf.call(p.children, el); }
     if(el.tagName === "INPUT" || el.tagName === "TEXTAREA"){
       try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
     }
@@ -3584,6 +3587,12 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
   }
 
   function navItems(){ return Array.from(document.querySelectorAll(".nav-item")).filter(isVisible); }
+  function _activeNavItem(){
+    const tab = (S && S.tab === "shahid") ? (S._prevTab || "series") : (S && S.tab);
+    return (tab && document.querySelector(`.nav-item[data-tab="${tab}"]`))
+      || document.querySelector(".nav-item.on")
+      || navItems()[0];
+  }
   function liveCats(){ return Array.from(document.querySelectorAll("#liveCats .cat-row")).filter(isVisible); }
   function liveChs(){ return Array.from(document.querySelectorAll("#liveList .ch-row")).filter(isVisible); }
 
@@ -3668,10 +3677,21 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     const login = document.getElementById("login");
     const inLogin = login && getComputedStyle(login).display !== "none";
 
-    // If focus got lost or stale, recover smartly
+    // If focus got lost or stale (e.g. background re-render), recover in-place first
     if(!curEl || !isVisible(curEl)){
-      const ae = document.querySelector(":focus") || document.activeElement;
-      if(ae && ae !== document.body && isVisible(ae)) curEl = ae;
+      let rec = null;
+      if(_lastBoxId){
+        const box = document.getElementById(_lastBoxId);
+        if(box && box.closest(".view.on") && box.children.length){
+          const cand = box.children[Math.min(Math.max(0, _lastIdx), box.children.length - 1)];
+          if(cand && isVisible(cand)) rec = cand;
+        }
+      }
+      if(!rec){
+        const ae = document.querySelector(":focus") || document.activeElement;
+        if(ae && ae !== document.body && isVisible(ae)) rec = ae;
+      }
+      if(rec){ curEl = rec; rec.classList.add("tv-focus"); }
     }
 
     if(dir === "back"){
@@ -3694,7 +3714,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
         return;
       }
       if(curEl && !curEl.classList.contains("nav-item")){
-        const curNav = document.querySelector(".nav-item.on") || navItems()[0];
+        const curNav = _activeNavItem();
         if(curNav){ setFocus(curNav); return; }
       }
       return;
@@ -3744,11 +3764,12 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(dir === "left" && idx > 0){ setFocus(navs[idx-1]); return; }
       if(dir === "right" && idx < navs.length - 1){ setFocus(navs[idx+1]); return; }
       if(dir === "down"){
+        if(curEl.dataset.tab && S && S.tab !== curEl.dataset.tab) switchTab(curEl.dataset.tab);
         if(S && S.tab === "live"){
           const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
           if(ch){ setFocus(ch); return; }
         }
-        const first = focusablesInView()[0];
+        const first = document.querySelector(".view.on .pill.on") || focusablesInView()[0];
         if(first) setFocus(first);
         return;
       }
@@ -3812,7 +3833,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     if(nxt){
       setFocus(nxt);
     } else if(dir === "up"){
-      setFocus(document.querySelector(".nav-item.on") || navItems()[0]);
+      setFocus(_activeNavItem());
     } else if(!curEl && all.length){
       setFocus(all[0]);
     }
