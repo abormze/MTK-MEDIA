@@ -3764,7 +3764,8 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(dir === "left" && idx > 0){ setFocus(navs[idx-1]); return; }
       if(dir === "right" && idx < navs.length - 1){ setFocus(navs[idx+1]); return; }
       if(dir === "down"){
-        if(curEl.dataset.tab && S && S.tab !== curEl.dataset.tab) switchTab(curEl.dataset.tab);
+        const curTab = (S && S.tab === "shahid") ? (S._prevTab || "series") : (S && S.tab);
+        if(curEl.dataset.tab && curTab !== curEl.dataset.tab) switchTab(curEl.dataset.tab);
         if(S && S.tab === "live"){
           const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
           if(ch){ setFocus(ch); return; }
