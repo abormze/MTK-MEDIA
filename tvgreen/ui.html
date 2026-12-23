@@ -3526,6 +3526,11 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       const n = kids[idx + (dir === "down" ? per : -per)];
       if(n && n.matches(_FOC)) return n;
       if(dir === "down"){
+        let last = null;
+        for(let j = kids.length - 1; j > idx; j--){
+          if(kids[j].matches(_FOC)){ last = kids[j]; break; }
+        }
+        if(last && Math.abs(last.offsetTop - card.offsetTop) >= 4) return last;
         const nextPager = box.nextElementSibling;
         if(nextPager && nextPager.classList.contains("pager")){
           const pb = nextPager.querySelector(".pg-btn.on") || nextPager.querySelector(".pg-btn:not([disabled])");
