@@ -3455,17 +3455,27 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       return;
     }
     const card = _cardOf(el);
-    const box = card && card.parentElement;
-    if(box && (box.classList.contains("rail") || box.classList.contains("plat-rail") || box.classList.contains("pills"))){
-      const br = box.getBoundingClientRect(), r = card.getBoundingClientRect();
+    const hTarget = card || el;
+    const hBox = hTarget.closest(".rail, .plat-rail, .pills, .pod-rail, .pod-pills");
+    if(hBox){
+      const br = hBox.getBoundingClientRect(), r = hTarget.getBoundingClientRect();
       const pad = Math.min(100, br.width * 0.12);
-      if(r.left < br.left + pad) box.scrollLeft += (r.left - br.left - pad);
-      else if(r.right > br.right - pad) box.scrollLeft += (r.right - br.right + pad);
+      if(r.left < br.left + pad) hBox.scrollLeft += (r.left - br.left - pad);
+      else if(r.right > br.right - pad) hBox.scrollLeft += (r.right - br.right + pad);
+    }
+    const innerScroll = el.closest(".lc-scroll, .ep-body");
+    if(innerScroll){
+      const sr = innerScroll.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const padY = 24;
+      if(r.top < sr.top + padY) innerScroll.scrollTop += (r.top - sr.top - padY);
+      else if(r.bottom > sr.bottom - padY) innerScroll.scrollTop += (r.bottom - sr.bottom + padY);
+      return;
     }
     const view = el.closest(".view");
-    if(view){
+    if(view && view.id !== "view-live"){
       if(el.closest(".sh-hero, .sh-top")){ view.scrollTop = 0; return; }
       const vr = view.getBoundingClientRect();
+      const box = card && card.parentElement;
       const tr = (box && box.classList.contains("rail") ? (box.closest(".sh-row") || box) : (card || el)).getBoundingClientRect();
       const padY = 48;
       if(tr.top < vr.top + padY) view.scrollTop += (tr.top - vr.top - padY);
