@@ -914,6 +914,7 @@ function _brMeta(s){
 function _ppNewEps(){
   if(!S.pp || S.pp === 'shahid') return _getShahidNewEpisodes();
   const pid = S.pp;
+  if(pid === 'disney') return [];
   return _getNewEpisodes().filter(x => (pid === 'netflix' && _newEpBucket(x) === 'جديد نتفلكس') || _brandOf({name: x.series || String(x.name || '').replace(/\s*-\s*الحلقة.*$/, ''), kind: 'series'}, pid));
 }
 function openPlatPage(pid){
@@ -947,6 +948,29 @@ function _shItems(pidArg){
   if(!_shIC[pid] || _shIC[pid].k !== ck){ const pp = S.pp; S.pp = pid; _shIC[pid] = {k: ck, v: _shItemsBuild()}; S.pp = pp; }
   return _shIC[pid].v;
 }
+const _ppExtra = {};
+function _toPlus(s, pid){
+  if(s.source === 'vidsrc') return s.tmdb_id ? s : null;
+  const M = BRAND[pid], ser = _isSer(s);
+  let tm = s.tmdb_id || 0;
+  if(!tm && M){
+    const e = M.by_title[_brNorm(s.name)], y = _itemYear(s);
+    if(e && (!y || !e[1] || Math.abs(y - e[1]) <= 1)) tm = ser ? e[3] : e[2];
+  }
+  if(!tm) return null;
+  const kind = ser ? 'series' : 'movie';
+  const ar = (ser ? S.vsArSeries : S.vsArMovies || []) || [];
+  const hit = ar.find(x => String(x.tmdb_id) === String(tm));
+  if(hit) return hit;
+  const id = 'vsx_' + kind[0] + '_' + tm;
+  if(!_ppExtra[id]){
+    _ppExtra[id] = {id, tmdb_id: tm, lang: 'ar', kind, source: 'vidsrc', name: String(s.name || '').replace(/\s*\((?:19|20)\d{2}\)/, '').replace(/\b(?:dual|multi|hdr10\+?|hdr|dolby vision|\d? ?h ?26[45]|4k|1080p|2160p)\b/gi, '').replace(/\s+/g, ' ').trim(),
+      group: ser ? 'Plus+ · مسلسلات' : 'Plus+ · أفلام', poster: s.poster || '', backdrop: s.backdrop || s.poster || '',
+      pageUrl: ser ? '' : 'vidsrc:movie:' + tm + ':ar', badge: 'HD', year: s.year || _itemYear(s) || '', overview: s.overview || ''};
+    _ppExtra[id]['_b_' + pid] = _brandOf(s, pid);
+  }
+  return _ppExtra[id];
+}
 let _shWarmT = 0;
 setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
 function _shWarm(){
@@ -962,7 +986,8 @@ function _shItemsBuild(){
     const pid = S.pp, idx = new Map(), out = [];
     [...(S.movies || []), ...(S.series || [])].forEach(s => {
       if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return;
-      const k = _brNorm(s.name) + '|' + (s.kind === 'series' ? 's' : 'm');
+      if(pid === 'disney' && !(s = _toPlus(s, pid))) return;
+      const k = s.source === 'vidsrc' && s.tmdb_id ? 'tm|' + s.kind + '|' + s.tmdb_id : _brNorm(s.name) + '|' + (s.kind === 'series' ? 's' : 'm');
       if(!idx.has(k)){ idx.set(k, out.length); out.push(s); }
       else if(_is4k(out[idx.get(k)]) && !_is4k(s)) out[idx.get(k)] = s;
     });
@@ -1925,7 +1950,7 @@ function liveCardHtml(c){
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id, lang){
   const heb = [S.edHeNew, S.edHeSeries, S.vsHeMovies, S.vsHeSeries, S.hebEnNew, S.hebEnSeries, S.t123New, S.t123Series];
-  const gen = [S.newEps, S.movies, S.series, S.islamic, S.live];
+  const gen = [S.newEps, S.movies, S.series, Object.values(_ppExtra), S.islamic, S.live];
   const order = (lang === 'he' || (!lang && S.tab === 'hebrew')) ? heb.concat(gen) : gen.concat(heb);
   let item = null;
   for(let k = 0; k < order.length && !item; k++) item = (order[k] || []).find(x => x.id === id);

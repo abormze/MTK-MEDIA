@@ -49,7 +49,7 @@ def build(name, cmap, props):
         for i in w['im']: out['imdb'][i] = b
         for t in w['t']:
             if len(t.replace(' ', '')) >= 4:
-                out['by_title'][t] = [b, w['y'] or 0]
+                out['by_title'][t] = [b, w['y'] or 0, int(min(w['tm'], key=int)) if w['tm'] else 0, int(min(w['tt'], key=int)) if w['tt'] else 0]
     json.dump(out, open(os.path.join(OUT, name + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     print(name, 'works', len(works), 'tmdb_m', len(out['tmdb_m']), 'tmdb_t', len(out['tmdb_t']), 'imdb', len(out['imdb']), 'titles', len(out['by_title']))
 
