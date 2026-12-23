@@ -1023,6 +1023,7 @@ function _ppNewEps(){
 function openPlatPage(pid){
   const c = PP[pid];
   if(!c) return;
+  if(S.tab && S.tab !== 'shahid') S._prevTab = S.tab;
   S.pp = pid; S.shPage = 1; _shHeroIdx = 0;
   const v = document.getElementById('view-shahid');
   if(v){ v.classList.remove(...Object.keys(PP).map(k => 'pp-' + k)); v.classList.add('pp-' + pid); }
@@ -1251,6 +1252,8 @@ function pickSerPlatform(pid){
   renderPlatformBars();
   renderSeriesPills();
   renderSeriesGrid();
+  const on = document.querySelector('#serPlatRail .plat-item.on') || document.querySelector('#serPlatRail .plat-item');
+  if(on && window.tvSetFocus) window.tvSetFocus(on);
 }
 
 function showToast(msg){
@@ -1373,6 +1376,7 @@ function onWatchState(cwStr, tasteStr){
 }
 
 function onEpisodes(title, jsonStr){
+  window._epReturnEl = document.querySelector('.tv-focus');
   const eps = JSON.parse(jsonStr) || [];
   document.getElementById('epTitle').textContent = title;
   const body = document.getElementById('epBody');
@@ -1392,8 +1396,11 @@ function onEpisodes(title, jsonStr){
 function closeEpModal(){
   document.getElementById('epModal').style.display = 'none';
   setTimeout(() => {
-    const first = document.querySelector('.view.on .vposter, .view.on .pill, .nav-item.on');
-    if(first && window.tvSetFocus) tvSetFocus(first);
+    const ret = window._epReturnEl;
+    const target = (ret && ret.isConnected && ret.offsetParent !== null)
+      ? ret
+      : document.querySelector('.view.on .vposter, .view.on .pill, .nav-item.on');
+    if(target && window.tvSetFocus) tvSetFocus(target);
   }, 20);
 }
 
@@ -3517,7 +3524,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(box.closest("#view-shahid")) step = -step;
       const n = kids[idx + step];
       if(n && n.matches(_FOC) && (!isGrid || Math.abs(n.offsetTop - card.offsetTop) < 4)) return n;
-      return isGrid ? null : card;
+      return card;
     }
     if(dir !== "up" && dir !== "down") return null;
     if(isGrid){
@@ -3682,6 +3689,16 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(S && S.tab === "movies" && S.movColId){ openMovCol(''); return; }
       if(S && S.tab === "series" && S.ruShowId){ openRuShow(''); return; }
       if(S && S.tab === "series" && S.irShowId){ openIrShow(''); return; }
+      if(S && S.tab === "shahid"){
+        const backTab = S._prevTab || "series";
+        switchTab(backTab);
+        setFocus(document.querySelector(`.nav-item[data-tab="${backTab}"]`) || document.querySelector(".nav-item.on"));
+        return;
+      }
+      if(curEl && !curEl.classList.contains("nav-item")){
+        const curNav = document.querySelector(".nav-item.on") || navItems()[0];
+        if(curNav){ setFocus(curNav); return; }
+      }
       if(S && S.tab && S.tab !== "home"){
         switchTab("home");
         setFocus(document.querySelector(".nav-item[data-tab=\"home\"]"));
@@ -3734,6 +3751,9 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(dir === "left" && idx > 0){ setFocus(navs[idx-1]); return; }
       if(dir === "right" && idx < navs.length - 1){ setFocus(navs[idx+1]); return; }
       if(dir === "down"){
+        if(curEl.dataset.tab && S && curEl.dataset.tab !== S.tab){
+          switchTab(curEl.dataset.tab);
+        }
         if(S && S.tab === "live"){
           const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
           if(ch){ setFocus(ch); return; }
