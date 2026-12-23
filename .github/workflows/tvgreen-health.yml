@@ -1,0 +1,27 @@
+name: TV GREEN Auto Health & Self-Heal
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: tvgreen-health
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run A-to-Z API & server health monitor
+        run: python3 tools/health_monitor.py
+      - name: Publish updated health.json to GitHub Pages
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add tvgreen/health.json
+          git diff --cached --quiet && exit 0
+          git commit -m "tvgreen: auto health & server priority update"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

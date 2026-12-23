@@ -1580,8 +1580,10 @@ function playVodUrl(title, pageUrl, keepModal){
         .then(d => {
           let srvs = (d && d.servers) || [];
           if(!srvs.length){ showToast('Stream unavailable'); return; }
-          const _prio = ['vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
-          srvs = srvs.filter(x => x && x.url && x.id !== 'cinesrc').sort((a, b) => {
+          const _th = window._TV_HEALTH || {};
+          const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
+          const _blk = Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc'];
+          srvs = srvs.filter(x => x && x.url && !_blk.includes(x.id)).sort((a, b) => {
             const ia = _prio.indexOf(a.id), ib = _prio.indexOf(b.id);
             return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
           });
@@ -1885,6 +1887,22 @@ function renderYtHub(k){
     ${sectionsHtml}`;
 }
 
+window._TV_HEALTH = {
+  plus_priority: ['vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'],
+  plus_blocked: ['cinesrc'],
+  dead_btolat: new Set()
+};
+setTimeout(() => {
+  fetch('https://abormze.github.io/MTK-MEDIA/tvgreen/health.json?v=' + Math.floor(Date.now() / 300000))
+    .then(r => r.ok ? r.json() : null)
+    .then(h => {
+      if(!h || typeof h !== 'object') return;
+      if(Array.isArray(h.plus_priority) && h.plus_priority.length) window._TV_HEALTH.plus_priority = h.plus_priority;
+      if(Array.isArray(h.plus_blocked)) window._TV_HEALTH.plus_blocked = h.plus_blocked;
+      if(Array.isArray(h.dead_btolat_ids)) window._TV_HEALTH.dead_btolat = new Set(h.dead_btolat_ids.map(String));
+    }).catch(() => {});
+}, 400);
+
 const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[]};
 function loadHighlights(force){
   if(HL.loading) return;
@@ -1935,7 +1953,14 @@ function renderHighlights(){
   if(hg){
     hg.style.display = showHl ? '' : 'none';
     if(showHl){
-      const list = HL.highlights.filter(x => (x.cats||[]).includes(HL.cat));
+      const _deadBt = (window._TV_HEALTH && window._TV_HEALTH.dead_btolat) || null;
+      const list = HL.highlights.filter(x => {
+        if(!(x.cats||[]).includes(HL.cat)) return false;
+        if(_deadBt && _deadBt.size && String(x.url||'').startsWith('btolat:')){
+          if(_deadBt.has(String(x.url).slice(7))) return false;
+        }
+        return true;
+      });
       const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
       const page = Math.min(Math.max(1, S.hlPage || 1), pages);
       S.hlPage = page;
