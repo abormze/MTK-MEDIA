@@ -106,10 +106,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .vposter-gen{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 12px 58px;text-align:center;background:linear-gradient(165deg,hsl(var(--gh,150),45%,22%),#0b0d13 78%)}
 #view-shahid .vposter-gen{background:radial-gradient(circle at 50% 18%,var(--pp,#00e084),transparent 66%),linear-gradient(165deg,#1b1f2b,#07080c 80%)}
 .vposter-gen i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.8);text-transform:uppercase;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:2px 7px}
-.vposter-gen b{font-size:19px;font-weight:900;line-height:1.2;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.vposter-gen b{font-size:19px;font-weight:900;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .vposter-grad{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(0deg,rgba(10,11,14,.94) 0%,rgba(10,11,14,.18) 52%,transparent 100%)}
-.vposter-badge{position:absolute;left:9px;top:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
-.vposter-info{position:absolute;left:10px;right:10px;bottom:10px}
+.vposter-badge{position:absolute;left:8px;top:8px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px}
+.vposter-info{position:absolute;left:0;right:0;bottom:0;padding:7px 9px;background:rgba(10,11,14,.84)}
 .vposter-title{font-size:13px;font-weight:700;color:#fff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vposter-sub{font-size:10.5px;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cw-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.22);z-index:4}
@@ -255,7 +255,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 
 /* Android TV Remote Focus Ring (Zero-Lag) */
 :focus{outline:none!important}
-.tv-focus{outline:3px solid var(--red)!important;outline-offset:1px!important;border-radius:10px!important;background-color:rgba(255,255,255,.10)!important}
+.tv-focus{outline:3px solid var(--red)!important;outline-offset:0!important}
 .nav-item.tv-focus{color:#fff!important;padding:6px 10px!important}
 /* TOD LIVE MATCHES & BEIN/YES QUICK RAIL */
 .match-card{flex:0 0 286px;background:linear-gradient(155deg,#131b26,#0b1018);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
@@ -1149,21 +1149,21 @@ function renderShahidPage(){
   if(hero) hero.style.display = _shHeroList.length ? 'block' : 'none';
   const row = (t, cards, n) => cards ? `<div class="sh-row"><div class="sh-row-hd">${esc(t)}${n ? ` <small>(${n})</small>` : ''}</div><div class="rail">${cards}</div></div>` : '';
   const newEps = _ppNewEps();
-  let html = row(C.newT, newEps.slice(0, 16).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length);
+  let html = row(C.newT, newEps.slice(0, 10).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length);
   const minY = new Date().getFullYear() - 8;
   const top = all.filter(x => x[1].votes && (isSh || (+x[1].year || 0) >= minY)).sort((a, b) => b[1].votes - a[1].votes).slice(0, 10);
   html += row(C.top, top.map((x, i) => top10CardHtml(Object.assign({}, x[0], {group: x[1].country || C.label}), i + 1)).join(''));
-  html += row(C.latest, byNew.slice(0, 16).map(x => _shCard(x[0], 'جديد')).join(''));
+  html += row(C.latest, byNew.slice(0, 10).map(x => _shCard(x[0], 'جديد')).join(''));
   if(isSh){
     SH_ROWS.forEach(r => {
       const l = byNew.filter(x => r.f(x[1], x[0]));
-      if(l.length >= 4) html += row(r.t, l.slice(0, 16).map(x => _shCard(x[0], C.badge)).join(''), l.length);
+      if(l.length >= 4) html += row(r.t, l.slice(0, 10).map(x => _shCard(x[0], C.badge)).join(''), l.length);
     });
   } else {
     const byPop = all.slice().sort((a, b) => (b[1].votes - a[1].votes) || ((+(b[0].year || b[1].year) || 0) - (+(a[0].year || a[1].year) || 0)));
     BR_ROWS[S.pp].forEach(r => {
       const l = (r.pop ? byPop : byNew).filter(x => r.f(x[0], _brandOf(x[0], S.pp)));
-      if(l.length >= 4) html += row(r.t, l.slice(0, 16).map(x => _shCard(x[0], C.badge)).join(''), l.length);
+      if(l.length >= 4) html += row(r.t, l.slice(0, 10).map(x => _shCard(x[0], C.badge)).join(''), l.length);
     });
   }
   const rows = document.getElementById('shRows');
@@ -2058,10 +2058,11 @@ function openAny(item){
 
 function _genHue(n){ let h = 0; for(const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function vodCardHtml(m, badge){
+  const media = m.poster
+    ? `<img src="${escAttr(m.poster)}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'"/>`
+    : `<div class="vposter-gen" style="--gh:${_genHue(m.name)}"><i>${esc(m.group || 'TV GREEN')}</i><b>${esc(m.name)}</b></div>`;
   return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(m.id)}','${m.lang === 'he' ? 'he' : ''}')">
-    <div class="vposter-gen" style="--gh:${_genHue(m.name)}"><i>${esc(m.group || 'TV GREEN')}</i><b>${esc(m.name)}</b></div>
-    ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" decoding="async" alt="" onerror="this.remove()"/>` : ''}
-    <div class="vposter-grad"></div>
+    ${media}
     <span class="vposter-badge">${esc(m.badge || badge)}</span>
     <div class="vposter-info">
       <div class="vposter-title">${esc(m.name)}</div>
@@ -3520,9 +3521,13 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     if(dir !== "up" && dir !== "down") return null;
     if(isGrid){
-      let per = 0;
-      const t0 = kids[0].offsetTop;
-      while(per < kids.length && Math.abs(kids[per].offsetTop - t0) < 4) per++;
+      const pKey = window.innerWidth + ":" + kids.length;
+      let per = box._perKey === pKey ? box._per : 0;
+      if(!per){
+        const t0 = kids[0].offsetTop;
+        while(per < kids.length && Math.abs(kids[per].offsetTop - t0) < 4) per++;
+        box._per = per; box._perKey = pKey;
+      }
       const n = kids[idx + (dir === "down" ? per : -per)];
       if(n && n.matches(_FOC)) return n;
       if(dir === "down"){
@@ -3563,11 +3568,13 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
   function setFocus(el){
     if(!el || !isVisible(el)) return false;
+    _focusScroll(el);
     if(curEl && curEl !== el) curEl.classList.remove("tv-focus");
     curEl = el;
     el.classList.add("tv-focus");
-    try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
-    _focusScroll(el);
+    if(el.tagName === "INPUT" || el.tagName === "TEXTAREA"){
+      try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
+    }
     return true;
   }
 
