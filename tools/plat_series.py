@@ -4,7 +4,7 @@
 {pid: [{t: tmdb_tv_id, n: english, a: arabic, y: year, i: imdb, l: lang, v: wikipedia sitelinks (popularity), g: [genre codes]}]}, newest first.
 The app plays them through Plus+ (vidsrc tv by TMDB id, Arabic subtitles); nothing is streamed from the platforms.
 """
-import csv, io, json, os, re, time, urllib.parse, urllib.request
+import concurrent.futures, csv, io, json, os, re, time, urllib.parse, urllib.request
 
 UA = {'User-Agent': 'MTK-catalog/1.0 (rmzeasas@gmail.com)', 'Accept': 'text/csv'}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'vod', 'plat_series.json')
@@ -57,6 +57,17 @@ def q(cos):
           'OPTIONAL { ?w rdfs:label ?en FILTER(lang(?en)="en") } OPTIONAL { ?w rdfs:label ?ar FILTER(lang(?ar)="ar") } }'
           ) % ' '.join('wd:' + c for c in cos)
     return sparql(sp)
+PLUS = 'https://panel.greentv.uk/api/v1/vidsrc/tv/%d?lang=ar'
+
+
+def has_eps(t):
+    for i in range(3):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(PLUS % t, headers={'User-Agent': 'Mozilla/5.0'}), timeout=40)
+            return bool(json.loads(r.read()).get('episodes'))
+        except Exception:
+            time.sleep(2)
+    return None
 
 
 def main():
@@ -96,6 +107,18 @@ def main():
         out[pid] = lst
         print(pid, len(lst), 'arabic names', sum(1 for x in lst if x.get('a')), 'with genre', sum(1 for x in lst if x.get('g')), flush=True)
         time.sleep(2)
+    ok = set(old.get('_ok', []))
+    todo = sorted({x['t'] for k, v in out.items() for x in v} - ok)
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        res = dict(zip(todo, ex.map(has_eps, todo)))
+    ok |= {t for t, r in res.items() if r}
+    bad = {t for t, r in res.items() if r is False}
+    print('Plus+ check', len(todo), 'ok', sum(1 for r in res.values() if r), 'no episodes', len(bad),
+          'errors', sum(1 for r in res.values() if r is None), flush=True)
+    for k in list(out):
+        out[k] = [x for x in out[k] if x['t'] not in bad]
+        print(k, len(out[k]), flush=True)
+    out['_ok'] = sorted(ok & {x['t'] for v in out.values() for x in v})
     json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
