@@ -1589,8 +1589,12 @@ function playVodUrl(title, pageUrl, keepModal){
           });
           if(!srvs.length) srvs = (d && d.servers) || [];
           if(window.Native && typeof Native.playVod === 'function'){
-            const s1 = srvs[0].url;
-            const s2 = srvs[1] ? srvs[1].url : '';
+            let s1 = srvs[0].url;
+            let s2 = srvs[1] ? srvs[1].url : '';
+            if(srvs[0].id === 'vidfast' && !s1.includes('server=')){
+              s2 = s1;
+              s1 = s1 + (s1.includes('?') ? '&' : '?') + 'server=bravo';
+            }
             const sub = (d && d.sub_vtt) ? d.sub_vtt : '';
             const isHe = (d && d.lang === 'he');
             const payload = 'plus:' + s1
