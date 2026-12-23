@@ -558,11 +558,13 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     </div>
     <div class="pills" id="hlPills" style="margin-bottom:14px"></div>
     <div class="vgrid" id="hlGrid"><div style="opacity:.7;padding:24px">جاري تحميل الأهداف والملخصات...</div></div>
+    <div class="pager" id="hlPager"></div>
     <div id="fmBox" style="margin-top:26px;padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
       <div class="sec-hd" style="margin-bottom:12px">
         <div><div class="sec-title" style="font-size:20px">مباريات كاملة</div><div class="sec-sub">أرشيف المباريات الكاملة (الشوط الأول والثاني)</div></div>
       </div>
       <div class="vgrid" id="fmGrid"><div style="opacity:.7;padding:18px">جاري تحميل المباريات الكاملة...</div></div>
+      <div class="pager" id="fmPager"></div>
     </div>
   </div>
 
@@ -1205,7 +1207,9 @@ function goGridPage(kind, p){
     mov: {key:'movPage', fn:renderMoviesGrid,  grid:'gridMovies', view:'view-movies'},
     ser: {key:'serPage', fn:renderSeriesGrid,  grid:'gridSeries', view:'view-series'},
     heb: {key:'hebPage', fn:renderHebrewGrid,  grid:'gridHebrew', view:'view-hebrew'},
-    isl: {key:'islPage', fn:renderIslamicGrid, grid:'gridIslamic',view:'view-islamic'}
+    isl: {key:'islPage', fn:renderIslamicGrid, grid:'gridIslamic',view:'view-islamic'},
+    hl:  {key:'hlPage',  fn:renderHighlights,  grid:'hlGrid',     view:'view-highlights'},
+    fm:  {key:'fmPage',  fn:renderHighlights,  grid:'fmGrid',     view:'view-highlights'}
   }[kind];
   if(!cfg) return;
   S[cfg.key] = Math.max(1, p);
@@ -1650,6 +1654,18 @@ function onFavs(jsonStr){
 function onAspect(lbl){ document.getElementById('setAspect').textContent = 'Aspect: ' + lbl; }
 
 function switchTab(tab){
+  const prevTab = S.tab;
+  if(prevTab && prevTab !== tab){
+    const _clr = id => { const e = document.getElementById(id); if(e) e.innerHTML = ''; };
+    if(prevTab === 'movies'){ _clr('gridMovies'); _tabDirty.movies = true; }
+    else if(prevTab === 'series'){ _clr('gridSeries'); _tabDirty.series = true; }
+    else if(prevTab === 'hebrew'){ _clr('gridHebrew'); }
+    else if(prevTab === 'highlights'){ _clr('hlGrid'); _clr('fmGrid'); }
+    else if(prevTab === 'podcast'){ _clr('podRoot'); }
+    else if(prevTab === 'programs'){ _clr('prgRoot'); }
+    else if(prevTab === 'shahid'){ _clr('shRows'); _clr('shGrid'); }
+    else if(prevTab === 'islamic'){ _clr('gridIslamic'); }
+  }
   S.tab = tab;
   const navTab = (tab === 'shahid') ? (S._prevTab || 'series') : tab;
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === navTab));
@@ -1662,7 +1678,7 @@ function switchTab(tab){
   if(tab === 'movies' && _tabDirty.movies){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
   if(tab === 'series' && _tabDirty.series){ renderPlatformBars(); renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
   if(tab === 'fav' && _tabDirty.fav){ renderFavs(); _tabDirty.fav = false; }
-  if(tab === 'islamic' && !S.islamic.length) loadIslamicCatalog();
+  if(tab === 'islamic'){ if(!S.islamic.length) loadIslamicCatalog(); else renderIslamicGrid(); }
   if(tab === 'hebrew') renderHebrewSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
   if(tab === 'highlights') loadHighlights(!HL.loaded);
@@ -1703,14 +1719,14 @@ function loadYtHub(k, force){
     .catch(() => { st.loading = false; if(root) root.innerHTML = '<div class="pod-sub">تعذّر التحميل — أعد المحاولة</div>'; });
 }
 function pickYtCat(k, cat){
-  const st = YTH[k]; st.cat = cat; st.showId = ''; renderYtHub(k);
+  const st = YTH[k]; st.cat = cat; st.showId = ''; st.page = 1; renderYtHub(k);
   const root = document.getElementById(st.rootId);
   const on = root && root.querySelector('.pod-pills .pill.on');
   if(on && window.tvSetFocus) window.tvSetFocus(on);
 }
 function openYtShow(k, id){
   const st = YTH[k];
-  st.showId = id; st.showQ = ''; st.showSort = 'newest';
+  st.showId = id; st.showQ = ''; st.showSort = 'newest'; st.epPage = 1;
   renderYtHub(k);
   window.scrollTo({top:0, behavior:'instant'});
   const root = document.getElementById(st.rootId);
@@ -1758,6 +1774,11 @@ function renderYtHub(k){
       const sq = (st.showQ || '').trim().toLowerCase();
       if(sq) eps = eps.filter(e => (e.title || '').toLowerCase().includes(sq));
       if(st.showSort === 'views') eps.sort((a,b) => (b.views||0) - (a.views||0));
+      const epPages = Math.max(1, Math.ceil(eps.length / PAGE_SIZE));
+      const epPage = Math.min(Math.max(1, st.epPage || 1), epPages);
+      st.epPage = epPage;
+      const epStart = (epPage - 1) * PAGE_SIZE;
+      const epShown = eps.slice(epStart, epStart + PAGE_SIZE);
       root.innerHTML = `
         <div class="pod-detail-bar" style="flex-wrap:wrap">
           <button class="pod-back-btn" tabindex="0" onclick="closeYtShow('${k}')">← رجوع للقائمة</button>
@@ -1765,19 +1786,19 @@ function renderYtHub(k){
             <div class="pod-title" style="font-size:20px">${esc(meta.name)}</div>
             <div class="pod-sub">${esc(meta.creator)} · ${esc(meta.category)} · ${meta.episode_count} حلقة</div>
           </div>
-          <input class="pod-search" style="min-width:190px" placeholder="ابحث داخل الحلقات..." value="${escAttr(st.showQ)}" oninput="YTH.${k}.showQ=this.value;renderYtHub('${k}')"/>
+          <input class="pod-search" style="min-width:190px" placeholder="ابحث داخل الحلقات..." value="${escAttr(st.showQ)}" oninput="YTH.${k}.showQ=this.value;YTH.${k}.epPage=1;renderYtHub('${k}')"/>
           <div style="display:flex;gap:6px">
-            <button class="pill${st.showSort==='newest'?' on':''}" onclick="YTH.${k}.showSort='newest';renderYtHub('${k}')">الأحدث</button>
-            <button class="pill${st.showSort==='views'?' on':''}" onclick="YTH.${k}.showSort='views';renderYtHub('${k}')">الأكثر مشاهدة</button>
+            <button class="pill${st.showSort==='newest'?' on':''}" onclick="YTH.${k}.showSort='newest';YTH.${k}.epPage=1;renderYtHub('${k}')">الأحدث</button>
+            <button class="pill${st.showSort==='views'?' on':''}" onclick="YTH.${k}.showSort='views';YTH.${k}.epPage=1;renderYtHub('${k}')">الأكثر مشاهدة</button>
           </div>
         </div>
         ${!full && !eps.length ? '<div class="pod-sub">جاري تحميل جميع الحلقات...</div>' : `
         <div class="pod-ep-grid">
-          ${eps.map((e, i) => `
+          ${epShown.map((e, i) => `
             <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(meta.name + ' - ' + e.title)}')">
               <div class="pod-thumb-wrap">
                 <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
-                <span class="pod-badge">#${i + 1}</span>
+                <span class="pod-badge">#${epStart + i + 1}</span>
                 ${e.duration ? `<span class="pod-dur">${esc(e.duration)}</span>` : ''}
               </div>
               <div class="pod-ep-meta">
@@ -1785,7 +1806,8 @@ function renderYtHub(k){
                 <div class="pod-ep-sub"><span>${esc(meta.name)}</span><span>${e.views_txt ? '👁 ' + esc(e.views_txt) : ''}</span></div>
               </div>
             </div>`).join('')}
-        </div>`}`;
+        </div>
+        ${epPages > 1 ? `<div class="pager">${Array.from({length: epPages}, (_, i) => i + 1).filter(p => p === 1 || p === epPages || Math.abs(p - epPage) <= 2).map(p => `<button class="pg-btn${p===epPage?' on':''}" onclick="YTH.${k}.epPage=${p};renderYtHub('${k}');document.getElementById('view-${k}').scrollTop=0">${p}</button>`).join('')}<span class="pg-info">صفحة ${epPage} من ${epPages} (${eps.length})</span></div>` : ''}`}`;
       return;
     }
   }
@@ -1817,21 +1839,16 @@ function renderYtHub(k){
         </div>
       </div>
     </div>`;
-  let sectionsHtml = '';
-  if(st.cat === 'الكل' && !q){
-    const groups = cats.filter(c => c !== 'الكل');
-    sectionsHtml = groups.map(g => {
-      const list = shows.filter(sh => sh.category === g);
-      if(!list.length) return '';
-      return `
-        <div class="pod-sec" style="margin-top:24px">${esc(g)} <span style="cursor:pointer;color:var(--red)" onclick="pickYtCat('${k}','${escAttr(g)}')">عرض الكل (${list.length}) ◀</span></div>
-        <div class="pod-grid">${list.map(cardHtml).join('')}</div>`;
-    }).join('');
-  } else {
-    sectionsHtml = `
-      <div class="pod-sec">${st.cat === 'الكل' ? st.gridTitle : esc(st.cat)} <span>${shows.length} قائمة · اضغط على أي اسم لعرض جميع حلقاته</span></div>
-      <div class="pod-grid">${shows.map(cardHtml).join('')}</div>`;
-  }
+  const YT_PER_PAGE = 18;
+  const ytPages = Math.max(1, Math.ceil(shows.length / YT_PER_PAGE));
+  const ytPage = Math.min(Math.max(1, st.page || 1), ytPages);
+  st.page = ytPage;
+  const ytShown = shows.slice((ytPage - 1) * YT_PER_PAGE, ytPage * YT_PER_PAGE);
+  const ytPagerHtml = ytPages > 1 ? `<div class="pager"><button class="pg-btn" ${ytPage<=1?'disabled':''} onclick="YTH.${k}.page=${ytPage-1};renderYtHub('${k}');document.getElementById('view-${k}').scrollTop=0">‹ السابق</button>${Array.from({length: ytPages}, (_, i) => i + 1).filter(p => p === 1 || p === ytPages || Math.abs(p - ytPage) <= 2).map(p => `<button class="pg-btn${p===ytPage?' on':''}" onclick="YTH.${k}.page=${p};renderYtHub('${k}');document.getElementById('view-${k}').scrollTop=0">${p}</button>`).join('')}<button class="pg-btn" ${ytPage>=ytPages?'disabled':''} onclick="YTH.${k}.page=${ytPage+1};renderYtHub('${k}');document.getElementById('view-${k}').scrollTop=0">التالي ›</button><span class="pg-info">صفحة ${ytPage} من ${ytPages} (${shows.length})</span></div>` : '';
+  const sectionsHtml = `
+    <div class="pod-sec">${st.cat === 'الكل' ? st.gridTitle : esc(st.cat)} <span>${shows.length} قائمة · اضغط على أي اسم لعرض جميع حلقاته</span></div>
+    <div class="pod-grid">${ytShown.map(cardHtml).join('')}</div>
+    ${ytPagerHtml}`;
   root.innerHTML = `
     <div class="pod-hd">
       <div>
@@ -1852,7 +1869,7 @@ function renderYtHub(k){
     ${latest.length ? `
       <div class="pod-sec">${st.latestTitle} <span>${latest.length} حلقة</span></div>
       <div class="pod-rail">
-        ${latest.slice(0, 32).map(e => `
+        ${latest.slice(0, 12).map(e => `
           <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(e.show_name + ' - ' + e.title)}')">
             <div class="pod-thumb-wrap">
               <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
@@ -1886,6 +1903,7 @@ function loadHighlights(force){
 }
 function pickHlCat(cid){
   HL.cat = cid;
+  S.hlPage = 1; S.fmPage = 1;
   renderHighlights();
 }
 function openFullMatch(idx){
@@ -1913,15 +1931,18 @@ function renderHighlights(){
     ).join('');
   }
   const showHl = HL.cat !== 'full';
-  const showFm = HL.cat === 'btolat' || HL.cat === 'full';
+  const showFm = HL.cat === 'full';
   if(hg){
     hg.style.display = showHl ? '' : 'none';
     if(showHl){
       const list = HL.highlights.filter(x => (x.cats||[]).includes(HL.cat));
-      hg.innerHTML = list.length ? list.map(x =>
+      const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      const page = Math.min(Math.max(1, S.hlPage || 1), pages);
+      S.hlPage = page;
+      const shown = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      hg.innerHTML = shown.length ? shown.map(x =>
         `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(x.title)}','${escAttr(x.url)}')">
-          ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" alt=""/>` : ''}
-          <div class="vposter-grad"></div>
+          ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" decoding="async" alt=""/>` : ''}
           <span class="vposter-badge">${esc(x.badge||'HD')}</span>
           <div class="vposter-info">
             <div class="vposter-title">${esc(x.title)}</div>
@@ -1929,14 +1950,23 @@ function renderHighlights(){
           </div>
         </div>`
       ).join('') : '<div class="empty">لا توجد ملخصات في هذا القسم حالياً</div>';
+      renderPager('hlPager', page, list.length, 'hl');
+    } else {
+      hg.innerHTML = '';
+      renderPager('hlPager', 1, 0, 'hl');
     }
   }
   if(fb) fb.style.display = showFm ? '' : 'none';
   if(fg && showFm){
-    fg.innerHTML = HL.fullMatches.length ? HL.fullMatches.map((m, i) =>
-      `<div class="vposter" tabindex="0" onclick="openFullMatch(${i})">
-        ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt=""/>` : ''}
-        <div class="vposter-grad"></div>
+    const fmList = HL.fullMatches;
+    const pages = Math.max(1, Math.ceil(fmList.length / PAGE_SIZE));
+    const page = Math.min(Math.max(1, S.fmPage || 1), pages);
+    S.fmPage = page;
+    const start = (page - 1) * PAGE_SIZE;
+    const shown = fmList.slice(start, start + PAGE_SIZE);
+    fg.innerHTML = shown.length ? shown.map((m, i) =>
+      `<div class="vposter" tabindex="0" onclick="openFullMatch(${start + i})">
+        ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" decoding="async" alt=""/>` : ''}
         <span class="vposter-badge">${esc(m.badge||'كاملة')}</span>
         <div class="vposter-info">
           <div class="vposter-title">${esc(m.title)}</div>
@@ -1944,6 +1974,10 @@ function renderHighlights(){
         </div>
       </div>`
     ).join('') : '<div class="empty">لا توجد مباريات كاملة حالياً</div>';
+    renderPager('fmPager', page, fmList.length, 'fm');
+  } else if(fg){
+    fg.innerHTML = '';
+    renderPager('fmPager', 1, 0, 'fm');
   }
 }
 
@@ -3796,7 +3830,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
           const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
           if(ch){ setFocus(ch); return; }
         }
-        const first = document.querySelector(".view.on .pill.on") || focusablesInView()[0];
+        const first = document.querySelector(".view.on .pill.on, .view.on .pill, .view.on .hero-btn, .view.on .vposter, .view.on .pod-show-card") || focusablesInView()[0];
         if(first) setFocus(first);
         return;
       }
