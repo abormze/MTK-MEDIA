@@ -163,6 +163,9 @@ public class MainActivity extends Activity {
     private TextView vodWebTitle;
     private WebView vodResolver;
     private LinearLayout fsHud;
+    private HorizontalScrollView fsHudScroll;
+    private final List<Button> fsHudBtns = new ArrayList<>();
+    private int fsHudIdx = 0;
     private TextView fsTitle;
     private TextView fsStatus;
     private Button fsFavBtn;
@@ -678,6 +681,8 @@ public class MainActivity extends Activity {
         bar.addView(fsSeekRow);
 
         HorizontalScrollView hsv = new HorizontalScrollView(this);
+        fsHudScroll = hsv;
+        fsHudBtns.clear();
         hsv.setHorizontalScrollBarEnabled(false);
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -712,26 +717,65 @@ public class MainActivity extends Activity {
 
         fsHud.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        fsHudIdx = Math.max(0, fsHudBtns.indexOf(fsPlayBtn));
+        updateFsHudFocus();
     }
 
-    private Button hudBtn(String label, boolean red, View.OnClickListener click) {
+    private Button hudBtn(String label, boolean isBack, View.OnClickListener click) {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
         b.setTextColor(Color.WHITE);
         b.setTextSize(13);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(box(red ? 0xFF10B981 : 0xFF1C1E28, red ? 0xFF10B981 : 0x33FFFFFF, 10));
+        b.setTag(isBack);
+        b.setBackground(box(isBack ? 0xFF7F1D1D : 0xFF1C1E28, isBack ? 0x88EF4444 : 0x33FFFFFF, 10));
         b.setPadding(dp(14), dp(6), dp(14), dp(6));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginEnd(dp(8));
         b.setLayoutParams(lp);
+        final int myIdx = fsHudBtns.size();
+        fsHudBtns.add(b);
         b.setOnClickListener(v -> {
+            fsHudIdx = myIdx;
+            updateFsHudFocus();
             click.onClick(v);
             showFsHudBrief();
         });
         return b;
+    }
+
+    private void updateFsHudFocus() {
+        if (fsHudBtns.isEmpty()) return;
+        if (fsHudIdx < 0) fsHudIdx = 0;
+        if (fsHudIdx >= fsHudBtns.size()) fsHudIdx = fsHudBtns.size() - 1;
+        for (int i = 0; i < fsHudBtns.size(); i++) {
+            Button b = fsHudBtns.get(i);
+            boolean sel = (i == fsHudIdx);
+            boolean isBack = Boolean.TRUE.equals(b.getTag());
+            if (sel) {
+                GradientDrawable d = new GradientDrawable();
+                d.setColor(0xFF10B981);
+                d.setCornerRadius(dp(10));
+                d.setStroke(dp(2), 0xFFFFFFFF);
+                b.setBackground(d);
+                b.setTextColor(0xFF04140D);
+            } else if (isBack) {
+                b.setBackground(box(0xFF7F1D1D, 0x88EF4444, 10));
+                b.setTextColor(Color.WHITE);
+            } else {
+                b.setBackground(box(0xFF1C1E28, 0x33FFFFFF, 10));
+                b.setTextColor(Color.WHITE);
+            }
+        }
+        final Button cur = fsHudBtns.get(fsHudIdx);
+        if (fsHudScroll != null) {
+            fsHudScroll.post(() -> {
+                int x = cur.getLeft() - (fsHudScroll.getWidth() - cur.getWidth()) / 2;
+                fsHudScroll.scrollTo(Math.max(0, x), 0);
+            });
+        }
     }
 
     private void initPlayer() {
@@ -2541,6 +2585,7 @@ public class MainActivity extends Activity {
     private void showFsHudBrief() {
         if (!isFullscreen) return;
         fsHud.setVisibility(View.VISIBLE);
+        updateFsHudFocus();
         ui.removeCallbacks(hideHudTask);
         ui.postDelayed(hideHudTask, 5000);
     }
@@ -2558,33 +2603,70 @@ public class MainActivity extends Activity {
             closeVodWeb();
             return true;
         }
-        if (isFullscreen && event.getAction() == KeyEvent.ACTION_DOWN) {
+        if (isFullscreen) {
             int code = event.getKeyCode();
-            if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) {
-                zapChannel(-1);
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) {
-                zapChannel(1);
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
-                if (fsHud.getVisibility() != View.VISIBLE) {
-                    showFsHudBrief();
+            boolean isOk = (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+                    || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A);
+            boolean isHudOpen = (fsHud != null && fsHud.getVisibility() == View.VISIBLE);
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (code == KeyEvent.KEYCODE_BACK) {
+                    exitFullscreen();
                     return true;
                 }
-            }
-            if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_MEDIA_REWIND) {
-                seekBy(-15000);
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
-                seekBy(15000);
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_BACK) {
-                exitFullscreen();
-                return true;
+                if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) {
+                    zapChannel(-1);
+                    return true;
+                }
+                if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) {
+                    zapChannel(1);
+                    return true;
+                }
+                if (code == KeyEvent.KEYCODE_MEDIA_REWIND) {
+                    seekBy(-15000);
+                    return true;
+                }
+                if (code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
+                    seekBy(15000);
+                    return true;
+                }
+                if (isHudOpen) {
+                    if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                        boolean rtl = fsHud.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+                        int step = (code == KeyEvent.KEYCODE_DPAD_RIGHT) ? (rtl ? -1 : 1) : (rtl ? 1 : -1);
+                        if (!fsHudBtns.isEmpty()) {
+                            fsHudIdx = (fsHudIdx + step + fsHudBtns.size()) % fsHudBtns.size();
+                        }
+                        showFsHudBrief();
+                        return true;
+                    }
+                    if (isOk) {
+                        if (!fsHudBtns.isEmpty() && fsHudIdx >= 0 && fsHudIdx < fsHudBtns.size()) {
+                            fsHudBtns.get(fsHudIdx).performClick();
+                        }
+                        return true;
+                    }
+                } else {
+                    if (isOk) {
+                        showFsHudBrief();
+                        return true;
+                    }
+                    if (code == KeyEvent.KEYCODE_DPAD_LEFT) {
+                        seekBy(-15000);
+                        return true;
+                    }
+                    if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                        seekBy(15000);
+                        return true;
+                    }
+                }
+            } else if (event.getAction() == KeyEvent.ACTION_UP) {
+                if (code == KeyEvent.KEYCODE_BACK || isOk
+                        || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
+                        || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+                        || code == KeyEvent.KEYCODE_CHANNEL_UP || code == KeyEvent.KEYCODE_CHANNEL_DOWN
+                        || code == KeyEvent.KEYCODE_MEDIA_REWIND || code == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
+                    return true;
+                }
             }
         }
         if (!isFullscreen) {
