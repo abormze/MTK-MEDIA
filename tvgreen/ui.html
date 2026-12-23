@@ -3670,8 +3670,8 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
         const c = document.querySelector("#liveCats .cat-row.on") || liveCats()[0];
         if(c){ setFocus(c); return; }
       }
-      if(S && S.tab === "podcast" && YTH.pod.showId){ closeYtShow('pod'); return; }
-      if(S && S.tab === "programs" && YTH.prog.showId){ closeYtShow('prog'); return; }
+      if(S && S.tab === "podcast" && YTH.podcast && YTH.podcast.showId){ closeYtShow('podcast'); return; }
+      if(S && S.tab === "programs" && YTH.programs && YTH.programs.showId){ closeYtShow('programs'); return; }
       if(S && S.tab === "movies" && S.movColId){ openMovCol(''); return; }
       if(S && S.tab === "series" && S.ruShowId){ openRuShow(''); return; }
       if(S && S.tab === "series" && S.irShowId){ openIrShow(''); return; }
