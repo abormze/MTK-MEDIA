@@ -841,8 +841,18 @@ const SH_ROWS = [
 ];
 let _shHeroIdx = 0, _shHeroTimer = null, _shHeroList = [];
 const BRAND = {disney: null, netflix: null}, _brandLoading = {};
-let M2S = null, _m2sLoading = false;
+let M2S = null, _m2sLoading = false, PLAY = null, _playLoading = false;
+function loadPlay(){
+  if(PLAY || _playLoading) return;
+  _playLoading = true;
+  fetch('https://abormze.github.io/MTK-MEDIA/vod/plat_play.json?t=' + Math.floor(Date.now() / 3600000))
+    .then(r => r.json())
+    .then(d => { delete d._bad; PLAY = d; _playLoading = false; if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid') renderShahidPage(); })
+    .catch(() => { _playLoading = false; });
+}
+function _playKey(s){ return (_isSer(s) ? 'tv:' : 'movie:') + s.tmdb_id; }
 function loadM2S(){
+  loadPlay();
   if(M2S || _m2sLoading) return;
   _m2sLoading = true;
   fetch('https://abormze.github.io/MTK-MEDIA/vod/plat_series.json?t=' + Math.floor(Date.now() / 3600000))
@@ -1023,7 +1033,7 @@ const _shIC = {};
 function _is4k(s){ return /2160p|\b4K\b|UHD/i.test(String(s.pageUrl || s.url || '')); }
 function _shItems(pidArg){
   const pid = pidArg || S.pp || 'shahid';
-  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length + '|' + (M2S ? 1 : 0) + '|' + (S.vsArSeries || []).length;
+  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length + '|' + (M2S ? 1 : 0) + '|' + (PLAY ? 1 : 0) + '|' + (S.vsArSeries || []).length;
   if(!_shIC[pid] || _shIC[pid].k !== ck){ const pp = S.pp; S.pp = pid; _shIC[pid] = {k: ck, v: _shItemsBuild()}; S.pp = pp; }
   return _shIC[pid].v;
 }
@@ -1064,6 +1074,7 @@ function _shItemsBuild(){
   if(S.pp && S.pp !== 'shahid'){
     const pid = S.pp, idx = new Map(), out = [];
     const add = s => {
+      if(s.source === 'vidsrc' && !(PLAY && s.tmdb_id && PLAY[_playKey(s)])) return;
       const k = s.source === 'vidsrc' && s.tmdb_id ? 'tm|' + s.kind + '|' + s.tmdb_id : _brNorm(s.name) + '|' + (s.kind === 'series' ? 's' : 'm');
       if(!idx.has(k)){ idx.set(k, out.length); out.push(s); }
       else if(_is4k(out[idx.get(k)]) && !_is4k(s)) out[idx.get(k)] = s;
@@ -1485,8 +1496,8 @@ function playVodUrl(title, pageUrl, keepModal){
           let srvs = (d && d.servers) || [];
           if(!srvs.length){ showToast('Stream unavailable'); return; }
           if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid'){
-            const vf = srvs.filter(x => x.id === 'vidfast');
-            srvs = vf.concat(srvs.filter(x => x.id !== 'vidfast'));
+            const first = srvs.filter(x => x.id === 'vidfast'), second = srvs.filter(x => x.id === 'vidlink');
+            srvs = first.concat(second, srvs.filter(x => x.id !== 'vidfast' && x.id !== 'vidlink'));
           }
           if(window.Native && typeof Native.playVod === 'function'){
             const s1 = srvs[0].url;
