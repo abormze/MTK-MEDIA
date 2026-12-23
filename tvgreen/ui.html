@@ -58,16 +58,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 
 /* APP SHELL */
 #app{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:hidden;display:none;flex-direction:column}
-.topbar{height:58px;min-height:58px;flex-shrink:0;position:relative;top:0;left:0;right:0;width:100%;background:rgba(10,11,14,.96);border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:30}
-.top-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.top-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:13px;padding:4px 8px;border-radius:7px}
-.top-name{font-size:16px;font-weight:800;letter-spacing:.6px;color:#fff}
-.top-name span{font-size:16px;color:#10B981;font-weight:800;letter-spacing:.6px}
-.nav{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:14px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.topbar{height:54px;min-height:54px;flex-shrink:0;position:relative;top:0;left:0;right:0;width:100%;background:rgba(10,11,14,.97);border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;padding:0 12px;gap:8px;z-index:30}
+.top-brand{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-right:4px}
+.top-emblem{background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:12px;padding:4px 7px;border-radius:7px}
+.top-name{font-size:15px;font-weight:800;letter-spacing:.4px;color:#fff}
+.top-name span{font-size:15px;color:#10B981;font-weight:800;letter-spacing:.4px}
+.nav{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .nav::-webkit-scrollbar{display:none}
-.nav-item{position:relative;color:var(--muted);font-size:13px;font-weight:600;padding:10px 3px;cursor:pointer;white-space:nowrap;border:none;background:none;font-family:'Outfit','Tajawal',sans-serif;flex-shrink:0}
+.nav-item{position:relative;color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 5px;cursor:pointer;white-space:nowrap;border:none;background:none;font-family:'Outfit','Tajawal',sans-serif;flex-shrink:0}
 .nav-item.on{color:#fff}
-.nav-item.on::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2.5px;border-radius:2px;background:var(--red);box-shadow:0 0 10px rgba(16,185,129,.7)}
+.nav-item.on::after{content:'';position:absolute;left:4px;right:4px;bottom:2px;height:2.5px;border-radius:2px;background:var(--red)}
 
 .view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);padding:18px 24px 32px;display:none}
 .view.on{display:block}
@@ -100,10 +100,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .rail::-webkit-scrollbar{display:none}
 
 /* 2:3 Vertical Netflix Movie/Series Poster */
-.vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint}
-.vposter:hover,.vposter:focus{border-color:var(--red);transform:translateY(-3px);box-shadow:0 10px 26px rgba(16,185,129,.26);outline:none}
+.vposter{flex:0 0 156px;height:234px;border-radius:12px;background:#161821;border:2px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint}
+.vposter:hover,.vposter:focus{border-color:var(--red);outline:none}
 .vposter img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
-.vposter-gen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 12px 58px;text-align:center;background:radial-gradient(circle at 50% 18%,hsla(var(--gh,150),70%,45%,.55),transparent 62%),linear-gradient(165deg,hsl(var(--gh,150),45%,22%),#0b0d13 78%)}
+.vposter-gen{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 12px 58px;text-align:center;background:linear-gradient(165deg,hsl(var(--gh,150),45%,22%),#0b0d13 78%)}
 #view-shahid .vposter-gen{background:radial-gradient(circle at 50% 18%,var(--pp,#00e084),transparent 66%),linear-gradient(165deg,#1b1f2b,#07080c 80%)}
 .vposter-gen i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.8);text-transform:uppercase;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:2px 7px}
 .vposter-gen b{font-size:19px;font-weight:900;line-height:1.2;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
@@ -124,9 +124,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:va
 .lcard-num{position:absolute;right:10px;top:10px;font-size:11px;font-weight:700;color:rgba(255,255,255,.45)}
 
 /* LIVE TV FULLSCREEN GLASS OVERLAY (RIVA 1:1) */
-body:not(.opaque-bg) .topbar{background:linear-gradient(180deg,rgba(10,11,14,.86) 0%,rgba(10,11,14,.42) 100%);border-bottom-color:rgba(255,255,255,.06);backdrop-filter:blur(8px);transition:opacity .22s ease,transform .22s ease}
+body:not(.opaque-bg) .topbar{background:rgba(10,11,14,.92);border-bottom-color:rgba(255,255,255,.06)}
 .live-shell{display:flex;width:100%;height:100%;min-height:0;padding:12px 14px;gap:12px;background:transparent}
-.live-card{background:rgba(13,14,19,.80);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:opacity .22s ease,transform .22s ease}
+.live-card{background:rgba(13,14,19,.92);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 body.live-zen:not(.opaque-bg) .topbar{opacity:0;pointer-events:none;transform:translateY(-14px)}
 body.live-zen .live-card{opacity:0;pointer-events:none;transform:translateX(-22px)}
 body.live-zen .live-stage{position:fixed;top:0;right:0;bottom:0;left:0;padding:18px 24px;z-index:20}
@@ -160,7 +160,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 
 .live-stage{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:10px;background:transparent}
 .preview-hole{flex:1;width:100%;background:transparent;border:none;cursor:pointer}
-.float-info{position:relative;width:min(360px,100%);background:rgba(13,14,19,.84);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 16px;backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.5);cursor:pointer}
+.float-info{position:relative;width:min(360px,100%);background:rgba(13,14,19,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 16px;cursor:pointer}
 .fi-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#cbd5e1;margin-bottom:4px}
 .fi-pill{background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.5px}
 .fi-title{font-size:15.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -195,12 +195,17 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .sh-row-hd small{color:#9ca3af;font-size:12px;font-weight:700;margin-right:6px}
 #view-shahid .rail,#view-shahid .vgrid{direction:rtl}
 #view-shahid .vposter-badge{background:var(--pp,#00e084);color:var(--pp-ink,#03140b)}
-#view-shahid .vposter:hover,#view-shahid .vposter:focus,#view-shahid .vposter.tv-focus{border-color:var(--pp,#00e084);box-shadow:0 10px 26px rgba(0,0,0,.55)}
+#view-shahid .vposter:hover,#view-shahid .vposter:focus,#view-shahid .vposter.tv-focus{border-color:var(--pp,#00e084)}
 .sh-more{display:block;margin:16px auto 0}
-.vposter{transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
-#view-shahid .rail{padding:12px 8px 14px}
-#view-shahid .vposter.tv-focus,#view-shahid .top10-wrap.tv-focus .vposter{transform:scale(1.07);z-index:3}
-.sh-row{content-visibility:auto;contain-intrinsic-size:auto 320px}
+#view-shahid .rail{padding:10px 6px 12px}
+#view-shahid .vposter.tv-focus,#view-shahid .top10-wrap.tv-focus .vposter{border-color:var(--pp,#00e084);z-index:3}
+.pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:20px 0 12px;padding:10px 8px;direction:rtl}
+.pg-btn{min-width:40px;height:38px;padding:0 12px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#161821;color:#e5e7eb;font-size:14px;font-weight:800;cursor:pointer;font-family:'Outfit','Tajawal',sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.pg-btn.on{background:var(--red);border-color:var(--red);color:#fff}
+#view-shahid .pg-btn.on{background:var(--pp,#00e084);border-color:var(--pp,#00e084);color:var(--pp-ink,#03140b)}
+.pg-btn:disabled{opacity:.35;cursor:default}
+.pg-dots{color:var(--muted);font-weight:800;padding:0 4px;font-size:14px}
+.pg-info{color:var(--muted);font-size:12px;font-weight:700;margin-right:8px}
 #view-shahid.pp-disney{--pp:#2b9bff;--pp-ink:#fff;--pp-soft:#9cc9ff;background:linear-gradient(180deg,#0c1a45 0%,#070c1f 55%,#05070f 100%)}
 #view-shahid.pp-netflix{--pp:#e50914;--pp-ink:#fff;--pp-soft:#fca5a5;background:#0a0a0a}
 #view-shahid.pp-netflix .sh-logo{color:#e50914;letter-spacing:3px}
@@ -214,7 +219,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 #view-shahid.pp-bbcone{--pp:#e11d48;--pp-ink:#fff;--pp-soft:#fda4af;background:linear-gradient(180deg,#1a0a10 0%,#0b0609 60%,#050304 100%)}
 #view-shahid.pp-channel4{--pp:#94a3b8;--pp-ink:#000;--pp-soft:#cbd5e1;background:linear-gradient(180deg,#1e293b 0%,#0f172a 60%,#05070c 100%)}
 #view-shahid.pp-disney .sh-logo{color:#fff;font-family:'Outfit',sans-serif}
-.vgrid .vposter,.vgrid .vcard{flex:none;width:100%;height:224px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:156px 224px}
+.vgrid .vposter,.vgrid .vcard{flex:none;width:100%;height:224px;border-radius:12px;background:#161821;border:2px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
 
 /* EPISODES MODAL */
@@ -250,19 +255,19 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 
 /* Android TV Remote Focus Ring (Zero-Lag) */
 :focus{outline:none!important}
-.tv-focus{outline:3px solid var(--red)!important;outline-offset:1px!important;border-radius:10px!important;box-shadow:0 0 0 2px rgba(255,255,255,.18)!important;background-color:rgba(255,255,255,.08)!important}
+.tv-focus{outline:3px solid var(--red)!important;outline-offset:1px!important;border-radius:10px!important;background-color:rgba(255,255,255,.10)!important}
 .nav-item.tv-focus{color:#fff!important;padding:6px 10px!important}
 /* TOD LIVE MATCHES & BEIN/YES QUICK RAIL */
-.match-card{flex:0 0 286px;background:linear-gradient(155deg,#131b26,#0b1018);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:transform .14s,border-color .14s}
-.match-card:hover,.match-card.tv-focus{transform:scale(1.03);border-color:var(--red)}
+.match-card{flex:0 0 286px;background:linear-gradient(155deg,#131b26,#0b1018);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.match-card:hover,.match-card.tv-focus{border-color:var(--red)}
 /* STREAMING PLATFORMS HUB BAR */
 .plat-wrap{margin:16px 0 6px}
-.plat-rail{display:flex;gap:16px;overflow-x:auto;padding:8px 4px 12px;scrollbar-width:none;align-items:flex-start}
+.plat-rail{display:flex;gap:14px;overflow-x:auto;padding:8px 4px 12px;scrollbar-width:none;align-items:flex-start}
 .plat-rail::-webkit-scrollbar{display:none}
-.plat-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:4px 6px;border-radius:14px;transition:transform .16s ease}
-.plat-circle{width:68px;height:68px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:2px solid rgba(255,255,255,.16);box-shadow:0 8px 20px rgba(0,0,0,.45);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;overflow:hidden;font-family:'Outfit','Tajawal',sans-serif}
-.plat-item:hover .plat-circle,.plat-item.tv-focus .plat-circle{transform:scale(1.09);border-color:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.55),0 10px 24px rgba(0,0,0,.55)}
-.plat-item.on .plat-circle{border-color:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.65),0 10px 24px rgba(16,185,129,.35);transform:scale(1.06)}
+.plat-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:4px 6px;border-radius:14px}
+.plat-circle{width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:2px solid rgba(255,255,255,.16);overflow:hidden;font-family:'Outfit','Tajawal',sans-serif}
+.plat-item:hover .plat-circle,.plat-item.tv-focus .plat-circle{border-color:#fff}
+.plat-item.on .plat-circle{border-color:#10B981}
 .plat-lbl{font-size:12px;font-weight:700;color:#e5e7eb;white-space:nowrap;text-align:center}
 .plat-item.on .plat-lbl{color:#34D399}
 .plat-cnt{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.72);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;border:1px solid rgba(255,255,255,.22)}
@@ -326,7 +331,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .pod-sec span{font-size:12px;color:var(--muted);font-weight:600}
 .pod-rail{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
 .pod-rail::-webkit-scrollbar{display:none}
-.pod-ep-card{flex:0 0 268px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:268px 230px}
+.pod-ep-card{flex:0 0 268px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;cursor:pointer;contain:layout style paint}
 .pod-ep-card:hover,.pod-ep-card:focus,.pod-ep-card.tv-focus{transform:scale(1.02);border-color:var(--red);outline:none}
 .pod-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#0b1118;overflow:hidden}
 .pod-thumb{width:100%;height:100%;object-fit:cover;display:block}
@@ -336,7 +341,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .pod-ep-title{font-size:13px;font-weight:700;color:#fff;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
 .pod-ep-sub{font-size:11px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:8px}
 .pod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
-.pod-show-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:215px 220px}
+.pod-show-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;overflow:hidden;cursor:pointer;contain:layout style paint}
 .pod-show-card:hover,.pod-show-card:focus,.pod-show-card.tv-focus{transform:scale(1.02);border-color:var(--red);outline:none}
 .pod-show-body{padding:12px}
 .pod-show-name{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -355,12 +360,12 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .md-ev-m{color:#f5c542;font-weight:800;min-width:34px}
 .md-xi{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px}
 .md-xi-p{padding:5px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}
-.lmd-bar{position:absolute;top:14px;right:14px;z-index:22;display:none;align-items:center;gap:8px;padding:7px 10px 7px 12px;border-radius:999px;background:rgba(10,14,26,.86);border:1px solid rgba(245,197,66,.45);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;max-width:calc(100% - 28px);transition:opacity .25s ease}
+.lmd-bar{position:absolute;top:14px;right:14px;z-index:22;display:none;align-items:center;gap:8px;padding:7px 10px 7px 12px;border-radius:999px;background:rgba(10,14,26,.94);border:1px solid rgba(245,197,66,.45);color:#fff;font-size:12px;font-weight:700;max-width:calc(100% - 28px)}
 .lmd-bar.show{display:flex}
 body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:none}
 .lmd-btn{background:#f5c542;color:#0b1020;border:0;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
 .lmd-x{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:24px;height:24px;font-size:12px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.lmd-drawer{position:absolute;top:58px;right:14px;bottom:14px;width:min(390px,calc(100% - 28px));z-index:26;display:none;flex-direction:column;background:rgba(10,14,26,.94);border:1px solid rgba(255,255,255,.14);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 16px 42px rgba(0,0,0,.65);overflow:hidden}
+.lmd-drawer{position:absolute;top:58px;right:14px;bottom:14px;width:min(390px,calc(100% - 28px));z-index:26;display:none;flex-direction:column;background:rgba(10,14,26,.96);border:1px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden}
 .lmd-drawer.open{display:flex}
 .lmd-dhd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
 .lmd-dbody{flex:1;overflow-y:auto;padding:12px 14px}
@@ -566,8 +571,9 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="sec-title">Movies</div>
     <div class="sec-sub">HD Movies • Arabic &amp; Foreign Cinema</div>
     <div class="pills" id="movPills"></div>
-    <input id="movSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search movies..." oninput="renderMoviesGrid()"/>
+    <input id="movSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search movies..." oninput="S.movPage=1;renderMoviesGrid()"/>
     <div class="vgrid" id="gridMovies"></div>
+    <div class="pager" id="movPager"></div>
   </div>
 
   <!-- SERIES -->
@@ -581,21 +587,22 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <div id="serPlatBannerTxt" style="font-size:14px;font-weight:800;color:#fff"></div>
       <button class="pill" style="padding:5px 12px;font-size:12px" onclick="pickSerPlatform('')">✕ عرض كل المسلسلات</button>
     </div>
-    <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="renderSeriesGrid()"/>
+    <input id="serSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search series..." oninput="S.serPage=1;renderSeriesGrid()"/>
     <div class="vgrid" id="gridSeries"></div>
+    <div class="pager" id="serPager"></div>
   </div>
 
   <!-- SHAHID VIP -->
   <div id="view-shahid" class="view">
     <div class="sh-top">
       <div class="sh-logo" id="shLogo">شاهد<span>VIP</span></div>
-      <input id="shSearch" class="search-inp" style="max-width:340px;direction:rtl" placeholder="ابحث في مسلسلات شاهد..." oninput="renderShahidGrid()"/>
+      <input id="shSearch" class="search-inp" style="max-width:340px;direction:rtl" placeholder="ابحث في مسلسلات شاهد..." oninput="S.shPage=1;renderShahidGrid()"/>
     </div>
     <div class="sh-hero" id="shHero"></div>
     <div id="shRows"></div>
     <div class="sh-row-hd"><span id="shAllHd">كل مسلسلات شاهد</span> <small id="shAllCnt"></small></div>
     <div class="vgrid" id="shGrid"></div>
-    <button class="sh-btn sh-more" id="shMore" onclick="S.shLimit=(S.shLimit||60)+60;renderShahidGrid()">عرض المزيد</button>
+    <div class="pager" id="shPager"></div>
   </div>
 
   <!-- PODCAST -->
@@ -614,8 +621,9 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="sec-sub">סדרות, ילדים וסרטים בעברית • כאן 11 • yes • HOT • Mako 12+ • רשת 13 • ערוץ 14 • כאן חינוכית</div>
     <div class="pills" id="hebPills"></div>
     <div class="pills" id="hebGenrePills" style="margin-top:6px;opacity:.92"></div>
-    <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="renderHebrewGrid()"/>
+    <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="S.hebPage=1;renderHebrewGrid()"/>
     <div class="vgrid" id="gridHebrew"></div>
+    <div class="pager" id="hebPager"></div>
   </div>
 
   <!-- ISLAMIC -->
@@ -623,8 +631,9 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="sec-title">Islamic</div>
     <div class="sec-sub">القرآن الكريم • تلاوات خاشعة • تفسير • محاضرات ودروس • سيرة وأذكار</div>
     <div class="pills" id="islPills"></div>
-    <input id="islSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search Islamic content..." oninput="renderIslamicGrid()"/>
+    <input id="islSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="Search Islamic content..." oninput="S.islPage=1;renderIslamicGrid()"/>
     <div class="vgrid" id="gridIslamic"></div>
+    <div class="pager" id="islPager"></div>
   </div>
 
   <!-- FAVORITE -->
@@ -1014,7 +1023,7 @@ function _ppNewEps(){
 function openPlatPage(pid){
   const c = PP[pid];
   if(!c) return;
-  S.pp = pid; S.shLimit = 60; _shHeroIdx = 0;
+  S.pp = pid; S.shPage = 1; _shHeroIdx = 0;
   const v = document.getElementById('view-shahid');
   if(v){ v.classList.remove(...Object.keys(PP).map(k => 'pp-' + k)); v.classList.add('pp-' + pid); }
   const set = (id, f) => { const e = document.getElementById(id); if(e) f(e); };
@@ -1140,21 +1149,21 @@ function renderShahidPage(){
   if(hero) hero.style.display = _shHeroList.length ? 'block' : 'none';
   const row = (t, cards, n) => cards ? `<div class="sh-row"><div class="sh-row-hd">${esc(t)}${n ? ` <small>(${n})</small>` : ''}</div><div class="rail">${cards}</div></div>` : '';
   const newEps = _ppNewEps();
-  let html = row(C.newT, newEps.slice(0, 30).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length);
+  let html = row(C.newT, newEps.slice(0, 16).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length);
   const minY = new Date().getFullYear() - 8;
   const top = all.filter(x => x[1].votes && (isSh || (+x[1].year || 0) >= minY)).sort((a, b) => b[1].votes - a[1].votes).slice(0, 10);
   html += row(C.top, top.map((x, i) => top10CardHtml(Object.assign({}, x[0], {group: x[1].country || C.label}), i + 1)).join(''));
-  html += row(C.latest, byNew.slice(0, 24).map(x => _shCard(x[0], 'جديد')).join(''));
+  html += row(C.latest, byNew.slice(0, 16).map(x => _shCard(x[0], 'جديد')).join(''));
   if(isSh){
     SH_ROWS.forEach(r => {
       const l = byNew.filter(x => r.f(x[1], x[0]));
-      if(l.length >= 4) html += row(r.t, l.slice(0, 30).map(x => _shCard(x[0], C.badge)).join(''), l.length);
+      if(l.length >= 4) html += row(r.t, l.slice(0, 16).map(x => _shCard(x[0], C.badge)).join(''), l.length);
     });
   } else {
     const byPop = all.slice().sort((a, b) => (b[1].votes - a[1].votes) || ((+(b[0].year || b[1].year) || 0) - (+(a[0].year || a[1].year) || 0)));
     BR_ROWS[S.pp].forEach(r => {
       const l = (r.pop ? byPop : byNew).filter(x => r.f(x[0], _brandOf(x[0], S.pp)));
-      if(l.length >= 4) html += row(r.t, l.slice(0, 30).map(x => _shCard(x[0], C.badge)).join(''), l.length);
+      if(l.length >= 4) html += row(r.t, l.slice(0, 16).map(x => _shCard(x[0], C.badge)).join(''), l.length);
     });
   }
   const rows = document.getElementById('shRows');
@@ -1164,22 +1173,71 @@ function renderShahidPage(){
     if(S.tab === 'shahid' && !document.querySelector('#shHero .tv-focus')) shHeroGo(1);
   }, 8000);
 }
+const PAGE_SIZE = 24;
+function renderPager(elId, page, total, kind){
+  const el = document.getElementById(elId);
+  if(!el) return;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if(pages <= 1){ el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  const cur = Math.min(Math.max(1, page || 1), pages);
+  const nums = [];
+  const add = p => { if(p >= 1 && p <= pages && !nums.includes(p)) nums.push(p); };
+  add(1);
+  for(let p = cur - 2; p <= cur + 2; p++) add(p);
+  add(pages);
+  nums.sort((a, b) => a - b);
+  let html = `<button class="pg-btn" ${cur <= 1 ? 'disabled' : ''} onclick="goGridPage('${kind}',${cur - 1})">‹ السابق</button>`;
+  let prev = 0;
+  for(let i = 0; i < nums.length; i++){
+    const p = nums[i];
+    if(prev && p - prev > 1) html += '<span class="pg-dots">...</span>';
+    html += `<button class="pg-btn${p === cur ? ' on' : ''}" onclick="goGridPage('${kind}',${p})">${p}</button>`;
+    prev = p;
+  }
+  html += `<button class="pg-btn" ${cur >= pages ? 'disabled' : ''} onclick="goGridPage('${kind}',${cur + 1})">التالي ›</button>`;
+  html += `<span class="pg-info">صفحة ${cur} من ${pages} (${total})</span>`;
+  el.innerHTML = html;
+}
+function goGridPage(kind, p){
+  const cfg = {
+    sh:  {key:'shPage',  fn:renderShahidGrid,  grid:'shGrid',     view:'view-shahid'},
+    mov: {key:'movPage', fn:renderMoviesGrid,  grid:'gridMovies', view:'view-movies'},
+    ser: {key:'serPage', fn:renderSeriesGrid,  grid:'gridSeries', view:'view-series'},
+    heb: {key:'hebPage', fn:renderHebrewGrid,  grid:'gridHebrew', view:'view-hebrew'},
+    isl: {key:'islPage', fn:renderIslamicGrid, grid:'gridIslamic',view:'view-islamic'}
+  }[kind];
+  if(!cfg) return;
+  S[cfg.key] = Math.max(1, p);
+  cfg.fn();
+  const g = document.getElementById(cfg.grid);
+  const v = document.getElementById(cfg.view);
+  if(g && v){
+    const top = Math.max(0, g.offsetTop - 70);
+    v.scrollTop = top;
+    const first = g.querySelector('.vposter, .vcard');
+    if(first && window.tvSetFocus) window.tvSetFocus(first);
+  }
+}
 function renderShahidGrid(){
   const q = ((document.getElementById('shSearch') || {}).value || '').trim().toLowerCase();
   const list = _shItems().filter(s => !q || s.name.toLowerCase().includes(q));
-  const lim = S.shLimit || 60;
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, S.shPage || 1), pages);
+  S.shPage = page;
+  const start = (page - 1) * PAGE_SIZE;
+  const shown = list.slice(start, start + PAGE_SIZE);
   const g = document.getElementById('shGrid');
-  if(g) g.innerHTML = list.length ? list.slice(0, lim).map(s => _shCard(s, PP[S.pp || 'shahid'].badge)).join('') : '<div class="empty">جاري التحميل...</div>';
+  if(g) g.innerHTML = shown.length ? shown.map(s => _shCard(s, PP[S.pp || 'shahid'].badge)).join('') : '<div class="empty">جاري التحميل...</div>';
   const c = document.getElementById('shAllCnt');
   if(c) c.textContent = '(' + list.length + ')';
-  const mb = document.getElementById('shMore');
-  if(mb) mb.style.display = list.length > lim ? 'block' : 'none';
+  renderPager('shPager', page, list.length, 'sh');
 }
 function openHomePlatform(pid){
   if(PP[pid]){ openPlatPage(pid); return; }
   S.serPlat = pid;
   S.serCat = 'All';
-  S.serLimit = 60;
+  S.serPage = 1;
   switchTab('series');
   renderPlatformBars();
   renderSeriesPills();
@@ -1189,7 +1247,7 @@ function pickSerPlatform(pid){
   if(PP[pid]){ openPlatPage(pid); return; }
   S.serPlat = (S.serPlat === pid && pid) ? '' : pid;
   if(S.serPlat) S.serCat = 'All';
-  S.serLimit = 60;
+  S.serPage = 1;
   renderPlatformBars();
   renderSeriesPills();
   renderSeriesGrid();
@@ -2002,7 +2060,7 @@ function _genHue(n){ let h = 0; for(const c of String(n || '')) h = (h * 31 + c.
 function vodCardHtml(m, badge){
   return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(m.id)}','${m.lang === 'he' ? 'he' : ''}')">
     <div class="vposter-gen" style="--gh:${_genHue(m.name)}"><i>${esc(m.group || 'TV GREEN')}</i><b>${esc(m.name)}</b></div>
-    ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt="" onerror="this.remove()"/>` : ''}
+    ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" decoding="async" alt="" onerror="this.remove()"/>` : ''}
     <div class="vposter-grad"></div>
     <span class="vposter-badge">${esc(m.badge || badge)}</span>
     <div class="vposter-info">
@@ -2503,7 +2561,7 @@ function renderMoviePills(){
   }).join('');
 }
 function pickMovCat(c){
-  S.movCat = c; S.movColId = ''; S.movColSub = 'الكل'; S.movLimit = 60;
+  S.movCat = c; S.movColId = ''; S.movColSub = 'الكل'; S.movPage = 1;
   renderMoviePills(); renderMoviesGrid();
   const on = document.querySelector('#movPills .pill.on');
   if(on && window.tvSetFocus) window.tvSetFocus(on);
@@ -2555,6 +2613,7 @@ function renderMoviesGrid(){
   const q = (document.getElementById('movSearch').value || '').trim().toLowerCase();
   const grid = document.getElementById('gridMovies');
   if(S.movCat === '🎬 سلاسل الأفلام' && window.MTK_COLLECTIONS){
+    renderPager('movPager', 1, 0, 'mov');
     const regMov = (S.movies || []).filter(m => !_isHebItem(m));
     const cols = S._movCols || window.MTK_COLLECTIONS.buildCollections(regMov);
     S._movCols = cols;
@@ -2599,6 +2658,7 @@ function renderMoviesGrid(){
     return;
   }
   if(S.movCat === '🏆 أفضل 250 فيلم' && window.MTK_COLLECTIONS){
+    renderPager('movPager', 1, 0, 'mov');
     const regMov = (S.movies || []).filter(m => !_isHebItem(m));
     const top = S._movTop250 || window.MTK_COLLECTIONS.buildTop250(regMov);
     S._movTop250 = top;
@@ -2613,12 +2673,16 @@ function renderMoviesGrid(){
   if(_isNetflixCatName(S.movCat)) raw = _dedupeByName(raw);
   const list = _prioritizeNew(raw);
   S.movFiltered = list;
-  const lim = S.movLimit || 60;
-  const shown = list.slice(0, lim);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, S.movPage || 1), pages);
+  S.movPage = page;
+  const start = (page - 1) * PAGE_SIZE;
+  const shown = list.slice(start, start + PAGE_SIZE);
   S.movRendered = shown.length;
   grid.innerHTML = shown.length
     ? shown.map(m => vodCardHtml(m, 'HD')).join('')
     : '<div class="empty">Loading movies...</div>';
+  renderPager('movPager', page, list.length, 'mov');
 }
 
 let _newEpsLoading = false;
@@ -2699,7 +2763,7 @@ function renderSeriesNewSubPills(){
     return `<div class="pill${sc===S.serNewSub?' on':''}" style="font-size:12px;padding:6px 13px" tabindex="0" onclick="pickSerNewSub('${escAttr(sc)}')">${esc(sc)} <span style="opacity:.65;font-size:10px">(${cnt})</span></div>`;
   }).join('');
 }
-function pickSerNewSub(sc){ S.serNewSub = sc; S.serLimit = 60; renderSeriesNewSubPills(); renderSeriesGrid(); }
+function pickSerNewSub(sc){ S.serNewSub = sc; S.serPage = 1; renderSeriesNewSubPills(); renderSeriesGrid(); }
 function renderSeriesPills(){
   loadPlatformsMap();
   renderPlatformBars();
@@ -2799,7 +2863,7 @@ function openIrShow(id){
   if(f && window.tvSetFocus) window.tvSetFocus(f);
 }
 function pickSerCat(c){
-  S.serCat = c; S.serPlat = ''; S.ruShowId = ''; S.irShowId = ''; S.serLimit = 60;
+  S.serCat = c; S.serPlat = ''; S.ruShowId = ''; S.irShowId = ''; S.serPage = 1;
   if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes();
   if(c==='🇷🇺 مسلسلات روسية مدبلجة' && !S.ruLoaded) loadRussianSeries();
   if(c==='🇮🇷 مسلسلات إيرانية مدبلجة' && !S.irLoaded) loadIranianSeries();
@@ -2823,6 +2887,7 @@ function appendMoreSeries(){
 function renderSeriesGrid(){
   const q = (document.getElementById('serSearch').value || '').trim().toLowerCase();
   if(S.serCat === '🇮🇷 مسلسلات إيرانية مدبلجة'){
+    renderPager('serPager', 1, 0, 'ser');
     const grid = document.getElementById('gridSeries');
     S.serFiltered = []; S.serRendered = 0;
     if(!S.irLoaded){ loadIranianSeries(); grid.innerHTML = '<div class="empty">جاري تحميل المسلسلات الإيرانية المدبلجة...</div>'; return; }
@@ -2865,6 +2930,7 @@ function renderSeriesGrid(){
     return;
   }
   if(S.serCat === '🇷🇺 مسلسلات روسية مدبلجة'){
+    renderPager('serPager', 1, 0, 'ser');
     const grid = document.getElementById('gridSeries');
     S.serFiltered = []; S.serRendered = 0;
     if(!S.ruLoaded){ loadRussianSeries(); grid.innerHTML = '<div class="empty">جاري تحميل المسلسلات الروسية المدبلجة...</div>'; return; }
@@ -2930,12 +2996,16 @@ function renderSeriesGrid(){
     ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
     : _prioritizeNew(base.filter(s => !q || s.name.toLowerCase().includes(q)));
   S.serFiltered = list;
-  const lim = S.serLimit || 60;
-  const shown = list.slice(0, lim);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, S.serPage || 1), pages);
+  S.serPage = page;
+  const start = (page - 1) * PAGE_SIZE;
+  const shown = list.slice(start, start + PAGE_SIZE);
   S.serRendered = shown.length;
   document.getElementById('gridSeries').innerHTML = shown.length
     ? shown.map(s => vodCardHtml(s, isNewTab ? 'جديد' : 'SERIES')).join('')
     : (isNewTab ? '<div class="empty">جاري تحميل الحلقات الجديدة...</div>' : '<div class="empty">Loading series...</div>');
+  renderPager('serPager', page, list.length, 'ser');
 }
 
 let islLoading = false;
@@ -2983,7 +3053,7 @@ function renderIslamicPills(){
     return `<div class="pill${c===S.islCat?' on':''}" tabindex="0" onclick="pickIslCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
 }
-function pickIslCat(c){ S.islCat = c; S.islLimit = 60; renderIslamicPills(); renderIslamicGrid(); }
+function pickIslCat(c){ S.islCat = c; S.islPage = 1; renderIslamicPills(); renderIslamicGrid(); }
 function appendMoreIslamic(){
   const list = S.islFiltered || [];
   const cur = S.islRendered || 0;
@@ -3000,42 +3070,21 @@ function renderIslamicGrid(){
   const q = (document.getElementById('islSearch').value || '').trim().toLowerCase();
   const list = S.islamic.filter(s => (S.islCat==='All' || s.group===S.islCat) && (!q || s.name.toLowerCase().includes(q)));
   S.islFiltered = list;
-  const lim = S.islLimit || 60;
-  const shown = list.slice(0, lim);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, S.islPage || 1), pages);
+  S.islPage = page;
+  const start = (page - 1) * PAGE_SIZE;
+  const shown = list.slice(start, start + PAGE_SIZE);
   S.islRendered = shown.length;
   document.getElementById('gridIslamic').innerHTML = shown.length
     ? shown.map(s => vodCardHtml(s, 'ISLAMIC')).join('')
     : '<div class="empty">Loading Islamic library...</div>';
+  renderPager('islPager', page, list.length, 'isl');
 }
 setTimeout(loadIslamicCatalog, 800);
 setInterval(function(){ try{ if(window.Native && Native.refreshCatalog) Native.refreshCatalog(); }catch(e){} }, 900000);
 
-(function bindInfiniteScroll(){
-  const vm = document.getElementById('view-movies');
-  if(vm){
-    vm.addEventListener('scroll', function(){
-      if(vm.scrollTop + vm.clientHeight >= vm.scrollHeight - 700) appendMoreMovies();
-    }, {passive:true});
-  }
-  const vs = document.getElementById('view-series');
-  if(vs){
-    vs.addEventListener('scroll', function(){
-      if(vs.scrollTop + vs.clientHeight >= vs.scrollHeight - 700) appendMoreSeries();
-    }, {passive:true});
-  }
-  const vi = document.getElementById('view-islamic');
-  if(vi){
-    vi.addEventListener('scroll', function(){
-      if(vi.scrollTop + vi.clientHeight >= vi.scrollHeight - 700) appendMoreIslamic();
-    }, {passive:true});
-  }
-  const vh = document.getElementById('view-hebrew');
-  if(vh){
-    vh.addEventListener('scroll', function(){
-      if(vh.scrollTop + vh.clientHeight >= vh.scrollHeight - 700) appendMoreHebrew();
-    }, {passive:true});
-  }
-})();
+/* Pagination replaces infinite scroll to keep DOM small & fast on weak TVs */
 
 let _hebLoading = false;
 function _hebMeta(x){
@@ -3349,27 +3398,24 @@ function renderHebrewGenres(){
     return `<div class="pill${g===S.hebGenre?' on':''}" style="font-size:12px;padding:6px 12px" tabindex="0" onclick="pickHebGenre('${escAttr(g)}')">${esc(g)} <span style="opacity:.65;font-size:10px">(${cnt})</span></div>`;
   }).join('');
 }
-function pickHebCat(c){ S.hebCat = c; S.hebGenre = 'הכל'; S.hebLimit = 60; renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
-function pickHebGenre(g){ S.hebGenre = g; S.hebLimit = 60; renderHebrewGenres(); renderHebrewGrid(); }
-function appendMoreHebrew(){
-  const list = S.hebFiltered || [];
-  if(!list.length || (S.hebRendered||0) >= list.length) return false;
-  const next = list.slice(S.hebRendered, S.hebRendered + 60);
-  S.hebRendered += next.length;
-  S.hebLimit = S.hebRendered;
-  document.getElementById('gridHebrew').insertAdjacentHTML('beforeend', next.map(x => vodCardHtml(x, x.kind==='movie'?'סרט':'סדרה')).join(''));
-  return true;
-}
+function pickHebCat(c){ S.hebCat = c; S.hebGenre = 'הכל'; S.hebPage = 1; renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
+function pickHebGenre(g){ S.hebGenre = g; S.hebPage = 1; renderHebrewGenres(); renderHebrewGrid(); }
+function appendMoreHebrew(){ return false; }
 function renderHebrewGrid(){
   const pool = _hebSectionPool();
   const q = (document.getElementById('hebSearch').value || '').trim().toLowerCase();
   const list = _prioritizeNew(pool.filter(x => (S.hebGenre==='הכל' || _hebMeta(x).genre===S.hebGenre) && (!q || (x.name||'').toLowerCase().includes(q))));
   S.hebFiltered = list;
-  const shown = list.slice(0, S.hebLimit || 60);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, S.hebPage || 1), pages);
+  S.hebPage = page;
+  const start = (page - 1) * PAGE_SIZE;
+  const shown = list.slice(start, start + PAGE_SIZE);
   S.hebRendered = shown.length;
   document.getElementById('gridHebrew').innerHTML = shown.length
     ? shown.map(x => vodCardHtml(x, x.kind==='movie'?'סרט':'סדרה')).join('')
     : '<div class="empty">טוען תוכן בעברית...</div>';
+  renderPager('hebPager', page, list.length, 'heb');
 }
 
 function renderFavs(){
@@ -3400,32 +3446,57 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     return (c && c.parentElement && c.parentElement.parentElement) ? c : null;
   }
   function _focusScroll(el){
-    const now = Date.now();
-    const beh = (now - _lastNavT < 160) ? "auto" : "smooth";
-    _lastNavT = now;
+    if(el.classList.contains("nav-item")){
+      const nav = el.parentElement;
+      if(nav){
+        const target = el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2;
+        nav.scrollLeft = Math.max(0, target);
+      }
+      return;
+    }
     const card = _cardOf(el);
     const box = card && card.parentElement;
-    if(box && box.classList.contains("rail")){
+    if(box && (box.classList.contains("rail") || box.classList.contains("plat-rail") || box.classList.contains("pills"))){
       const br = box.getBoundingClientRect(), r = card.getBoundingClientRect();
-      const pad = Math.min(140, br.width * 0.14);
-      let dx = 0;
-      if(r.left < br.left + pad) dx = r.left - br.left - pad;
-      else if(r.right > br.right - pad) dx = r.right - br.right + pad;
-      if(dx) box.scrollBy({left: dx, behavior: beh});
+      const pad = Math.min(100, br.width * 0.12);
+      if(r.left < br.left + pad) box.scrollLeft += (r.left - br.left - pad);
+      else if(r.right > br.right - pad) box.scrollLeft += (r.right - br.right + pad);
     }
-    const shv = el.closest("#view-shahid");
-    if(shv){
-      if(el.closest(".sh-hero, .sh-top")){ shv.scrollTo({top: 0, behavior: beh}); return; }
-      const vr = shv.getBoundingClientRect();
+    const view = el.closest(".view");
+    if(view){
+      if(el.closest(".sh-hero, .sh-top")){ view.scrollTop = 0; return; }
+      const vr = view.getBoundingClientRect();
       const tr = (box && box.classList.contains("rail") ? (box.closest(".sh-row") || box) : (card || el)).getBoundingClientRect();
-      const want = vr.top + vr.height * 0.16;
-      if(Math.abs(tr.top - want) > 6) shv.scrollBy({top: tr.top - want, behavior: beh});
+      const padY = 48;
+      if(tr.top < vr.top + padY) view.scrollTop += (tr.top - vr.top - padY);
+      else if(tr.bottom > vr.bottom - padY) view.scrollTop += (tr.bottom - vr.bottom + padY);
       return;
     }
     try { el.scrollIntoView({block:"nearest", inline:"nearest", behavior:"auto"}); } catch(e){}
   }
   function _fastMove(el, dir){
     if(!el || !isVisible(el)) return null;
+    // Instant O(1) horizontal move inside pager, pills, or platform rail
+    const pbox = el.parentElement;
+    if(pbox && (pbox.classList.contains("pager") || pbox.classList.contains("pills") || pbox.classList.contains("plat-rail"))){
+      if(dir === "left" || dir === "right"){
+        const isRtl = pbox.classList.contains("pager") || getComputedStyle(pbox).direction === "rtl";
+        let step = dir === "right" ? 1 : -1;
+        if(isRtl) step = -step;
+        const kids = Array.from(pbox.children).filter(k => !k.disabled && (k.matches("button, .pill, .plat-item, .pg-btn")) && isVisible(k));
+        const idx = kids.indexOf(el);
+        if(idx >= 0){
+          const nxt = kids[idx + step];
+          return nxt || el;
+        }
+      }
+      if(pbox.classList.contains("pager") && dir === "up"){
+        const prevGrid = pbox.previousElementSibling;
+        if(prevGrid && prevGrid.classList.contains("vgrid") && prevGrid.children.length){
+          return prevGrid.children[prevGrid.children.length - 1];
+        }
+      }
+    }
     const card = _cardOf(el);
     if(!card || !card.matches(_FOC)) return null;
     const box = card.parentElement, kids = box.children, idx = Array.prototype.indexOf.call(kids, card);
@@ -3444,7 +3515,14 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       while(per < kids.length && Math.abs(kids[per].offsetTop - t0) < 4) per++;
       const n = kids[idx + (dir === "down" ? per : -per)];
       if(n && n.matches(_FOC)) return n;
-      if(dir === "down") return null;
+      if(dir === "down"){
+        const nextPager = box.nextElementSibling;
+        if(nextPager && nextPager.classList.contains("pager")){
+          const pb = nextPager.querySelector(".pg-btn.on") || nextPager.querySelector(".pg-btn:not([disabled])");
+          if(pb && isVisible(pb)) return pb;
+        }
+        return null;
+      }
       if(idx - per >= 0) return null;
     }
     const view = box.closest(".view");
@@ -3475,17 +3553,6 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     el.classList.add("tv-focus");
     try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
     _focusScroll(el);
-    if(el.classList.contains("vposter")){
-      const g = el.parentElement;
-      if(g && (g.id === "gridMovies" || g.id === "gridSeries" || g.id === "gridIslamic")){
-        const idx = Array.prototype.indexOf.call(g.children, el);
-        if(idx >= g.children.length - 12){
-          if(g.id === "gridMovies") appendMoreMovies();
-          else if(g.id === "gridSeries") appendMoreSeries();
-          else appendMoreIslamic();
-        }
-      }
-    }
     return true;
   }
 
@@ -3504,7 +3571,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     const view = document.querySelector(".view.on");
     if(!view) return navItems();
-    return Array.from(view.querySelectorAll("button, .plat-item, .match-card, .by-card, .vposter, .vcard, .pod-show-card, .pod-ep-card, .pod-back-btn, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
+    return Array.from(view.querySelectorAll("button:not([disabled]), .plat-item, .match-card, .by-card, .vposter, .vcard, .pod-show-card, .pod-ep-card, .pod-back-btn, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
   }
 
   function moveSpatial(fromEl, list, dir){
@@ -3710,13 +3777,6 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     if(fm){ if(fm !== curEl) setFocus(fm); return; }
     let all = focusablesInView();
     let nxt = moveSpatial(curEl, all, dir);
-    if(!nxt && dir === "down" && S && (S.tab === "movies" || S.tab === "series")){
-      const added = S.tab === "movies" ? appendMoreMovies() : appendMoreSeries();
-      if(added){
-        all = focusablesInView();
-        nxt = moveSpatial(curEl, all, dir);
-      }
-    }
     if(nxt){
       setFocus(nxt);
     } else if(dir === "up"){
