@@ -1893,13 +1893,17 @@ window._TV_HEALTH = {
   dead_btolat: new Set()
 };
 setTimeout(() => {
-  fetch('https://abormze.github.io/MTK-MEDIA/tvgreen/health.json?v=' + Math.floor(Date.now() / 300000))
-    .then(r => r.ok ? r.json() : null)
+  const bust = '?v=' + Math.floor(Date.now() / 300000);
+  const rawUrl = 'https://raw.githubusercontent.com/abormze/MTK-MEDIA/main/tvgreen/health.json' + bust;
+  const pagesUrl = 'https://abormze.github.io/MTK-MEDIA/tvgreen/health.json' + bust;
+  fetch(rawUrl).then(r => r.ok ? r.json() : fetch(pagesUrl).then(r2 => r2.ok ? r2.json() : null))
+    .catch(() => fetch(pagesUrl).then(r2 => r2.ok ? r2.json() : null).catch(() => null))
     .then(h => {
       if(!h || typeof h !== 'object') return;
       if(Array.isArray(h.plus_priority) && h.plus_priority.length) window._TV_HEALTH.plus_priority = h.plus_priority;
       if(Array.isArray(h.plus_blocked)) window._TV_HEALTH.plus_blocked = h.plus_blocked;
       if(Array.isArray(h.dead_btolat_ids)) window._TV_HEALTH.dead_btolat = new Set(h.dead_btolat_ids.map(String));
+      if(S.tab === 'highlights' && HL.loaded) renderHighlights();
     }).catch(() => {});
 }, 400);
 

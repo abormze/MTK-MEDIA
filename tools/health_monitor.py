@@ -161,23 +161,25 @@ def probe_btolat_highlights(hl_data: dict | None):
             f"https://panel.greentv.uk/api/v1/highlights/btolat_resolve?bid={urllib.parse.quote(bid)}",
             timeout=10,
         )
-        ok = False
+        # Only mark as dead on explicit 404 / missing stream URL; transient 5xx/timeouts keep item visible
+        if st == 404:
+            return bid, "dead"
         if st == 200:
             try:
                 d = json.loads(raw.decode("utf-8", "replace"))
-                ok = bool(d.get("url"))
+                return bid, ("alive" if d.get("url") else "dead")
             except Exception:
-                ok = False
-        return bid, ok
+                return bid, "dead"
+        return bid, "transient"
 
     dead = []
     alive = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-        for bid, ok in ex.map(_check_bid, bids):
-            if ok:
-                alive += 1
-            else:
+        for bid, state in ex.map(_check_bid, bids):
+            if state == "dead":
                 dead.append(bid)
+            else:
+                alive += 1
     return sorted(set(dead)), alive, len(bids)
 
 
