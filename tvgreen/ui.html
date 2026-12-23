@@ -200,6 +200,15 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 #view-shahid.pp-disney{--pp:#2b9bff;--pp-ink:#fff;--pp-soft:#9cc9ff;background:linear-gradient(180deg,#0c1a45 0%,#070c1f 55%,#05070f 100%)}
 #view-shahid.pp-netflix{--pp:#e50914;--pp-ink:#fff;--pp-soft:#fca5a5;background:#0a0a0a}
 #view-shahid.pp-netflix .sh-logo{color:#e50914;letter-spacing:3px}
+#view-shahid.pp-appletv{--pp:#f5f5f7;--pp-ink:#000;--pp-soft:#d1d5db;background:linear-gradient(180deg,#1c1c1e 0%,#0b0b0c 60%,#000 100%)}
+#view-shahid.pp-appletv .sh-logo{color:#fff;font-family:'Outfit',sans-serif;letter-spacing:-.5px}
+#view-shahid.pp-prime{--pp:#00a8e1;--pp-ink:#fff;--pp-soft:#7dd3fc;background:linear-gradient(180deg,#0f1a2a 0%,#0a121c 60%,#05080d 100%)}
+#view-shahid.pp-hbomax{--pp:#8b5cf6;--pp-ink:#fff;--pp-soft:#c4b5fd;background:linear-gradient(180deg,#1e0b3a 0%,#0e061c 60%,#06030c 100%)}
+#view-shahid.pp-hulu{--pp:#1ce783;--pp-ink:#04130b;--pp-soft:#86efac;background:linear-gradient(180deg,#0b1f15 0%,#07120d 60%,#040906 100%)}
+#view-shahid.pp-paramount{--pp:#0064ff;--pp-ink:#fff;--pp-soft:#93c5fd;background:linear-gradient(180deg,#071a46 0%,#050f2a 60%,#03070f 100%)}
+#view-shahid.pp-peacock{--pp:#f5f5f5;--pp-ink:#000;--pp-soft:#fbbf24;background:linear-gradient(180deg,#111 0%,#08080a 60%,#000 100%)}
+#view-shahid.pp-bbcone{--pp:#e11d48;--pp-ink:#fff;--pp-soft:#fda4af;background:linear-gradient(180deg,#1a0a10 0%,#0b0609 60%,#050304 100%)}
+#view-shahid.pp-channel4{--pp:#94a3b8;--pp-ink:#000;--pp-soft:#cbd5e1;background:linear-gradient(180deg,#1e293b 0%,#0f172a 60%,#05070c 100%)}
 #view-shahid.pp-disney .sh-logo{color:#fff;font-family:'Outfit',sans-serif}
 .vgrid .vposter,.vgrid .vcard{flex:none;width:100%;height:224px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:156px 224px}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
@@ -690,6 +699,9 @@ const PLAT_DEFS = [
   {id:'turkish',   name:'Turkish',     ar:'مسلسلات تركية', bg:'linear-gradient(145deg,#b91c1c,#5c0b0b)', html:'<span style="color:#fff;font-size:14px;font-weight:900">تركي</span><span style="color:#fecaca;font-size:9px;font-weight:700">TURKISH</span>'},
   {id:'arabic',    name:'Arabic',      ar:'مسلسلات عربية', bg:'linear-gradient(145deg,#059669,#064e3b)', html:'<span style="color:#fff;font-size:14px;font-weight:900">عربي</span><span style="color:#a7f3d0;font-size:9px;font-weight:700">ARABIC</span>'},
   {id:'kids',      name:'Kids',        ar:'أطفال',       bg:'linear-gradient(145deg,#0ea5e9,#0369a1)', html:'<span style="color:#fff;font-size:13px;font-weight:900">أطفال</span><span style="color:#bae6fd;font-size:9px;font-weight:700">KIDS</span>'},
+  {id:'peacock',   name:'Peacock',     ar:'بيكوك',       bg:'radial-gradient(circle at 30% 25%,#1f2937,#050608 75%)', html:'<span style="color:#fff;font-size:15px;font-weight:900;letter-spacing:-.3px">peacock</span><span style="display:flex;gap:2px;margin-top:3px"><i style="width:5px;height:5px;border-radius:50%;background:#fbbf24"></i><i style="width:5px;height:5px;border-radius:50%;background:#f97316"></i><i style="width:5px;height:5px;border-radius:50%;background:#ef4444"></i><i style="width:5px;height:5px;border-radius:50%;background:#a855f7"></i><i style="width:5px;height:5px;border-radius:50%;background:#3b82f6"></i><i style="width:5px;height:5px;border-radius:50%;background:#22c55e"></i></span>'},
+  {id:'bbcone',    name:'BBC One',     ar:'بي بي سي',    bg:'linear-gradient(145deg,#111827,#000)', html:'<span style="display:flex;gap:2px">' + ['B','B','C'].map(c => '<b style="background:#fff;color:#000;font-size:13px;font-weight:900;width:16px;height:16px;display:flex;align-items:center;justify-content:center">' + c + '</b>').join('') + '</span><span style="color:#fff;font-size:11px;font-weight:800;margin-top:3px">ONE</span>'},
+  {id:'channel4',  name:'Channel 4',   ar:'القناة 4',    bg:'linear-gradient(145deg,#64748b,#1e293b)', html:'<span style="color:#fff;font-size:30px;font-weight:900;line-height:1">4</span>'}
 ];
 const _PLAT_STOP_RE = /(الموسم\s+\S+|الجزء\s+\S+|موسم\s+\d+|جزء\s+\d+|Season\s*\d+|S\d+|مدبلج|مترجم|كامل|جديد|الحلقة\s*\d+|مسلسل|HD|WEB-DL|1080p|720p|\(\d{4}\)|\b20[12]\d\b)/gi;
 function _normPlatTitle(t){
@@ -776,6 +788,8 @@ function renderPlatformBars(){
     loadBrandMap(pid);
     if(!counts[pid] && BRAND[pid]) counts[pid] = 1;
   });
+  loadM2S();
+  if(M2S) Object.keys(_M2S_PID).forEach(pid => { if(!BRAND.hasOwnProperty(pid) && (M2S[_M2S_PID[pid]] || []).length) counts[pid] = M2S[_M2S_PID[pid]].length; });
   const avail = PLAT_DEFS.filter(p => (counts[p.id] || 0) > 0);
   const mkHtml = (fromHome) => {
     const allBtn = fromHome ? '' : `<div class="plat-item${!S.serPlat?' on':''}" tabindex="0" onclick="pickSerPlatform('')">
@@ -823,6 +837,36 @@ const SH_ROWS = [
 ];
 let _shHeroIdx = 0, _shHeroTimer = null, _shHeroList = [];
 const BRAND = {disney: null, netflix: null}, _brandLoading = {};
+let M2S = null, _m2sLoading = false;
+function loadM2S(){
+  if(M2S || _m2sLoading) return;
+  _m2sLoading = true;
+  fetch('https://abormze.github.io/MTK-MEDIA/vod/plat_series.json?t=' + Math.floor(Date.now() / 3600000))
+    .then(r => r.json())
+    .then(d => { M2S = d; _m2sLoading = false; if(typeof renderPlatformBars === 'function') renderPlatformBars(); if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid') renderShahidPage(); })
+    .catch(() => { _m2sLoading = false; });
+}
+const _M2S_PID = {netflix: 'netflix', disney: 'disney', appletv: 'apple', prime: 'prime', hbomax: 'hbo', hulu: 'hulu', paramount: 'paramount', peacock: 'peacock', bbcone: 'bbc', channel4: 'ch4'};
+const _M2S_CAT = {ko: 'korean', hi: 'indian', ta: 'indian', te: 'indian', ml: 'indian', tr: 'turkish', ar: 'arabic', ja: 'anime'};
+function _m2sItems(pid){
+  const L = (M2S && M2S[_M2S_PID[pid]]) || [];
+  const arS = S.vsArSeries || [], out = [];
+  const arBy = new Map(arS.map(x => [String(x.tmdb_id), x]));
+  L.forEach(r => {
+    if(r.l === 'he' || /[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
+    const hit = arBy.get(String(r.t));
+    if(hit){ if(!hit._m2sr) hit._m2sr = r.r; out.push(hit); return; }
+    const id = 'vsx_s_' + r.t;
+    if(!_ppExtra[id]) _ppExtra[id] = {id, tmdb_id: r.t, lang: 'ar', kind: 'series', source: 'vidsrc', name: r.a || r.n, group: 'Plus+ · مسلسلات',
+      poster: r.p ? 'https://image.tmdb.org/t/p/w342' + r.p : (r.i ? 'https://images.metahub.space/poster/medium/' + r.i + '/img' : ''),
+      backdrop: r.i ? 'https://images.metahub.space/background/medium/' + r.i + '/img' : '', pageUrl: '', badge: r.r ? '★ ' + r.r : 'HD', year: r.y || '', overview: '',
+      cats: _M2S_CAT[r.l] ? [_M2S_CAT[r.l]] : []};
+    const x = _ppExtra[id];
+    x['_b_' + pid] = x['_b_' + pid] || (pid === 'disney' ? 'plus' : _M2S_PID[pid]);
+    out.push(x);
+  });
+  return out;
+}
 function loadBrandMap(pid){
   if(BRAND[pid] || _brandLoading[pid]) return;
   _brandLoading[pid] = true;
@@ -871,11 +915,27 @@ function _brandOf(x, pid){
 const PP = {
   shahid:  {logo:'شاهد<span>VIP</span>', label:'شاهد VIP', all:'كل مسلسلات شاهد', search:'ابحث في مسلسلات شاهد...', top:'الأكثر مشاهدة على شاهد', latest:'أحدث مسلسلات شاهد', newT:'شاهد new · حلقات جديدة', badge:'شاهد'},
   disney:  {logo:'Disney<span>+</span>', label:'Disney+', all:'كل محتوى ديزني', search:'ابحث في ديزني...', top:'الأعلى تقييماً على ديزني', latest:'أحدث إضافات ديزني', newT:'ديزني new · حلقات جديدة', badge:'Disney+'},
+  appletv: {logo:'Apple TV<span>+</span>', label:'Apple TV+', all:'كل مسلسلات Apple TV+', search:'ابحث في Apple TV+...', top:'الأعلى تقييماً على Apple TV+', latest:'أحدث مسلسلات Apple TV+', newT:'Apple TV+ new', badge:'Apple TV+'},
+  prime: {logo:'prime <span>video</span>', label:'Prime Video', all:'كل مسلسلات Prime Video', search:'ابحث في Prime Video...', top:'الأعلى تقييماً على Prime Video', latest:'أحدث مسلسلات Prime Video', newT:'Prime new', badge:'Prime Video'},
+  hbomax: {logo:'HBO <span>Max</span>', label:'HBO Max', all:'كل مسلسلات HBO Max', search:'ابحث في HBO Max...', top:'الأعلى تقييماً على HBO Max', latest:'أحدث مسلسلات HBO Max', newT:'HBO new', badge:'HBO Max'},
+  hulu: {logo:'hulu', label:'Hulu', all:'كل مسلسلات Hulu', search:'ابحث في Hulu...', top:'الأعلى تقييماً على Hulu', latest:'أحدث مسلسلات Hulu', newT:'Hulu new', badge:'Hulu'},
+  paramount: {logo:'Paramount<span>+</span>', label:'Paramount+', all:'كل مسلسلات Paramount+', search:'ابحث في Paramount+...', top:'الأعلى تقييماً على Paramount+', latest:'أحدث مسلسلات Paramount+', newT:'Paramount+ new', badge:'Paramount+'},
+  peacock: {logo:'peacock', label:'Peacock', all:'كل مسلسلات Peacock', search:'ابحث في Peacock...', top:'الأعلى تقييماً على Peacock', latest:'أحدث مسلسلات Peacock', newT:'Peacock new', badge:'Peacock'},
+  bbcone: {logo:'BBC <span>One</span>', label:'BBC One', all:'كل مسلسلات BBC One', search:'ابحث في BBC One...', top:'الأعلى تقييماً على BBC One', latest:'أحدث مسلسلات BBC One', newT:'BBC One new', badge:'BBC One'},
+  channel4: {logo:'Channel <span>4</span>', label:'Channel 4', all:'كل مسلسلات Channel 4', search:'ابحث في Channel 4...', top:'الأعلى تقييماً على Channel 4', latest:'أحدث مسلسلات Channel 4', newT:'Channel 4 new', badge:'Channel 4'},
   netflix: {logo:'NETFLIX', label:'Netflix', all:'كل محتوى نتفلكس', search:'ابحث في نتفلكس...', top:'الأعلى تقييماً على نتفلكس', latest:'أحدث إضافات نتفلكس', newT:'نتفلكس new · حلقات جديدة', badge:'Netflix'}
 };
-const BR_LABEL = {pixar:'Pixar', marvel:'Marvel', starwars:'Star Wars', animation:'Disney Animation', channel:'Disney Channel', plus:'Disney+ Original', nature:'Disneynature', disney:'Disney', star:'Star', netflix:'Netflix'};
+const BR_LABEL = {pixar:'Pixar', marvel:'Marvel', starwars:'Star Wars', animation:'Disney Animation', channel:'Disney Channel', plus:'Disney+ Original', nature:'Disneynature', disney:'Disney', star:'Star', netflix:'Netflix', apple:'Apple TV+', prime:'Prime Video', hbo:'HBO Max', hulu:'Hulu', paramount:'Paramount+', peacock:'Peacock', bbc:'BBC One', ch4:'Channel 4'};
 const _isSer = x => x.kind === 'series';
+const _GEN_ROWS = [
+  {t:'الأعلى تقييماً (8+)', f:x => (+String(x.badge || '').replace(/[^\d.]/g, '') || 0) >= 8},
+  {t:'كوري', f:x => (x.cats || []).includes('korean')},
+  {t:'أنمي وياباني', f:x => (x.cats || []).includes('anime')},
+  {t:'هندي', f:x => (x.cats || []).includes('indian')},
+  {t:'كلاسيكيات', f:x => (+x.year || 9999) < 2015}
+];
 const BR_ROWS = {
+  appletv: _GEN_ROWS, prime: _GEN_ROWS, hbomax: _GEN_ROWS, hulu: _GEN_ROWS, paramount: _GEN_ROWS, peacock: _GEN_ROWS, bbcone: _GEN_ROWS, channel4: _GEN_ROWS,
   disney: [
     {t:'Pixar', f:(x, b) => b === 'pixar'},
     {t:'Marvel', f:(x, b) => b === 'marvel'},
@@ -904,7 +964,7 @@ function _brMeta(s){
   const k = '_bm_' + S.pp;
   if(s[k]) return s[k];
   const tt = (String(s.poster || '').match(/tt\d{5,}/) || [])[0];
-  const r = String(s.badge || '').match(/★\s*([\d.]+)/);
+  const r = String(s.badge || '').match(/★\s*([\d.]+)/) || (s._m2sr ? [0, String(s._m2sr)] : null);
   return s[k] = {
     wide: (s.backdrop && s.backdrop !== s.poster) ? s.backdrop : (tt ? 'https://images.metahub.space/background/medium/' + tt + '/img' : ''),
     year: s.year || _itemYear(s) || '', rating: r ? r[1] : '', votes: r ? +r[1] : 0, desc: s.overview || '',
@@ -914,7 +974,7 @@ function _brMeta(s){
 function _ppNewEps(){
   if(!S.pp || S.pp === 'shahid') return _getShahidNewEpisodes();
   const pid = S.pp;
-  if(pid === 'disney') return [];
+  if(pid !== 'netflix') return [];
   return _getNewEpisodes().filter(x => (pid === 'netflix' && _newEpBucket(x) === 'جديد نتفلكس') || _brandOf({name: x.series || String(x.name || '').replace(/\s*-\s*الحلقة.*$/, ''), kind: 'series'}, pid));
 }
 function openPlatPage(pid){
@@ -922,14 +982,14 @@ function openPlatPage(pid){
   if(!c) return;
   S.pp = pid; S.shLimit = 60; _shHeroIdx = 0;
   const v = document.getElementById('view-shahid');
-  if(v){ v.classList.remove('pp-shahid', 'pp-disney', 'pp-netflix'); v.classList.add('pp-' + pid); }
+  if(v){ v.classList.remove(...Object.keys(PP).map(k => 'pp-' + k)); v.classList.add('pp-' + pid); }
   const set = (id, f) => { const e = document.getElementById(id); if(e) f(e); };
   set('shLogo', e => e.innerHTML = c.logo);
   set('shSearch', e => { e.placeholder = c.search; e.value = ''; });
   set('shAllHd', e => e.textContent = c.all);
   set('shHero', e => e.innerHTML = '');
   set('shRows', e => e.innerHTML = '');
-  if(pid !== 'shahid'){ loadBrandMap(pid); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }
+  if(pid !== 'shahid'){ loadM2S(); if(BRAND.hasOwnProperty(pid)) loadBrandMap(pid); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }
   switchTab('shahid');
   renderShahidPage();
   if(v) v.scrollTop = 0;
@@ -944,7 +1004,7 @@ const _shIC = {};
 function _is4k(s){ return /2160p|\b4K\b|UHD/i.test(String(s.pageUrl || s.url || '')); }
 function _shItems(pidArg){
   const pid = pidArg || S.pp || 'shahid';
-  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length;
+  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length + '|' + (M2S ? 1 : 0) + '|' + (S.vsArSeries || []).length;
   if(!_shIC[pid] || _shIC[pid].k !== ck){ const pp = S.pp; S.pp = pid; _shIC[pid] = {k: ck, v: _shItemsBuild()}; S.pp = pp; }
   return _shIC[pid].v;
 }
@@ -972,11 +1032,11 @@ function _toPlus(s, pid){
   return _ppExtra[id];
 }
 let _shWarmT = 0;
-setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
+setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); loadM2S(); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
 function _shWarm(){
   clearTimeout(_shWarmT);
   _shWarmT = setTimeout(() => {
-    const run = () => { const pp = S.pp; ['shahid', 'disney', 'netflix'].forEach(pid => { S.pp = pid; _shItems(); }); S.pp = pp; };
+    const run = () => { const pp = S.pp; Object.keys(PP).forEach(pid => { S.pp = pid; _shItems(); }); S.pp = pp; };
     window.requestIdleCallback ? requestIdleCallback(run, {timeout: 3000}) : run();
   }, 800);
 }
@@ -984,13 +1044,18 @@ function _shItemsBuild(){
   const seen = new Set();
   if(S.pp && S.pp !== 'shahid'){
     const pid = S.pp, idx = new Map(), out = [];
-    [...(S.movies || []), ...(S.series || [])].forEach(s => {
-      if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return;
-      if(pid === 'disney' && !(s = _toPlus(s, pid))) return;
+    const add = s => {
       const k = s.source === 'vidsrc' && s.tmdb_id ? 'tm|' + s.kind + '|' + s.tmdb_id : _brNorm(s.name) + '|' + (s.kind === 'series' ? 's' : 'm');
       if(!idx.has(k)){ idx.set(k, out.length); out.push(s); }
       else if(_is4k(out[idx.get(k)]) && !_is4k(s)) out[idx.get(k)] = s;
+    };
+    if(BRAND.hasOwnProperty(pid)) [...(S.movies || []), ...(S.series || [])].forEach(s => {
+      if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return;
+      if(pid === 'disney' && !(s = _toPlus(s, pid))) return;
+      add(s);
     });
+    else (S.series || []).forEach(s => { if(s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === pid) add(s); });
+    _m2sItems(pid).forEach(add);
     return out;
   }
   return (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s) && _serPlatform(s) === 'shahid' && !seen.has(s.name) && seen.add(s.name));
