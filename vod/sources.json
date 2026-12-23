@@ -48,6 +48,30 @@
     "livePages": 0
   },
   {
+    "id": "elooy_ar",
+    "group": "مسلسلات عربية",
+    "kind": "series",
+    "catUrl": "https://abormze.github.io/MTK-MEDIA/vod/elooy/ar.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
+    "id": "elooy_tr",
+    "group": "مسلسلات تركية",
+    "kind": "series",
+    "catUrl": "https://abormze.github.io/MTK-MEDIA/vod/elooy/tr.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
+    "id": "elooy_fx",
+    "group": "مسلسلات أجنبية",
+    "kind": "series",
+    "catUrl": "https://abormze.github.io/MTK-MEDIA/vod/elooy/fx.json",
+    "liveUrl": "",
+    "livePages": 0
+  },
+  {
     "id": "3isk",
     "group": "مسلسلات تركية (قصة عشق)",
     "kind": "series",

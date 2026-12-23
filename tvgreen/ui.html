@@ -833,7 +833,7 @@ const SH_ROWS = [
   {t:'مسلسلات مصرية',  f:(m) => /مصر/.test(m.country || '')},
   {t:'مسلسلات سعودية', f:(m) => /السعودي/.test(m.country || '')},
   {t:'مسلسلات كويتية', f:(m) => /الكويت/.test(m.country || '')},
-  {t:'مسلسلات خليجية', f:(m) => /الامارات|الإمارات|قطر|البحرين|عمان/.test(m.country || '')},
+  {t:'مسلسلات خليجية', f:(m) => /الخليج|الامارات|الإمارات|قطر|البحرين|عمان/.test(m.country || '')},
   {t:'مسلسلات عراقية', f:(m) => /العراق/.test(m.country || '')},
   {t:'مسلسلات سورية',  f:(m) => /سوري/.test(m.country || '')},
   {t:'مسلسلات لبنانية', f:(m) => /لبنان/.test(m.country || '')},
@@ -1031,8 +1031,8 @@ function openPlatPage(pid){
 }
 function _shMeta(s){
   if(S.pp && S.pp !== 'shahid') return _brMeta(s);
-  const m = String((s && s.pageUrl) || '').match(/akwam\/series\/(\d+)/);
-  return (m && SHAHID_META[m[1]]) || {};
+  const u = String((s && s.pageUrl) || ''), m = u.match(/akwam\/series\/(\d+)/), e = u.match(/vod\/elooy\/s\/(\w+)\.json/);
+  return (m && SHAHID_META[m[1]]) || (e && SHAHID_META['el_' + e[1]]) || {};
 }
 const _shIC = {};
 function _is4k(s){ return /2160p|\b4K\b|UHD/i.test(String(s.pageUrl || s.url || '')); }

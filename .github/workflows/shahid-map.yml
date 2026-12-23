@@ -16,6 +16,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 tools/shahid_map.py
+      - name: Shahid/Netflix series from elooytv (ffprobe-verified)
+        run: |
+          sudo apt-get install -y -q ffmpeg
+          ELOOY_BUDGET=1500 python3 tools/elooy_catalog.py
+        continue-on-error: true
       - run: python3 tools/plat_brands.py
         continue-on-error: true
       - run: python3 tools/plat_series.py
@@ -30,7 +35,7 @@ jobs:
       - run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add vod/shahid.json vod/disney.json vod/netflix.json vod/plat_series.json vod/plat_play.json
+          git add -A vod/elooy && git add vod/shahid.json vod/disney.json vod/netflix.json vod/plat_series.json vod/plat_play.json
           git diff --cached --quiet && exit 0
           git commit -m "Platform maps: Shahid VIP, Disney+, Netflix"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 10; done
