@@ -1482,8 +1482,12 @@ function playVodUrl(title, pageUrl, keepModal){
       fetch(apiUrl)
         .then(r => r.json())
         .then(d => {
-          const srvs = (d && d.servers) || [];
+          let srvs = (d && d.servers) || [];
           if(!srvs.length){ showToast('Stream unavailable'); return; }
+          if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid'){
+            const vf = srvs.filter(x => x.id === 'vidfast');
+            srvs = vf.concat(srvs.filter(x => x.id !== 'vidfast'));
+          }
           if(window.Native && typeof Native.playVod === 'function'){
             const s1 = srvs[0].url;
             const s2 = srvs[1] ? srvs[1].url : '';
