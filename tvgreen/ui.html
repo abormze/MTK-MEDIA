@@ -3307,7 +3307,7 @@ function loadVidsrcHeCatalog(){
         year: x.year || ''
       });
       S.vsHeMovies = (d.movies || []).filter(x => !(Number(x.year) >= 2026)).map(x => mapItem(x, 'movie'));
-      S.vsHeSeries = (d.series || []).map(x => mapItem(x, 'series'));
+      S.vsHeSeries = (d.series || []).filter(x => !(Number(x.year) >= 2026)).map(x => mapItem(x, 'series'));
       if(S.tab === 'hebrew'){ renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); }
       if(S.tab === 'home') scheduleHomeRender();
     }).catch(() => { _vsHeLoading = false; });
@@ -3380,7 +3380,7 @@ function loadVidsrcArCatalog(){
         pageUrl: x.url || '', badge: x.rating ? ('★ ' + x.rating) : 'HD',
         source: 'vidsrc', year: x.year || '', overview: x.overview || ''
       }));
-      S.vsArSeries = (d.series || []).map(x => ({
+      S.vsArSeries = (d.series || []).filter(x => !(Number(x.year) >= 2026)).map(x => ({
         id: x.id, tmdb_id: x.tmdb_id, lang: 'ar', name: x.name,
         group: x.group || (x.cat === 'doc' ? 'Plus+ · وثائقي' : (x.cat === 'kids' ? 'Plus+ · أطفال' : 'Plus+ · مسلسلات')),
         cats: x.cats || [x.cat || 'series'],
