@@ -144,10 +144,11 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
     return priority, sorted(set(blocked)), results
 
 
-def probe_btolat_highlights(hl_data: dict | None):
+def probe_btolat_highlights(hl_data: dict | None, prev_dead: set[str] | None = None):
     """Find dead 404 btolat highlight IDs so the TV UI hides broken cards."""
     if not hl_data:
         return [], 0, 0
+    prev_dead = prev_dead or set()
     bids = []
     for x in hl_data.get("highlights") or []:
         u = str(x.get("url") or "")
@@ -161,28 +162,38 @@ def probe_btolat_highlights(hl_data: dict | None):
             f"https://panel.greentv.uk/api/v1/highlights/btolat_resolve?bid={urllib.parse.quote(bid)}",
             timeout=10,
         )
-        ok = False
+        # Only mark as dead on explicit 404 / missing stream URL; transient 5xx/timeouts preserve prior state
+        if st == 404:
+            return bid, "dead"
         if st == 200:
             try:
                 d = json.loads(raw.decode("utf-8", "replace"))
-                ok = bool(d.get("url"))
+                return bid, ("alive" if d.get("url") else "dead")
             except Exception:
-                ok = False
-        return bid, ok
+                return bid, "dead"
+        return bid, "transient"
 
     dead = []
     alive = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-        for bid, ok in ex.map(_check_bid, bids):
-            if ok:
-                alive += 1
-            else:
+        for bid, state in ex.map(_check_bid, bids):
+            if state == "dead" or (state == "transient" and bid in prev_dead):
                 dead.append(bid)
+            else:
+                alive += 1
     return sorted(set(dead)), alive, len(bids)
 
 
 def main():
     t0 = time.monotonic()
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out_path = os.path.join(repo_root, "tvgreen", "health.json")
+    prev_dead: set[str] = set()
+    try:
+        with open(out_path, encoding="utf-8") as f:
+            prev_dead = set(str(x) for x in (json.load(f).get("dead_btolat_ids") or []))
+    except Exception:
+        pass
     checks: dict[str, dict] = {}
     payloads: dict[str, dict] = {}
 
@@ -195,7 +206,7 @@ def main():
     plus_priority, plus_blocked, plus_checks = probe_plus_servers(
         payloads.get("plus_ar"), payloads.get("plus_he")
     )
-    dead_btolat, btolat_alive, btolat_total = probe_btolat_highlights(payloads.get("highlights"))
+    dead_btolat, btolat_alive, btolat_total = probe_btolat_highlights(payloads.get("highlights"), prev_dead)
 
     ok_cnt = sum(1 for v in checks.values() if v.get("ok"))
     fail_cnt = len(checks) - ok_cnt
