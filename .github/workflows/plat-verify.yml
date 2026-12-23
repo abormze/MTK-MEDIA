@@ -1,0 +1,56 @@
+name: Platform play-test (sharded)
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: number of parallel shards
+        default: '10'
+      budget:
+        description: seconds per shard
+        default: '3000'
+permissions:
+  contents: write
+concurrency: plat-verify
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.shard < fromJSON(inputs.shards)
+      - uses: actions/setup-python@v5
+        if: matrix.shard < fromJSON(inputs.shards)
+        with:
+          python-version: '3.12'
+      - if: matrix.shard < fromJSON(inputs.shards)
+        run: |
+          pip install -q playwright==1.47.0
+          python3 -m playwright install --with-deps chromium
+          sudo apt-get install -y -q xvfb
+          xvfb-run -a python3 tools/plat_verify.py --workers 8 --budget ${{ inputs.budget }} --shard ${{ matrix.shard }}/${{ inputs.shards }} --out play_${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        if: matrix.shard < fromJSON(inputs.shards)
+        with:
+          name: play_${{ matrix.shard }}
+          path: play_${{ matrix.shard }}.json
+  merge:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - run: |
+          python3 tools/plat_verify.py --merge parts/*/*.json
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add vod/plat_play.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Platform play-test results"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 10; done
