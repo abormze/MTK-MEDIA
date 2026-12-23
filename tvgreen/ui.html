@@ -1841,7 +1841,7 @@ function openAny(item){
 }
 
 function vodCardHtml(m, badge){
-  return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(m.id)}')">
+  return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(m.id)}','${m.lang === 'he' ? 'he' : ''}')">
     ${m.poster ? `<img src="${escAttr(m.poster)}" loading="lazy" alt=""/>` : ''}
     <div class="vposter-grad"></div>
     <span class="vposter-badge">${esc(m.badge || badge)}</span>
@@ -1895,10 +1895,15 @@ function liveCardHtml(c){
 }
 
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
-function clickVod(id){
-  const item = (S.edHeNew||[]).find(x=>x.id===id) || (S.edHeSeries||[]).find(x=>x.id===id) || (S.vsHeMovies||[]).find(x=>x.id===id) || (S.vsHeSeries||[]).find(x=>x.id===id) || (S.hebEnNew||[]).find(x=>x.id===id) || (S.hebEnSeries||[]).find(x=>x.id===id) || (S.t123New||[]).find(x=>x.id===id) || (S.t123Series||[]).find(x=>x.id===id) || (S.newEps||[]).find(x=>x.id===id) || S.movies.find(x=>x.id===id) || S.series.find(x=>x.id===id) || S.islamic.find(x=>x.id===id) || S.live.find(x=>x.id===id);
+function clickVod(id, lang){
+  const heb = [S.edHeNew, S.edHeSeries, S.vsHeMovies, S.vsHeSeries, S.hebEnNew, S.hebEnSeries, S.t123New, S.t123Series];
+  const gen = [S.newEps, S.movies, S.series, S.islamic, S.live];
+  const order = (lang === 'he' || (!lang && S.tab === 'hebrew')) ? heb.concat(gen) : gen.concat(heb);
+  let item = null;
+  for(let k = 0; k < order.length && !item; k++) item = (order[k] || []).find(x => x.id === id);
   if(item) openAny(item);
 }
+
 
 function _cwPosterMap(){
   try { return JSON.parse(localStorage.getItem('mtk_cw_posters') || '{}'); } catch(e){ return {}; }
@@ -1958,7 +1963,7 @@ function cwCardHtml(w){
 }
 
 function top10CardHtml(m, rank){
-  return `<div class=\"top10-wrap\" tabindex=\"0\" onclick="clickVod('${escAttr(m.id)}')">
+  return `<div class=\"top10-wrap\" tabindex=\"0\" onclick="clickVod('${escAttr(m.id)}','${m.lang === 'he' ? 'he' : ''}')">
     <div class="top10-num">${rank}</div>
     ${vodCardHtml(m, 'TOP '+rank)}
   </div>`;
