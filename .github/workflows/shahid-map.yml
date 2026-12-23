@@ -16,10 +16,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 tools/shahid_map.py
+      - run: python3 tools/plat_brands.py
+        continue-on-error: true
       - run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add vod/shahid.json
+          git add vod/shahid.json vod/disney.json vod/netflix.json
           git diff --cached --quiet && exit 0
-          git commit -m "SHAHID map: akwam series under Shahid VIP"
+          git commit -m "Platform maps: Shahid VIP, Disney+, Netflix"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 10; done
