@@ -193,6 +193,10 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 #view-shahid .vposter-badge{background:#00e084;color:#03140b}
 #view-shahid .vposter:hover,#view-shahid .vposter:focus,#view-shahid .vposter.tv-focus{border-color:#00e084;box-shadow:0 10px 26px rgba(0,224,132,.3)}
 .sh-more{display:block;margin:16px auto 0}
+.vposter{transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+#view-shahid .rail{padding:12px 8px 14px}
+#view-shahid .vposter.tv-focus,#view-shahid .top10-wrap.tv-focus .vposter{transform:scale(1.07);z-index:3}
+.sh-row{content-visibility:auto;contain-intrinsic-size:auto 320px}
 .vgrid .vposter,.vgrid .vcard{flex:none;width:100%;height:224px;border-radius:12px;background:#161821;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;contain:layout style paint;content-visibility:auto;contain-intrinsic-size:156px 224px}
 .empty{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px}
 
@@ -3090,13 +3094,89 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     return !!(el && el.isConnected && el.offsetWidth > 0 && el.offsetHeight > 0);
   }
 
+  const _FOC = ".vposter, .top10-wrap, .lcard, .vcard, .match-card, .by-card, .pod-show-card, .pod-ep-card";
+  let _lastNavT = 0;
+  function _cardOf(el){
+    let c = el;
+    while(c && c.parentElement && !(c.parentElement.classList.contains("rail") || c.parentElement.classList.contains("vgrid"))) c = c.parentElement;
+    return (c && c.parentElement && c.parentElement.parentElement) ? c : null;
+  }
+  function _focusScroll(el){
+    const now = Date.now();
+    const beh = (now - _lastNavT < 160) ? "auto" : "smooth";
+    _lastNavT = now;
+    const card = _cardOf(el);
+    const box = card && card.parentElement;
+    if(box && box.classList.contains("rail")){
+      const br = box.getBoundingClientRect(), r = card.getBoundingClientRect();
+      const pad = Math.min(140, br.width * 0.14);
+      let dx = 0;
+      if(r.left < br.left + pad) dx = r.left - br.left - pad;
+      else if(r.right > br.right - pad) dx = r.right - br.right + pad;
+      if(dx) box.scrollBy({left: dx, behavior: beh});
+    }
+    const shv = el.closest("#view-shahid");
+    if(shv){
+      if(el.closest(".sh-hero, .sh-top")){ shv.scrollTo({top: 0, behavior: beh}); return; }
+      const vr = shv.getBoundingClientRect();
+      const tr = (box && box.classList.contains("rail") ? (box.closest(".sh-row") || box) : (card || el)).getBoundingClientRect();
+      const want = vr.top + vr.height * 0.16;
+      if(Math.abs(tr.top - want) > 6) shv.scrollBy({top: tr.top - want, behavior: beh});
+      return;
+    }
+    try { el.scrollIntoView({block:"nearest", inline:"nearest", behavior:"auto"}); } catch(e){}
+  }
+  function _fastMove(el, dir){
+    if(!el || !isVisible(el)) return null;
+    const card = _cardOf(el);
+    if(!card || !card.matches(_FOC)) return null;
+    const box = card.parentElement, kids = box.children, idx = Array.prototype.indexOf.call(kids, card);
+    const isGrid = box.classList.contains("vgrid");
+    if(dir === "left" || dir === "right"){
+      let step = dir === "right" ? 1 : -1;
+      if(box.closest("#view-shahid")) step = -step;
+      const n = kids[idx + step];
+      if(n && n.matches(_FOC) && (!isGrid || Math.abs(n.offsetTop - card.offsetTop) < 4)) return n;
+      return isGrid ? null : card;
+    }
+    if(dir !== "up" && dir !== "down") return null;
+    if(isGrid){
+      let per = 0;
+      const t0 = kids[0].offsetTop;
+      while(per < kids.length && Math.abs(kids[per].offsetTop - t0) < 4) per++;
+      const n = kids[idx + (dir === "down" ? per : -per)];
+      if(n && n.matches(_FOC)) return n;
+      if(dir === "down") return null;
+      if(idx - per >= 0) return null;
+    }
+    const view = box.closest(".view");
+    if(!view) return null;
+    const boxes = Array.from(view.querySelectorAll(".rail, .vgrid")).filter(b => b.children.length && b.offsetHeight > 0 && b.children[0].matches(_FOC));
+    const tb = boxes[boxes.indexOf(box) + (dir === "down" ? 1 : -1)];
+    if(!tb) return null;
+    const cr = card.getBoundingClientRect(), fx = cr.left + cr.width / 2;
+    const tGrid = tb.classList.contains("vgrid");
+    const kids2 = tb.children;
+    const rowTop = tGrid ? kids2[dir === "down" ? 0 : kids2.length - 1].offsetTop : 0;
+    let best = null, bd = 1e9;
+    for(let i = 0; i < kids2.length; i++){
+      const k = kids2[i];
+      if(!k.matches(_FOC)) continue;
+      if(tGrid && Math.abs(k.offsetTop - rowTop) >= 4) continue;
+      const r = k.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - fx);
+      if(d < bd){ bd = d; best = k; }
+    }
+    return best;
+  }
+
   function setFocus(el){
     if(!el || !isVisible(el)) return false;
     if(curEl && curEl !== el) curEl.classList.remove("tv-focus");
     curEl = el;
     el.classList.add("tv-focus");
     try { el.focus({preventScroll:true}); } catch(e){ try{ el.focus(); }catch(_){} }
-    try { el.scrollIntoView({block:"nearest", inline:"nearest", behavior:"auto"}); } catch(e){}
+    _focusScroll(el);
     if(el.classList.contains("vposter")){
       const g = el.parentElement;
       if(g && (g.id === "gridMovies" || g.id === "gridSeries" || g.id === "gridIslamic")){
@@ -3328,6 +3408,8 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
 
     // 3) HOME / MOVIES / SERIES / FAVORITE / SETTINGS spatial navigation
+    const fm = _fastMove(curEl, dir);
+    if(fm){ if(fm !== curEl) setFocus(fm); return; }
     let all = focusablesInView();
     let nxt = moveSpatial(curEl, all, dir);
     if(!nxt && dir === "down" && S && (S.tab === "movies" || S.tab === "series")){
