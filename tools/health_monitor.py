@@ -430,15 +430,47 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
             for sid, info in ex.map(_probe_one, server_urls.items()):
                 results[sid] = info
 
-    # Rank: real-media-verified healthy servers first (by BASE_PLUS_ORDER), block dead/stuck servers
+    # Multi-show Netflix Top 10 verification on top healthy direct servers (Fauda already tested; add La Casa & Squid Game)
     healthy = [s for s, info in results.items() if info["ok"]]
     blocked = [s for s, info in results.items() if not info["ok"]]
+
+    def _tv_embed(sid: str, tid: str) -> str:
+        if sid == "vidrock":
+            return f"https://vidrock.net/tv/{tid}/1/1?server=2"
+        if sid == "vidnest":
+            return f"https://vidnest.fun/tv/{tid}/1/1"
+        if sid == "vidzee":
+            return f"https://player.vidzee.wtf/embed/tv/{tid}/1/1"
+        if sid == "vidfast":
+            return f"https://vidfast.pro/tv/{tid}/1/1?autoPlay=true&server=bravo"
+        return ""
+
+    extra_nf_ids = ("71446", "93405")  # La Casa de Papel S1E1, Squid Game S1E1
+    extra_probe_urls: dict[str, str] = {}
+    for sid in healthy[:3]:
+        for tid in extra_nf_ids:
+            eu = _tv_embed(sid, tid)
+            if eu:
+                extra_probe_urls[f"{sid}__{tid}"] = eu
+    if extra_probe_urls:
+        extra_res = _probe_plus_real_playback_chrome(extra_probe_urls, per_server_sec=8.5) or {}
+        for sid in healthy[:3]:
+            passes = 1  # Fauda 69557 already passed
+            for tid in extra_nf_ids:
+                k = f"{sid}__{tid}"
+                if extra_res.get(k, {}).get("ok"):
+                    passes += 1
+            results[sid]["netflix_top_ok"] = passes
+            results[sid]["netflix_top_total"] = 1 + len(extra_nf_ids)
 
     def rank_key(sid: str):
         base = BASE_PLUS_ORDER.index(sid) if sid in BASE_PLUS_ORDER else 50
         penalty = 20 if sid in DEGRADED_PLUS else 0
         err_pen = 10 if (results.get(sid, {}).get("media_err") or 0) >= 400 else 0
-        return (penalty + err_pen, base, results.get(sid, {}).get("sec", 9.9))
+        nf_ok = results.get(sid, {}).get("netflix_top_ok", 0)
+        nf_tot = results.get(sid, {}).get("netflix_top_total", 1 + len(extra_nf_ids))
+        nf_miss = max(0, nf_tot - nf_ok)
+        return (penalty + err_pen + nf_miss * 15, base, results.get(sid, {}).get("sec", 9.9))
 
     priority = sorted(healthy, key=rank_key)
     if not priority:
@@ -759,7 +791,7 @@ def probe_plus_movie_and_ar_sub(plus_priority: list[str]):
 
     plus_ar_sub_ok = False
     st, _, raw = fetch_raw(
-        "https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id=65495&s=1&e=1&lang=ar",
+        "https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id=69557&s=1&e=1&lang=ar",
         timeout=12,
     )
     if st == 200:
