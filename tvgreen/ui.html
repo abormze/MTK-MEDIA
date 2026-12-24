@@ -3785,7 +3785,6 @@ function _hebSectionPool(){
     return b[S.vipCat || 'חדש'] || b['חדש'] || [];
   }
   if(S.hebCat === 'חדש · ישראלי') return hebN;
-  if(S.hebCat === '⚽ ליגת העל · תקצירים') return S.ipflHe || [];
   if(S.hebCat === 'Turk+ · טורקי 1080p') return dedupTr([...chTr, ...edS]);
   if(S.hebCat === 'Turk+ · פרקים חדשים') return edN;
   if(S.hebCat === 'Plus+ · סרטים') return vsM;
@@ -3816,7 +3815,6 @@ function renderHebrewSection(){
   if(!S.newEps) loadNewEpisodes();
   loadChurrosVip();
   loadChurrosTurkishHe();
-  loadIpflHighlights();
   loadTurkish123Catalog();
   loadVidsrcHeCatalog();
   loadExpressDiziCatalog();
@@ -3836,7 +3834,6 @@ function renderHebrewPills(){
   const vipB = _vipBuckets();
   const cats = [
     {k:'VIP', cnt:(vipB['הכל'] || []).length},
-    {k:'⚽ ליגת העל · תקצירים', cnt:(S.ipflHe || []).length},
     {k:'חדש · ישראלי', cnt:hebN.length},
     {k:'Turk+ · טורקי 1080p', cnt:chTr.length + edS.length},
     {k:'Turk+ · פרקים חדשים', cnt:edN.length},
