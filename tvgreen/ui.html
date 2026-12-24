@@ -199,9 +199,13 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .sh-row{margin-bottom:22px;content-visibility:auto;contain-intrinsic-size:270px}
 .sh-row-hd{font-size:19px;font-weight:900;color:#fff;margin:0 0 10px;direction:rtl;text-align:right;border-right:4px solid var(--pp,#00e084);padding-right:10px}
 .sh-row-hd small{color:#9ca3af;font-size:12px;font-weight:700;margin-right:6px}
-.sh-row-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;border-right:4px solid var(--pp,#00e084);padding:4px 10px 4px 14px;border-radius:6px;cursor:pointer;font-family:inherit}
-.sh-row-btn:hover,.sh-row-btn.tv-focus{background:rgba(255,255,255,.1);outline:2px solid var(--pp,#00e084)}
-.sh-cat-more{font-size:12px;font-weight:700;color:var(--pp,#00e084);margin-right:8px}
+.sh-row-btn{display:inline-flex;align-items:center;background:none;border:0;border-right:4px solid var(--pp,#00e084);padding:4px 10px 4px 14px;border-radius:6px;cursor:pointer;font-family:inherit;color:#fff}
+.sh-row-btn:hover,.sh-row-btn.tv-focus{background:rgba(255,255,255,.14);outline:2px solid var(--pp,#00e084)}
+.sh-cat-more{font-size:12px;font-weight:700;color:var(--pp,#00e084);margin-right:10px}
+.sh-more-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:215px;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.22);color:#fff;text-align:center;padding:12px}
+.sh-more-card:hover,.sh-more-card.tv-focus{background:rgba(255,255,255,.14);border-color:var(--pp,#00e084);border-style:solid}
+.sh-more-card b{font-size:17px;color:var(--pp,#00e084);margin-bottom:6px}
+.sh-more-card small{font-size:12px;color:#cbd5e1}
 .sh-cat-bar{display:none;align-items:center;gap:12px;margin:0 0 14px;direction:rtl}
 .sh-cat-back{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);padding:8px 16px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
 .sh-cat-back:hover,.sh-cat-back.tv-focus{background:var(--pp,#00e084);color:#000;border-color:var(--pp,#00e084)}
@@ -1412,7 +1416,7 @@ function closeShCat(){
   if(bar) bar.style.display = 'none';
   if(hd) hd.textContent = (PP[S.pp || 'shahid'] || PP.shahid).all;
   renderShahidGrid();
-  const btn = prevKey && document.querySelector('#shRows .sh-row-btn[data-cat="' + prevKey + '"]');
+  const btn = prevKey && Array.from(document.querySelectorAll('#shRows .sh-row-btn')).find(b => b.getAttribute('data-cat') === prevKey);
   if(btn && window.tvSetFocus) window.tvSetFocus(btn);
   else if(window.tvSetFocus){
     const first = document.querySelector('#shHero .sh-play') || document.querySelector('#shRows .vposter');
@@ -1436,16 +1440,20 @@ function renderShahidPage(){
   const hero = document.getElementById('shHero');
   if(hero && !hero.querySelector('.tv-focus')) hero.innerHTML = _shHeroHtml();
   if(hero) hero.style.display = (!S.shCat && _shHeroList.length) ? 'block' : 'none';
-  _shCatLists = {};
-  let _rk = 0;
+  const ppId = S.pp || 'shahid';
   const row = (t, cards, n, fullItems) => {
     if(!cards) return '';
-    const key = 'c' + (++_rk);
-    if(fullItems && fullItems.length) _shCatLists[key] = {title: t, items: fullItems};
-    const hd = (fullItems && fullItems.length)
-      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${key}" onclick="openShCat('${key}')">${esc(t)}${n ? ` <small>(${n})</small>` : ''}<span class="sh-cat-more">عرض الكل ‹</span></button></div>`
+    const key = ppId + '::' + t;
+    const hasMore = !!(fullItems && fullItems.length);
+    if(hasMore) _shCatLists[key] = {title: t, items: fullItems};
+    const keyAttr = esc(key);
+    const hd = hasMore
+      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openShCat(this.getAttribute('data-cat'))">${esc(t)}${n ? ` <small>(${n})</small>` : ''}<span class="sh-cat-more">عرض الكل ‹</span></button></div>`
       : `<div class="sh-row-hd">${esc(t)}${n ? ` <small>(${n})</small>` : ''}</div>`;
-    return `<div class="sh-row">${hd}<div class="rail">${cards}</div></div>`;
+    const moreCard = (hasMore && fullItems.length > 8)
+      ? `<div class="vposter sh-more-card" role="button" tabindex="0" data-cat="${keyAttr}" onclick="openShCat(this.getAttribute('data-cat'))"><b>عرض الكل ‹</b><small>${esc(t)} (${n || fullItems.length})</small></div>`
+      : '';
+    return `<div class="sh-row">${hd}<div class="rail">${cards}${moreCard}</div></div>`;
   };
   const newEps = _ppNewEps();
   let html = row(C.newT, newEps.slice(0, 10).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length, newEps);
@@ -4188,6 +4196,24 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
   }
   function _fastMove(el, dir){
     if(!el || !isVisible(el)) return null;
+    if(el.classList.contains("sh-row-btn")){
+      const curRow = el.closest(".sh-row");
+      if(dir === "left" || dir === "right") return el;
+      if(dir === "down" && curRow){
+        const r = curRow.querySelector(".rail");
+        if(r && r.children.length && r.children[0].matches(_FOC)) return r.children[0];
+      }
+      if(dir === "up" && curRow){
+        let prev = curRow.previousElementSibling;
+        while(prev && !prev.classList.contains("sh-row")) prev = prev.previousElementSibling;
+        if(prev){
+          const r = prev.querySelector(".rail");
+          if(r && r.children.length && r.children[0].matches(_FOC)) return r.children[0];
+        }
+        return null;
+      }
+      return null;
+    }
     // Instant O(1) horizontal move inside pager, pills, or platform rail
     const pbox = el.parentElement;
     if(pbox && (pbox.classList.contains("pager") || pbox.classList.contains("pills") || pbox.classList.contains("plat-rail"))){
@@ -4248,6 +4274,21 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     const view = box.closest(".view");
     if(!view) return null;
+    const shRow = box.classList.contains("rail") && box.closest(".sh-row");
+    if(shRow){
+      if(dir === "up"){
+        const btn = shRow.querySelector(".sh-row-btn");
+        if(btn && isVisible(btn)) return btn;
+      }
+      if(dir === "down"){
+        let nxt = shRow.nextElementSibling;
+        while(nxt && !nxt.classList.contains("sh-row")) nxt = nxt.nextElementSibling;
+        if(nxt){
+          const btn = nxt.querySelector(".sh-row-btn");
+          if(btn && isVisible(btn)) return btn;
+        }
+      }
+    }
     const boxes = Array.from(view.querySelectorAll(".rail, .vgrid")).filter(b => b.children.length && b.offsetHeight > 0 && b.children[0].matches(_FOC));
     const tb = boxes[boxes.indexOf(box) + (dir === "down" ? 1 : -1)];
     if(!tb) return null;
