@@ -4,6 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>TV GREEN</title>
+<link rel="preconnect" href="https://vidnest.fun" crossorigin/>
+<link rel="dns-prefetch" href="https://ss-cf.ehgfdas.workers.dev"/>
 <link rel="preconnect" href="https://vidrock.net" crossorigin/>
 <link rel="dns-prefetch" href="https://img1.hscow.com"/>
 <link rel="preconnect" href="https://player.vidzee.wtf" crossorigin/>
@@ -1886,17 +1888,19 @@ function playVodUrl(title, pageUrl, keepModal){
     }
     if(apiUrl){
       const _th = window._TV_HEALTH || {};
-      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidrock', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
+      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidzee', 'vidrock', 'vidnest', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
       const _blk = Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc'];
       const _tid = encodeURIComponent(parts[2] || '');
       const _isMov = parts[1] === 'movie';
       const _lang = _isMov ? (parts[3] || 'he') : (parts[5] || 'he');
       const _directMap = _isMov
         ? {
+            vidnest: 'https://vidnest.fun/movie/' + _tid,
             vidrock: 'https://vidrock.net/movie/' + _tid,
             vidzee: 'https://player.vidzee.wtf/embed/movie/' + _tid
           }
         : {
+            vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
             vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
@@ -2233,7 +2237,7 @@ function renderYtHub(k){
 }
 
 window._TV_HEALTH = {
-  plus_priority: ['vidrock', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'],
+  plus_priority: ['vidzee', 'vidrock', 'vidnest', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'],
   plus_blocked: ['cinesrc'],
   dead_btolat: new Set(),
   dead_yt: new Set(),
