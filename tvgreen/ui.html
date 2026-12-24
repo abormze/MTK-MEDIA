@@ -2501,7 +2501,7 @@ function liveCardHtml(c){
 
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id, lang){
-  const heb = [S.edHeNew, S.edHeSeries, S.vsHeMovies, S.vsHeSeries, S.hebEnNew, S.hebEnSeries, S.t123New, S.t123Series];
+  const heb = [S.churrosVip, S.churrosTrHe, S.edHeNew, S.edHeSeries, S.vsHeMovies, S.vsHeSeries, S.hebEnNew, S.hebEnSeries, S.t123New, S.t123Series];
   const gen = [S.newEps, S.movies, S.series, Object.values(_ppExtra), S.islamic, S.live];
   const order = (lang === 'he' || (!lang && S.tab === 'hebrew')) ? heb.concat(gen) : gen.concat(heb);
   let item = null;
@@ -3889,6 +3889,7 @@ function loadChurrosVip(){
         name: x.he || x.n, orig_name: x.n || '',
         group: 'VIP', kind: x.k === 'm' ? 'movie' : 'series',
         poster: x.p || '', backdrop: x.p || '',
+        pageUrl: x.k === 'm' ? ('vidsrc:movie:' + x.t + ':he') : '',
         year: x.y || 0, rating: x.r || 0,
         badge: x.y ? ('VIP · ' + x.y) : 'VIP · HD',
         cats: x.cats || [], lang: 'he', source: 'vidsrc'
