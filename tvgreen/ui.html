@@ -2240,18 +2240,38 @@ function loadIpflHighlights(){
       if(S.tab === 'kaduregel') renderKaduregelSection();
     }).catch(() => { HL.ipflLoading = false; });
 }
+function _kdgDedup(arr){
+  const seen = new Set();
+  return arr.filter(x => {
+    const k = String(x.url || x.id || x.title || '');
+    if(!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
 function _kdgBuckets(){
-  const all = HL.ipfl || [];
+  const ipfl = HL.ipfl || [];
+  const hl = HL.highlights || [];
+  const ilAll = hl.filter(x => (x.cats||[]).some(c => String(c).startsWith('il_')));
+  const ilHaal = hl.filter(x => (x.cats||[]).includes('il_haal'));
+  const ilLeumit = hl.filter(x => (x.cats||[]).includes('il_leumit'));
+  const ilAlef = hl.filter(x => (x.cats||[]).includes('il_alef'));
+  const ipflHl = ipfl.filter(x => (x.cats||[]).includes('ipfl_hl'));
+  const ipflExt = ipfl.filter(x => (x.cats||[]).includes('ipfl_ext'));
+  const ipflFull = ipfl.filter(x => (x.cats||[]).includes('ipfl_full'));
   return {
-    'תקצירים · ליגת העל': all.filter(x => (x.cats||[]).includes('ipfl_hl')),
-    'תקצירים מורחבים': all.filter(x => (x.cats||[]).includes('ipfl_ext')),
-    'משחקים מלאים': all.filter(x => (x.cats||[]).includes('ipfl_full')),
-    'הכל': all
+    'ליגת העל · תקצירים': _kdgDedup([...ipflHl, ...ilHaal]),
+    'תקצירים מורחבים': _kdgDedup(ipflExt),
+    'משחקים מלאים': _kdgDedup(ipflFull),
+    'ליגה לאומית': _kdgDedup(ilLeumit),
+    "ליגה א' צפון": _kdgDedup(ilAlef),
+    'הכל': _kdgDedup([...ipfl, ...ilAll])
   };
 }
 function renderKaduregelSection(){
-  if(!S.kdgCat) S.kdgCat = 'תקצירים · ליגת העל';
+  if(!S.kdgCat) S.kdgCat = 'ליגת העל · תקצירים';
   loadIpflHighlights();
+  if(!HL.loaded && !HL.loading) loadHighlights(false);
   renderKaduregelPills();
   renderKaduregelGrid();
 }
@@ -2302,6 +2322,7 @@ function loadHighlights(force){
       HL.highlights = d.highlights || [];
       HL.fullMatches = d.full_matches || [];
       renderHighlights();
+      if(S.tab === 'kaduregel') renderKaduregelSection();
     }).catch(() => { HL.loading = false; });
 }
 function pickHlCat(cid){
@@ -2325,10 +2346,12 @@ function renderHighlights(){
   const fg = document.getElementById('fmGrid');
   const fb = document.getElementById('fmBox');
   if(hp){
-    const cats = HL.categories.length ? HL.categories : [
+    const rawCats = HL.categories.length ? HL.categories : [
       {id:'all',name:'الكل',count:HL.highlights.length},
       {id:'full',name:'مباريات كاملة',count:HL.fullMatches.length}
     ];
+    const cats = rawCats.filter(c => !String(c.id || '').startsWith('il_'));
+    if(!cats.some(c => c.id === HL.cat) && cats.length) HL.cat = cats[0].id;
     hp.innerHTML = cats.map(c =>
       `<button class="pill${HL.cat===c.id?' on':''}" tabindex="0" onclick="pickHlCat('${escAttr(c.id)}')">${esc(c.name)}${c.count?` (${c.count})`:''}</button>`
     ).join('');

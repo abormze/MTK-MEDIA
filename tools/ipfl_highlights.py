@@ -118,7 +118,7 @@ def get_playlists() -> list[tuple[str, str]]:
                 walk(x)
 
     walk(d)
-    return pls[:18]
+    return pls[:30]
 
 
 def fetch_playlist_videos(args: tuple[str, str]) -> list[dict]:
