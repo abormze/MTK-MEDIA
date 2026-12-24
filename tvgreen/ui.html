@@ -2203,8 +2203,31 @@ setTimeout(() => {
     }).catch(() => {});
 }, 400);
 
-const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[]};
+const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[], ipfl:[], ipflLoaded:false, ipflLoading:false};
+function loadIpflHighlights(){
+  if(HL.ipflLoaded || HL.ipflLoading) return;
+  HL.ipflLoading = true;
+  const bust = '?v=' + Math.floor(Date.now() / 600000);
+  const rawU = 'https://raw.githubusercontent.com/abormze/MTK-MEDIA/main/vod/ipfl_highlights.json' + bust;
+  const pgU = 'https://abormze.github.io/MTK-MEDIA/vod/ipfl_highlights.json' + bust;
+  fetch(rawU).then(r => r.ok ? r.json() : fetch(pgU).then(r2 => r2.ok ? r2.json() : null))
+    .catch(() => fetch(pgU).then(r2 => r2.ok ? r2.json() : null).catch(() => null))
+    .then(d => {
+      HL.ipflLoading = false;
+      if(!d || !Array.isArray(d.items)) return;
+      HL.ipflLoaded = true;
+      HL.ipfl = d.items;
+      S.ipflHe = d.items.map(x => ({
+        id: x.id, name: x.title, group: '⚽ ליגת העל · תקצירים',
+        kind: 'movie', poster: x.poster || '', backdrop: x.poster || '',
+        pageUrl: x.url, badge: x.badge || 'תקציר', lang: 'he', source: 'ipfl'
+      }));
+      if(S.tab === 'highlights') renderHighlights();
+      if(S.tab === 'hebrew') renderHebrewSection();
+    }).catch(() => { HL.ipflLoading = false; });
+}
 function loadHighlights(force){
+  loadIpflHighlights();
   if(HL.loading) return;
   if(HL.loaded && !force){ renderHighlights(); return; }
   HL.loading = true;
@@ -2240,10 +2263,18 @@ function renderHighlights(){
   const fg = document.getElementById('fmGrid');
   const fb = document.getElementById('fmBox');
   if(hp){
-    const cats = HL.categories.length ? HL.categories : [
+    const baseCats = HL.categories.length ? HL.categories : [
       {id:'all',name:'الكل',count:HL.highlights.length},
       {id:'full',name:'مباريات كاملة',count:HL.fullMatches.length}
     ];
+    const ipflHlC = HL.ipfl.filter(x => (x.cats||[]).includes('ipfl_hl')).length;
+    const ipflExtC = HL.ipfl.filter(x => (x.cats||[]).includes('ipfl_ext')).length;
+    const ipflFullC = HL.ipfl.filter(x => (x.cats||[]).includes('ipfl_full')).length;
+    const cats = baseCats.concat([
+      {id:'ipfl_hl', name:'⚽ ליגת העל · תקצירים', count:ipflHlC},
+      {id:'ipfl_ext', name:'⚽ תקצירים מורחבים', count:ipflExtC},
+      {id:'ipfl_full', name:'⚽ משחקים מלאים · ישראלי', count:ipflFullC}
+    ]);
     hp.innerHTML = cats.map(c =>
       `<button class="pill${HL.cat===c.id?' on':''}" tabindex="0" onclick="pickHlCat('${escAttr(c.id)}')">${esc(c.name)}${c.count?` (${c.count})`:''}</button>`
     ).join('');
@@ -2254,13 +2285,16 @@ function renderHighlights(){
     hg.style.display = showHl ? '' : 'none';
     if(showHl){
       const _deadBt = (window._TV_HEALTH && window._TV_HEALTH.dead_btolat) || null;
-      const list = HL.highlights.filter(x => {
-        if(!(x.cats||[]).includes(HL.cat)) return false;
-        if(_deadBt && _deadBt.size && String(x.url||'').startsWith('btolat:')){
-          if(_deadBt.has(String(x.url).slice(7))) return false;
-        }
-        return true;
-      });
+      const isIpfl = String(HL.cat || '').startsWith('ipfl_');
+      const list = isIpfl
+        ? HL.ipfl.filter(x => (x.cats||[]).includes(HL.cat))
+        : HL.highlights.filter(x => {
+            if(!(x.cats||[]).includes(HL.cat)) return false;
+            if(_deadBt && _deadBt.size && String(x.url||'').startsWith('btolat:')){
+              if(_deadBt.has(String(x.url).slice(7))) return false;
+            }
+            return true;
+          });
       const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
       const page = Math.min(Math.max(1, S.hlPage || 1), pages);
       S.hlPage = page;
@@ -2501,7 +2535,7 @@ function liveCardHtml(c){
 
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id, lang){
-  const heb = [S.churrosVip, S.churrosTrHe, S.edHeNew, S.edHeSeries, S.vsHeMovies, S.vsHeSeries, S.hebEnNew, S.hebEnSeries, S.t123New, S.t123Series];
+  const heb = [S.churrosVip, S.churrosTrHe, S.ipflHe, S.edHeNew, S.edHeSeries, S.vsHeMovies, S.vsHeSeries, S.hebEnNew, S.hebEnSeries, S.t123New, S.t123Series];
   const gen = [S.newEps, S.movies, S.series, Object.values(_ppExtra), S.islamic, S.live];
   const order = (lang === 'he' || (!lang && S.tab === 'hebrew')) ? heb.concat(gen) : gen.concat(heb);
   let item = null;
@@ -3751,6 +3785,7 @@ function _hebSectionPool(){
     return b[S.vipCat || 'חדש'] || b['חדש'] || [];
   }
   if(S.hebCat === 'חדש · ישראלי') return hebN;
+  if(S.hebCat === '⚽ ליגת העל · תקצירים') return S.ipflHe || [];
   if(S.hebCat === 'Turk+ · טורקי 1080p') return dedupTr([...chTr, ...edS]);
   if(S.hebCat === 'Turk+ · פרקים חדשים') return edN;
   if(S.hebCat === 'Plus+ · סרטים') return vsM;
@@ -3781,6 +3816,7 @@ function renderHebrewSection(){
   if(!S.newEps) loadNewEpisodes();
   loadChurrosVip();
   loadChurrosTurkishHe();
+  loadIpflHighlights();
   loadTurkish123Catalog();
   loadVidsrcHeCatalog();
   loadExpressDiziCatalog();
@@ -3800,6 +3836,7 @@ function renderHebrewPills(){
   const vipB = _vipBuckets();
   const cats = [
     {k:'VIP', cnt:(vipB['הכל'] || []).length},
+    {k:'⚽ ליגת העל · תקצירים', cnt:(S.ipflHe || []).length},
     {k:'חדש · ישראלי', cnt:hebN.length},
     {k:'Turk+ · טורקי 1080p', cnt:chTr.length + edS.length},
     {k:'Turk+ · פרקים חדשים', cnt:edN.length},
