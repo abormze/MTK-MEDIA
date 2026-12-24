@@ -1,0 +1,27 @@
+name: Churros VIP Full Auto Sync
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: churros-vip
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pull & verify all VIP categories from churros.tv
+        run: python3 tools/churros_vip.py
+      - name: Publish updated vod/churros_vip.json
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add vod/churros_vip.json vod/churros_vip_cache.json
+          git diff --cached --quiet && exit 0
+          git commit -m "vod: auto sync verified VIP catalog from churros.tv"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
