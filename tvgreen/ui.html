@@ -865,7 +865,48 @@ const SH_ROWS = [
 ];
 let _shHeroIdx = 0, _shHeroTimer = null, _shHeroList = [];
 const BRAND = {disney: null, netflix: null}, _brandLoading = {};
-let M2S = null, _m2sLoading = false, PLAY = null, _playLoading = false, TC_NF = null, _tcNfLoading = false, VIOLA = null, _violaLoading = false;
+let M2S = null, _m2sLoading = false, PLAY = null, _playLoading = false, TC_NF = null, _tcNfLoading = false, VIOLA = null, _violaLoading = false, LZ_DN = null, _lzDnLoading = false;
+function loadLarozaDisney(){
+  if(LZ_DN || _lzDnLoading) return;
+  _lzDnLoading = true;
+  const bust = '?t=' + Math.floor(Date.now() / 1800000);
+  const rawU = 'https://raw.githubusercontent.com/abormze/MTK-MEDIA/main/vod/laroza_disney.json' + bust;
+  const pagesU = 'https://abormze.github.io/MTK-MEDIA/vod/laroza_disney.json' + bust;
+  fetch(rawU).then(r => r.ok ? r.json() : fetch(pagesU).then(r2 => r2.ok ? r2.json() : null))
+    .catch(() => fetch(pagesU).then(r2 => r2.ok ? r2.json() : null).catch(() => null))
+    .then(d => {
+      _lzDnLoading = false;
+      if(!d || !Array.isArray(d.movies)) return;
+      LZ_DN = d;
+      if(typeof renderPlatformBars === 'function') renderPlatformBars();
+      if(S.tab === 'shahid' && S.pp === 'disney') renderShahidPage();
+    }).catch(() => { _lzDnLoading = false; });
+}
+function _larozaDisneyItems(){
+  if(!LZ_DN || !Array.isArray(LZ_DN.movies)) return [];
+  const out = [];
+  LZ_DN.movies.forEach(r => {
+    if(!r || !r.t) return;
+    if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
+    const id = 'lz_m_' + r.t;
+    if(!_ppExtra[id]){
+      _ppExtra[id] = {
+        id, tmdb_id: r.t, lang: 'ar', kind: 'movie', source: 'vidsrc', _tc: 1,
+        name: r.a || r.n || '', en_name: r.n || '',
+        group: 'Disney+ · أفلام',
+        poster: r.p || (r.i ? 'https://images.metahub.space/poster/medium/' + r.i + '/img' : ''),
+        backdrop: r.i ? 'https://images.metahub.space/background/medium/' + r.i + '/img' : (r.p || ''),
+        pageUrl: 'vidsrc:movie:' + r.t + ':ar',
+        badge: r.r ? '★ ' + r.r : 'HD', year: r.y || '', overview: '',
+        _g: Array.isArray(r.g) ? r.g : ['kids'], _m2sr: r.r || 0
+      };
+    }
+    const x = _ppExtra[id];
+    x._b_disney = r.b || 'animation';
+    out.push(x);
+  });
+  return out;
+}
 function loadViolaPlatforms(){
   if(VIOLA || _violaLoading) return;
   _violaLoading = true;
@@ -1148,7 +1189,7 @@ function openPlatPage(pid){
   set('shAllHd', e => e.textContent = c.all);
   set('shHero', e => e.innerHTML = '');
   set('shRows', e => e.innerHTML = '');
-  if(pid !== 'shahid'){ loadM2S(); loadViolaPlatforms(); if(pid === 'netflix') loadTopCinemaNetflix(); if(BRAND.hasOwnProperty(pid)) loadBrandMap(pid); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }
+  if(pid !== 'shahid'){ loadM2S(); loadViolaPlatforms(); if(pid === 'netflix') loadTopCinemaNetflix(); if(pid === 'disney') loadLarozaDisney(); if(BRAND.hasOwnProperty(pid)) loadBrandMap(pid); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }
   switchTab('shahid');
   renderShahidPage();
   if(v) v.scrollTop = 0;
@@ -1163,7 +1204,7 @@ const _shIC = {};
 function _is4k(s){ return /2160p|\b4K\b|UHD/i.test(String(s.pageUrl || s.url || '')); }
 function _shItems(pidArg){
   const pid = pidArg || S.pp || 'shahid';
-  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length + '|' + (M2S ? 1 : 0) + '|' + (PLAY ? 1 : 0) + '|' + (TC_NF ? 1 : 0) + '|' + (VIOLA ? 1 : 0) + '|' + (S.vsArSeries || []).length;
+  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length + '|' + (M2S ? 1 : 0) + '|' + (PLAY ? 1 : 0) + '|' + (TC_NF ? 1 : 0) + '|' + (VIOLA ? 1 : 0) + '|' + (LZ_DN ? 1 : 0) + '|' + (S.vsArSeries || []).length;
   if(!_shIC[pid] || _shIC[pid].k !== ck){ const pp = S.pp; S.pp = pid; _shIC[pid] = {k: ck, v: _shItemsBuild()}; S.pp = pp; }
   return _shIC[pid].v;
 }
@@ -1191,7 +1232,7 @@ function _toPlus(s, pid){
   return _ppExtra[id];
 }
 let _shWarmT = 0;
-setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); loadM2S(); loadViolaPlatforms(); loadTopCinemaNetflix(); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
+setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); loadM2S(); loadViolaPlatforms(); loadTopCinemaNetflix(); loadLarozaDisney(); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
 function _shWarm(){
   clearTimeout(_shWarmT);
   _shWarmT = setTimeout(() => {
@@ -1223,6 +1264,7 @@ function _shItemsBuild(){
     if(pid === 'netflix') _pinnedTopItems().forEach(add);
     _violaItems(pid).forEach(add);
     if(pid === 'netflix') _tcNetflixItems().forEach(add);
+    if(pid === 'disney') _larozaDisneyItems().forEach(add);
     if(BRAND.hasOwnProperty(pid)) [...(S.movies || []), ...(S.series || [])].forEach(s => {
       if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return;
       if(pid === 'disney' && !(s = _toPlus(s, pid))) return;
