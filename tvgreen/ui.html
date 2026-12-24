@@ -427,6 +427,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
       <button class="nav-item" data-tab="programs" onclick="switchTab('programs')">برامج ومسرح</button>
       <button class="nav-item" data-tab="hebrew" onclick="switchTab('hebrew')">עברית</button>
+      <button class="nav-item" data-tab="kaduregel" onclick="switchTab('kaduregel')">⚽ כדורגל</button>
       <button class="nav-item" data-tab="islamic" onclick="switchTab('islamic')">Islamic</button>
       <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
       <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
@@ -635,6 +636,16 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="S.hebPage=1;renderHebrewGrid()"/>
     <div class="vgrid" id="gridHebrew"></div>
     <div class="pager" id="hebPager"></div>
+  </div>
+
+  <!-- KADUREGEL (HEBREW SPORTS HIGHLIGHTS) -->
+  <div id="view-kaduregel" class="view">
+    <div class="sec-title">⚽ כדורגל</div>
+    <div class="sec-sub">ליגת Winner • תקצירים • תקצירים מורחבים • משחקים מלאים • עדכון אוטומטי</div>
+    <div class="pills" id="kdgPills"></div>
+    <input id="kdgSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש תקצירים ומשחקים..." oninput="S.kdgPage=1;renderKaduregelGrid()"/>
+    <div class="vgrid" id="gridKaduregel"></div>
+    <div class="pager" id="kdgPager"></div>
   </div>
 
   <!-- ISLAMIC -->
@@ -1492,7 +1503,8 @@ function goGridPage(kind, p){
     sh:  {key:'shPage',  fn:renderShahidGrid,  grid:'shGrid',     view:'view-shahid'},
     mov: {key:'movPage', fn:renderMoviesGrid,  grid:'gridMovies', view:'view-movies'},
     ser: {key:'serPage', fn:renderSeriesGrid,  grid:'gridSeries', view:'view-series'},
-    heb: {key:'hebPage', fn:renderHebrewGrid,  grid:'gridHebrew', view:'view-hebrew'},
+    heb: {key:'hebPage', fn:renderHebrewGrid,    grid:'gridHebrew',    view:'view-hebrew'},
+    kdg: {key:'kdgPage', fn:renderKaduregelGrid, grid:'gridKaduregel', view:'view-kaduregel'},
     isl: {key:'islPage', fn:renderIslamicGrid, grid:'gridIslamic',view:'view-islamic'},
     hl:  {key:'hlPage',  fn:renderHighlights,  grid:'hlGrid',     view:'view-highlights'},
     fm:  {key:'fmPage',  fn:renderHighlights,  grid:'fmGrid',     view:'view-highlights'}
@@ -1953,6 +1965,7 @@ function switchTab(tab){
     if(prevTab === 'movies'){ _clr('gridMovies'); _tabDirty.movies = true; }
     else if(prevTab === 'series'){ _clr('gridSeries'); _tabDirty.series = true; }
     else if(prevTab === 'hebrew'){ _clr('gridHebrew'); }
+    else if(prevTab === 'kaduregel'){ _clr('gridKaduregel'); }
     else if(prevTab === 'highlights'){ _clr('hlGrid'); _clr('fmGrid'); }
     else if(prevTab === 'podcast'){ _clr('podRoot'); }
     else if(prevTab === 'programs'){ _clr('prgRoot'); }
@@ -1973,6 +1986,7 @@ function switchTab(tab){
   if(tab === 'fav' && _tabDirty.fav){ renderFavs(); _tabDirty.fav = false; }
   if(tab === 'islamic'){ if(!S.islamic.length) loadIslamicCatalog(); else renderIslamicGrid(); }
   if(tab === 'hebrew') renderHebrewSection();
+  if(tab === 'kaduregel') renderKaduregelSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
   if(tab === 'highlights') loadHighlights(!HL.loaded);
   if(tab === 'podcast') loadYtHub('podcast', !YTH.podcast.loaded);
@@ -2223,8 +2237,56 @@ function loadIpflHighlights(){
         pageUrl: x.url, badge: x.badge || 'תקציר', lang: 'he', source: 'ipfl'
       }));
       if(S.tab === 'highlights') renderHighlights();
-      if(S.tab === 'hebrew') renderHebrewSection();
+      if(S.tab === 'kaduregel') renderKaduregelSection();
     }).catch(() => { HL.ipflLoading = false; });
+}
+function _kdgBuckets(){
+  const all = HL.ipfl || [];
+  return {
+    'תקצירים · ליגת העל': all.filter(x => (x.cats||[]).includes('ipfl_hl')),
+    'תקצירים מורחבים': all.filter(x => (x.cats||[]).includes('ipfl_ext')),
+    'משחקים מלאים': all.filter(x => (x.cats||[]).includes('ipfl_full')),
+    'הכל': all
+  };
+}
+function renderKaduregelSection(){
+  if(!S.kdgCat) S.kdgCat = 'תקצירים · ליגת העל';
+  loadIpflHighlights();
+  renderKaduregelPills();
+  renderKaduregelGrid();
+}
+function renderKaduregelPills(){
+  const b = _kdgBuckets();
+  const el = document.getElementById('kdgPills');
+  if(!el) return;
+  el.innerHTML = Object.keys(b).map(k =>
+    `<div class="pill${k===S.kdgCat?' on':''}" tabindex="0" onclick="pickKdgCat('${escAttr(k)}')">${esc(k)} <span style="opacity:.65;font-size:11px">(${b[k].length})</span></div>`
+  ).join('');
+}
+function pickKdgCat(c){ S.kdgCat = c; S.kdgPage = 1; renderKaduregelPills(); renderKaduregelGrid(); }
+function renderKaduregelGrid(){
+  const b = _kdgBuckets();
+  const pool = b[S.kdgCat] || b['הכל'] || [];
+  const q = ((document.getElementById('kdgSearch') || {}).value || '').trim().toLowerCase();
+  const list = q ? pool.filter(x => (x.title||'').toLowerCase().includes(q) || (x.published||'').toLowerCase().includes(q)) : pool;
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, S.kdgPage || 1), pages);
+  S.kdgPage = page;
+  const shown = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const g = document.getElementById('gridKaduregel');
+  if(g){
+    g.innerHTML = shown.length ? shown.map(x =>
+      `<div class="vposter" tabindex="0" onclick="playVodUrl('${escAttr(x.title)}','${escAttr(x.url)}')">
+        ${x.poster ? `<img src="${escAttr(x.poster)}" loading="lazy" decoding="async" alt=""/>` : ''}
+        <span class="vposter-badge">${esc(x.badge||'תקציר')}</span>
+        <div class="vposter-info">
+          <div class="vposter-title">${esc(x.title)}</div>
+          <div class="vposter-sub">${esc(x.published||'')}</div>
+        </div>
+      </div>`
+    ).join('') : '<div class="empty">טוען תקצירים ומשחקים...</div>';
+  }
+  renderPager('kdgPager', page, list.length, 'kdg');
 }
 function loadHighlights(force){
   loadIpflHighlights();
@@ -2263,18 +2325,10 @@ function renderHighlights(){
   const fg = document.getElementById('fmGrid');
   const fb = document.getElementById('fmBox');
   if(hp){
-    const baseCats = HL.categories.length ? HL.categories : [
+    const cats = HL.categories.length ? HL.categories : [
       {id:'all',name:'الكل',count:HL.highlights.length},
       {id:'full',name:'مباريات كاملة',count:HL.fullMatches.length}
     ];
-    const ipflHlC = HL.ipfl.filter(x => (x.cats||[]).includes('ipfl_hl')).length;
-    const ipflExtC = HL.ipfl.filter(x => (x.cats||[]).includes('ipfl_ext')).length;
-    const ipflFullC = HL.ipfl.filter(x => (x.cats||[]).includes('ipfl_full')).length;
-    const cats = baseCats.concat([
-      {id:'ipfl_hl', name:'⚽ ליגת העל · תקצירים', count:ipflHlC},
-      {id:'ipfl_ext', name:'⚽ תקצירים מורחבים', count:ipflExtC},
-      {id:'ipfl_full', name:'⚽ משחקים מלאים · ישראלי', count:ipflFullC}
-    ]);
     hp.innerHTML = cats.map(c =>
       `<button class="pill${HL.cat===c.id?' on':''}" tabindex="0" onclick="pickHlCat('${escAttr(c.id)}')">${esc(c.name)}${c.count?` (${c.count})`:''}</button>`
     ).join('');
@@ -2285,16 +2339,13 @@ function renderHighlights(){
     hg.style.display = showHl ? '' : 'none';
     if(showHl){
       const _deadBt = (window._TV_HEALTH && window._TV_HEALTH.dead_btolat) || null;
-      const isIpfl = String(HL.cat || '').startsWith('ipfl_');
-      const list = isIpfl
-        ? HL.ipfl.filter(x => (x.cats||[]).includes(HL.cat))
-        : HL.highlights.filter(x => {
-            if(!(x.cats||[]).includes(HL.cat)) return false;
-            if(_deadBt && _deadBt.size && String(x.url||'').startsWith('btolat:')){
-              if(_deadBt.has(String(x.url).slice(7))) return false;
-            }
-            return true;
-          });
+      const list = HL.highlights.filter(x => {
+        if(!(x.cats||[]).includes(HL.cat)) return false;
+        if(_deadBt && _deadBt.size && String(x.url||'').startsWith('btolat:')){
+          if(_deadBt.has(String(x.url).slice(7))) return false;
+        }
+        return true;
+      });
       const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
       const page = Math.min(Math.max(1, S.hlPage || 1), pages);
       S.hlPage = page;
