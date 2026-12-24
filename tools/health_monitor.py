@@ -8,10 +8,18 @@ automatically routes to working servers and hides dead 404 highlights.
 
 from __future__ import annotations
 
+import base64
 import concurrent.futures
+import hashlib
 import json
 import os
+import re
+import shutil
+import socket
+import struct
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -44,10 +52,253 @@ CATALOG_CHECKS = [
     ("turkish123", "https://panel.greentv.uk/api/v1/turkish123/catalog"),
 ]
 
-# Known reliability baseline when multiple servers return HTTP 200 on embed page
-BASE_PLUS_ORDER = ["vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink", "cinesrc"]
+# Known reliability baseline when multiple servers pass real media verification
+BASE_PLUS_ORDER = ["vidrock", "vidzee", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink", "cinesrc"]
 # Servers known to fail media resolution in headless/WebView even when embed returns 200
 DEGRADED_PLUS = {"vidlink", "vidsrcsh", "primesrc"}
+MEDIA_URL_RE = re.compile(r"(?:\.m3u8(?:\?|$)|\.mp4(?:\?|$)|/master\.txt(?:\?|$))", re.I)
+AD_HOST_RE = re.compile(r"(?:yamaexchange|suurl5|doubleclick|googlesyndication|popads|adsterra|exoclick|monetag)", re.I)
+
+
+def _find_chrome_bin() -> str | None:
+    for cand in (
+        shutil.which("google-chrome"),
+        shutil.which("google-chrome-stable"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+        "/usr/bin/google-chrome",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+    ):
+        if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
+class _MiniCDP:
+    """Zero-dependency pure-Python RFC6455 WebSocket client for local Chrome CDP."""
+
+    def __init__(self, ws_url: str, timeout: float = 8.0):
+        u = urllib.parse.urlparse(ws_url)
+        self.sock = socket.create_connection((u.hostname or "127.0.0.1", u.port or 80), timeout=timeout)
+        self.sock.settimeout(timeout)
+        key = base64.b64encode(os.urandom(16)).decode("ascii")
+        path = u.path + (f"?{u.query}" if u.query else "")
+        req = (
+            f"GET {path} HTTP/1.1\r\n"
+            f"Host: {u.hostname}:{u.port}\r\n"
+            f"Upgrade: websocket\r\n"
+            f"Connection: Upgrade\r\n"
+            f"Sec-WebSocket-Key: {key}\r\n"
+            f"Sec-WebSocket-Version: 13\r\n\r\n"
+        )
+        self.sock.sendall(req.encode("ascii"))
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise RuntimeError("CDP handshake closed")
+            buf += chunk
+        self._buf = buf.split(b"\r\n\r\n", 1)[1]
+        self._id = 0
+
+    def _recv_exact(self, n: int) -> bytes:
+        while len(self._buf) < n:
+            chunk = self.sock.recv(max(4096, n - len(self._buf)))
+            if not chunk:
+                raise EOFError("CDP socket closed")
+            self._buf += chunk
+        out, self._buf = self._buf[:n], self._buf[n:]
+        return out
+
+    def send_cmd(self, method: str, params: dict | None = None) -> int:
+        self._id += 1
+        payload = json.dumps({"id": self._id, "method": method, "params": params or {}}).encode("utf-8")
+        mask = os.urandom(4)
+        hdr = bytearray([0x81])
+        ln = len(payload)
+        if ln < 126:
+            hdr.append(0x80 | ln)
+        elif ln < 65536:
+            hdr.append(0x80 | 126)
+            hdr.extend(struct.pack("!H", ln))
+        else:
+            hdr.append(0x80 | 127)
+            hdr.extend(struct.pack("!Q", ln))
+        hdr.extend(mask)
+        masked = bytes(b ^ mask[i & 3] for i, b in enumerate(payload))
+        self.sock.sendall(bytes(hdr) + masked)
+        return self._id
+
+    def recv_msg(self, timeout: float = 1.0) -> dict | None:
+        self.sock.settimeout(timeout)
+        try:
+            b1, b2 = self._recv_exact(2)
+        except (socket.timeout, TimeoutError):
+            return None
+        opcode = b1 & 0x0F
+        ln = b2 & 0x7F
+        if ln == 126:
+            ln = struct.unpack("!H", self._recv_exact(2))[0]
+        elif ln == 127:
+            ln = struct.unpack("!Q", self._recv_exact(8))[0]
+        if b2 & 0x80:
+            mask = self._recv_exact(4)
+            data = bytes(b ^ mask[i & 3] for i, b in enumerate(self._recv_exact(ln)))
+        else:
+            data = self._recv_exact(ln)
+        if opcode == 0x8:
+            raise EOFError("CDP close")
+        if opcode == 0x9:
+            return None
+        if opcode == 0x1:
+            try:
+                return json.loads(data.decode("utf-8", "replace"))
+            except Exception:
+                return None
+        return None
+
+    def close(self):
+        try:
+            self.sock.close()
+        except Exception:
+            pass
+
+
+def _probe_plus_real_playback_chrome(server_urls: dict[str, str], per_server_sec: float = 9.0) -> dict[str, dict] | None:
+    """Actually open each Plus+ embed in headless Chrome and verify a real HTTP 200
+    .m3u8/.mp4 media stream (or video readyState>=2), catching 503/404/428/FETCHING dead-ends.
+    """
+    chrome = _find_chrome_bin()
+    if not chrome or not server_urls:
+        return None
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    profile_dir = tempfile.mkdtemp(prefix="tvgreen_health_chrome_")
+    proc = None
+    try:
+        proc = subprocess.Popen(
+            [
+                chrome,
+                "--headless=new",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--disable-dev-shm-usage",
+                "--autoplay-policy=no-user-gesture-required",
+                f"--remote-debugging-port={port}",
+                f"--user-data-dir={profile_dir}",
+                "about:blank",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        ws_url = None
+        for _ in range(30):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=1.5) as r:
+                    targets = json.loads(r.read().decode("utf-8", "replace"))
+                    for t in targets:
+                        if t.get("type") == "page" and t.get("webSocketDebuggerUrl"):
+                            ws_url = t["webSocketDebuggerUrl"]
+                            break
+                if ws_url:
+                    break
+            except Exception:
+                time.sleep(0.25)
+        if not ws_url:
+            return None
+
+        cdp = _MiniCDP(ws_url, timeout=5.0)
+        cdp.send_cmd("Network.enable")
+        cdp.send_cmd("Page.enable")
+        cdp.send_cmd("Runtime.enable")
+
+        results: dict[str, dict] = {}
+        for sid, url in server_urls.items():
+            t0 = time.monotonic()
+            media_200 = ""
+            media_err = 0
+            doc_status = 0
+            ready_state = -1
+            video_w = 0
+            nav_err = ""
+            try:
+                cdp.send_cmd("Page.navigate", {"url": "about:blank"})
+                time.sleep(0.15)
+                while cdp.recv_msg(0.05) is not None:
+                    pass
+                nav_id = cdp.send_cmd("Page.navigate", {"url": url, "referrer": "https://vidsrc.win/"})
+                deadline = time.monotonic() + per_server_sec
+                last_eval = 0.0
+                eval_id = -1
+                while time.monotonic() < deadline:
+                    msg = cdp.recv_msg(0.35)
+                    if msg:
+                        if msg.get("id") == nav_id and (msg.get("result") or {}).get("errorText"):
+                            nav_err = str(msg["result"]["errorText"])
+                            break
+                        if msg.get("id") == eval_id:
+                            val = (((msg.get("result") or {}).get("result") or {}).get("value")) or {}
+                            if isinstance(val, dict):
+                                ready_state = int(val.get("r", -1))
+                                video_w = int(val.get("w", 0))
+                        elif msg.get("method") == "Network.responseReceived":
+                            p = msg.get("params") or {}
+                            resp = p.get("response") or {}
+                            ru = str(resp.get("url") or "")
+                            st = int(resp.get("status") or 0)
+                            if p.get("type") == "Document" and not doc_status:
+                                doc_status = st
+                            if MEDIA_URL_RE.search(ru) and not AD_HOST_RE.search(ru):
+                                if 200 <= st < 300:
+                                    media_200 = ru
+                                    break
+                                else:
+                                    media_err = st
+                    now = time.monotonic()
+                    if now - last_eval >= 2.0 and now - t0 >= 2.0:
+                        last_eval = now
+                        eval_id = cdp.send_cmd(
+                            "Runtime.evaluate",
+                            {
+                                "expression": "(() => { const v = document.querySelector('video'); return {r: v ? v.readyState : -1, w: v ? v.videoWidth : 0}; })()",
+                                "returnByValue": True,
+                            },
+                        )
+                    if ready_state >= 2 and video_w > 0:
+                        break
+            except Exception as e:
+                nav_err = type(e).__name__
+
+            dt = round(time.monotonic() - t0, 2)
+            ok = bool(media_200) or (ready_state >= 2 and video_w > 0)
+            results[sid] = {
+                "ok": ok,
+                "mode": "chrome_media",
+                "status": doc_status or (nav_err or "timeout"),
+                "media_ok": bool(media_200),
+                "media_err": media_err,
+                "ready_state": ready_state,
+                "video_w": video_w,
+                "sec": dt,
+            }
+        cdp.close()
+        return results
+    except Exception:
+        return None
+    finally:
+        if proc is not None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=3)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+        shutil.rmtree(profile_dir, ignore_errors=True)
 
 
 def fetch_raw(url: str, timeout: int = 12, extra_headers: dict | None = None):
@@ -90,18 +341,20 @@ def check_catalog(item: tuple[str, str]):
 
 
 def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
-    """Probe Plus+ embed servers from live Arabic & Hebrew titles."""
-    probes = []
+    """Probe Plus+ embed servers from live Arabic & Hebrew titles using real headless Chrome
+    media-stream verification (catching 503/404/428/FETCHING dead-ends even when HTML is 200).
+    """
+    test_tv_id = "65495"  # Fauda S1E1 (flagship Netflix Top 1)
+    probes = [f"https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id={test_tv_id}&s=1&e=1&lang=ar"]
     if plus_ar and plus_ar.get("series"):
         tid = plus_ar["series"][0].get("tmdb_id")
-        if tid:
+        if tid and str(tid) != test_tv_id:
             probes.append(f"https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id={tid}&s=1&e=1&lang=ar")
-    if plus_he and plus_he.get("movies"):
-        tid = plus_he["movies"][0].get("tmdb_id")
-        if tid:
-            probes.append(f"https://panel.greentv.uk/api/v1/vidsrc/play?type=movie&id={tid}&lang=he")
 
-    server_urls: dict[str, str] = {}
+    server_urls: dict[str, str] = {
+        "vidrock": f"https://vidrock.net/tv/{test_tv_id}/1/1",
+        "vidzee": f"https://player.vidzee.wtf/embed/tv/{test_tv_id}/1/1",
+    }
     for purl in probes:
         st, _, raw = fetch_raw(purl, timeout=12)
         if st == 200:
@@ -115,18 +368,21 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
             except Exception:
                 pass
 
-    results: dict[str, dict] = {}
-    def _probe_one(kv):
-        sid, url = kv
-        st, dt, body = fetch_raw(url, timeout=10, extra_headers={"Referer": "https://vidsrc.win/"})
-        ok = (st == 200 and len(body) > 200)
-        return sid, {"ok": ok, "status": st, "sec": dt}
+    results = _probe_plus_real_playback_chrome(server_urls, per_server_sec=9.0)
+    if results is None:
+        results = {}
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-        for sid, info in ex.map(_probe_one, server_urls.items()):
-            results[sid] = info
+        def _probe_one(kv):
+            sid, url = kv
+            st, dt, body = fetch_raw(url, timeout=10, extra_headers={"Referer": "https://vidsrc.win/"})
+            ok = (st == 200 and len(body) > 200)
+            return sid, {"ok": ok, "mode": "http_fallback", "status": st, "sec": dt}
 
-    # Rank: healthy non-degraded first (by BASE_PLUS_ORDER), then degraded healthy, block dead (404/403/428/timeout)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+            for sid, info in ex.map(_probe_one, server_urls.items()):
+                results[sid] = info
+
+    # Rank: real-media-verified healthy servers first (by BASE_PLUS_ORDER), block dead/stuck servers
     healthy = [s for s, info in results.items() if info["ok"]]
     blocked = [s for s, info in results.items() if not info["ok"]]
 
@@ -137,8 +393,7 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
 
     priority = sorted(healthy, key=rank_key)
     if not priority:
-        priority = ["vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink"]
-    # Keep cinesrc blocked if it failed or wasn't healthy
+        priority = ["vidrock", "vidzee", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink"]
     if "cinesrc" not in healthy and "cinesrc" not in blocked:
         blocked.append("cinesrc")
     return priority, sorted(set(blocked)), results
