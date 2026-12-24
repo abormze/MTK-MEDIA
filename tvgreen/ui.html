@@ -427,7 +427,6 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
       <button class="nav-item" data-tab="programs" onclick="switchTab('programs')">برامج ومسرح</button>
       <button class="nav-item" data-tab="hebrew" onclick="switchTab('hebrew')">עברית</button>
-      <button class="nav-item" data-tab="vip" onclick="switchTab('vip')">VIP</button>
       <button class="nav-item" data-tab="islamic" onclick="switchTab('islamic')">Islamic</button>
       <button class="nav-item" data-tab="fav" onclick="switchTab('fav')">Favorite</button>
       <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">Settings</button>
@@ -630,22 +629,12 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   <!-- HEBREW -->
   <div id="view-hebrew" class="view">
     <div class="sec-title">עברית</div>
-    <div class="sec-sub">סדרות, ילדים וסרטים בעברית • כאן 11 • yes • HOT • Mako 12+ • רשת 13 • ערוץ 14 • כאן חינוכית</div>
+    <div class="sec-sub">VIP • סדרות, ילדים וסרטים בעברית • כאן 11 • yes • HOT • Mako 12+ • רשת 13 • ערוץ 14 • כאן חינוכית</div>
     <div class="pills" id="hebPills"></div>
     <div class="pills" id="hebGenrePills" style="margin-top:6px;opacity:.92"></div>
     <input id="hebSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש סדרות וסרטים בעברית..." oninput="S.hebPage=1;renderHebrewGrid()"/>
     <div class="vgrid" id="gridHebrew"></div>
     <div class="pager" id="hebPager"></div>
-  </div>
-
-  <!-- VIP -->
-  <div id="view-vip" class="view">
-    <div class="sec-title">VIP</div>
-    <div class="sec-sub">חדש • סדרות • סרטים • עברי • טורקיות • ילדים • פשע • פעולה • דרמה • קומדיה • אנימה</div>
-    <div class="pills" id="vipPills"></div>
-    <input id="vipSearch" class="search-inp" style="max-width:360px;margin-top:6px" placeholder="חיפוש ב-VIP..." oninput="S.vipPage=1;renderVipGrid()"/>
-    <div class="vgrid" id="gridVip"></div>
-    <div class="pager" id="vipPager"></div>
   </div>
 
   <!-- ISLAMIC -->
@@ -1504,7 +1493,6 @@ function goGridPage(kind, p){
     mov: {key:'movPage', fn:renderMoviesGrid,  grid:'gridMovies', view:'view-movies'},
     ser: {key:'serPage', fn:renderSeriesGrid,  grid:'gridSeries', view:'view-series'},
     heb: {key:'hebPage', fn:renderHebrewGrid,  grid:'gridHebrew', view:'view-hebrew'},
-    vip: {key:'vipPage', fn:renderVipGrid,     grid:'gridVip',    view:'view-vip'},
     isl: {key:'islPage', fn:renderIslamicGrid, grid:'gridIslamic',view:'view-islamic'},
     hl:  {key:'hlPage',  fn:renderHighlights,  grid:'hlGrid',     view:'view-highlights'},
     fm:  {key:'fmPage',  fn:renderHighlights,  grid:'fmGrid',     view:'view-highlights'}
@@ -1965,7 +1953,6 @@ function switchTab(tab){
     if(prevTab === 'movies'){ _clr('gridMovies'); _tabDirty.movies = true; }
     else if(prevTab === 'series'){ _clr('gridSeries'); _tabDirty.series = true; }
     else if(prevTab === 'hebrew'){ _clr('gridHebrew'); }
-    else if(prevTab === 'vip'){ _clr('gridVip'); }
     else if(prevTab === 'highlights'){ _clr('hlGrid'); _clr('fmGrid'); }
     else if(prevTab === 'podcast'){ _clr('podRoot'); }
     else if(prevTab === 'programs'){ _clr('prgRoot'); }
@@ -1986,7 +1973,6 @@ function switchTab(tab){
   if(tab === 'fav' && _tabDirty.fav){ renderFavs(); _tabDirty.fav = false; }
   if(tab === 'islamic'){ if(!S.islamic.length) loadIslamicCatalog(); else renderIslamicGrid(); }
   if(tab === 'hebrew') renderHebrewSection();
-  if(tab === 'vip') renderVipSection();
   if(tab === 'matchday') loadMatchday(!MD.matches.length);
   if(tab === 'highlights') loadHighlights(!HL.loaded);
   if(tab === 'podcast') loadYtHub('podcast', !YTH.podcast.loaded);
@@ -3760,6 +3746,10 @@ function _hebSectionPool(){
   const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
   const vsIl = vsAll.filter(x => (x.cats || []).includes('israeli'));
   const hebN = _getHebrewNewEpisodes();
+  if(S.hebCat === 'VIP'){
+    const b = _vipBuckets();
+    return b[S.vipCat || 'חדש'] || b['חדש'] || [];
+  }
   if(S.hebCat === 'חדש · ישראלי') return hebN;
   if(S.hebCat === 'Turk+ · טורקי 1080p') return dedupTr([...chTr, ...edS]);
   if(S.hebCat === 'Turk+ · פרקים חדשים') return edN;
@@ -3783,11 +3773,13 @@ function _hebSectionPool(){
   return kan;
 }
 function renderHebrewSection(){
-  if(!S.hebCat) S.hebCat = 'חדש · ישראלי';
+  if(!S.hebCat) S.hebCat = 'VIP';
+  if(!S.vipCat) S.vipCat = 'חדש';
   if(!S.hebGenre) S.hebGenre = 'הכל';
   const {serAll, mov} = _getHebrewLists();
   if(!serAll.length && !mov.length) loadHebrewFallback();
   if(!S.newEps) loadNewEpisodes();
+  loadChurrosVip();
   loadChurrosTurkishHe();
   loadTurkish123Catalog();
   loadVidsrcHeCatalog();
@@ -3805,7 +3797,9 @@ function renderHebrewPills(){
   const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
   const vsIl = vsAll.filter(x => (x.cats || []).includes('israeli'));
   const hebN = _getHebrewNewEpisodes();
+  const vipB = _vipBuckets();
   const cats = [
+    {k:'VIP', cnt:(vipB['הכל'] || []).length},
     {k:'חדש · ישראלי', cnt:hebN.length},
     {k:'Turk+ · טורקי 1080p', cnt:chTr.length + edS.length},
     {k:'Turk+ · פרקים חדשים', cnt:edN.length},
@@ -3833,14 +3827,22 @@ function renderHebrewPills(){
   ).join('');
 }
 function renderHebrewGenres(){
+  const el = document.getElementById('hebGenrePills');
+  if(!el) return;
+  if(S.hebCat === 'VIP'){
+    const b = _vipBuckets();
+    if(!S.vipCat || !b[S.vipCat]) S.vipCat = 'חדש';
+    el.innerHTML = Object.keys(b).map(k =>
+      `<div class="pill${k===S.vipCat?' on':''}" style="font-size:12px;padding:6px 12px" tabindex="0" onclick="pickVipCat('${escAttr(k)}')">${esc(k)} <span style="opacity:.65;font-size:10px">(${b[k].length})</span></div>`
+    ).join('');
+    return;
+  }
   const pool = _hebSectionPool();
   const counts = {};
   pool.forEach(x => { const g = _hebMeta(x).genre; counts[g] = (counts[g]||0) + 1; });
   const genres = Object.keys(counts).sort((a,b) => counts[b] - counts[a]);
   const all = ['הכל', ...genres];
   if(!all.includes(S.hebGenre)) S.hebGenre = 'הכל';
-  const el = document.getElementById('hebGenrePills');
-  if(!el) return;
   el.innerHTML = all.map(g => {
     const cnt = g === 'הכל' ? pool.length : (counts[g]||0);
     return `<div class="pill${g===S.hebGenre?' on':''}" style="font-size:12px;padding:6px 12px" tabindex="0" onclick="pickHebGenre('${escAttr(g)}')">${esc(g)} <span style="opacity:.65;font-size:10px">(${cnt})</span></div>`;
@@ -3852,7 +3854,9 @@ function appendMoreHebrew(){ return false; }
 function renderHebrewGrid(){
   const pool = _hebSectionPool();
   const q = (document.getElementById('hebSearch').value || '').trim().toLowerCase();
-  const list = _prioritizeNew(pool.filter(x => (S.hebGenre==='הכל' || _hebMeta(x).genre===S.hebGenre) && (!q || (x.name||'').toLowerCase().includes(q))));
+  const list = S.hebCat === 'VIP'
+    ? (q ? pool.filter(x => (x.name||'').toLowerCase().includes(q) || (x.orig_name||'').toLowerCase().includes(q)) : pool)
+    : _prioritizeNew(pool.filter(x => (S.hebGenre==='הכל' || _hebMeta(x).genre===S.hebGenre) && (!q || (x.name||'').toLowerCase().includes(q))));
   S.hebFiltered = list;
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, S.hebPage || 1), pages);
@@ -3889,7 +3893,7 @@ function loadChurrosVip(){
         badge: x.y ? ('VIP · ' + x.y) : 'VIP · HD',
         cats: x.cats || [], lang: 'he', source: 'vidsrc'
       }));
-      if(S.tab === 'vip') renderVipSection();
+      if(S.tab === 'hebrew') renderHebrewSection();
     }).catch(() => { _chVipLoading = false; });
 }
 function _vipDedup(arr){
@@ -3928,42 +3932,7 @@ function _vipBuckets(){
     'הכל': _vipDedup([...all, ...chTr, ...edS, ...vsIl, ...serAll])
   };
 }
-function renderVipSection(){
-  if(!S.vipCat) S.vipCat = 'חדש';
-  loadChurrosVip();
-  loadChurrosTurkishHe();
-  const {serAll, mov} = _getHebrewLists();
-  if(!serAll.length && !mov.length) loadHebrewFallback();
-  if(!S.newEps) loadNewEpisodes();
-  loadExpressDiziCatalog();
-  loadTurkish123Catalog();
-  loadVidsrcHeCatalog();
-  renderVipPills();
-  renderVipGrid();
-}
-function renderVipPills(){
-  const b = _vipBuckets();
-  const keys = Object.keys(b);
-  document.getElementById('vipPills').innerHTML = keys.map(k =>
-    `<div class="pill${k===S.vipCat?' on':''}" tabindex="0" onclick="pickVipCat('${escAttr(k)}')">${esc(k)} <span style="opacity:.65;font-size:11px">(${b[k].length})</span></div>`
-  ).join('');
-}
-function pickVipCat(c){ S.vipCat = c; S.vipPage = 1; renderVipPills(); renderVipGrid(); }
-function renderVipGrid(){
-  const b = _vipBuckets();
-  const pool = b[S.vipCat] || b['חדש'] || [];
-  const q = ((document.getElementById('vipSearch') || {}).value || '').trim().toLowerCase();
-  const list = q ? pool.filter(x => (x.name || '').toLowerCase().includes(q) || (x.orig_name || '').toLowerCase().includes(q)) : pool;
-  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-  const page = Math.min(Math.max(1, S.vipPage || 1), pages);
-  S.vipPage = page;
-  const start = (page - 1) * PAGE_SIZE;
-  const shown = list.slice(start, start + PAGE_SIZE);
-  document.getElementById('gridVip').innerHTML = shown.length
-    ? shown.map(x => vodCardHtml(x, x.kind==='movie'?'סרט':'סדרה')).join('')
-    : '<div class="empty">טוען תוכן VIP...</div>';
-  renderPager('vipPager', page, list.length, 'vip');
-}
+function pickVipCat(c){ S.vipCat = c; S.hebPage = 1; renderHebrewGenres(); renderHebrewGrid(); }
 
 function renderFavs(){
   const all = [...S.movies, ...S.series, ...S.islamic, ...S.live];
