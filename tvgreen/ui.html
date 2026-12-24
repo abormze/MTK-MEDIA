@@ -882,6 +882,26 @@ function loadViolaPlatforms(){
       if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid') renderShahidPage();
     }).catch(() => { _violaLoading = false; });
 }
+const _PINNED_TOP = [
+  {t: 69557, i: 'tt4565380', n: 'Fauda', a: 'فوضى - Fauda', y: 2015, r: 8.3, g: ['action', 'drama', 'thriller']},
+  {t: 96677, i: 'tt2531336', n: 'Lupin', a: 'لوبين - Lupin', y: 2021, r: 7.5, g: ['crime', 'thriller', 'drama']}
+];
+function _pinnedTopItems(){
+  return _PINNED_TOP.map(r => {
+    const id = 'vl_s_' + r.t;
+    if(!_ppExtra[id]){
+      _ppExtra[id] = {
+        id, tmdb_id: r.t, lang: 'ar', kind: 'series', source: 'vidsrc', _tc: 1,
+        name: r.a, en_name: r.n, group: 'Netflix · مسلسلات',
+        poster: 'https://images.metahub.space/poster/medium/' + r.i + '/img',
+        backdrop: 'https://images.metahub.space/background/medium/' + r.i + '/img',
+        pageUrl: '', badge: '★ ' + r.r, year: r.y, overview: '',
+        _g: r.g, _m2sr: r.r, _b_netflix: 'netflix'
+      };
+    }
+    return _ppExtra[id];
+  });
+}
 function _violaItems(pid){
   const L = (VIOLA && VIOLA.platforms && VIOLA.platforms[pid]) || [];
   const out = [];
@@ -1200,6 +1220,7 @@ function _shItemsBuild(){
         out[hitPos] = s;
       }
     };
+    if(pid === 'netflix') _pinnedTopItems().forEach(add);
     _violaItems(pid).forEach(add);
     if(pid === 'netflix') _tcNetflixItems().forEach(add);
     if(BRAND.hasOwnProperty(pid)) [...(S.movies || []), ...(S.series || [])].forEach(s => {
@@ -1294,6 +1315,11 @@ function renderShahidPage(){
   const byNew = all.slice().sort((a, b) => ((b[1].updated || 0) - (a[1].updated || 0)) || ((+(b[0].year || b[1].year) || 0) - (+(a[0].year || a[1].year) || 0)));
   _shHeroList = byNew.filter(x => x[1].wide).slice(0, 6).map(x => x[0]);
   if(!_shHeroList.length) _shHeroList = byNew.slice(0, 6).map(x => x[0]);
+  if(S.pp === 'netflix'){
+    const pins = _pinnedTopItems();
+    const pinIds = new Set(pins.map(p => String(p.tmdb_id)));
+    _shHeroList = [...pins, ..._shHeroList.filter(x => !pinIds.has(String(x.tmdb_id)))].slice(0, 6);
+  }
   if(_shHeroIdx >= _shHeroList.length) _shHeroIdx = 0;
   const hero = document.getElementById('shHero');
   if(hero && !hero.querySelector('.tv-focus')) hero.innerHTML = _shHeroHtml();
@@ -1312,7 +1338,12 @@ function renderShahidPage(){
   const newEps = _ppNewEps();
   let html = row(C.newT, newEps.slice(0, 10).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length, newEps);
   const minY = new Date().getFullYear() - 8;
-  const top = all.filter(x => x[1].votes && (isSh || (+x[1].year || 0) >= minY)).sort((a, b) => b[1].votes - a[1].votes).slice(0, 10);
+  let top = all.filter(x => x[1].votes && (isSh || (+x[1].year || 0) >= minY)).sort((a, b) => b[1].votes - a[1].votes).slice(0, 10);
+  if(S.pp === 'netflix'){
+    const pins = _pinnedTopItems().map(p => [p, _shMeta(p)]);
+    const pinIds = new Set(pins.map(x => String(x[0].tmdb_id)));
+    top = [...pins, ...top.filter(x => !pinIds.has(String(x[0].tmdb_id)))].slice(0, 10);
+  }
   html += row(C.top, top.map((x, i) => top10CardHtml(Object.assign({}, x[0], {group: x[1].country || C.label}), i + 1)).join(''));
   html += row(C.latest, byNew.slice(0, 10).map(x => _shCard(x[0], 'جديد')).join(''), byNew.length, byNew.map(x => x[0]));
   if(isSh){
@@ -2578,7 +2609,9 @@ function renderHome(){
   document.getElementById('recForYouWrap').style.display = recList.length ? 'block' : 'none';
   document.getElementById('railForYou').innerHTML = recList.map(m => vodCardHtml(m, 'FOR YOU')).join('');
 
-  const top10 = S.movies.filter(m => m.poster).slice(0, 10);
+  const pinsH = _pinnedTopItems();
+  const pinNamesH = new Set(pinsH.map(p => _brNorm(p.en_name || p.name)));
+  const top10 = [...pinsH, ...S.movies.filter(m => m.poster && !pinNamesH.has(_brNorm(m.name)))].slice(0, 10);
   document.getElementById('top10Wrap').style.display = top10.length ? 'block' : 'none';
   document.getElementById('railTop10').innerHTML = top10.map((m, i) => top10CardHtml(m, i+1)).join('');
 
