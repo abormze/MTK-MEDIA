@@ -780,6 +780,22 @@ def main():
         prev_dead_t123,
     )
 
+    dead_tmdb_set: set[str] = set()
+    for pkey in ("plus_ar", "plus_he"):
+        pd = payloads.get(pkey) or {}
+        if isinstance(pd, dict):
+            for kind_key in ("movies", "series"):
+                for it in pd.get(kind_key) or []:
+                    if isinstance(it, dict):
+                        try:
+                            yr = int(str(it.get("year") or "0")[:4])
+                        except Exception:
+                            yr = 0
+                        if yr >= 2026 and it.get("tmdb_id"):
+                            dead_tmdb_set.add(str(it["tmdb_id"]))
+    dead_tmdb_ids = sorted(dead_tmdb_set)
+    dead_names = ["killing castro", "rain catche", "rain catcher"]
+
     ok_cnt = sum(1 for v in checks.values() if v.get("ok"))
     fail_cnt = len(checks) - ok_cnt
 
@@ -798,6 +814,7 @@ def main():
             "direct_vod_alive": vod_url_alive,
             "direct_vod_total": vod_url_total,
             "direct_vod_dead_filtered": len(dead_vod_urls),
+            "unreleased_tmdb_filtered": len(dead_tmdb_ids),
             **plus_extra,
         },
         "plus_priority": plus_priority,
@@ -808,6 +825,8 @@ def main():
         "dead_vod_urls": dead_vod_urls,
         "dead_ed_slugs": heb_info["dead_ed_slugs"],
         "dead_t123_slugs": heb_info["dead_t123_slugs"],
+        "dead_tmdb_ids": dead_tmdb_ids,
+        "dead_names": dead_names,
         "hebrew_health": heb_info["hebrew_health"],
         "checks": checks,
     }
