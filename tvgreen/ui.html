@@ -1057,7 +1057,6 @@ function _tcNetflixItems(){
   const out = [];
   const mk = (r, kind) => {
     if(!r || !r.t) return;
-    if(Number(r.y || 0) >= 2026) return;
     if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const isS = kind === 'series';
     const id = (isS ? 'tc_s_' : 'tc_m_') + r.t;
@@ -1106,7 +1105,6 @@ function _m2sItems(pid){
   const arS = S.vsArSeries || [], out = [];
   const arBy = new Map(arS.map(x => [String(x.tmdb_id), x]));
   L.forEach(r => {
-    if(Number(r.y || 0) >= 2026) return;
     if(r.l === 'he' || /[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const hit = arBy.get(String(r.t));
     const _tag = o => { if(r.g) o._g = [...new Set([...(o._g || []), ...r.g])]; if(r.v > (o._pv || 0)) o._pv = r.v; return o; };
@@ -1671,8 +1669,8 @@ function _renderActiveTabIfDirty(){
 function onCatalog(jsonStr){
   const d = JSON.parse(jsonStr);
   S.live = d.live || [];
-  S.movies = (d.movies || []).filter(_isItemHealthy);
-  S.series = (d.series || []).filter(_isItemHealthy);
+  S.movies = d.movies || [];
+  S.series = d.series || [];
   _mergeVidsrcAr();
   _mergeExpressDiziAr();
   S.favs = d.favs || [];
@@ -1691,8 +1689,8 @@ function onCatalog(jsonStr){
 
 function onVodLoaded(jsonStr){
   const d = JSON.parse(jsonStr);
-  if(d.movies && d.movies.length) S.movies = d.movies.filter(_isItemHealthy);
-  if(d.series && d.series.length) S.series = d.series.filter(_isItemHealthy);
+  if(d.movies && d.movies.length) S.movies = d.movies;
+  if(d.series && d.series.length) S.series = d.series;
   _mergeVidsrcAr();
   _mergeExpressDiziAr();
   _tabDirty.home = _tabDirty.movies = _tabDirty.series = _tabDirty.fav = true;
@@ -2243,18 +2241,11 @@ window._TV_HEALTH = {
   dead_ed: new Set(),
   dead_t123: new Set(),
   dead_tmdb: new Set(),
-  dead_names: new Set(['killing castro', 'rain catche', 'rain catcher'])
+  dead_names: new Set()
 };
 function _isItemHealthy(x){
   if(!x) return false;
   const h = window._TV_HEALTH;
-  const u = String(x.url || x.pageUrl || '');
-  const isClip = u.startsWith('yt:') || u.startsWith('btolat:') || u.startsWith('dm:');
-  if(!isClip && !x.is_episode && x.kind === 'movie'){
-    const y = Number(x.year || 0);
-    const meta = (x.name || '') + ' ' + (x.group || '') + ' ' + (x.badge || '');
-    if(y >= 2026 || /\b202[6-9]\b/.test(meta)) return false;
-  }
   if(!h) return true;
   if(h.dead_names && h.dead_names.size){
     const nm = String(x.name || '').trim().toLowerCase();
@@ -2262,6 +2253,7 @@ function _isItemHealthy(x){
     if((nm && h.dead_names.has(nm)) || (en && h.dead_names.has(en))) return false;
   }
   if(h.dead_tmdb && h.dead_tmdb.size && x.tmdb_id && h.dead_tmdb.has(String(x.tmdb_id))) return false;
+  const u = String(x.url || x.pageUrl || '');
   if(u){
     if(h.dead_btolat && h.dead_btolat.size && u.startsWith('btolat:') && h.dead_btolat.has(u.slice(7))) return false;
     if(h.dead_yt && h.dead_yt.size && u.startsWith('yt:')){
@@ -2288,7 +2280,7 @@ function refreshTvHealth(){
       if(Array.isArray(h.dead_ed_slugs)) window._TV_HEALTH.dead_ed = new Set(h.dead_ed_slugs.map(String));
       if(Array.isArray(h.dead_t123_slugs)) window._TV_HEALTH.dead_t123 = new Set(h.dead_t123_slugs.map(String));
       if(Array.isArray(h.dead_tmdb_ids)) window._TV_HEALTH.dead_tmdb = new Set(h.dead_tmdb_ids.map(String));
-      if(Array.isArray(h.dead_names)) window._TV_HEALTH.dead_names = new Set(['killing castro', 'rain catche', 'rain catcher', ...h.dead_names.map(s => String(s).trim().toLowerCase())]);
+      if(Array.isArray(h.dead_names)) window._TV_HEALTH.dead_names = new Set(h.dead_names.map(s => String(s).trim().toLowerCase()));
       if(S.tab === 'home') scheduleHomeRender();
       if(S.tab === 'highlights' && HL.loaded) renderHighlights();
       if(S.tab === 'kaduregel') renderKaduregelSection();
@@ -2510,9 +2502,9 @@ function heroPool(){
     return n.includes('أشرف') || n.includes('اشرف') || n.includes('esref') || n.includes('eşref');
   };
   const pinned = S.series.filter(s => _isItemHealthy(s) && (s.backdrop || s.poster) && isEsref(s)).slice(0, 2);
-  const m26 = S.movies.filter(m => _isItemHealthy(m) && (m.backdrop || m.poster) && ((m.group||'').includes('نتفلكس') || (m.badge||'').includes('جديد')));
+  const m26 = S.movies.filter(m => _isItemHealthy(m) && (m.backdrop || m.poster) && ((m.group||'').includes('2026') || (m.group||'').includes('نتفلكس') || (m.badge||'').includes('2026') || (m.badge||'').includes('جديد')));
   const mAll = m26.length >= 4 ? m26 : S.movies.filter(m => _isItemHealthy(m) && (m.backdrop || m.poster));
-  const s26 = S.series.filter(s => _isItemHealthy(s) && (s.backdrop || s.poster) && !isEsref(s) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد')));
+  const s26 = S.series.filter(s => _isItemHealthy(s) && (s.backdrop || s.poster) && !isEsref(s) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد') || (s.badge||'').includes('2026')));
   const sAll = s26.length >= 4 ? s26 : S.series.filter(s => _isItemHealthy(s) && (s.backdrop || s.poster) && !isEsref(s));
   const out = [];
   const seen = new Set();
@@ -3249,7 +3241,7 @@ function renderMoviesGrid(){
       : '<div class="empty">لا توجد أفلام مطابقة في قائمة Top 250</div>';
     return;
   }
-  let raw = (S.movies || []).filter(m => _isItemHealthy(m) && !_isHebItem(m) && !(+(m.year || 0) >= 2026 || /\b2026\b/.test(m.name || '')) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q)));
+  let raw = (S.movies || []).filter(m => _isItemHealthy(m) && !_isHebItem(m) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q)));
   if(_isNetflixCatName(S.movCat)) raw = _dedupeByName(raw);
   const list = _prioritizeNew(raw);
   S.movFiltered = list;
