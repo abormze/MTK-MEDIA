@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T01:40:51Z",
-  "elapsed_sec": 20.39,
+  "updated_at": "2026-12-24T02:22:36Z",
+  "elapsed_sec": 206.34,
   "summary": {
     "catalogs_ok": 18,
     "catalogs_fail": 0,
@@ -22,27 +22,27 @@
     "vidlink": {
       "ok": true,
       "status": 200,
-      "sec": 0.31
+      "sec": 0.53
     },
     "vidfast": {
       "ok": true,
       "status": 200,
-      "sec": 0.87
+      "sec": 1.01
     },
     "vidsrcsu": {
       "ok": true,
       "status": 200,
-      "sec": 0.48
+      "sec": 0.64
     },
     "primesrc": {
       "ok": true,
       "status": 200,
-      "sec": 0.33
+      "sec": 0.91
     },
     "vidsrcsh": {
       "ok": true,
       "status": 200,
-      "sec": 0.28
+      "sec": 0.44
     }
   },
   "dead_btolat_ids": [
@@ -68,113 +68,131 @@
     "97361",
     "97362"
   ],
+  "dead_ed_slugs": [],
+  "dead_t123_slugs": [
+    "aci-ask",
+    "acil-ask-araniyor",
+    "baskalarinin-hayati",
+    "daha-on-yedi",
+    "muhtemel-ask",
+    "yemin"
+  ],
+  "hebrew_health": {
+    "expressdizi_checked": 35,
+    "expressdizi_alive": 35,
+    "expressdizi_dead": 0,
+    "turkish123_checked": 35,
+    "turkish123_alive": 29,
+    "turkish123_dead": 6,
+    "plus_he_sub_ok": true
+  },
   "checks": {
     "highlights": {
       "ok": true,
       "status": 200,
-      "sec": 1.66,
-      "count": 90
+      "sec": 1.23,
+      "count": 79
     },
     "matchday": {
       "ok": true,
       "status": 200,
-      "sec": 0.6,
+      "sec": 0.48,
       "count": 5
     },
     "platforms": {
       "ok": true,
       "status": 200,
-      "sec": 0.42,
+      "sec": 0.26,
       "count": 348
     },
     "shahid_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.36,
+      "sec": 0.38,
       "count": 615
     },
     "netflix_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.3,
+      "sec": 0.37,
       "count": 3694
     },
     "disney_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.18,
+      "sec": 0.4,
       "count": 7788
     },
     "plat_series": {
       "ok": true,
       "status": 200,
-      "sec": 0.17,
+      "sec": 0.38,
       "count": 11
     },
     "new_episodes": {
       "ok": true,
       "status": 200,
-      "sec": 0.57,
+      "sec": 0.28,
       "count": 103
     },
     "podcast": {
       "ok": true,
       "status": 200,
-      "sec": 0.14,
+      "sec": 0.25,
       "count": 54
     },
     "programs": {
       "ok": true,
       "status": 200,
-      "sec": 0.14,
+      "sec": 0.2,
       "count": 113
     },
     "islamic": {
       "ok": true,
       "status": 200,
-      "sec": 0.03,
+      "sec": 0.23,
       "count": 133
     },
     "hebrew_series": {
       "ok": true,
       "status": 200,
-      "sec": 0.91,
+      "sec": 0.61,
       "count": 1651
     },
     "hebrew_movies": {
       "ok": true,
       "status": 200,
-      "sec": 0.92,
+      "sec": 1.47,
       "count": 1679
     },
     "hebrew_en": {
       "ok": true,
       "status": 200,
-      "sec": 6.4,
+      "sec": 0.28,
       "count": 184
     },
     "plus_he": {
       "ok": true,
       "status": 200,
-      "sec": 0.9,
+      "sec": 0.46,
       "count": 417
     },
     "plus_ar": {
       "ok": true,
       "status": 200,
-      "sec": 0.97,
+      "sec": 1.51,
       "count": 1468
     },
     "expressdizi": {
       "ok": true,
       "status": 200,
-      "sec": 0.84,
+      "sec": 0.78,
       "count": 109
     },
     "turkish123": {
       "ok": true,
       "status": 200,
-      "sec": 0.71,
+      "sec": 0.39,
       "count": 395
     }
   }

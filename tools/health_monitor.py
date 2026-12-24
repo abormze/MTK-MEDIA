@@ -184,14 +184,168 @@ def probe_btolat_highlights(hl_data: dict | None, prev_dead: set[str] | None = N
     return sorted(set(dead)), alive, len(bids)
 
 
+def probe_hebrew_turkish(
+    ed_data: dict | None,
+    t123_data: dict | None,
+    plus_he: dict | None,
+    prev_dead_ed: set[str] | None = None,
+    prev_dead_t123: set[str] | None = None,
+):
+    """Gently probe Hebrew Turkish series (ExpressDizi & Turkish123) + Plus+ Hebrew subtitles.
+    Marks series as dead only on explicit missing episodes/stream/Hebrew subtitle;
+    transient timeouts preserve prior state so healthy shows aren't hidden on brief blips.
+    """
+    prev_dead_ed = prev_dead_ed or set()
+    prev_dead_t123 = prev_dead_t123 or set()
+
+    dead_ed: list[str] = []
+    ed_alive = 0
+    ed_series = (ed_data or {}).get("series") or []
+    # Check up to 35 ExpressDizi series (plus any previously dead slugs to allow auto-restore)
+    ed_check = []
+    seen_ed = set()
+    for s in ed_series:
+        sl = str(s.get("slug") or "")
+        if not sl or sl in seen_ed:
+            continue
+        if len(ed_check) < 35 or sl in prev_dead_ed:
+            ed_check.append(sl)
+            seen_ed.add(sl)
+
+    def _chk_ed(slug: str):
+        st, _, raw = fetch_raw(
+            f"https://panel.greentv.uk/api/v1/expressdizi/series/{urllib.parse.quote(slug)}",
+            timeout=12,
+        )
+        if st != 200:
+            return slug, ("dead" if st == 404 else "transient")
+        try:
+            eps = (json.loads(raw.decode("utf-8", "replace")).get("episodes") or [])
+        except Exception:
+            return slug, "transient"
+        if not eps:
+            return slug, "dead"
+        ep_u = str(eps[0].get("url") or "")
+        st2, _, raw2 = fetch_raw(
+            f"https://panel.greentv.uk/api/v1/expressdizi/play?url={urllib.parse.quote(ep_u)}&lang=he",
+            timeout=14,
+        )
+        if st2 != 200:
+            return slug, ("dead" if st2 == 404 else "transient")
+        try:
+            pl = json.loads(raw2.decode("utf-8", "replace"))
+            ok = bool(pl.get("url")) and bool(pl.get("sub_he"))
+            return slug, ("alive" if ok else "dead")
+        except Exception:
+            return slug, "transient"
+
+    if ed_check:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            for sl, state in ex.map(_chk_ed, ed_check):
+                if state == "dead" or (state == "transient" and sl in prev_dead_ed):
+                    dead_ed.append(sl)
+                else:
+                    ed_alive += 1
+
+    dead_t123: list[str] = []
+    t123_alive = 0
+    t123_series = (t123_data or {}).get("series") or []
+    t123_check = []
+    seen_t = set()
+    for s in t123_series:
+        sl = str(s.get("slug") or "")
+        if not sl or sl in seen_t:
+            continue
+        if len(t123_check) < 35 or sl in prev_dead_t123:
+            t123_check.append(sl)
+            seen_t.add(sl)
+
+    def _chk_t123(slug: str):
+        st, _, raw = fetch_raw(
+            f"https://panel.greentv.uk/api/v1/turkish123/series/{urllib.parse.quote(slug)}",
+            timeout=12,
+        )
+        if st != 200:
+            return slug, ("dead" if st == 404 else "transient")
+        try:
+            eps = (json.loads(raw.decode("utf-8", "replace")).get("episodes") or [])
+        except Exception:
+            return slug, "transient"
+        if not eps:
+            return slug, "dead"
+        ep_u = str(eps[0].get("url") or "")
+        if ep_u.startswith("t123:"):
+            ep_u = ep_u[5:]
+        st2, _, raw2 = fetch_raw(
+            f"https://panel.greentv.uk/api/v1/turkish123/play?url={urllib.parse.quote(ep_u)}",
+            timeout=14,
+        )
+        if st2 != 200:
+            return slug, ("dead" if st2 == 404 else "transient")
+        try:
+            pl = json.loads(raw2.decode("utf-8", "replace"))
+            ok = bool(pl.get("url") or pl.get("yt_vid")) and bool(pl.get("sub_he"))
+            return slug, ("alive" if ok else "dead")
+        except Exception:
+            return slug, "transient"
+
+    if t123_check:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            for sl, state in ex.map(_chk_t123, t123_check):
+                if state == "dead" or (state == "transient" and sl in prev_dead_t123):
+                    dead_t123.append(sl)
+                else:
+                    t123_alive += 1
+
+    # Verify Plus+ Hebrew subtitle endpoint returns real VTT cues
+    plus_he_sub_ok = False
+    for s in ((plus_he or {}).get("series") or [])[:3]:
+        tid = s.get("tmdb_id")
+        if not tid:
+            continue
+        st, _, raw = fetch_raw(
+            f"https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id={tid}&s=1&e=1&lang=he",
+            timeout=12,
+        )
+        if st == 200:
+            try:
+                sub_u = str(json.loads(raw.decode("utf-8", "replace")).get("sub_vtt") or "")
+                if sub_u:
+                    sst, _, sraw = fetch_raw(sub_u, timeout=12)
+                    if sst == 200 and b"-->" in sraw:
+                        plus_he_sub_ok = True
+                        break
+            except Exception:
+                pass
+
+    return {
+        "dead_ed_slugs": sorted(set(dead_ed)),
+        "dead_t123_slugs": sorted(set(dead_t123)),
+        "hebrew_health": {
+            "expressdizi_checked": len(ed_check),
+            "expressdizi_alive": ed_alive,
+            "expressdizi_dead": len(dead_ed),
+            "turkish123_checked": len(t123_check),
+            "turkish123_alive": t123_alive,
+            "turkish123_dead": len(dead_t123),
+            "plus_he_sub_ok": plus_he_sub_ok,
+        },
+    }
+
+
 def main():
     t0 = time.monotonic()
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     out_path = os.path.join(repo_root, "tvgreen", "health.json")
     prev_dead: set[str] = set()
+    prev_dead_ed: set[str] = set()
+    prev_dead_t123: set[str] = set()
     try:
         with open(out_path, encoding="utf-8") as f:
-            prev_dead = set(str(x) for x in (json.load(f).get("dead_btolat_ids") or []))
+            prev_h = json.load(f)
+            prev_dead = set(str(x) for x in (prev_h.get("dead_btolat_ids") or []))
+            prev_dead_ed = set(str(x) for x in (prev_h.get("dead_ed_slugs") or []))
+            prev_dead_t123 = set(str(x) for x in (prev_h.get("dead_t123_slugs") or []))
     except Exception:
         pass
     checks: dict[str, dict] = {}
@@ -207,6 +361,13 @@ def main():
         payloads.get("plus_ar"), payloads.get("plus_he")
     )
     dead_btolat, btolat_alive, btolat_total = probe_btolat_highlights(payloads.get("highlights"), prev_dead)
+    heb_info = probe_hebrew_turkish(
+        payloads.get("expressdizi"),
+        payloads.get("turkish123"),
+        payloads.get("plus_he"),
+        prev_dead_ed,
+        prev_dead_t123,
+    )
 
     ok_cnt = sum(1 for v in checks.values() if v.get("ok"))
     fail_cnt = len(checks) - ok_cnt
@@ -225,6 +386,9 @@ def main():
         "plus_blocked": plus_blocked,
         "plus_servers": plus_checks,
         "dead_btolat_ids": dead_btolat,
+        "dead_ed_slugs": heb_info["dead_ed_slugs"],
+        "dead_t123_slugs": heb_info["dead_t123_slugs"],
+        "hebrew_health": heb_info["hebrew_health"],
         "checks": checks,
     }
 
