@@ -33,11 +33,17 @@ UA = (
 
 CATALOG_CHECKS = [
     ("highlights", "https://panel.greentv.uk/api/v1/highlights/catalog"),
+    ("ipfl_highlights", "https://abormze.github.io/MTK-MEDIA/vod/ipfl_highlights.json"),
     ("matchday", "https://panel.greentv.uk/api/v1/matchday?day=today"),
     ("platforms", "https://panel.greentv.uk/api/v1/vod/platforms.json"),
     ("shahid_map", "https://abormze.github.io/MTK-MEDIA/vod/shahid.json"),
     ("netflix_map", "https://abormze.github.io/MTK-MEDIA/vod/netflix.json"),
     ("disney_map", "https://abormze.github.io/MTK-MEDIA/vod/disney.json"),
+    ("disney_catalog", "https://abormze.github.io/MTK-MEDIA/vod/disney_catalog.json"),
+    ("laroza_disney", "https://abormze.github.io/MTK-MEDIA/vod/laroza_disney.json"),
+    ("viola_platforms", "https://abormze.github.io/MTK-MEDIA/vod/viola_platforms.json"),
+    ("topcinema_netflix", "https://abormze.github.io/MTK-MEDIA/vod/topcinema_netflix.json"),
+    ("churros_vip", "https://abormze.github.io/MTK-MEDIA/vod/churros_vip.json"),
     ("plat_series", "https://abormze.github.io/MTK-MEDIA/vod/plat_series.json"),
     ("new_episodes", "https://panel.greentv.uk/api/v1/vod/series/new-episodes.json"),
     ("podcast", "https://abormze.github.io/MTK-MEDIA/podcasts/catalog.json"),
@@ -588,6 +594,139 @@ def probe_hebrew_turkish(
     }
 
 
+def probe_youtube_videos(
+    ipfl_data: dict | None,
+    hl_data: dict | None,
+    heb_series: dict | None,
+    heb_movies: dict | None,
+    prev_dead_yt: set[str] | None = None,
+):
+    """Probe all YouTube video IDs (yt:...) across IPFL / ליגת העל, Highlights, and Hebrew VOD.
+    Only marks dead on explicit 404/401/403 (deleted/private/embed-blocked); transient errors
+    preserve prior state; videos returning 200 are restored automatically.
+    """
+    prev_dead_yt = prev_dead_yt or set()
+    vids: set[str] = set()
+
+    def _collect(obj):
+        if isinstance(obj, dict):
+            u = str(obj.get("url") or "")
+            if u.startswith("yt:"):
+                vid = u[3:].split("#", 1)[0].split("?", 1)[0].strip()
+                if vid:
+                    vids.add(vid)
+            for k in ("items", "highlights", "episodes", "series", "movies"):
+                v = obj.get(k)
+                if isinstance(v, list):
+                    for it in v:
+                        _collect(it)
+        elif isinstance(obj, list):
+            for it in obj:
+                _collect(it)
+
+    for src in (ipfl_data, hl_data, heb_series, heb_movies):
+        if src:
+            _collect(src)
+
+    if not vids:
+        return [], 0, 0
+
+    def _check_yt(vid: str):
+        u = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={urllib.parse.quote(vid)}&format=json"
+        st, _, _ = fetch_raw(u, timeout=8)
+        if st == 200:
+            return vid, "alive"
+        if st in (401, 403, 404):
+            return vid, "dead"
+        return vid, "transient"
+
+    dead = []
+    alive = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        for vid, state in ex.map(_check_yt, sorted(vids)):
+            if state == "dead" or (state == "transient" and vid in prev_dead_yt):
+                dead.append(vid)
+            else:
+                alive += 1
+    return sorted(set(dead)), alive, len(vids)
+
+
+def probe_direct_vod_urls(
+    heb_movies: dict | None,
+    heb_series: dict | None,
+    prev_dead_urls: set[str] | None = None,
+):
+    """Probe direct HTTP/HLS stream URLs in Hebrew Movies & Series (up to 40 + previously dead).
+    Marks dead only on explicit 404/410; transient errors preserve prior state; auto-restores on 200/206.
+    """
+    prev_dead_urls = prev_dead_urls or set()
+    urls: list[str] = []
+    seen: set[str] = set()
+    for src in (heb_movies, heb_series):
+        for it in ((src or {}).get("items") or []):
+            u = str(it.get("url") or "").strip()
+            if u.startswith("http://") or u.startswith("https://"):
+                if u not in seen and (len(urls) < 40 or u in prev_dead_urls):
+                    seen.add(u)
+                    urls.append(u)
+    if not urls:
+        return [], 0, 0
+
+    def _chk_url(u: str):
+        req = urllib.request.Request(u, headers={"User-Agent": UA, "Range": "bytes=0-1"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as r:
+                return u, ("alive" if 200 <= r.status < 400 else "transient")
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                return u, "dead"
+            return u, ("alive" if e.code in (206, 405, 416) else "transient")
+        except Exception:
+            return u, "transient"
+
+    dead = []
+    alive = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        for u, state in ex.map(_chk_url, urls):
+            if state == "dead" or (state == "transient" and u in prev_dead_urls):
+                dead.append(u)
+            else:
+                alive += 1
+    return sorted(set(dead)), alive, len(urls)
+
+
+def probe_plus_movie_and_ar_sub(plus_priority: list[str]):
+    """Verify Plus+ movie playback on the #1 ranked server via headless Chrome + Arabic VTT subtitles."""
+    movie_ok = False
+    top_srv = plus_priority[0] if plus_priority else "vidrock"
+    movie_urls = {
+        "vidrock": "https://vidrock.net/movie/1022789",
+        "vidzee": "https://player.vidzee.wtf/embed/movie/1022789",
+        "vidfast": "https://vidfast.pro/movie/1022789?autoPlay=true&server=bravo",
+        "vidsrcsu": "https://vidsrc.su/embed/movie/1022789?autoplay=1",
+    }
+    if top_srv in movie_urls:
+        res = _probe_plus_real_playback_chrome({top_srv: movie_urls[top_srv]}, per_server_sec=9.0)
+        if res and res.get(top_srv, {}).get("ok"):
+            movie_ok = True
+
+    plus_ar_sub_ok = False
+    st, _, raw = fetch_raw(
+        "https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id=65495&s=1&e=1&lang=ar",
+        timeout=12,
+    )
+    if st == 200:
+        try:
+            sub_u = str(json.loads(raw.decode("utf-8", "replace")).get("sub_vtt") or "")
+            if sub_u:
+                sst, _, sraw = fetch_raw(sub_u, timeout=12)
+                if sst == 200 and b"-->" in sraw:
+                    plus_ar_sub_ok = True
+        except Exception:
+            pass
+    return {"plus_movie_ok": movie_ok, "plus_movie_server": top_srv, "plus_ar_sub_ok": plus_ar_sub_ok}
+
+
 def main():
     t0 = time.monotonic()
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -595,12 +734,16 @@ def main():
     prev_dead: set[str] = set()
     prev_dead_ed: set[str] = set()
     prev_dead_t123: set[str] = set()
+    prev_dead_yt: set[str] = set()
+    prev_dead_urls: set[str] = set()
     try:
         with open(out_path, encoding="utf-8") as f:
             prev_h = json.load(f)
             prev_dead = set(str(x) for x in (prev_h.get("dead_btolat_ids") or []))
             prev_dead_ed = set(str(x) for x in (prev_h.get("dead_ed_slugs") or []))
             prev_dead_t123 = set(str(x) for x in (prev_h.get("dead_t123_slugs") or []))
+            prev_dead_yt = set(str(x) for x in (prev_h.get("dead_yt_ids") or []))
+            prev_dead_urls = set(str(x) for x in (prev_h.get("dead_vod_urls") or []))
     except Exception:
         pass
     checks: dict[str, dict] = {}
@@ -615,7 +758,20 @@ def main():
     plus_priority, plus_blocked, plus_checks = probe_plus_servers(
         payloads.get("plus_ar"), payloads.get("plus_he")
     )
+    plus_extra = probe_plus_movie_and_ar_sub(plus_priority)
     dead_btolat, btolat_alive, btolat_total = probe_btolat_highlights(payloads.get("highlights"), prev_dead)
+    dead_yt, yt_alive, yt_total = probe_youtube_videos(
+        payloads.get("ipfl_highlights"),
+        payloads.get("highlights"),
+        payloads.get("hebrew_series"),
+        payloads.get("hebrew_movies"),
+        prev_dead_yt,
+    )
+    dead_vod_urls, vod_url_alive, vod_url_total = probe_direct_vod_urls(
+        payloads.get("hebrew_movies"),
+        payloads.get("hebrew_series"),
+        prev_dead_urls,
+    )
     heb_info = probe_hebrew_turkish(
         payloads.get("expressdizi"),
         payloads.get("turkish123"),
@@ -636,19 +792,26 @@ def main():
             "btolat_alive": btolat_alive,
             "btolat_total": btolat_total,
             "btolat_dead_filtered": len(dead_btolat),
+            "yt_alive": yt_alive,
+            "yt_total": yt_total,
+            "yt_dead_filtered": len(dead_yt),
+            "direct_vod_alive": vod_url_alive,
+            "direct_vod_total": vod_url_total,
+            "direct_vod_dead_filtered": len(dead_vod_urls),
+            **plus_extra,
         },
         "plus_priority": plus_priority,
         "plus_blocked": plus_blocked,
         "plus_servers": plus_checks,
         "dead_btolat_ids": dead_btolat,
+        "dead_yt_ids": dead_yt,
+        "dead_vod_urls": dead_vod_urls,
         "dead_ed_slugs": heb_info["dead_ed_slugs"],
         "dead_t123_slugs": heb_info["dead_t123_slugs"],
         "hebrew_health": heb_info["hebrew_health"],
         "checks": checks,
     }
 
-    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    out_path = os.path.join(repo_root, "tvgreen", "health.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -657,7 +820,9 @@ def main():
         f"Health monitor done in {out['elapsed_sec']}s: "
         f"catalogs {ok_cnt}/{len(checks)} OK, "
         f"plus_priority={plus_priority}, plus_blocked={plus_blocked}, "
-        f"btolat {btolat_alive}/{btolat_total} alive ({len(dead_btolat)} dead filtered)"
+        f"movie_ok={plus_extra['plus_movie_ok']}, ar_sub={plus_extra['plus_ar_sub_ok']}, "
+        f"yt {yt_alive}/{yt_total} alive ({len(dead_yt)} dead), "
+        f"btolat {btolat_alive}/{btolat_total} alive ({len(dead_btolat)} dead)"
     )
     return 0
 

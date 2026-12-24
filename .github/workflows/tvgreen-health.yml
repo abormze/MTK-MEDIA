@@ -9,13 +9,13 @@ concurrency: tvgreen-health
 jobs:
   health:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run A-to-Z API & server health monitor
+      - name: Run 24/7 A-to-Z playback & catalog health monitor
         run: python3 tools/health_monitor.py
       - name: Publish updated health.json to GitHub Pages
         run: |
