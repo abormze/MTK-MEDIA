@@ -59,7 +59,7 @@ CATALOG_CHECKS = [
 ]
 
 # Known reliability baseline when multiple servers pass real media verification
-BASE_PLUS_ORDER = ["vidrock", "vidzee", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink", "cinesrc"]
+BASE_PLUS_ORDER = ["vidzee", "vidrock", "vidnest", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink", "cinesrc"]
 # Servers known to fail media resolution in headless/WebView even when embed returns 200
 DEGRADED_PLUS = {"vidlink", "vidsrcsh", "primesrc"}
 MEDIA_URL_RE = re.compile(r"(?:\.m3u8(?:\?|$)|\.mp4(?:\?|$)|/master\.txt(?:\?|$))", re.I)
@@ -279,12 +279,37 @@ def _probe_plus_real_playback_chrome(server_urls: dict[str, str], per_server_sec
                 nav_err = type(e).__name__
 
             dt = round(time.monotonic() - t0, 2)
-            ok = bool(media_200) or (ready_state >= 2 and video_w > 0)
+            seg_ok = True
+            if media_200 and ".m3u8" in media_200.lower():
+                seg_ok = False
+                try:
+                    _p = urllib.parse.urlparse(url)
+                    _orig = f"{_p.scheme}://{_p.netloc}"
+                    _hdrs = {"User-Agent": UA, "Referer": _orig + "/", "Origin": _orig}
+                    req1 = urllib.request.Request(media_200, headers=_hdrs)
+                    m3u_txt = urllib.request.urlopen(req1, timeout=8).read().decode("utf-8", "replace")
+                    m3u_lines = [ln.strip() for ln in m3u_txt.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+                    if m3u_lines:
+                        nxt = urllib.parse.urljoin(media_200, m3u_lines[0])
+                        if ".m3u8" in nxt.lower():
+                            req2 = urllib.request.Request(nxt, headers=_hdrs)
+                            sub_txt = urllib.request.urlopen(req2, timeout=8).read().decode("utf-8", "replace")
+                            sub_lines = [ln.strip() for ln in sub_txt.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+                            nxt = urllib.parse.urljoin(nxt, sub_lines[0]) if sub_lines else ""
+                        if nxt:
+                            req3 = urllib.request.Request(nxt, headers={**_hdrs, "Range": "bytes=0-1023"})
+                            with urllib.request.urlopen(req3, timeout=8) as r3:
+                                chunk = r3.read(16)
+                                seg_ok = (200 <= r3.status < 300) and len(chunk) >= 4
+                except Exception:
+                    seg_ok = False
+            ok = (bool(media_200) and seg_ok) or (ready_state >= 2 and video_w > 0)
             results[sid] = {
                 "ok": ok,
                 "mode": "chrome_media",
                 "status": doc_status or (nav_err or "timeout"),
                 "media_ok": bool(media_200),
+                "seg_ok": seg_ok,
                 "media_err": media_err,
                 "ready_state": ready_state,
                 "video_w": video_w,
@@ -358,8 +383,9 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
             probes.append(f"https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id={tid}&s=1&e=1&lang=ar")
 
     server_urls: dict[str, str] = {
-        "vidrock": f"https://vidrock.net/tv/{test_tv_id}/1/1",
         "vidzee": f"https://player.vidzee.wtf/embed/tv/{test_tv_id}/1/1",
+        "vidrock": f"https://vidrock.net/tv/{test_tv_id}/1/1",
+        "vidnest": f"https://vidnest.fun/tv/{test_tv_id}/1/1",
     }
     for purl in probes:
         st, _, raw = fetch_raw(purl, timeout=12)
@@ -395,11 +421,12 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
     def rank_key(sid: str):
         base = BASE_PLUS_ORDER.index(sid) if sid in BASE_PLUS_ORDER else 50
         penalty = 20 if sid in DEGRADED_PLUS else 0
-        return (penalty, base, results.get(sid, {}).get("sec", 9.9))
+        err_pen = 10 if (results.get(sid, {}).get("media_err") or 0) >= 400 else 0
+        return (penalty + err_pen, base, results.get(sid, {}).get("sec", 9.9))
 
     priority = sorted(healthy, key=rank_key)
     if not priority:
-        priority = ["vidrock", "vidzee", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink"]
+        priority = ["vidzee", "vidrock", "vidnest", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink"]
     if "cinesrc" not in healthy and "cinesrc" not in blocked:
         blocked.append("cinesrc")
     return priority, sorted(set(blocked)), results
@@ -698,17 +725,21 @@ def probe_direct_vod_urls(
 def probe_plus_movie_and_ar_sub(plus_priority: list[str]):
     """Verify Plus+ movie playback on the #1 ranked server via headless Chrome + Arabic VTT subtitles."""
     movie_ok = False
-    top_srv = plus_priority[0] if plus_priority else "vidrock"
+    top_srv = plus_priority[0] if plus_priority else "vidnest"
     movie_urls = {
+        "vidnest": "https://vidnest.fun/movie/1022789",
         "vidrock": "https://vidrock.net/movie/1022789",
         "vidzee": "https://player.vidzee.wtf/embed/movie/1022789",
         "vidfast": "https://vidfast.pro/movie/1022789?autoPlay=true&server=bravo",
         "vidsrcsu": "https://vidsrc.su/embed/movie/1022789?autoplay=1",
     }
-    if top_srv in movie_urls:
-        res = _probe_plus_real_playback_chrome({top_srv: movie_urls[top_srv]}, per_server_sec=9.0)
-        if res and res.get(top_srv, {}).get("ok"):
-            movie_ok = True
+    for cand in (plus_priority[:2] or [top_srv]):
+        if cand in movie_urls:
+            res = _probe_plus_real_playback_chrome({cand: movie_urls[cand]}, per_server_sec=11.0)
+            if res and res.get(cand, {}).get("ok"):
+                movie_ok = True
+                top_srv = cand
+                break
 
     plus_ar_sub_ok = False
     st, _, raw = fetch_raw(
