@@ -1877,21 +1877,32 @@ function playVodUrl(title, pageUrl, keepModal){
       fetch(apiUrl)
         .then(r => r.json())
         .then(d => {
-          let srvs = (d && d.servers) || [];
+          let srvs = Array.isArray(d && d.servers) ? d.servers.slice() : [];
+          const _tid = encodeURIComponent(parts[2] || '');
+          const _extraSrvs = parts[1] === 'movie'
+            ? [
+                { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid },
+                { id: 'vidzee', url: 'https://player.vidzee.wtf/embed/movie/' + _tid }
+              ]
+            : [
+                { id: 'vidrock', url: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') },
+                { id: 'vidzee', url: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') }
+              ];
+          _extraSrvs.forEach(es => { if(!srvs.some(x => x && x.id === es.id)) srvs.push(es); });
           if(!srvs.length){ showToast('Stream unavailable'); return; }
           const _th = window._TV_HEALTH || {};
-          const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
+          const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidrock', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
           const _blk = Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc'];
           srvs = srvs.filter(x => x && x.url && !_blk.includes(x.id)).sort((a, b) => {
             const ia = _prio.indexOf(a.id), ib = _prio.indexOf(b.id);
             return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
           });
-          if(!srvs.length) srvs = (d && d.servers) || [];
+          if(!srvs.length) srvs = _extraSrvs.concat((d && d.servers) || []);
           if(window.Native && typeof Native.playVod === 'function'){
             let s1 = srvs[0].url;
             let s2 = srvs[1] ? srvs[1].url : '';
             if(srvs[0].id === 'vidfast' && !s1.includes('server=')){
-              s2 = s1;
+              if(!s2) s2 = s1;
               s1 = s1 + (s1.includes('?') ? '&' : '?') + 'server=bravo';
             }
             const sub = (d && d.sub_vtt) ? d.sub_vtt : '';
@@ -2193,7 +2204,7 @@ function renderYtHub(k){
 }
 
 window._TV_HEALTH = {
-  plus_priority: ['vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'],
+  plus_priority: ['vidrock', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'],
   plus_blocked: ['cinesrc'],
   dead_btolat: new Set(),
   dead_ed: new Set(),
