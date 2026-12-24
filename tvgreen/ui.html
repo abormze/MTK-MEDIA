@@ -2207,10 +2207,27 @@ window._TV_HEALTH = {
   plus_priority: ['vidrock', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'],
   plus_blocked: ['cinesrc'],
   dead_btolat: new Set(),
+  dead_yt: new Set(),
+  dead_urls: new Set(),
   dead_ed: new Set(),
   dead_t123: new Set()
 };
-setTimeout(() => {
+function _isItemHealthy(x){
+  if(!x) return false;
+  const h = window._TV_HEALTH;
+  if(!h) return true;
+  const u = String(x.url || x.pageUrl || '');
+  if(u){
+    if(h.dead_btolat && h.dead_btolat.size && u.startsWith('btolat:') && h.dead_btolat.has(u.slice(7))) return false;
+    if(h.dead_yt && h.dead_yt.size && u.startsWith('yt:')){
+      const vid = u.slice(3).split('#')[0].split('?')[0];
+      if(vid && h.dead_yt.has(vid)) return false;
+    }
+    if(h.dead_urls && h.dead_urls.size && h.dead_urls.has(u)) return false;
+  }
+  return true;
+}
+function refreshTvHealth(){
   const bust = '?v=' + Math.floor(Date.now() / 300000);
   const rawUrl = 'https://raw.githubusercontent.com/abormze/MTK-MEDIA/main/tvgreen/health.json' + bust;
   const pagesUrl = 'https://abormze.github.io/MTK-MEDIA/tvgreen/health.json' + bust;
@@ -2221,12 +2238,19 @@ setTimeout(() => {
       if(Array.isArray(h.plus_priority) && h.plus_priority.length) window._TV_HEALTH.plus_priority = h.plus_priority;
       if(Array.isArray(h.plus_blocked)) window._TV_HEALTH.plus_blocked = h.plus_blocked;
       if(Array.isArray(h.dead_btolat_ids)) window._TV_HEALTH.dead_btolat = new Set(h.dead_btolat_ids.map(String));
+      if(Array.isArray(h.dead_yt_ids)) window._TV_HEALTH.dead_yt = new Set(h.dead_yt_ids.map(String));
+      if(Array.isArray(h.dead_vod_urls)) window._TV_HEALTH.dead_urls = new Set(h.dead_vod_urls.map(String));
       if(Array.isArray(h.dead_ed_slugs)) window._TV_HEALTH.dead_ed = new Set(h.dead_ed_slugs.map(String));
       if(Array.isArray(h.dead_t123_slugs)) window._TV_HEALTH.dead_t123 = new Set(h.dead_t123_slugs.map(String));
       if(S.tab === 'highlights' && HL.loaded) renderHighlights();
+      if(S.tab === 'kaduregel') renderKaduregelSection();
       if(S.tab === 'hebrew') renderHebrewSection();
+      if(S.tab === 'movies') renderMoviesGrid();
+      if(S.tab === 'series') renderSeriesGrid();
     }).catch(() => {});
-}, 400);
+}
+setTimeout(refreshTvHealth, 400);
+setInterval(refreshTvHealth, 900000);
 
 const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[], ipfl:[], ipflLoaded:false, ipflLoading:false};
 function loadIpflHighlights(){
@@ -2261,8 +2285,8 @@ function _kdgDedup(arr){
   });
 }
 function _kdgBuckets(){
-  const ipfl = HL.ipfl || [];
-  const hl = HL.highlights || [];
+  const ipfl = (HL.ipfl || []).filter(_isItemHealthy);
+  const hl = (HL.highlights || []).filter(_isItemHealthy);
   const ilAll = hl.filter(x => (x.cats||[]).some(c => String(c).startsWith('il_')));
   const ilHaal = hl.filter(x => (x.cats||[]).includes('il_haal'));
   const ilLeumit = hl.filter(x => (x.cats||[]).includes('il_leumit'));
@@ -2372,13 +2396,9 @@ function renderHighlights(){
   if(hg){
     hg.style.display = showHl ? '' : 'none';
     if(showHl){
-      const _deadBt = (window._TV_HEALTH && window._TV_HEALTH.dead_btolat) || null;
       const list = HL.highlights.filter(x => {
         if(!(x.cats||[]).includes(HL.cat)) return false;
-        if(_deadBt && _deadBt.size && String(x.url||'').startsWith('btolat:')){
-          if(_deadBt.has(String(x.url).slice(7))) return false;
-        }
-        return true;
+        return _isItemHealthy(x);
       });
       const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
       const page = Math.min(Math.max(1, S.hlPage || 1), pages);
@@ -3179,7 +3199,7 @@ function renderMoviesGrid(){
       : '<div class="empty">لا توجد أفلام مطابقة في قائمة Top 250</div>';
     return;
   }
-  let raw = (S.movies || []).filter(m => !_isHebItem(m) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q)));
+  let raw = (S.movies || []).filter(m => _isItemHealthy(m) && !_isHebItem(m) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q)));
   if(_isNetflixCatName(S.movCat)) raw = _dedupeByName(raw);
   const list = _prioritizeNew(raw);
   S.movFiltered = list;
@@ -3503,8 +3523,8 @@ function renderSeriesGrid(){
     if(_isNetflixCatName(S.serCat)) base = _dedupeByName(base);
   }
   const list = isNewTab
-    ? base.filter(s => !q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q))
-    : _prioritizeNew(base.filter(s => !q || s.name.toLowerCase().includes(q)));
+    ? base.filter(s => _isItemHealthy(s) && (!q || s.name.toLowerCase().includes(q) || (s.source||s.group||'').toLowerCase().includes(q)))
+    : _prioritizeNew(base.filter(s => _isItemHealthy(s) && (!q || s.name.toLowerCase().includes(q))));
   S.serFiltered = list;
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, S.serPage || 1), pages);
@@ -3887,9 +3907,9 @@ function _hebSectionPool(){
   if(S.hebCat === 'רשת 13 · סדרות') return r13;
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
   if(S.hebCat === 'כאן חינוכית · ילדים') return kankids;
-  if(S.hebCat === 'סרטים') return [...mov, ...vsM];
-  if(S.hebCat === 'הכל') return [...hebN, ...chTr, ...edN, ...edS, ...t123N, ...t123S, ...vsAll, ...serAll, ...mov];
-  return kan;
+  if(S.hebCat === 'סרטים') return [...mov, ...vsM].filter(_isItemHealthy);
+  if(S.hebCat === 'הכל') return [...hebN, ...chTr, ...edN, ...edS, ...t123N, ...t123S, ...vsAll, ...serAll, ...mov].filter(_isItemHealthy);
+  return kan.filter(_isItemHealthy);
 }
 function renderHebrewSection(){
   if(!S.hebCat) S.hebCat = 'VIP';
