@@ -856,7 +856,51 @@ const SH_ROWS = [
 ];
 let _shHeroIdx = 0, _shHeroTimer = null, _shHeroList = [];
 const BRAND = {disney: null, netflix: null}, _brandLoading = {};
-let M2S = null, _m2sLoading = false, PLAY = null, _playLoading = false;
+let M2S = null, _m2sLoading = false, PLAY = null, _playLoading = false, TC_NF = null, _tcNfLoading = false;
+function loadTopCinemaNetflix(){
+  if(TC_NF || _tcNfLoading) return;
+  _tcNfLoading = true;
+  const bust = '?t=' + Math.floor(Date.now() / 1800000);
+  const rawU = 'https://raw.githubusercontent.com/abormze/MTK-MEDIA/main/vod/topcinema_netflix.json' + bust;
+  const pagesU = 'https://abormze.github.io/MTK-MEDIA/vod/topcinema_netflix.json' + bust;
+  fetch(rawU).then(r => r.ok ? r.json() : fetch(pagesU).then(r2 => r2.ok ? r2.json() : null))
+    .catch(() => fetch(pagesU).then(r2 => r2.ok ? r2.json() : null).catch(() => null))
+    .then(d => {
+      _tcNfLoading = false;
+      if(!d || (!Array.isArray(d.series) && !Array.isArray(d.movies))) return;
+      TC_NF = d;
+      if(typeof renderPlatformBars === 'function') renderPlatformBars();
+      if(S.tab === 'shahid' && S.pp === 'netflix') renderShahidPage();
+    }).catch(() => { _tcNfLoading = false; });
+}
+function _tcNetflixItems(){
+  if(!TC_NF) return [];
+  const out = [];
+  const mk = (r, kind) => {
+    if(!r || !r.t) return;
+    if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
+    const isS = kind === 'series';
+    const id = (isS ? 'tc_s_' : 'tc_m_') + r.t;
+    if(!_ppExtra[id]){
+      _ppExtra[id] = {
+        id, tmdb_id: r.t, lang: 'ar', kind, source: 'vidsrc', _tc: 1,
+        name: r.a || r.n || '', en_name: r.n || '',
+        group: isS ? 'Netflix · مسلسلات' : 'Netflix · أفلام',
+        poster: r.p || (r.i ? 'https://images.metahub.space/poster/medium/' + r.i + '/img' : ''),
+        backdrop: r.i ? 'https://images.metahub.space/background/medium/' + r.i + '/img' : (r.p || ''),
+        pageUrl: isS ? '' : 'vidsrc:movie:' + r.t + ':ar',
+        badge: r.r ? '★ ' + r.r : 'HD', year: r.y || '', overview: '',
+        _g: Array.isArray(r.g) ? r.g : [], _m2sr: r.r || 0
+      };
+    }
+    const x = _ppExtra[id];
+    x._b_netflix = 'netflix';
+    out.push(x);
+  };
+  (TC_NF.series || []).forEach(r => mk(r, 'series'));
+  (TC_NF.movies || []).forEach(r => mk(r, 'movie'));
+  return out;
+}
 function loadPlay(){
   if(PLAY || _playLoading) return;
   _playLoading = true;
@@ -1034,7 +1078,7 @@ function openPlatPage(pid){
   set('shAllHd', e => e.textContent = c.all);
   set('shHero', e => e.innerHTML = '');
   set('shRows', e => e.innerHTML = '');
-  if(pid !== 'shahid'){ loadM2S(); if(BRAND.hasOwnProperty(pid)) loadBrandMap(pid); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }
+  if(pid !== 'shahid'){ loadM2S(); if(pid === 'netflix') loadTopCinemaNetflix(); if(BRAND.hasOwnProperty(pid)) loadBrandMap(pid); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }
   switchTab('shahid');
   renderShahidPage();
   if(v) v.scrollTop = 0;
@@ -1049,7 +1093,7 @@ const _shIC = {};
 function _is4k(s){ return /2160p|\b4K\b|UHD/i.test(String(s.pageUrl || s.url || '')); }
 function _shItems(pidArg){
   const pid = pidArg || S.pp || 'shahid';
-  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length + '|' + (M2S ? 1 : 0) + '|' + (PLAY ? 1 : 0) + '|' + (S.vsArSeries || []).length;
+  const ck = pid + '|' + (S.movies || []).length + '|' + (S.series || []).length + '|' + (BRAND[pid] ? 1 : 0) + '|' + Object.keys(SHAHID_MAP).length + '|' + Object.keys(PLAT_MAP).length + '|' + (M2S ? 1 : 0) + '|' + (PLAY ? 1 : 0) + '|' + (TC_NF ? 1 : 0) + '|' + (S.vsArSeries || []).length;
   if(!_shIC[pid] || _shIC[pid].k !== ck){ const pp = S.pp; S.pp = pid; _shIC[pid] = {k: ck, v: _shItemsBuild()}; S.pp = pp; }
   return _shIC[pid].v;
 }
@@ -1077,7 +1121,7 @@ function _toPlus(s, pid){
   return _ppExtra[id];
 }
 let _shWarmT = 0;
-setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); loadM2S(); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
+setTimeout(() => { loadBrandMap('disney'); loadBrandMap('netflix'); loadM2S(); loadTopCinemaNetflix(); if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog(); }, 8000);
 function _shWarm(){
   clearTimeout(_shWarmT);
   _shWarmT = setTimeout(() => {
@@ -1088,13 +1132,25 @@ function _shWarm(){
 function _shItemsBuild(){
   const seen = new Set();
   if(S.pp && S.pp !== 'shahid'){
-    const pid = S.pp, idx = new Map(), out = [];
+    const pid = S.pp, idx = new Map(), nameIdx = new Map(), out = [];
     const add = s => {
-      if(s.source === 'vidsrc' && !(PLAY && s.tmdb_id && PLAY[_playKey(s)])) return;
-      const k = s.source === 'vidsrc' && s.tmdb_id ? 'tm|' + s.kind + '|' + s.tmdb_id : _brNorm(s.name) + '|' + (s.kind === 'series' ? 's' : 'm');
-      if(!idx.has(k)){ idx.set(k, out.length); out.push(s); }
-      else if(_is4k(out[idx.get(k)]) && !_is4k(s)) out[idx.get(k)] = s;
+      if(s.source === 'vidsrc' && !s._tc && !(PLAY && s.tmdb_id && PLAY[_playKey(s)])) return;
+      const ks = s.kind === 'series' ? 's' : 'm';
+      const kt = s.tmdb_id ? ('tm|' + ks + '|' + s.tmdb_id) : '';
+      const kn = _brNorm(s.name) ? (_brNorm(s.name) + '|' + ks) : '';
+      const ke = s.en_name && _brNorm(s.en_name) ? (_brNorm(s.en_name) + '|' + ks) : '';
+      const hitPos = (kt && idx.has(kt)) ? idx.get(kt) : ((kn && nameIdx.has(kn)) ? nameIdx.get(kn) : ((ke && nameIdx.has(ke)) ? nameIdx.get(ke) : -1));
+      if(hitPos < 0){
+        const pos = out.length;
+        out.push(s);
+        if(kt) idx.set(kt, pos);
+        if(kn) nameIdx.set(kn, pos);
+        if(ke) nameIdx.set(ke, pos);
+      } else if(_is4k(out[hitPos]) && !_is4k(s)){
+        out[hitPos] = s;
+      }
     };
+    if(pid === 'netflix') _tcNetflixItems().forEach(add);
     if(BRAND.hasOwnProperty(pid)) [...(S.movies || []), ...(S.series || [])].forEach(s => {
       if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return;
       if(pid === 'disney' && !(s = _toPlus(s, pid))) return;
