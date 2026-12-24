@@ -1057,6 +1057,7 @@ function _tcNetflixItems(){
   const out = [];
   const mk = (r, kind) => {
     if(!r || !r.t) return;
+    if(Number(r.y || 0) >= 2026) return;
     if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const isS = kind === 'series';
     const id = (isS ? 'tc_s_' : 'tc_m_') + r.t;
@@ -1105,6 +1106,7 @@ function _m2sItems(pid){
   const arS = S.vsArSeries || [], out = [];
   const arBy = new Map(arS.map(x => [String(x.tmdb_id), x]));
   L.forEach(r => {
+    if(Number(r.y || 0) >= 2026) return;
     if(r.l === 'he' || /[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const hit = arBy.get(String(r.t));
     const _tag = o => { if(r.g) o._g = [...new Set([...(o._g || []), ...r.g])]; if(r.v > (o._pv || 0)) o._pv = r.v; return o; };
@@ -1669,8 +1671,8 @@ function _renderActiveTabIfDirty(){
 function onCatalog(jsonStr){
   const d = JSON.parse(jsonStr);
   S.live = d.live || [];
-  S.movies = d.movies || [];
-  S.series = d.series || [];
+  S.movies = (d.movies || []).filter(_isItemHealthy);
+  S.series = (d.series || []).filter(_isItemHealthy);
   _mergeVidsrcAr();
   _mergeExpressDiziAr();
   S.favs = d.favs || [];
@@ -1689,8 +1691,8 @@ function onCatalog(jsonStr){
 
 function onVodLoaded(jsonStr){
   const d = JSON.parse(jsonStr);
-  if(d.movies && d.movies.length) S.movies = d.movies;
-  if(d.series && d.series.length) S.series = d.series;
+  if(d.movies && d.movies.length) S.movies = d.movies.filter(_isItemHealthy);
+  if(d.series && d.series.length) S.series = d.series.filter(_isItemHealthy);
   _mergeVidsrcAr();
   _mergeExpressDiziAr();
   _tabDirty.home = _tabDirty.movies = _tabDirty.series = _tabDirty.fav = true;
@@ -2239,13 +2241,27 @@ window._TV_HEALTH = {
   dead_yt: new Set(),
   dead_urls: new Set(),
   dead_ed: new Set(),
-  dead_t123: new Set()
+  dead_t123: new Set(),
+  dead_tmdb: new Set(),
+  dead_names: new Set(['killing castro', 'rain catche', 'rain catcher'])
 };
 function _isItemHealthy(x){
   if(!x) return false;
   const h = window._TV_HEALTH;
-  if(!h) return true;
   const u = String(x.url || x.pageUrl || '');
+  const isClip = u.startsWith('yt:') || u.startsWith('btolat:') || u.startsWith('dm:');
+  if(!isClip && !x.is_episode && x.kind === 'movie'){
+    const y = Number(x.year || 0);
+    const meta = (x.name || '') + ' ' + (x.group || '') + ' ' + (x.badge || '');
+    if(y >= 2026 || /\b202[6-9]\b/.test(meta)) return false;
+  }
+  if(!h) return true;
+  if(h.dead_names && h.dead_names.size){
+    const nm = String(x.name || '').trim().toLowerCase();
+    const en = String(x.en_name || '').trim().toLowerCase();
+    if((nm && h.dead_names.has(nm)) || (en && h.dead_names.has(en))) return false;
+  }
+  if(h.dead_tmdb && h.dead_tmdb.size && x.tmdb_id && h.dead_tmdb.has(String(x.tmdb_id))) return false;
   if(u){
     if(h.dead_btolat && h.dead_btolat.size && u.startsWith('btolat:') && h.dead_btolat.has(u.slice(7))) return false;
     if(h.dead_yt && h.dead_yt.size && u.startsWith('yt:')){
@@ -2271,6 +2287,9 @@ function refreshTvHealth(){
       if(Array.isArray(h.dead_vod_urls)) window._TV_HEALTH.dead_urls = new Set(h.dead_vod_urls.map(String));
       if(Array.isArray(h.dead_ed_slugs)) window._TV_HEALTH.dead_ed = new Set(h.dead_ed_slugs.map(String));
       if(Array.isArray(h.dead_t123_slugs)) window._TV_HEALTH.dead_t123 = new Set(h.dead_t123_slugs.map(String));
+      if(Array.isArray(h.dead_tmdb_ids)) window._TV_HEALTH.dead_tmdb = new Set(h.dead_tmdb_ids.map(String));
+      if(Array.isArray(h.dead_names)) window._TV_HEALTH.dead_names = new Set(['killing castro', 'rain catche', 'rain catcher', ...h.dead_names.map(s => String(s).trim().toLowerCase())]);
+      if(S.tab === 'home') scheduleHomeRender();
       if(S.tab === 'highlights' && HL.loaded) renderHighlights();
       if(S.tab === 'kaduregel') renderKaduregelSection();
       if(S.tab === 'hebrew') renderHebrewSection();
@@ -2490,11 +2509,11 @@ function heroPool(){
     const n = (x.name || '').toLowerCase();
     return n.includes('أشرف') || n.includes('اشرف') || n.includes('esref') || n.includes('eşref');
   };
-  const pinned = S.series.filter(s => (s.backdrop || s.poster) && isEsref(s)).slice(0, 2);
-  const m26 = S.movies.filter(m => (m.backdrop || m.poster) && ((m.group||'').includes('2026') || (m.group||'').includes('نتفلكس') || (m.badge||'').includes('2026') || (m.badge||'').includes('جديد')));
-  const mAll = m26.length >= 4 ? m26 : S.movies.filter(m => m.backdrop || m.poster);
-  const s26 = S.series.filter(s => (s.backdrop || s.poster) && !isEsref(s) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد') || (s.badge||'').includes('2026')));
-  const sAll = s26.length >= 4 ? s26 : S.series.filter(s => (s.backdrop || s.poster) && !isEsref(s));
+  const pinned = S.series.filter(s => _isItemHealthy(s) && (s.backdrop || s.poster) && isEsref(s)).slice(0, 2);
+  const m26 = S.movies.filter(m => _isItemHealthy(m) && (m.backdrop || m.poster) && ((m.group||'').includes('نتفلكس') || (m.badge||'').includes('جديد')));
+  const mAll = m26.length >= 4 ? m26 : S.movies.filter(m => _isItemHealthy(m) && (m.backdrop || m.poster));
+  const s26 = S.series.filter(s => _isItemHealthy(s) && (s.backdrop || s.poster) && !isEsref(s) && ((s.group||'').includes('نتفلكس') || (s.badge||'').includes('جديد')));
+  const sAll = s26.length >= 4 ? s26 : S.series.filter(s => _isItemHealthy(s) && (s.backdrop || s.poster) && !isEsref(s));
   const out = [];
   const seen = new Set();
   const push = item => {
@@ -2860,8 +2879,8 @@ function renderHome(){
   let recList = [];
   if(topGenres.length && S.movies.length){
     topGenres.slice(0, 3).forEach(g => {
-      S.movies.forEach(m => { if(m.group === g && !cwUrls.has(m.pageUrl) && recList.length < 18) recList.push(m); });
-      S.series.forEach(s => { if(s.group === g && !cwUrls.has(s.pageUrl) && recList.length < 18) recList.push(s); });
+      S.movies.forEach(m => { if(_isItemHealthy(m) && m.group === g && !cwUrls.has(m.pageUrl) && recList.length < 18) recList.push(m); });
+      S.series.forEach(s => { if(_isItemHealthy(s) && s.group === g && !cwUrls.has(s.pageUrl) && recList.length < 18) recList.push(s); });
     });
     document.getElementById('recForYouTitle').textContent = 'مقترح لك · لأنك تشاهد ' + topGenres[0];
     document.getElementById('recForYouSub').textContent = 'توصيات مخصصة تلقائياً حسب ميولك (' + topGenres.slice(0,2).join(' · ') + ')';
@@ -2871,19 +2890,21 @@ function renderHome(){
 
   const pinsH = _pinnedTopItems();
   const pinNamesH = new Set(pinsH.map(p => _brNorm(p.en_name || p.name)));
-  const top10 = [...pinsH, ...S.movies.filter(m => m.poster && !pinNamesH.has(_brNorm(m.name)))].slice(0, 10);
+  const top10 = [...pinsH, ...S.movies.filter(m => _isItemHealthy(m) && m.poster && !pinNamesH.has(_brNorm(m.name)))].slice(0, 10);
   document.getElementById('top10Wrap').style.display = top10.length ? 'block' : 'none';
   document.getElementById('railTop10').innerHTML = top10.map((m, i) => top10CardHtml(m, i+1)).join('');
 
-  const wl = [...S.movies, ...S.series].filter(x => S.favs.includes(x.name)).slice(0, 16);
+  const wl = [...S.movies, ...S.series].filter(x => _isItemHealthy(x) && S.favs.includes(x.name)).slice(0, 16);
   document.getElementById('watchlistHomeWrap').style.display = wl.length ? 'block' : 'none';
   document.getElementById('railWatchlistHome').innerHTML = wl.map(m => vodCardHtml(m, '★')).join('');
 
-  document.getElementById('moviesWrap').style.display = S.movies.length ? 'block' : 'none';
-  document.getElementById('railMovies').innerHTML = S.movies.slice(0, 12).map(m => vodCardHtml(m, 'HD')).join('');
+  const hmMov = S.movies.filter(_isItemHealthy);
+  const hmSer = S.series.filter(_isItemHealthy);
+  document.getElementById('moviesWrap').style.display = hmMov.length ? 'block' : 'none';
+  document.getElementById('railMovies').innerHTML = hmMov.slice(0, 12).map(m => vodCardHtml(m, 'HD')).join('');
   document.getElementById('railLive').innerHTML = S.live.slice(0, 12).map(liveCardHtml).join('');
-  document.getElementById('seriesWrap').style.display = S.series.length ? 'block' : 'none';
-  document.getElementById('railSeries').innerHTML = S.series.slice(0, 12).map(s => vodCardHtml(s, 'SERIES')).join('');
+  document.getElementById('seriesWrap').style.display = hmSer.length ? 'block' : 'none';
+  document.getElementById('railSeries').innerHTML = hmSer.slice(0, 12).map(s => vodCardHtml(s, 'SERIES')).join('');
   const recItems = S.recents.map(n => S.live.find(c => c.name === n)).filter(Boolean);
   document.getElementById('recentWrap').style.display = recItems.length ? 'block' : 'none';
   document.getElementById('railRecent').innerHTML = recItems.map(liveCardHtml).join('');
@@ -3673,7 +3694,7 @@ function _hebMeta(x){
   return {src, genre};
 }
 function _getHebrewLists(){
-  const serAll = S.series.filter(x => (x.group||'').includes('עברית'));
+  const serAll = S.series.filter(x => _isItemHealthy(x) && (x.group||'').includes('עברית'));
   const vipTr = serAll.filter(x => _hebMeta(x).src === 'vip_tr');
   const vipLat = serAll.filter(x => _hebMeta(x).src === 'vip_lat');
   const _topRe = /מנאייכ|שעת נעילה|קופה ראשית|רמזור|נבסו|חטופים|בשבילה גיבורים עפים|בלקספייס|פלפלים צהובים|טהרן|שטיסל|סרוגים/;
@@ -3685,7 +3706,7 @@ function _getHebrewLists(){
   const r13 = serAll.filter(x => _hebMeta(x).src === 'r13');
   const c14 = serAll.filter(x => _hebMeta(x).src === 'c14');
   const kankids = serAll.filter(x => _hebMeta(x).src === 'kankids');
-  const mov = S.movies.filter(x => (x.group||'').includes('עברית'));
+  const mov = S.movies.filter(x => _isItemHealthy(x) && (x.group||'').includes('עברית'));
   return {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll};
 }
 function loadHebrewFallback(){

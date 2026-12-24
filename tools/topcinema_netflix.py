@@ -255,6 +255,8 @@ def resolve_item(card: dict, kind: str) -> dict:
         ym = re.match(r"(\d{4})", str(meta.get("releaseInfo") or ""))
         if ym:
             yr = int(ym.group(1))
+    if yr and yr >= 2026:
+        return {"ok": False, "ts": now, "t": tmdb_id, "i": imdb_id}
 
     rating = 0.0
     try:
