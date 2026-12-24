@@ -193,6 +193,12 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .sh-row{margin-bottom:22px}
 .sh-row-hd{font-size:19px;font-weight:900;color:#fff;margin:0 0 10px;direction:rtl;text-align:right;border-right:4px solid var(--pp,#00e084);padding-right:10px}
 .sh-row-hd small{color:#9ca3af;font-size:12px;font-weight:700;margin-right:6px}
+.sh-row-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;border-right:4px solid var(--pp,#00e084);padding:4px 10px 4px 14px;border-radius:6px;cursor:pointer;font-family:inherit}
+.sh-row-btn:hover,.sh-row-btn.tv-focus{background:rgba(255,255,255,.1);outline:2px solid var(--pp,#00e084)}
+.sh-cat-more{font-size:12px;font-weight:700;color:var(--pp,#00e084);margin-right:8px}
+.sh-cat-bar{display:none;align-items:center;gap:12px;margin:0 0 14px;direction:rtl}
+.sh-cat-back{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);padding:8px 16px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.sh-cat-back:hover,.sh-cat-back.tv-focus{background:var(--pp,#00e084);color:#000;border-color:var(--pp,#00e084)}
 #view-shahid .rail,#view-shahid .vgrid{direction:rtl}
 #view-shahid .vposter-badge{background:var(--pp,#00e084);color:var(--pp-ink,#03140b)}
 #view-shahid .vposter:hover,#view-shahid .vposter:focus,#view-shahid .vposter.tv-focus{border-color:var(--pp,#00e084)}
@@ -602,6 +608,9 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     </div>
     <div class="sh-hero" id="shHero"></div>
     <div id="shRows"></div>
+    <div class="sh-cat-bar" id="shCatBar">
+      <button type="button" class="sh-cat-back" id="shCatBack" onclick="closeShCat()">‹ رجوع</button>
+    </div>
     <div class="sh-row-hd"><span id="shAllHd">كل مسلسلات شاهد</span> <small id="shAllCnt"></small></div>
     <div class="vgrid" id="shGrid"></div>
     <div class="pager" id="shPager"></div>
@@ -1069,7 +1078,7 @@ function openPlatPage(pid){
   const c = PP[pid];
   if(!c) return;
   if(S.tab && S.tab !== 'shahid') S._prevTab = S.tab;
-  S.pp = pid; S.shPage = 1; _shHeroIdx = 0;
+  S.pp = pid; S.shPage = 1; S.shCat = null; _shHeroIdx = 0;
   const v = document.getElementById('view-shahid');
   if(v){ v.classList.remove(...Object.keys(PP).map(k => 'pp-' + k)); v.classList.add('pp-' + pid); }
   const set = (id, f) => { const e = document.getElementById(id); if(e) f(e); };
@@ -1193,6 +1202,48 @@ function shHeroGo(d, keepFocus){
   if(keepFocus && window.tvSetFocus) window.tvSetFocus(document.querySelector('#shHero .sh-next'));
 }
 function openShahid(){ openPlatPage('shahid'); }
+let _shCatLists = {};
+function openShCat(key){
+  const entry = _shCatLists[key];
+  if(!entry || !entry.items || !entry.items.length) return;
+  S.shCat = {key, title: entry.title, items: entry.items};
+  S.shPage = 1;
+  const hero = document.getElementById('shHero');
+  const rows = document.getElementById('shRows');
+  const bar = document.getElementById('shCatBar');
+  const back = document.getElementById('shCatBack');
+  const hd = document.getElementById('shAllHd');
+  if(hero) hero.style.display = 'none';
+  if(rows) rows.style.display = 'none';
+  if(bar) bar.style.display = 'flex';
+  if(back) back.textContent = '‹ رجوع إلى ' + (PP[S.pp || 'shahid'].label || 'المنصة');
+  if(hd) hd.textContent = entry.title;
+  renderShahidGrid();
+  const v = document.getElementById('view-shahid');
+  if(v) v.scrollTop = 0;
+  const first = document.querySelector('#shGrid .vposter, #shGrid .vcard, #shCatBack');
+  if(first && window.tvSetFocus) window.tvSetFocus(first);
+}
+function closeShCat(){
+  const prevKey = S.shCat && S.shCat.key;
+  S.shCat = null;
+  S.shPage = 1;
+  const hero = document.getElementById('shHero');
+  const rows = document.getElementById('shRows');
+  const bar = document.getElementById('shCatBar');
+  const hd = document.getElementById('shAllHd');
+  if(hero) hero.style.display = _shHeroList.length ? 'block' : 'none';
+  if(rows) rows.style.display = '';
+  if(bar) bar.style.display = 'none';
+  if(hd) hd.textContent = (PP[S.pp || 'shahid'] || PP.shahid).all;
+  renderShahidGrid();
+  const btn = prevKey && document.querySelector('#shRows .sh-row-btn[data-cat="' + prevKey + '"]');
+  if(btn && window.tvSetFocus) window.tvSetFocus(btn);
+  else if(window.tvSetFocus){
+    const first = document.querySelector('#shHero .sh-play') || document.querySelector('#shRows .vposter');
+    if(first) window.tvSetFocus(first);
+  }
+}
 function renderShahidPage(){
   loadPlatformsMap();
   if(!S.newEps) loadNewEpisodes();
@@ -1204,31 +1255,50 @@ function renderShahidPage(){
   if(_shHeroIdx >= _shHeroList.length) _shHeroIdx = 0;
   const hero = document.getElementById('shHero');
   if(hero && !hero.querySelector('.tv-focus')) hero.innerHTML = _shHeroHtml();
-  if(hero) hero.style.display = _shHeroList.length ? 'block' : 'none';
-  const row = (t, cards, n) => cards ? `<div class="sh-row"><div class="sh-row-hd">${esc(t)}${n ? ` <small>(${n})</small>` : ''}</div><div class="rail">${cards}</div></div>` : '';
+  if(hero) hero.style.display = (!S.shCat && _shHeroList.length) ? 'block' : 'none';
+  _shCatLists = {};
+  let _rk = 0;
+  const row = (t, cards, n, fullItems) => {
+    if(!cards) return '';
+    const key = 'c' + (++_rk);
+    if(fullItems && fullItems.length) _shCatLists[key] = {title: t, items: fullItems};
+    const hd = (fullItems && fullItems.length)
+      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${key}" onclick="openShCat('${key}')">${esc(t)}${n ? ` <small>(${n})</small>` : ''}<span class="sh-cat-more">عرض الكل ‹</span></button></div>`
+      : `<div class="sh-row-hd">${esc(t)}${n ? ` <small>(${n})</small>` : ''}</div>`;
+    return `<div class="sh-row">${hd}<div class="rail">${cards}</div></div>`;
+  };
   const newEps = _ppNewEps();
-  let html = row(C.newT, newEps.slice(0, 10).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length);
+  let html = row(C.newT, newEps.slice(0, 10).map(x => vodCardHtml(x, x.badge || 'جديد')).join(''), newEps.length, newEps);
   const minY = new Date().getFullYear() - 8;
   const top = all.filter(x => x[1].votes && (isSh || (+x[1].year || 0) >= minY)).sort((a, b) => b[1].votes - a[1].votes).slice(0, 10);
   html += row(C.top, top.map((x, i) => top10CardHtml(Object.assign({}, x[0], {group: x[1].country || C.label}), i + 1)).join(''));
-  html += row(C.latest, byNew.slice(0, 10).map(x => _shCard(x[0], 'جديد')).join(''));
+  html += row(C.latest, byNew.slice(0, 10).map(x => _shCard(x[0], 'جديد')).join(''), byNew.length, byNew.map(x => x[0]));
   if(isSh){
     SH_ROWS.forEach(r => {
       const l = byNew.filter(x => r.f(x[1], x[0]));
-      if(l.length >= 4) html += row(r.t, l.slice(0, 10).map(x => _shCard(x[0], C.badge)).join(''), l.length);
+      if(l.length >= 4) html += row(r.t, l.slice(0, 10).map(x => _shCard(x[0], C.badge)).join(''), l.length, l.map(x => x[0]));
     });
   } else {
     const byPop = all.slice().sort((a, b) => (b[1].votes - a[1].votes) || ((+(b[0].year || b[1].year) || 0) - (+(a[0].year || a[1].year) || 0)));
     BR_ROWS[S.pp].forEach(r => {
       const l = (r.pop ? byPop : byNew).filter(x => r.f(x[0], _brandOf(x[0], S.pp)));
-      if(l.length >= 4) html += row(r.t, l.slice(0, 10).map(x => _shCard(x[0], C.badge)).join(''), l.length);
+      if(l.length >= 4) html += row(r.t, l.slice(0, 10).map(x => _shCard(x[0], C.badge)).join(''), l.length, l.map(x => x[0]));
     });
   }
   const rows = document.getElementById('shRows');
-  if(rows && !rows.querySelector('.tv-focus')) rows.innerHTML = html;
+  if(rows){
+    if(!rows.querySelector('.tv-focus')) rows.innerHTML = html;
+    rows.style.display = S.shCat ? 'none' : '';
+  }
+  const bar = document.getElementById('shCatBar');
+  if(bar) bar.style.display = S.shCat ? 'flex' : 'none';
+  if(S.shCat){
+    const refreshed = Object.values(_shCatLists).find(e => e.title === S.shCat.title);
+    if(refreshed) S.shCat.items = refreshed.items;
+  }
   renderShahidGrid();
   if(!_shHeroTimer) _shHeroTimer = setInterval(() => {
-    if(S.tab === 'shahid' && !document.querySelector('#shHero .tv-focus')) shHeroGo(1);
+    if(S.tab === 'shahid' && !S.shCat && !document.querySelector('#shHero .tv-focus')) shHeroGo(1);
   }, 8000);
 }
 const PAGE_SIZE = 24;
@@ -1281,7 +1351,8 @@ function goGridPage(kind, p){
 }
 function renderShahidGrid(){
   const q = ((document.getElementById('shSearch') || {}).value || '').trim().toLowerCase();
-  const list = _shItems().filter(s => !q || s.name.toLowerCase().includes(q));
+  const base = (S.shCat && Array.isArray(S.shCat.items)) ? S.shCat.items : _shItems();
+  const list = base.filter(s => !q || String(s.name || '').toLowerCase().includes(q));
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, S.shPage || 1), pages);
   S.shPage = page;
@@ -3857,6 +3928,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(S && S.tab === "series" && S.ruShowId){ openRuShow(''); return; }
       if(S && S.tab === "series" && S.irShowId){ openIrShow(''); return; }
       if(S && S.tab === "shahid"){
+        if(S.shCat){ closeShCat(); return; }
         const backTab = S._prevTab || "series";
         switchTab(backTab);
         setFocus(document.querySelector(`.nav-item[data-tab="${backTab}"]`) || document.querySelector(".nav-item.on"));
