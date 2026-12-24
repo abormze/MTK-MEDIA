@@ -48,10 +48,18 @@ NET_MAP = [
     ("channel4", re.compile(r"\bchannel\s*4\b|\be4\b", re.I)),
 ]
 
-# International Netflix exclusives pinned at the top of Netflix
+# International Netflix exclusives pinned at the top of Netflix (exact Top 1-10 order)
 FORCE_PLATFORM = {
-    69557: ("netflix", "فوضى - Fauda"),
-    96677: ("netflix", "لوبين - Lupin"),
+    69557:  ("netflix", "فوضى - Fauda"),
+    96677:  ("netflix", "لوبين - Lupin"),
+    93405:  ("netflix", "لعبة الحبار - Squid Game"),
+    71446:  ("netflix", "لا كاسا دي بابيل - La Casa de Papel"),
+    236235: ("netflix", "ذا جنتلمن - The Gentlemen"),
+    63351:  ("netflix", "ناركوس - Narcos"),
+    129552: ("netflix", "العميل الليلي - The Night Agent"),
+    113988: ("netflix", "دامر - Dahmer"),
+    1425:   ("netflix", "بيت من ورق - House of Cards"),
+    63333:  ("netflix", "المملكة الأخيرة - The Last Kingdom"),
 }
 
 GENRE_MAP = [
@@ -318,10 +326,18 @@ def main() -> int:
         print("ERROR: failed to scrape hq.vio-la.com", flush=True)
         return 1
 
-    # Always ensure Fauda (#1) and Lupin (#2) are pinned first
+    # Always ensure pinned Netflix Top 1-10 stay in exact order
     pinned = [
         {"key": "fauda", "eng": "Fauda", "clean": "Fauda فوضى", "cat": "Israeliseries"},
         {"key": "lupin", "eng": "Lupin", "clean": "Lupin لوبين", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "squid game", "eng": "Squid Game", "clean": "Squid Game لعبة الحبار", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "la casa de papel", "eng": "La Casa de Papel", "clean": "La Casa de Papel", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "the gentlemen", "eng": "The Gentlemen", "clean": "The Gentlemen", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "narcos", "eng": "Narcos", "clean": "Narcos ناركوس", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "the night agent", "eng": "The Night Agent", "clean": "The Night Agent", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "dahmer", "eng": "Dahmer", "clean": "Dahmer", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "house of cards", "eng": "House of Cards", "clean": "House of Cards", "cat": "moslslatajnbyahmotrjma"},
+        {"key": "the last kingdom", "eng": "The Last Kingdom", "clean": "The Last Kingdom", "cat": "moslslatajnbyahmotrjma"},
     ]
     pinned_keys = {p["key"] for p in pinned}
     cands = pinned + [c for c in cands if c["key"] not in pinned_keys]
