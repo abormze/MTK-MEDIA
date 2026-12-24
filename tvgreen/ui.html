@@ -4,6 +4,10 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>TV GREEN</title>
+<link rel="preconnect" href="https://vidrock.net" crossorigin/>
+<link rel="dns-prefetch" href="https://img1.hscow.com"/>
+<link rel="preconnect" href="https://player.vidzee.wtf" crossorigin/>
+<link rel="preconnect" href="https://panel.greentv.uk" crossorigin/>
 <style>
 @font-face{font-family:'Outfit';src:url('fonts/outfit_regular.ttf');font-weight:400}
 @font-face{font-family:'Outfit';src:url('fonts/outfit_semibold.ttf');font-weight:600}
@@ -1881,26 +1885,43 @@ function playVodUrl(title, pageUrl, keepModal){
       apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id=' + encodeURIComponent(parts[2]) + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(parts[5] || 'he');
     }
     if(apiUrl){
+      const _th = window._TV_HEALTH || {};
+      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidrock', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
+      const _blk = Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc'];
+      const _tid = encodeURIComponent(parts[2] || '');
+      const _isMov = parts[1] === 'movie';
+      const _lang = _isMov ? (parts[3] || 'he') : (parts[5] || 'he');
+      const _directMap = _isMov
+        ? {
+            vidrock: 'https://vidrock.net/movie/' + _tid,
+            vidzee: 'https://player.vidzee.wtf/embed/movie/' + _tid
+          }
+        : {
+            vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
+            vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
+          };
+      const _fastIds = _prio.filter(id => _directMap[id] && !_blk.includes(id));
+      if(window.Native && typeof Native.playVod === 'function' && _fastIds.length){
+        const s1 = _directMap[_fastIds[0]];
+        const s2 = _fastIds[1] ? _directMap[_fastIds[1]] : '';
+        const sub = _isMov
+          ? ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=' + _tid + '&lang=' + encodeURIComponent(_lang))
+          : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang));
+        const payload = 'plus:' + s1
+          + (s2 ? '#fb=' + encodeURIComponent(s2) : '')
+          + '#sub=' + encodeURIComponent(sub)
+          + (_lang === 'he' ? '#he_sub' : '');
+        Native.playVod(title, payload);
+        return;
+      }
       showToast('Loading Plus+...');
       fetch(apiUrl)
         .then(r => r.json())
         .then(d => {
           let srvs = Array.isArray(d && d.servers) ? d.servers.slice() : [];
-          const _tid = encodeURIComponent(parts[2] || '');
-          const _extraSrvs = parts[1] === 'movie'
-            ? [
-                { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid },
-                { id: 'vidzee', url: 'https://player.vidzee.wtf/embed/movie/' + _tid }
-              ]
-            : [
-                { id: 'vidrock', url: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') },
-                { id: 'vidzee', url: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') }
-              ];
+          const _extraSrvs = Object.keys(_directMap).map(id => ({ id, url: _directMap[id] }));
           _extraSrvs.forEach(es => { if(!srvs.some(x => x && x.id === es.id)) srvs.push(es); });
           if(!srvs.length){ showToast('Stream unavailable'); return; }
-          const _th = window._TV_HEALTH || {};
-          const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidrock', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
-          const _blk = Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc'];
           srvs = srvs.filter(x => x && x.url && !_blk.includes(x.id)).sort((a, b) => {
             const ia = _prio.indexOf(a.id), ib = _prio.indexOf(b.id);
             return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
@@ -3207,7 +3228,7 @@ function renderMoviesGrid(){
       : '<div class="empty">لا توجد أفلام مطابقة في قائمة Top 250</div>';
     return;
   }
-  let raw = (S.movies || []).filter(m => _isItemHealthy(m) && !_isHebItem(m) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q)));
+  let raw = (S.movies || []).filter(m => _isItemHealthy(m) && !_isHebItem(m) && !(+(m.year || 0) >= 2026 || /\b2026\b/.test(m.name || '')) && _matchArMovCat(m, S.movCat) && (!q || m.name.toLowerCase().includes(q)));
   if(_isNetflixCatName(S.movCat)) raw = _dedupeByName(raw);
   const list = _prioritizeNew(raw);
   S.movFiltered = list;
