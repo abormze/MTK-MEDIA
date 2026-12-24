@@ -48,9 +48,10 @@ NET_MAP = [
     ("channel4", re.compile(r"\bchannel\s*4\b|\be4\b", re.I)),
 ]
 
-# International Netflix exclusives whose home network on TVMaze is local (e.g. Yes -> Netflix for Fauda)
+# International Netflix exclusives pinned at the top of Netflix
 FORCE_PLATFORM = {
     69557: ("netflix", "فوضى - Fauda"),
+    96677: ("netflix", "لوبين - Lupin"),
 }
 
 GENRE_MAP = [
@@ -317,11 +318,13 @@ def main() -> int:
         print("ERROR: failed to scrape hq.vio-la.com", flush=True)
         return 1
 
-    # Always ensure Fauda is included first
-    if not any(c["key"] == "fauda" for c in cands):
-        cands.insert(0, {"key": "fauda", "eng": "Fauda", "clean": "Fauda فوضى", "cat": "Israeliseries"})
-    else:
-        cands = [c for c in cands if c["key"] == "fauda"] + [c for c in cands if c["key"] != "fauda"]
+    # Always ensure Fauda (#1) and Lupin (#2) are pinned first
+    pinned = [
+        {"key": "fauda", "eng": "Fauda", "clean": "Fauda فوضى", "cat": "Israeliseries"},
+        {"key": "lupin", "eng": "Lupin", "clean": "Lupin لوبين", "cat": "moslslatajnbyahmotrjma"},
+    ]
+    pinned_keys = {p["key"] for p in pinned}
+    cands = pinned + [c for c in cands if c["key"] not in pinned_keys]
 
     now = int(time.time())
     todo = []
