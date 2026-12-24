@@ -1,0 +1,27 @@
+name: Netflix TopCinema Auto Sync
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: netflix-topcinema
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pull & verify Netflix series and movies from topcineema.guru
+        run: python3 tools/topcinema_netflix.py
+      - name: Publish updated vod/topcinema_netflix.json
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add vod/topcinema_netflix.json vod/topcinema_netflix_cache.json
+          git diff --cached --quiet && exit 0
+          git commit -m "vod: auto sync Netflix series & movies from topcineema.guru"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
