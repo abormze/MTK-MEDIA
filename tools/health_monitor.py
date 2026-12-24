@@ -59,7 +59,9 @@ CATALOG_CHECKS = [
 ]
 
 # Known reliability baseline when multiple servers pass real media verification
-BASE_PLUS_ORDER = ["vidzee", "vidrock", "vidnest", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink", "cinesrc"]
+BASE_PLUS_ORDER = ["vidrock", "vidnest", "vidzee", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink", "cinesrc"]
+# Must match MainActivity.java WEB_UA so health_monitor tests the exact headers ExoPlayer sends
+EXO_WEB_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 # Servers known to fail media resolution in headless/WebView even when embed returns 200
 DEGRADED_PLUS = {"vidlink", "vidsrcsh", "primesrc"}
 MEDIA_URL_RE = re.compile(r"(?:\.m3u8(?:\?|$)|\.mp4(?:\?|$)|/master\.txt(?:\?|$))", re.I)
@@ -193,6 +195,7 @@ def _probe_plus_real_playback_chrome(server_urls: dict[str, str], per_server_sec
                 "--disable-gpu",
                 "--disable-dev-shm-usage",
                 "--autoplay-policy=no-user-gesture-required",
+                f"--user-agent={EXO_WEB_UA}",
                 f"--remote-debugging-port={port}",
                 f"--user-data-dir={profile_dir}",
                 "about:blank",
@@ -225,6 +228,7 @@ def _probe_plus_real_playback_chrome(server_urls: dict[str, str], per_server_sec
         for sid, url in server_urls.items():
             t0 = time.monotonic()
             media_200 = ""
+            media_req_hdrs: dict[str, str] = {}
             media_err = 0
             doc_status = 0
             ready_state = -1
@@ -250,6 +254,11 @@ def _probe_plus_real_playback_chrome(server_urls: dict[str, str], per_server_sec
                             if isinstance(val, dict):
                                 ready_state = int(val.get("r", -1))
                                 video_w = int(val.get("w", 0))
+                        elif msg.get("method") == "Network.requestWillBeSent":
+                            req = (msg.get("params") or {}).get("request") or {}
+                            ru = str(req.get("url") or "")
+                            if MEDIA_URL_RE.search(ru) and not AD_HOST_RE.search(ru):
+                                media_req_hdrs[ru] = req.get("headers") or {}
                         elif msg.get("method") == "Network.responseReceived":
                             p = msg.get("params") or {}
                             resp = p.get("response") or {}
@@ -273,37 +282,44 @@ def _probe_plus_real_playback_chrome(server_urls: dict[str, str], per_server_sec
                                 "returnByValue": True,
                             },
                         )
-                    if ready_state >= 2 and video_w > 0:
-                        break
             except Exception as e:
                 nav_err = type(e).__name__
 
             dt = round(time.monotonic() - t0, 2)
-            seg_ok = True
-            if media_200 and ".m3u8" in media_200.lower():
-                seg_ok = False
+            seg_ok = False
+            if media_200:
                 try:
-                    _p = urllib.parse.urlparse(url)
-                    _orig = f"{_p.scheme}://{_p.netloc}"
-                    _hdrs = {"User-Agent": UA, "Referer": _orig + "/", "Origin": _orig}
-                    req1 = urllib.request.Request(media_200, headers=_hdrs)
-                    m3u_txt = urllib.request.urlopen(req1, timeout=8).read().decode("utf-8", "replace")
-                    m3u_lines = [ln.strip() for ln in m3u_txt.splitlines() if ln.strip() and not ln.strip().startswith("#")]
-                    if m3u_lines:
-                        nxt = urllib.parse.urljoin(media_200, m3u_lines[0])
-                        if ".m3u8" in nxt.lower():
-                            req2 = urllib.request.Request(nxt, headers=_hdrs)
-                            sub_txt = urllib.request.urlopen(req2, timeout=8).read().decode("utf-8", "replace")
-                            sub_lines = [ln.strip() for ln in sub_txt.splitlines() if ln.strip() and not ln.strip().startswith("#")]
-                            nxt = urllib.parse.urljoin(nxt, sub_lines[0]) if sub_lines else ""
-                        if nxt:
-                            req3 = urllib.request.Request(nxt, headers={**_hdrs, "Range": "bytes=0-1023"})
-                            with urllib.request.urlopen(req3, timeout=8) as r3:
-                                chunk = r3.read(16)
-                                seg_ok = (200 <= r3.status < 300) and len(chunk) >= 4
+                    # Simulate exact MainActivity.java ExoPlayer headers (only Referer/Origin that WebView GET sent)
+                    _hdrs = {"User-Agent": EXO_WEB_UA, "Accept": "*/*"}
+                    for hk, hv in (media_req_hdrs.get(media_200) or {}).items():
+                        if hk.lower() == "referer" and hv:
+                            _hdrs["Referer"] = hv
+                        elif hk.lower() == "origin" and hv:
+                            _hdrs["Origin"] = hv
+                    if ".m3u8" in media_200.lower():
+                        req1 = urllib.request.Request(media_200, headers=_hdrs)
+                        m3u_txt = urllib.request.urlopen(req1, timeout=12).read().decode("utf-8", "replace")
+                        m3u_lines = [ln.strip() for ln in m3u_txt.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+                        if m3u_lines:
+                            nxt = urllib.parse.urljoin(media_200, m3u_lines[0])
+                            if ".m3u8" in nxt.lower() or "EXT-X-STREAM-INF" in m3u_txt:
+                                req2 = urllib.request.Request(nxt, headers=_hdrs)
+                                sub_txt = urllib.request.urlopen(req2, timeout=12).read().decode("utf-8", "replace")
+                                sub_lines = [ln.strip() for ln in sub_txt.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+                                nxt = urllib.parse.urljoin(nxt, sub_lines[0]) if sub_lines else ""
+                            if nxt:
+                                req3 = urllib.request.Request(nxt, headers={**_hdrs, "Range": "bytes=0-1023"})
+                                with urllib.request.urlopen(req3, timeout=12) as r3:
+                                    chunk = r3.read(16)
+                                    seg_ok = (200 <= r3.status < 300) and len(chunk) >= 4
+                    else:
+                        req3 = urllib.request.Request(media_200, headers={**_hdrs, "Range": "bytes=0-1023"})
+                        with urllib.request.urlopen(req3, timeout=12) as r3:
+                            chunk = r3.read(16)
+                            seg_ok = (200 <= r3.status < 300) and len(chunk) >= 4
                 except Exception:
                     seg_ok = False
-            ok = (bool(media_200) and seg_ok) or (ready_state >= 2 and video_w > 0)
+            ok = bool(media_200) and seg_ok
             results[sid] = {
                 "ok": ok,
                 "mode": "chrome_media",
@@ -375,7 +391,7 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
     """Probe Plus+ embed servers from live Arabic & Hebrew titles using real headless Chrome
     media-stream verification (catching 503/404/428/FETCHING dead-ends even when HTML is 200).
     """
-    test_tv_id = "65495"  # Fauda S1E1 (flagship Netflix Top 1)
+    test_tv_id = "69557"  # Fauda S1E1 (flagship Netflix Top 1)
     probes = [f"https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id={test_tv_id}&s=1&e=1&lang=ar"]
     if plus_ar and plus_ar.get("series"):
         tid = plus_ar["series"][0].get("tmdb_id")
@@ -383,9 +399,9 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
             probes.append(f"https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id={tid}&s=1&e=1&lang=ar")
 
     server_urls: dict[str, str] = {
-        "vidzee": f"https://player.vidzee.wtf/embed/tv/{test_tv_id}/1/1",
-        "vidrock": f"https://vidrock.net/tv/{test_tv_id}/1/1",
+        "vidrock": f"https://vidrock.net/tv/{test_tv_id}/1/1?server=2",
         "vidnest": f"https://vidnest.fun/tv/{test_tv_id}/1/1",
+        "vidzee": f"https://player.vidzee.wtf/embed/tv/{test_tv_id}/1/1",
     }
     for purl in probes:
         st, _, raw = fetch_raw(purl, timeout=12)
@@ -426,7 +442,7 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
 
     priority = sorted(healthy, key=rank_key)
     if not priority:
-        priority = ["vidzee", "vidrock", "vidnest", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink"]
+        priority = ["vidrock", "vidnest", "vidzee", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink"]
     if "cinesrc" not in healthy and "cinesrc" not in blocked:
         blocked.append("cinesrc")
     return priority, sorted(set(blocked)), results
@@ -725,10 +741,10 @@ def probe_direct_vod_urls(
 def probe_plus_movie_and_ar_sub(plus_priority: list[str]):
     """Verify Plus+ movie playback on the #1 ranked server via headless Chrome + Arabic VTT subtitles."""
     movie_ok = False
-    top_srv = plus_priority[0] if plus_priority else "vidnest"
+    top_srv = plus_priority[0] if plus_priority else "vidrock"
     movie_urls = {
+        "vidrock": "https://vidrock.net/movie/1022789?server=2",
         "vidnest": "https://vidnest.fun/movie/1022789",
-        "vidrock": "https://vidrock.net/movie/1022789",
         "vidzee": "https://player.vidzee.wtf/embed/movie/1022789",
         "vidfast": "https://vidfast.pro/movie/1022789?autoPlay=true&server=bravo",
         "vidsrcsu": "https://vidsrc.su/embed/movie/1022789?autoplay=1",
