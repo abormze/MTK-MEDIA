@@ -2141,6 +2141,17 @@ function pickYtCat(k, cat){
 }
 function openYtShow(k, id){
   const st = YTH[k];
+  const sh0 = ((st.data && st.data.shows) || []).find(x => x.id === id);
+  if(sh0 && sh0.source === 'vidsrc' && sh0.tmdb_id){
+    openAny({
+      id: sh0.id, tmdb_id: sh0.tmdb_id, imdb_id: sh0.imdb_id || '',
+      name: sh0.name, orig_name: sh0.orig_name || sh0.name,
+      kind: 'series', source: 'vidsrc', lang: 'ar',
+      poster: sh0.avatar || '', backdrop: sh0.backdrop || sh0.avatar || '',
+      pageUrl: 'vidsrc:tv:' + sh0.tmdb_id + ':ar'
+    });
+    return;
+  }
   st.showId = id; st.showQ = ''; st.showSort = 'newest'; st.epPage = 1;
   renderYtHub(k);
   window.scrollTo({top:0, behavior:'instant'});
