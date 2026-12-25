@@ -4404,6 +4404,23 @@ function _hebHealthyLists(){
   });
   return {edS, edN, t123S, t123N, chTr, dedupTr};
 }
+function _getFreshIsraeliSeries(){
+  const {serAll} = _getHebrewLists();
+  const minYr = new Date().getFullYear() - 3; // 2023+
+  const vsIlNew = (S.vsHeSeries || [])
+    .filter(x => _isItemHealthy(x) && (x.cats || []).includes('israeli') && Number(x.year || 0) >= minYr)
+    .sort((a, b) => (Number(b.year || 0) - Number(a.year || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0)));
+  const vipNewSer = (S.churrosVip || [])
+    .filter(x => _isItemHealthy(x) && x.kind === 'series' && (x.cats || []).includes('new') && Number(x.year || 0) >= minYr)
+    .sort((a, b) => (Number(b.year || 0) - Number(a.year || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0)));
+  const vipIlUpdated = serAll.filter(x => {
+    const src = _hebMeta(x).src;
+    if(src === 'vip_tr' || src === 'vip_lat') return false;
+    const b = String(x.badge || '');
+    return b.includes('חדש') || /\b202[456]\b/.test(String(x.name || '') + ' ' + b);
+  });
+  return _vipDedup([...vsIlNew, ...vipNewSer, ...vipIlUpdated]);
+}
 function _hebSectionPool(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const {edS, edN, t123S, t123N, chTr, dedupTr} = _hebHealthyLists();
@@ -4413,12 +4430,12 @@ function _hebSectionPool(){
   const vsDoc = vsAll.filter(x => (x.cats || []).includes('doc'));
   const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
   const vsIl = vsAll.filter(x => (x.cats || []).includes('israeli'));
-  const hebN = _getHebrewNewEpisodes();
+  const freshIl = _getFreshIsraeliSeries();
   if(S.hebCat === 'VIP'){
     const b = _vipBuckets();
     return b[S.vipCat || 'חדש'] || b['חדש'] || [];
   }
-  if(S.hebCat === 'חדש · ישראלי') return hebN;
+  if(S.hebCat === 'חדש · ישראלי') return freshIl;
   if(S.hebCat === 'Turk+ · טורקי 1080p') return dedupTr([...chTr, ...edS]);
   if(S.hebCat === 'Turk+ · פרקים חדשים') return edN;
   if(S.hebCat === 'Plus+ · סרטים') return vsM;
@@ -4437,7 +4454,7 @@ function _hebSectionPool(){
   if(S.hebCat === 'ערוץ 14 · C14') return c14;
   if(S.hebCat === 'כאן חינוכית · ילדים') return kankids;
   if(S.hebCat === 'סרטים') return [...mov, ...vsM].filter(_isItemHealthy);
-  if(S.hebCat === 'הכל') return [...hebN, ...chTr, ...edN, ...edS, ...t123N, ...t123S, ...vsAll, ...serAll, ...mov].filter(_isItemHealthy);
+  if(S.hebCat === 'הכל') return [...freshIl, ...chTr, ...edN, ...edS, ...t123N, ...t123S, ...vsAll, ...serAll, ...mov].filter(_isItemHealthy);
   return kan.filter(_isItemHealthy);
 }
 function renderHebrewSection(){
@@ -4464,11 +4481,11 @@ function renderHebrewPills(){
   const vsDoc = vsAll.filter(x => (x.cats || []).includes('doc'));
   const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
   const vsIl = vsAll.filter(x => (x.cats || []).includes('israeli'));
-  const hebN = _getHebrewNewEpisodes();
+  const freshIl = _getFreshIsraeliSeries();
   const vipB = _vipBuckets();
   const cats = [
     {k:'VIP', cnt:(vipB['הכל'] || []).length},
-    {k:'חדש · ישראלי', cnt:hebN.length},
+    {k:'חדש · ישראלי', cnt:freshIl.length},
     {k:'Turk+ · טורקי 1080p', cnt:chTr.length + edS.length},
     {k:'Turk+ · פרקים חדשים', cnt:edN.length},
     {k:'Plus+ · סרטים', cnt:vsM.length},
@@ -4488,7 +4505,7 @@ function renderHebrewPills(){
     {k:'רשת 13 · סדרות', cnt:r13.length},
     {k:'ערוץ 14 · C14', cnt:c14.length},
     {k:'כאן חינוכית · ילדים', cnt:kankids.length},
-    {k:'הכל', cnt:hebN.length + edN.length + edS.length + t123N.length + t123S.length + vsAll.length + serAll.length + mov.length}
+    {k:'הכל', cnt:freshIl.length + edN.length + edS.length + t123N.length + t123S.length + vsAll.length + serAll.length + mov.length}
   ];
 function _hebCatIcon(k){
   const s = String(k || '');
