@@ -2266,32 +2266,16 @@ function playVodUrl(title, pageUrl, keepModal){
             vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
-      const _useClassicOrder = (S.tab === 'programs' || S.tab === 'wrestling' || S.tab === 'f1');
-      if(_useClassicOrder){
-        const _progIds = ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id] && !_blk.includes(id));
-        const _progSrvs = (_progIds.length ? _progIds : ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id]))
-          .map(id => ({ id, url: _directMap[id] }));
-        if(_progSrvs.length){
-          const _progSub = _isMov
-            ? ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=' + _tid + '&lang=' + encodeURIComponent(_lang))
-            : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang));
-          showToast('');
-          openVidsrcOverlay(title, _progSrvs, _progSub);
-          return;
-        }
-      }
-      const _fastIds = _prio.filter(id => _directMap[id] && !_blk.includes(id));
-      if(window.Native && typeof Native.playVod === 'function' && _fastIds.length){
-        const s1 = _directMap[_fastIds[0]];
-        const s2 = _fastIds[1] ? _directMap[_fastIds[1]] : '';
-        const sub = _isMov
+      const _ovOrder = ['vidfast', 'vidrock', 'vidsrcsu', 'vidnest'];
+      const _ovIds = _ovOrder.filter(id => _directMap[id] && !_blk.includes(id));
+      const _ovSrvs = (_ovIds.length ? _ovIds : _ovOrder.filter(id => _directMap[id]))
+        .map(id => ({ id, url: _directMap[id] }));
+      if(_ovSrvs.length){
+        const _ovSub = _isMov
           ? ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=' + _tid + '&lang=' + encodeURIComponent(_lang))
           : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang));
-        const payload = 'plus:' + s1
-          + (s2 ? '#fb=' + encodeURIComponent(s2) : '')
-          + '#sub=' + encodeURIComponent(sub)
-          + (_lang === 'he' ? '#he_sub' : '');
-        Native.playVod(title, payload);
+        showToast('');
+        openVidsrcOverlay(title, _ovSrvs, _ovSub);
         return;
       }
       showToast('Loading Plus+...');
