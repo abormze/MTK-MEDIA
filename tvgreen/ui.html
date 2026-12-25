@@ -4692,7 +4692,7 @@ function loadBilibiliCatalog(){
     .then(r => r.ok ? r.json() : null)
     .then(d => {
       _biliLoading = false; _biliLoaded = true;
-      const items = (d && Array.isArray(d.items)) ? d.items : [];
+      const items = ((d && Array.isArray(d.items)) ? d.items : []).filter(x => !x.hidden);
       S.biliMovies = items.filter(x => x.k === 'movie').map(x => ({
         id: 'bili_m_' + x.t, tmdb_id: x.t, lang: 'ar', name: x.n || x.en,
         group: '🎌 BiliBili · أنمي', cats: ['anime', 'movie'],

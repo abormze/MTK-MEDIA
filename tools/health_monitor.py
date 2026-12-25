@@ -817,9 +817,10 @@ def probe_plus_hub_shows(repo_root: str) -> dict:
         os.path.join(repo_root, "programs", "catalog.json"),
         os.path.join(repo_root, "wrestling", "catalog.json"),
         os.path.join(repo_root, "f1", "catalog.json"),
+        os.path.join(repo_root, "vod", "bilibili_catalog.json"),
     ]
-    tids: list[int] = []
-    seen: set[int] = set()
+    tids: list[tuple[int, str]] = []
+    seen: set[tuple[int, str]] = set()
     loaded: dict[str, dict] = {}
     for fp in hub_files:
         if not os.path.exists(fp):
@@ -830,10 +831,17 @@ def probe_plus_hub_shows(repo_root: str) -> dict:
             loaded[fp] = data
             for sh in data.get("shows") or []:
                 if sh.get("source") == "vidsrc" and sh.get("tmdb_id"):
-                    tid = int(sh["tmdb_id"])
-                    if tid not in seen:
-                        seen.add(tid)
-                        tids.append(tid)
+                    key = (int(sh["tmdb_id"]), "tv")
+                    if key not in seen:
+                        seen.add(key)
+                        tids.append(key)
+            for it in data.get("items") or []:
+                if it.get("t"):
+                    kind = "movie" if it.get("k") == "movie" else "tv"
+                    key = (int(it["t"]), kind)
+                    if key not in seen:
+                        seen.add(key)
+                        tids.append(key)
         except Exception:
             continue
 
@@ -884,10 +892,15 @@ def probe_plus_hub_shows(repo_root: str) -> dict:
             "const txt = (document.body ? document.body.innerText : '').trim().replace(/\\s+/g,' ').slice(0,140); "
             "return {rs: v ? v.readyState : -1, dur: v ? Math.round(v.duration||0) : 0, txt}; })()"
         )
-        for tid in tids:
+        for tid, kind in tids:
             ok = False
             try:
-                cdp.send_cmd("Page.navigate", {"url": f"https://vidfast.pro/tv/{tid}/1/1?autoPlay=true&title=false&poster=false"})
+                p_url = (
+                    f"https://vidfast.pro/movie/{tid}?autoPlay=true&title=false&poster=false"
+                    if kind == "movie"
+                    else f"https://vidfast.pro/tv/{tid}/1/1?autoPlay=true&title=false&poster=false"
+                )
+                cdp.send_cmd("Page.navigate", {"url": p_url})
                 deadline = time.monotonic() + 9.0
                 time.sleep(3.5)
                 while time.monotonic() < deadline:
@@ -939,10 +952,24 @@ def probe_plus_hub_shows(repo_root: str) -> dict:
                     else:
                         sh.pop("hidden", None)
                     changed = True
+        for it in data.get("items") or []:
+            if it.get("t"):
+                tid = int(it["t"])
+                want_hide = tid in dead_set
+                cur_hide = bool(it.get("hidden"))
+                if want_hide != cur_hide:
+                    if want_hide:
+                        it["hidden"] = True
+                    else:
+                        it.pop("hidden", None)
+                    changed = True
         if changed:
             with open(fp, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-                f.write("\n")
+                if fp.endswith("bilibili_catalog.json"):
+                    json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+                else:
+                    json.dump(data, f, ensure_ascii=False, indent=2)
+                    f.write("\n")
 
     print(f"[plus-hub] {len(alive_set)}/{len(tids)} alive, hidden {len(dead_list)}: {dead_list}")
     return {
