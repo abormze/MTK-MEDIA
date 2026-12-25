@@ -28,7 +28,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:sys
   const subSpan = document.getElementById('subSpan');
   if(src) pf.src = src;
 
-  let subOn = true, cues = [], lastT = 0, lastDur = 0, lastAt = performance.now(), isPlaying = false, lastReportAt = 0;
+  let subOn = (qs.get('subOff') !== '1'), cues = [], lastT = 0, lastDur = 0, lastAt = performance.now(), isPlaying = false, lastReportAt = 0;
 
   function parseVtt(txt){
     const out = [];

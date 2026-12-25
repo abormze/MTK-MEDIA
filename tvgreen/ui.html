@@ -2057,7 +2057,7 @@ function openVidsrcOverlay(title, servers, subUrl){
   ttl.style.cssText = 'color:#fff;font-weight:700;font-size:13px;white-space:nowrap;margin-inline-end:8px;text-shadow:0 1px 4px #000';
   bar.appendChild(ttl);
   const _wrapUrl = u => subUrl
-    ? ('https://abormze.github.io/MTK-MEDIA/tvgreen/player.html?src=' + encodeURIComponent(u) + '&sub=' + encodeURIComponent(subUrl))
+    ? ('https://abormze.github.io/MTK-MEDIA/tvgreen/player.html?src=' + encodeURIComponent(u) + '&sub=' + encodeURIComponent(subUrl) + (window._ovSubDefaultOff ? '&subOff=1' : ''))
     : u;
   const btns = [];
   servers.forEach((srv, idx) => {
@@ -2074,11 +2074,11 @@ function openVidsrcOverlay(title, servers, subUrl){
     bar.appendChild(b);
   });
   frame.src = _wrapUrl(servers[0].url);
-  let subOn = true;
+  let subOn = !window._ovSubDefaultOff;
   if(subUrl){
     const ccBtn = document.createElement('button');
     ccBtn.textContent = 'CC عربي';
-    ccBtn.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:#10B981;color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0';
+    ccBtn.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:' + (subOn ? '#10B981' : 'rgba(15,23,42,.75)') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0';
     ccBtn.onclick = () => {
       subOn = !subOn;
       ccBtn.style.background = subOn ? '#10B981' : 'rgba(15,23,42,.75)';
@@ -2255,15 +2255,15 @@ function playVodUrl(title, pageUrl, keepModal){
         ? {
             vidrock: 'https://vidrock.net/movie/' + _tid + '?server=2',
             vidnest: 'https://vidnest.fun/movie/' + _tid,
-            vidfast: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=off',
-            vidsrcsu: 'https://vidsrc.su/embed/movie/' + _tid + '?autoplay=1',
+            vidfast: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
+            vidsrcsu: 'https://vidsrc.su/embed/movie/' + _tid + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/movie/' + _tid
           }
         : {
             vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2',
             vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
-            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=off',
-            vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1',
+            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
+            vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
       const _ovOrder = ['vidfast', 'vidrock', 'vidsrcsu', 'vidnest'];
@@ -2275,6 +2275,7 @@ function playVodUrl(title, pageUrl, keepModal){
           ? ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=' + _tid + '&lang=' + encodeURIComponent(_lang))
           : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang));
         showToast('');
+        window._ovSubDefaultOff = !(S.tab === 'programs' || S.tab === 'wrestling' || S.tab === 'f1');
         openVidsrcOverlay(title, _ovSrvs, _ovSub);
         return;
       }
