@@ -2246,7 +2246,7 @@ function playVodUrl(title, pageUrl, keepModal){
     }
     if(apiUrl){
       const _th = window._TV_HEALTH || {};
-      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidrock', 'vidnest', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
+      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidfast', 'vidrock', 'vidnest', 'vidzee', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
       const _blk = Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc'];
       const _tid = encodeURIComponent(parts[2] || '');
       const _isMov = parts[1] === 'movie';

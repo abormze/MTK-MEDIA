@@ -20,9 +20,9 @@
     "plus_ar_sub_ok": true
   },
   "plus_priority": [
+    "vidfast",
     "vidrock",
-    "vidnest",
-    "vidfast"
+    "vidnest"
   ],
   "plus_blocked": [
     "cinesrc",
