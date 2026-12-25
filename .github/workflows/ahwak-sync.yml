@@ -1,0 +1,34 @@
+name: AhwakTV Catalog Sync
+
+on:
+  schedule:
+    - cron: '15 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ahwak-catalog-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Sync missing movies & series from ahwaktv.net
+        run: AHWAK_MAX_NEW=600 python3 tools/ahwak_sync.py
+      - name: Commit & push if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet vod/ahwak_catalog.json vod/ahwak_cache.json; then
+            git add vod/ahwak_catalog.json vod/ahwak_cache.json
+            git commit -m "ahwak: auto-sync missing movies & series catalog"
+            git pull --rebase origin main || true
+            git push
+          fi

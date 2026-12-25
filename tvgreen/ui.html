@@ -2620,6 +2620,9 @@ function openAny(item){
         const eps = (d.episodes || []).map(e => ({title: item.name + ' - ' + e.name, label: e.name, url: e.url}));
         onEpisodes(item.name, JSON.stringify(eps));
       }).catch(() => showToast('Could not load episodes'));
+  } else if(Array.isArray(item.episodes) && item.episodes.length){
+    const eps = item.episodes.map(e => ({title: e.t || (item.name + ' - ' + e.l), label: e.l, url: e.u}));
+    onEpisodes(item.name, JSON.stringify(eps));
   } else if(item.group === 'حلقات جديدة · New' && item.pageUrl){
     playVodUrl(item.name, item.pageUrl);
   } else if(item.kind === 'series' && item.pageUrl){
@@ -2693,7 +2696,7 @@ function liveCardHtml(c){
 function openLive(id){ switchTab('live'); _playLiveSmart(id, true); }
 function clickVod(id, lang){
   const heb = [S.churrosVip, S.churrosTrHe, S.ipflHe, S.edHeNew, S.edHeSeries, S.vsHeMovies, S.vsHeSeries, S.hebEnNew, S.hebEnSeries, S.t123New, S.t123Series];
-  const gen = [S.newEps, S.movies, S.series, Object.values(_ppExtra), S.islamic, S.live];
+  const gen = [S.newEps, S.movies, S.series, _dubMovItems, Object.values(_ppExtra), S.islamic, S.live];
   const order = (lang === 'he' || (!lang && S.tab === 'hebrew')) ? heb.concat(gen) : gen.concat(heb);
   let item = null;
   for(let k = 0; k < order.length && !item; k++) item = (order[k] || []).find(x => x.id === id);
@@ -3112,8 +3115,10 @@ function _dedupeByName(list){
 function renderMoviePills(){
   _mergeVidsrcAr();
   _mergeBilibili();
+  _mergeAhwak();
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   if(!_biliLoaded && !_biliLoading) loadBilibiliCatalog();
+  if(!_ahwakLoaded && !_ahwakLoading) loadAhwakCatalog();
   const regMov = (S.movies || []).filter(m => !_isHebItem(m));
   const counts = {};
   const cats = ['All'];
@@ -3420,8 +3425,10 @@ function renderSeriesPills(){
   if(!S.newEps) loadNewEpisodes();
   _mergeVidsrcAr();
   _mergeBilibili();
+  _mergeAhwak();
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   if(!_biliLoaded && !_biliLoading) loadBilibiliCatalog();
+  if(!_ahwakLoaded && !_ahwakLoading) loadAhwakCatalog();
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
@@ -3997,6 +4004,54 @@ function loadBilibiliCatalog(){
       if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
       if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
     }).catch(() => { _biliLoading = false; });
+}
+let _ahwakLoaded = false, _ahwakLoading = false;
+function _ahwakNorm(s){
+  return String(s || '').toLowerCase()
+    .replace(/\b(19|20)\d{2}\b/g, '')
+    .replace(/(مشاهدة|فيلم|مسلسل|مسرحية|مدبلج|مدبلجة|مترجم|مترجمة|كامل|كاملة|اون لاين|أون لاين|hd|fhd|4k)/gi, '')
+    .replace(/[إأآا]/g, 'ا').replace(/[ةه]/g, 'ه').replace(/[ىي]/g, 'ي')
+    .replace(/[^0-9a-z\u0600-\u06ff]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function _mergeAhwak(){
+  const am = S.ahwakMovies || [], as = S.ahwakSeries || [];
+  if(am.length){
+    const existingId = new Set((S.movies || []).map(x => x.id));
+    const existingNorm = new Set((S.movies || []).map(x => _ahwakNorm(x.name)).filter(Boolean));
+    const addM = am.filter(x => !existingId.has(x.id) && !existingNorm.has(_ahwakNorm(x.name)));
+    if(addM.length) S.movies = [...(S.movies || []), ...addM];
+  }
+  if(as.length){
+    const existingId = new Set((S.series || []).map(x => x.id));
+    const existingNorm = new Set((S.series || []).map(x => _ahwakNorm(x.name)).filter(Boolean));
+    const addS = as.filter(x => !existingId.has(x.id) && !existingNorm.has(_ahwakNorm(x.name)));
+    if(addS.length) S.series = [...(S.series || []), ...addS];
+  }
+}
+function loadAhwakCatalog(){
+  if(_ahwakLoaded || _ahwakLoading) return;
+  _ahwakLoading = true;
+  fetch('../vod/ahwak_catalog.json?v=' + Date.now())
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      _ahwakLoading = false; _ahwakLoaded = true;
+      S.ahwakMovies = ((d && d.movies) || []).map(x => ({
+        id: x.id, name: x.n || '', group: x.g || 'أفلام عربية',
+        kind: 'movie', poster: x.p || '', backdrop: x.p || '',
+        pageUrl: x.u || '', url: x.u || '', badge: x.b || 'HD',
+        source: 'ahwak', year: x.y || ''
+      })).filter(x => x.name && x.pageUrl);
+      S.ahwakSeries = ((d && d.series) || []).map(x => ({
+        id: x.id, name: x.n || '', group: x.g || 'مسلسلات عربية',
+        kind: 'series', poster: x.p || '', backdrop: x.p || '',
+        badge: x.b || 'HD', source: 'ahwak', year: x.y || '',
+        episodes: x.eps || []
+      })).filter(x => x.name && x.episodes.length);
+      _mergeAhwak();
+      _tabDirty.movies = _tabDirty.series = true;
+      if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
+      if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
+    }).catch(() => { _ahwakLoading = false; });
 }
 let _churrosTrLoaded = false, _churrosTrLoading = false;
 function loadChurrosTurkishHe(){
