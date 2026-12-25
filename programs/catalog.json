@@ -173,17 +173,15 @@
     },
     {
       "id": "plus_brain_games",
-      "name": "ألعاب العقل · Brain Games",
+      "name": "ألعاب العقل · Brain Games (مدبلج)",
       "orig_name": "Brain Games",
-      "creator": "Plus+ 1080p · مترجم بالعربية · 2011 · ★8.2",
+      "creator": "ناشيونال جيوغرافيك أبوظبي · مدبلج بالعربية",
       "category": "برامج عالمية مترجمة",
-      "source": "vidsrc",
-      "tmdb_id": 54315,
-      "imdb_id": "tt2078690",
       "avatar": "https://images.metahub.space/poster/small/tt2078690/img",
       "backdrop": "https://images.metahub.space/background/medium/tt2078690/img",
-      "episode_count": 65,
-      "episodes": []
+      "episode_count": 8,
+      "episodes": [],
+      "file": "shows/brain_games_ar.json"
     },
     {
       "id": "plus_wipeout",
@@ -201,17 +199,15 @@
     },
     {
       "id": "plus_american_ninja_warrior",
-      "name": "محارب النينجا الأمريكي · American Ninja Warrior",
+      "name": "نينجا واريور بالعربي · Ninja Warrior",
       "orig_name": "American Ninja Warrior",
-      "creator": "Plus+ 1080p · مترجم بالعربية · 2009 · ★6.8",
+      "creator": "حلقات كاملة بالعربية",
       "category": "برامج عالمية مترجمة",
-      "source": "vidsrc",
-      "tmdb_id": 37913,
-      "imdb_id": "tt1587934",
       "avatar": "https://images.metahub.space/poster/small/tt1587934/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1587934/img",
-      "episode_count": 229,
-      "episodes": []
+      "episode_count": 13,
+      "episodes": [],
+      "file": "shows/ninja_warrior_ar.json"
     },
     {
       "id": "plus_takeshi_s_castle",

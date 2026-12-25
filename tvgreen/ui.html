@@ -1799,10 +1799,12 @@ function closeEpModal(){
 function closeYtOverlay(fromPop){
   const el = document.getElementById('ytOverlay');
   if(el){
+    const prevF = el._prevFocus;
     try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){}
     const f = document.getElementById('ytOverlayFrame');
     if(f) f.src = 'about:blank';
     el.remove();
+    if(prevF && prevF.isConnected && window.tvSetFocus) window.tvSetFocus(prevF);
     if(!fromPop && history.state && history.state.ytOverlay){ try{ history.back(); }catch(e){} }
   }
 }
@@ -1843,6 +1845,11 @@ function openVidsrcOverlay(title, servers){
   topTrigger.style.cssText = 'position:fixed;top:0;left:0;right:0;height:42px;z-index:2;background:transparent';
   topTrigger.onclick = showBar;
   topTrigger.onmousemove = showBar;
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = '✕ إغلاق';
+  closeBtn.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(220,38,38,.85);color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0';
+  closeBtn.onclick = () => closeYtOverlay();
+  bar.appendChild(closeBtn);
   const ttl = document.createElement('span');
   ttl.textContent = title || '';
   ttl.style.cssText = 'color:#fff;font-weight:700;font-size:13px;white-space:nowrap;margin-inline-end:8px;text-shadow:0 1px 4px #000';
@@ -1862,10 +1869,14 @@ function openVidsrcOverlay(title, servers){
     bar.appendChild(b);
   });
   frame.src = servers[0].url;
+  el._showBar = showBar;
+  el._bar = bar;
+  el._prevFocus = document.querySelector('.tv-focus');
   el.appendChild(frame);
   el.appendChild(topTrigger);
   el.appendChild(bar);
   document.body.appendChild(el);
+  if(window.tvSetFocus && btns[0]) tvSetFocus(btns[0]);
   try{
     if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
     else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
@@ -1968,14 +1979,22 @@ function playVodUrl(title, pageUrl, keepModal){
         : {
             vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2',
             vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
-            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo',
+            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
             vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
       const _useClassicOrder = (S.tab === 'programs');
-      const _fastIds = _useClassicOrder
-        ? ['vidfast', 'vidsrcsu', 'vidrock', 'vidnest'].filter(id => _directMap[id] && !_blk.includes(id))
-        : _prio.filter(id => _directMap[id] && !_blk.includes(id));
+      if(_useClassicOrder){
+        const _progIds = ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id] && !_blk.includes(id));
+        const _progSrvs = (_progIds.length ? _progIds : ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id]))
+          .map(id => ({ id, url: _directMap[id] }));
+        if(_progSrvs.length){
+          showToast('');
+          openVidsrcOverlay(title, _progSrvs);
+          return;
+        }
+      }
+      const _fastIds = _prio.filter(id => _directMap[id] && !_blk.includes(id));
       if(window.Native && typeof Native.playVod === 'function' && _fastIds.length){
         const s1 = _directMap[_fastIds[0]];
         const s2 = _fastIds[1] ? _directMap[_fastIds[1]] : '';
@@ -4990,8 +5009,26 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
   window.tvNav = function(dir){
     window._lastNavAt = Date.now();
-    if(dir === "back" && document.getElementById("ytOverlay")){
-      closeYtOverlay(true);
+    const yto = document.getElementById("ytOverlay");
+    if(yto){
+      if(dir === "back"){ closeYtOverlay(true); return; }
+      const barHidden = yto._bar && yto._bar.style.opacity === "0";
+      if(yto._showBar) yto._showBar();
+      const yBtns = Array.from(yto.querySelectorAll("button"));
+      if(yBtns.length){
+        const curI = yBtns.indexOf(curEl);
+        if(dir === "ok"){
+          if(barHidden){ setFocus(curI >= 0 ? yBtns[curI] : yBtns[0]); return; }
+          const tgt = curI >= 0 ? yBtns[curI] : yBtns[0];
+          if(tgt) tgt.click();
+          return;
+        }
+        const isRtl = getComputedStyle(yto._bar || yto).direction === "rtl";
+        const fwd = isRtl ? "left" : "right";
+        const delta = (dir === fwd || dir === "down") ? 1 : -1;
+        const nextI = curI < 0 ? 0 : (curI + delta + yBtns.length) % yBtns.length;
+        setFocus(yBtns[nextI]);
+      }
       return;
     }
     const ep = document.getElementById("epModal");
