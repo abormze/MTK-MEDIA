@@ -1059,6 +1059,97 @@ def probe_sources_vod(repo_root: str) -> list[str]:
     return sorted(set(dead_prefixes))
 
 
+def probe_ahwak_catalog(repo_root: str) -> tuple[list[str], int, int]:
+    """Check every movie and series in vod/ahwak_catalog.json and return dead IDs (auto-restored when alive)."""
+    cat_path = os.path.join(repo_root, "vod", "ahwak_catalog.json")
+    if not os.path.isfile(cat_path):
+        return [], 0, 0
+    try:
+        with open(cat_path, encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return [], 0, 0
+
+    DEAD_HOSTS = ("vk.com", "my.mail.ru")
+    DEAD_KW = (
+        "file was deleted", "file not found", "no longer available",
+        "video has been removed", "video_removed", "vp_video_stub",
+        "404 not found", "not_found", "access denied",
+    )
+    MEDIA_KW = (".m3u8", ".mp4", "data-options", "sources:", "jwplayer", "videojs", "player.")
+
+    def _split_candidates(raw_u: str) -> list[str]:
+        s = str(raw_u or "").strip()
+        if s.startswith("plus:"):
+            s = s[5:]
+        out = []
+        if "#fb=" in s:
+            main_u, fb_part = s.split("#fb=", 1)
+            out.append(main_u.split("#", 1)[0])
+            fb_u = urllib.parse.unquote(fb_part.split("#", 1)[0])
+            if fb_u.startswith("http"):
+                out.append(fb_u)
+        else:
+            out.append(s.split("#", 1)[0])
+        return [u for u in out if u.startswith("http")]
+
+    def _url_alive(u: str) -> bool:
+        try:
+            host = urllib.parse.urlparse(u).netloc.lower()
+        except Exception:
+            return False
+        if any(host == dh or host.endswith("." + dh) for dh in DEAD_HOSTS):
+            return False
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                if r.status != 200:
+                    return False
+                body = r.read(65536).decode("utf-8", "ignore").lower()
+                if any(k in body for k in DEAD_KW):
+                    return False
+                if not any(k in body for k in MEDIA_KW):
+                    return False
+                return True
+        except Exception:
+            return False
+
+    def _check_item(item: tuple[str, list[str]]) -> tuple[str, bool]:
+        item_id, urls = item
+        for u in urls:
+            if _url_alive(u):
+                return item_id, True
+        return item_id, False
+
+    tasks: list[tuple[str, list[str]]] = []
+    for m in (data.get("movies") or []):
+        mid = str(m.get("id") or "").strip()
+        if mid:
+            tasks.append((mid, _split_candidates(m.get("u") or "")))
+    for s in (data.get("series") or []):
+        sid = str(s.get("id") or "").strip()
+        eps = s.get("eps") or []
+        if sid and eps:
+            # Check first 2 episodes (if at least 1 is alive, series is alive)
+            cand: list[str] = []
+            for ep in eps[:2]:
+                cand.extend(_split_candidates(ep.get("u") or ""))
+            tasks.append((sid, cand))
+
+    if not tasks:
+        return [], 0, 0
+
+    dead: list[str] = []
+    alive = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as ex:
+        for item_id, ok in ex.map(_check_item, tasks):
+            if ok:
+                alive += 1
+            else:
+                dead.append(item_id)
+    return sorted(set(dead)), alive, len(tasks)
+
+
 def main():
     t0 = time.monotonic()
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1114,6 +1205,7 @@ def main():
     )
     hub_info = probe_plus_hub_shows(repo_root)
     dead_vod_prefixes = probe_sources_vod(repo_root)
+    dead_ahwak, ahwak_alive, ahwak_total = probe_ahwak_catalog(repo_root)
 
     ok_cnt = sum(1 for v in checks.values() if v.get("ok"))
     fail_cnt = len(checks) - ok_cnt
@@ -1145,6 +1237,7 @@ def main():
         "dead_yt_ids": dead_yt,
         "dead_vod_urls": dead_vod_urls,
         "dead_vod_prefixes": dead_vod_prefixes,
+        "dead_ahwak_ids": dead_ahwak,
         "dead_ed_slugs": heb_info["dead_ed_slugs"],
         "dead_t123_slugs": heb_info["dead_t123_slugs"],
         "hebrew_health": heb_info["hebrew_health"],

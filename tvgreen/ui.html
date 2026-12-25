@@ -2246,6 +2246,18 @@ function playVodUrl(title, pageUrl, keepModal){
     openEmbedOverlay(title, 'https://geo.dailymotion.com/player/xaikw.html?video=' + encodeURIComponent(u.slice(6)));
     return;
   }
+  if(u.startsWith('plus:')){
+    const raw = u.slice(5);
+    const prim = raw.split('#')[0];
+    if(/^https?:\/\/(?:www\.)?(ok\.ru|vidmoly\.org|1vid\.xyz|vidspeed\.org|vidspeeds\.org|mp4plus\.org|hgcloud\.to)\//i.test(prim)){
+      let emb = prim;
+      if(/ok\.ru\/videoembed\//i.test(emb) && !/[?&]autoplay=/i.test(emb)){
+        emb += (emb.includes('?') ? '&' : '?') + 'autoplay=1';
+      }
+      openEmbedOverlay(title, emb);
+      return;
+    }
+  }
   if(u.startsWith('ed:')){
     const lc = u.startsWith('ed:ar:') ? 'ar' : 'he';
     const epUrl = u.slice(6);
@@ -4747,9 +4759,13 @@ function _pruneDeadVodSources(){
   const prefs = (window._TV_HEALTH && Array.isArray(window._TV_HEALTH.dead_vod_prefixes))
     ? window._TV_HEALTH.dead_vod_prefixes
     : [];
+  const deadAhwak = new Set((window._TV_HEALTH && Array.isArray(window._TV_HEALTH.dead_ahwak_ids))
+    ? window._TV_HEALTH.dead_ahwak_ids
+    : []);
   let emptySet = null;
   try{ emptySet = new Set(JSON.parse(localStorage.getItem('tvg_empty_series_v1') || '[]')); }catch(e){ emptySet = new Set(); }
   const isDead = x => {
+    if(x && x.id && deadAhwak.size && deadAhwak.has(String(x.id))) return true;
     const u = String(x && x.pageUrl || '');
     if(u && prefs.some(p => u.startsWith(p))) return true;
     return false;
@@ -4784,18 +4800,21 @@ function loadAhwakCatalog(){
     .then(r => r.ok ? r.json() : null)
     .then(d => {
       _ahwakLoading = false; _ahwakLoaded = true;
+      const _maxYr = new Date().getFullYear();
+      const _deadAhwak = new Set((window._TV_HEALTH && Array.isArray(window._TV_HEALTH.dead_ahwak_ids)) ? window._TV_HEALTH.dead_ahwak_ids : []);
+      const _cleanYr = y => { const n = Number(y) || 0; return (n >= 1950 && n <= _maxYr) ? n : ''; };
       S.ahwakMovies = ((d && d.movies) || []).map(x => ({
         id: x.id, name: x.n || '', group: x.g || 'أفلام عربية',
         kind: 'movie', poster: x.p || '', backdrop: x.p || '',
         pageUrl: x.u || '', url: x.u || '', badge: x.b || 'HD',
-        source: 'ahwak', year: x.y || ''
-      })).filter(x => x.name && x.pageUrl);
+        source: 'ahwak', year: _cleanYr(x.y)
+      })).filter(x => x.name && x.pageUrl && !_deadAhwak.has(String(x.id)));
       S.ahwakSeries = ((d && d.series) || []).map(x => ({
         id: x.id, name: x.n || '', group: x.g || 'مسلسلات عربية',
         kind: 'series', poster: x.p || '', backdrop: x.p || '',
-        badge: x.b || 'HD', source: 'ahwak', year: x.y || '',
+        badge: x.b || 'HD', source: 'ahwak', year: _cleanYr(x.y),
         episodes: x.eps || []
-      })).filter(x => x.name && x.episodes.length);
+      })).filter(x => x.name && x.episodes.length && !_deadAhwak.has(String(x.id)));
       _mergeAhwak();
       _tabDirty.movies = _tabDirty.series = true;
       if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
