@@ -1,15 +1,55 @@
 {
   "version": 2,
-  "updated_at": "2026-12-25T14:52:25Z",
-  "total_shows": 7,
-  "total_episodes": 124,
+  "updated_at": "2026-12-25T15:10:06Z",
+  "total_shows": 9,
+  "total_episodes": 129,
   "categories": [
     "الكل",
     "NEW · أحدث السباقات",
+    "سباقات كاملة",
     "وثائقيات ومسلسلات F1",
     "لقطات وتحليلات F1"
   ],
   "latest": [
+    {
+      "id": "https://ok.ru/videoembed/16456485243539?autoplay=1",
+      "vid": "https://ok.ru/videoembed/16456485243539?autoplay=1",
+      "title": "Race F1 2026 Abu Dhabi Grand Prix",
+      "url": "https://ok.ru/videoembed/16456485243539?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "سباق كامل HD",
+      "published": "",
+      "category": "NEW · أحدث السباقات",
+      "creator": "Formula 1 · سباق كامل",
+      "show_id": "f1_full_races_verified",
+      "show_name": "Formula 1 · السباقات الكاملة"
+    },
+    {
+      "id": "https://ok.ru/videoembed/16973752371884?autoplay=1",
+      "vid": "https://ok.ru/videoembed/16973752371884?autoplay=1",
+      "title": "Race F1 2026 Las Vegas Grand Prix",
+      "url": "https://ok.ru/videoembed/16973752371884?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "سباق كامل HD",
+      "published": "",
+      "category": "NEW · أحدث السباقات",
+      "creator": "Formula 1 · سباق كامل",
+      "show_id": "f1_full_races_verified",
+      "show_name": "Formula 1 · السباقات الكاملة"
+    },
+    {
+      "id": "https://ok.ru/videoembed/17082346834604?autoplay=1",
+      "vid": "https://ok.ru/videoembed/17082346834604?autoplay=1",
+      "title": "Race F1 2026 Qatar Grand Prix",
+      "url": "https://ok.ru/videoembed/17082346834604?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "سباق كامل HD",
+      "published": "",
+      "category": "NEW · أحدث السباقات",
+      "creator": "Formula 1 · سباق كامل",
+      "show_id": "f1_full_races_verified",
+      "show_name": "Formula 1 · السباقات الكاملة"
+    },
     {
       "id": "vEg5tEG0kSw",
       "vid": "vEg5tEG0kSw",
@@ -105,21 +145,31 @@
       "creator": "Formula 1 Official",
       "show_id": "f1_new_races",
       "show_name": "Formula 1 · أحدث السباقات"
-    },
-    {
-      "id": "7blP3njKjfM",
-      "vid": "7blP3njKjfM",
-      "title": "Drivers React To Qualifying | 2026 Abu Dhabi Grand Prix",
-      "url": "yt:7blP3njKjfM",
-      "thumb": "https://i.ytimg.com/vi/7blP3njKjfM/hqdefault.jpg",
-      "duration": "12:00",
-      "category": "NEW · أحدث السباقات",
-      "creator": "Formula 1 Official",
-      "show_id": "f1_new_races",
-      "show_name": "Formula 1 · أحدث السباقات"
     }
   ],
   "shows": [
+    {
+      "id": "f1_full_races_verified",
+      "name": "Formula 1 · السباقات الكاملة 2025–2026 (NEW)",
+      "orig_name": "Formula 1 · السباقات الكاملة 2025–2026 (NEW)",
+      "creator": "Full Grand Prix Replays · HD مفحوصة ومباشرة",
+      "category": "NEW · أحدث السباقات",
+      "avatar": "https://images.metahub.space/poster/small/tt8289930/img",
+      "backdrop": "https://images.metahub.space/poster/small/tt8289930/img",
+      "episode_count": 3,
+      "file": "shows/f1_full_races_verified.json"
+    },
+    {
+      "id": "f1_full_quali_verified",
+      "name": "Formula 1 · التصفيات وسباقات Sprint الكاملة",
+      "orig_name": "Formula 1 · التصفيات وسباقات Sprint الكاملة",
+      "creator": "Qualifying & Sprint Full Replays · HD مفحوصة",
+      "category": "سباقات كاملة",
+      "avatar": "https://images.metahub.space/poster/small/tt8289930/img",
+      "backdrop": "https://images.metahub.space/poster/small/tt8289930/img",
+      "episode_count": 2,
+      "file": "shows/f1_full_quali_verified.json"
+    },
     {
       "id": "f1_new_races",
       "name": "Formula 1 · أحدث ملخصات السباقات والتصفيات (NEW)",

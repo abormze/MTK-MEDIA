@@ -1,0 +1,41 @@
+{
+  "id": "f1_full_races_verified",
+  "name": "Formula 1 · السباقات الكاملة 2025–2026 (NEW)",
+  "creator": "Full Grand Prix Replays · HD مفحوصة ومباشرة",
+  "category": "NEW · أحدث السباقات",
+  "avatar": "https://images.metahub.space/poster/small/tt8289930/img",
+  "updated_at": "2026-12-25T15:10:06Z",
+  "episode_count": 3,
+  "episodes": [
+    {
+      "id": "https://ok.ru/videoembed/16456485243539?autoplay=1",
+      "vid": "https://ok.ru/videoembed/16456485243539?autoplay=1",
+      "title": "Race F1 2026 Abu Dhabi Grand Prix",
+      "url": "https://ok.ru/videoembed/16456485243539?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "سباق كامل HD",
+      "published": "",
+      "rank": 0
+    },
+    {
+      "id": "https://ok.ru/videoembed/16973752371884?autoplay=1",
+      "vid": "https://ok.ru/videoembed/16973752371884?autoplay=1",
+      "title": "Race F1 2026 Las Vegas Grand Prix",
+      "url": "https://ok.ru/videoembed/16973752371884?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "سباق كامل HD",
+      "published": "",
+      "rank": 1
+    },
+    {
+      "id": "https://ok.ru/videoembed/17082346834604?autoplay=1",
+      "vid": "https://ok.ru/videoembed/17082346834604?autoplay=1",
+      "title": "Race F1 2026 Qatar Grand Prix",
+      "url": "https://ok.ru/videoembed/17082346834604?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "سباق كامل HD",
+      "published": "",
+      "rank": 2
+    }
+  ]
+}

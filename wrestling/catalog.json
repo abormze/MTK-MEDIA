@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-25T14:52:24Z",
+  "updated_at": "2026-12-25T15:09:56Z",
   "total_shows": 24,
   "total_episodes": 7639,
   "categories": [
@@ -363,7 +363,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt14403784/img",
       "backdrop": "https://images.metahub.space/background/medium/tt14403784/img",
       "episode_count": 55,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "wwe_wm_rewind",
@@ -392,7 +393,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0445912/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0445912/img",
       "episode_count": 476,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "ufc_dwcs_plus",
@@ -466,7 +468,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt27776045/img",
       "backdrop": "https://images.metahub.space/background/medium/tt27776045/img",
       "episode_count": 198,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "aew_rampage_plus",

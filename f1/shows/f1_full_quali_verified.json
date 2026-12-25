@@ -1,0 +1,31 @@
+{
+  "id": "f1_full_quali_verified",
+  "name": "Formula 1 · التصفيات وسباقات Sprint الكاملة",
+  "creator": "Qualifying & Sprint Full Replays · HD مفحوصة",
+  "category": "سباقات كاملة",
+  "avatar": "https://images.metahub.space/poster/small/tt8289930/img",
+  "updated_at": "2026-12-25T15:10:06Z",
+  "episode_count": 2,
+  "episodes": [
+    {
+      "id": "https://ok.ru/videoembed/17156809099948?autoplay=1",
+      "vid": "https://ok.ru/videoembed/17156809099948?autoplay=1",
+      "title": "Qualifying F1 2026 Abu Dhabi Grand Prix",
+      "url": "https://ok.ru/videoembed/17156809099948?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "تصفيات / Sprint كاملة",
+      "published": "",
+      "rank": 0
+    },
+    {
+      "id": "https://ok.ru/videoembed/16961282443948?autoplay=1",
+      "vid": "https://ok.ru/videoembed/16961282443948?autoplay=1",
+      "title": "Qualifying F1 2026 Las Vegas Grand Prix",
+      "url": "https://ok.ru/videoembed/16961282443948?autoplay=1",
+      "thumb": "https://images.metahub.space/poster/small/tt8289930/img",
+      "duration": "تصفيات / Sprint كاملة",
+      "published": "",
+      "rank": 1
+    }
+  ]
+}
