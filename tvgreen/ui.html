@@ -2392,7 +2392,7 @@ function renderYtHub(k){
     <div class="pod-hd">
       <div>
         <div class="pod-title">${st.title}</div>
-        <div class="pod-sub">${d.total_shows || shows.length} قائمة وبرنامج · ${(d.total_episodes || 0).toLocaleString()} حلقة كاملة · تحديث مستمر</div>
+        <div class="pod-sub">${allShows.length} قائمة وبرنامج · ${allShows.reduce((a,s)=>a+(Number(s.episode_count)||0),0).toLocaleString()} حلقة كاملة · تحديث مستمر</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="pill" tabindex="0" onclick="loadYtHub('${k}',true)">🔄 تحديث</button>
@@ -2402,6 +2402,7 @@ function renderYtHub(k){
     <div class="pod-pills">
       ${cats.map(c => {
         const cnt = c === 'الكل' ? allShows.length : allShows.filter(s => s.category === c).length;
+        if(c !== 'الكل' && !cnt) return '';
         return `<button class="pill${st.cat===c?' on':''}" tabindex="0" onclick="pickYtCat('${k}','${escAttr(c)}')">${esc(c)} (${cnt})</button>`;
       }).join('')}
     </div>
