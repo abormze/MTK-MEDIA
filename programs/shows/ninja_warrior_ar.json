@@ -4,18 +4,8 @@
   "creator": "حلقات كاملة بالعربية",
   "category": "برامج عالمية مترجمة",
   "avatar": "https://images.metahub.space/poster/small/tt1587934/img",
-  "episode_count": 15,
+  "episode_count": 13,
   "episodes": [
-    {
-      "vid": "7NpQH3kZzjE",
-      "title": "Ninja warrior بالعربي Season One - Episode 2 | الحلقة الثانية",
-      "thumb": "https://i.ytimg.com/vi/7NpQH3kZzjE/hqdefault.jpg",
-      "duration": "1:10:14",
-      "duration_sec": 4214,
-      "views": 0,
-      "views_txt": "",
-      "rank": 0
-    },
     {
       "vid": "YQo-qUIqNGs",
       "title": "Ninja warrior بالعربي Season One - Episode 1 | الحلقة الاولى",
@@ -24,27 +14,17 @@
       "duration_sec": 3785,
       "views": 0,
       "views_txt": "",
+      "rank": 0
+    },
+    {
+      "vid": "7NpQH3kZzjE",
+      "title": "Ninja warrior بالعربي Season One - Episode 2 | الحلقة الثانية",
+      "thumb": "https://i.ytimg.com/vi/7NpQH3kZzjE/hqdefault.jpg",
+      "duration": "1:10:14",
+      "duration_sec": 4214,
+      "views": 0,
+      "views_txt": "",
       "rank": 1
-    },
-    {
-      "vid": "zwbnh0pjO5c",
-      "title": "Ninja warrior بالعربي Season One - Episode 4 | الحلقة الرابعة",
-      "thumb": "https://i.ytimg.com/vi/zwbnh0pjO5c/hqdefault.jpg",
-      "duration": "1:10:06",
-      "duration_sec": 4206,
-      "views": 0,
-      "views_txt": "",
-      "rank": 2
-    },
-    {
-      "vid": "Z4mKIVct0dY",
-      "title": "Ninja warrior بالعربي Season One - Episode 8 | الحلقة الثامنة",
-      "thumb": "https://i.ytimg.com/vi/Z4mKIVct0dY/hqdefault.jpg",
-      "duration": "1:09:07",
-      "duration_sec": 4147,
-      "views": 0,
-      "views_txt": "",
-      "rank": 3
     },
     {
       "vid": "LupQAeQA8ZU",
@@ -54,7 +34,17 @@
       "duration_sec": 4241,
       "views": 0,
       "views_txt": "",
-      "rank": 4
+      "rank": 2
+    },
+    {
+      "vid": "zwbnh0pjO5c",
+      "title": "Ninja warrior بالعربي Season One - Episode 4 | الحلقة الرابعة",
+      "thumb": "https://i.ytimg.com/vi/zwbnh0pjO5c/hqdefault.jpg",
+      "duration": "1:10:06",
+      "duration_sec": 4206,
+      "views": 0,
+      "views_txt": "",
+      "rank": 3
     },
     {
       "vid": "iS5cglO4L94",
@@ -64,27 +54,7 @@
       "duration_sec": 4246,
       "views": 0,
       "views_txt": "",
-      "rank": 5
-    },
-    {
-      "vid": "smusHSF0f6g",
-      "title": "Ninja Warrior العربي - الحلقة الثانية عشر .. الإثنين 17 يوليو 2017",
-      "thumb": "https://i.ytimg.com/vi/smusHSF0f6g/hqdefault.jpg",
-      "duration": "1:12:24",
-      "duration_sec": 4344,
-      "views": 0,
-      "views_txt": "",
-      "rank": 6
-    },
-    {
-      "vid": "mY9pTKc4Ipw",
-      "title": "Ninja warrior بالعربي Season One - Episode 13 | الحلقة الثالثة عشر",
-      "thumb": "https://i.ytimg.com/vi/mY9pTKc4Ipw/hqdefault.jpg",
-      "duration": "1:24:09",
-      "duration_sec": 5049,
-      "views": 0,
-      "views_txt": "",
-      "rank": 7
+      "rank": 4
     },
     {
       "vid": "p1e8xO5k2NM",
@@ -94,7 +64,7 @@
       "duration_sec": 4408,
       "views": 0,
       "views_txt": "",
-      "rank": 8
+      "rank": 5
     },
     {
       "vid": "27lwAYt9Pwc",
@@ -104,17 +74,17 @@
       "duration_sec": 4661,
       "views": 0,
       "views_txt": "",
-      "rank": 9
+      "rank": 6
     },
     {
-      "vid": "BEWbN7ESxp0",
-      "title": "Ninja warrior بالعربي Season One - Episode 12 | الحلقة الثانية عشر",
-      "thumb": "https://i.ytimg.com/vi/BEWbN7ESxp0/hqdefault.jpg",
-      "duration": "1:21:34",
-      "duration_sec": 4894,
+      "vid": "Z4mKIVct0dY",
+      "title": "Ninja warrior بالعربي Season One - Episode 8 | الحلقة الثامنة",
+      "thumb": "https://i.ytimg.com/vi/Z4mKIVct0dY/hqdefault.jpg",
+      "duration": "1:09:07",
+      "duration_sec": 4147,
       "views": 0,
       "views_txt": "",
-      "rank": 10
+      "rank": 7
     },
     {
       "vid": "rs4MnvPtSVE",
@@ -124,17 +94,7 @@
       "duration_sec": 4672,
       "views": 0,
       "views_txt": "",
-      "rank": 11
-    },
-    {
-      "vid": "1ax9t2TWCm8",
-      "title": "Ninja warrior بالعربي Season One - Episode 11 | الحلقة الحادي عشر",
-      "thumb": "https://i.ytimg.com/vi/1ax9t2TWCm8/hqdefault.jpg",
-      "duration": "1:13:12",
-      "duration_sec": 4392,
-      "views": 0,
-      "views_txt": "",
-      "rank": 12
+      "rank": 8
     },
     {
       "vid": "75sxUHJekPg",
@@ -144,17 +104,37 @@
       "duration_sec": 4644,
       "views": 0,
       "views_txt": "",
-      "rank": 13
+      "rank": 9
     },
     {
-      "vid": "QozV5wGyvok",
-      "title": "Ninja Warrior بالعربي - الحلقة السابعة .. الإثنين 8 مايو 2017",
-      "thumb": "https://i.ytimg.com/vi/QozV5wGyvok/hqdefault.jpg",
-      "duration": "1:16:37",
-      "duration_sec": 4597,
+      "vid": "1ax9t2TWCm8",
+      "title": "Ninja warrior بالعربي Season One - Episode 11 | الحلقة الحادي عشر",
+      "thumb": "https://i.ytimg.com/vi/1ax9t2TWCm8/hqdefault.jpg",
+      "duration": "1:13:12",
+      "duration_sec": 4392,
       "views": 0,
       "views_txt": "",
-      "rank": 14
+      "rank": 10
+    },
+    {
+      "vid": "BEWbN7ESxp0",
+      "title": "Ninja warrior بالعربي Season One - Episode 12 | الحلقة الثانية عشر",
+      "thumb": "https://i.ytimg.com/vi/BEWbN7ESxp0/hqdefault.jpg",
+      "duration": "1:21:34",
+      "duration_sec": 4894,
+      "views": 0,
+      "views_txt": "",
+      "rank": 11
+    },
+    {
+      "vid": "mY9pTKc4Ipw",
+      "title": "Ninja warrior بالعربي Season One - Episode 13 | الحلقة الثالثة عشر",
+      "thumb": "https://i.ytimg.com/vi/mY9pTKc4Ipw/hqdefault.jpg",
+      "duration": "1:24:09",
+      "duration_sec": 5049,
+      "views": 0,
+      "views_txt": "",
+      "rank": 12
     }
   ]
 }
