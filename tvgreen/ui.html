@@ -1394,7 +1394,9 @@ function _shItemsBuild(){
     if(pid === 'netflix') _tcNetflixItems().forEach(add);
     if(pid === 'disney'){ _disneyCatalogItems().forEach(add); _larozaDisneyItems().forEach(add); }
     if(BRAND.hasOwnProperty(pid)) [...(S.movies || []), ...(S.series || [])].forEach(s => {
-      if(s.group === 'حلقات جديدة · New' || _isHebItem(s) || !_brandOf(s, pid)) return;
+      if(s.group === 'حلقات جديدة · New' || _isHebItem(s)) return;
+      const isNfCat = pid === 'netflix' && _isNetflixItem(s);
+      if(!isNfCat && !_brandOf(s, pid)) return;
       if(pid === 'disney' && !(s = _toPlus(s, pid))) return;
       add(s);
     });
@@ -3737,6 +3739,7 @@ function renderSeriesPills(){
       if((s.cats||[]).includes('doc')) counts['Plus+ · وثائقي'] = (counts['Plus+ · وثائقي']||0) + 1;
       if((s.cats||[]).includes('kids')) counts['Plus+ · أطفال'] = (counts['Plus+ · أطفال']||0) + 1;
     } else if(s.group){
+      if(_isNetflixCatName(s.group)) return;
       if(s.group === 'مسلسلات عربية' && _serPlatform(s) === 'shahid') return;
       counts[s.group] = (counts[s.group]||0) + 1;
       if(!tailCats.includes(s.group) && !cats.includes(s.group)) cats.push(s.group);
