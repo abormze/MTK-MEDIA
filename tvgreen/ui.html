@@ -2382,7 +2382,7 @@ function renderYtHub(k){
         ${!full && !eps.length ? '<div class="pod-sub">جاري تحميل جميع الحلقات...</div>' : `
         <div class="pod-ep-grid">
           ${epShown.map((e, i) => `
-            <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(meta.name + ' - ' + e.title)}')">
+            <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid || e.id)}','${escAttr(meta.name + ' - ' + e.title)}')">
               <div class="pod-thumb-wrap">
                 <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
                 <span class="pod-badge">#${epStart + i + 1}</span>
@@ -2457,7 +2457,7 @@ function renderYtHub(k){
       <div class="pod-sec">${st.latestTitle} <span>${latest.length} حلقة</span></div>
       <div class="pod-rail">
         ${latest.slice(0, 12).map(e => `
-          <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid)}','${escAttr(e.show_name + ' - ' + e.title)}')">
+          <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid || e.id)}','${escAttr(e.show_name + ' - ' + e.title)}')">
             <div class="pod-thumb-wrap">
               <img class="pod-thumb" src="${escAttr(e.thumb)}" loading="lazy" decoding="async"/>
               <span class="pod-badge">${esc(e.show_name)}</span>

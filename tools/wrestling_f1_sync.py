@@ -98,11 +98,12 @@ def _yt_fetch(url: str, limit: int = 35, min_dur: int = 120) -> list[dict[str, A
                         seen.add(vid)
                         eps.append({
                             "id": vid,
+                            "vid": vid,
                             "title": title,
                             "url": f"yt:{vid}",
                             "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
-                            "duration": dur,
-                            "duration_str": dur_txt,
+                            "duration": dur_txt,
+                            "duration_sec": dur,
                             "published": "",
                         })
                 return
@@ -119,11 +120,12 @@ def _yt_fetch(url: str, limit: int = 35, min_dur: int = 120) -> list[dict[str, A
                         pub = str((vr.get("publishedTimeText") or {}).get("simpleText") or "").strip()
                         eps.append({
                             "id": vid,
+                            "vid": vid,
                             "title": title,
                             "url": f"yt:{vid}",
                             "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
-                            "duration": dur,
-                            "duration_str": dur_txt,
+                            "duration": dur_txt,
+                            "duration_sec": dur,
                             "published": pub,
                         })
                 return
@@ -286,10 +288,13 @@ def build_wrestling() -> None:
                 seen_latest_ids.add(ep["id"])
                 latest_rail.append({
                     "id": ep["id"],
+                    "vid": ep["vid"],
                     "title": ep["title"],
                     "url": ep["url"],
                     "thumb": ep["thumb"],
-                    "duration_str": ep["duration_str"],
+                    "duration": ep["duration"],
+                    "category": cat,
+                    "creator": creator,
                     "show_id": sid,
                     "show_name": name,
                 })
@@ -363,10 +368,13 @@ def build_f1() -> None:
         for ep in race_hl[:16]:
             latest_rail.append({
                 "id": ep["id"],
+                "vid": ep["vid"],
                 "title": ep["title"],
                 "url": ep["url"],
                 "thumb": ep["thumb"],
-                "duration_str": ep["duration_str"],
+                "duration": ep["duration"],
+                "category": "NEW · أحدث السباقات",
+                "creator": "Formula 1 Official",
                 "show_id": "f1_new_races",
                 "show_name": "Formula 1 · أحدث السباقات",
             })
