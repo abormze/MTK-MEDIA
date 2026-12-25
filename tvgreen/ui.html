@@ -3588,9 +3588,11 @@ function renderMoviePills(){
   _mergeVidsrcAr();
   _mergeBilibili();
   _mergeAhwak();
+  _mergeFasel();
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   if(!_biliLoaded && !_biliLoading) loadBilibiliCatalog();
   if(!_ahwakLoaded && !_ahwakLoading) loadAhwakCatalog();
+  if(!_faselLoaded && !_faselLoading) loadFaselCatalog();
   const regMov = (S.movies || []).filter(m => !_isHebItem(m));
   const counts = {};
   const cats = ['All'];
@@ -4154,9 +4156,11 @@ function renderSeriesPills(){
   _mergeVidsrcAr();
   _mergeBilibili();
   _mergeAhwak();
+  _mergeFasel();
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
   if(!_biliLoaded && !_biliLoading) loadBilibiliCatalog();
   if(!_ahwakLoaded && !_ahwakLoading) loadAhwakCatalog();
+  if(!_faselLoaded && !_faselLoading) loadFaselCatalog();
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
@@ -4820,6 +4824,54 @@ function loadAhwakCatalog(){
       if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
       if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
     }).catch(() => { _ahwakLoading = false; });
+}
+let _faselLoaded = false, _faselLoading = false;
+function _mergeFasel(){
+  const _hidT = new Set(((window._TV_HEALTH && window._TV_HEALTH.hidden_plus_tmdb_ids) || []).map(String));
+  const fm = S.faselMovies || [], fs = S.faselSeries || [];
+  if(fm.length){
+    const exId = new Set((S.movies || []).map(x => x.id));
+    const exTmdb = new Set((S.movies || []).map(x => x.tmdb_id ? String(x.tmdb_id) : '').filter(Boolean));
+    const exNorm = new Set((S.movies || []).map(x => _ahwakNorm(x.name || x.en_name)).filter(Boolean));
+    const addM = fm.filter(x => !exId.has(x.id) && !exTmdb.has(String(x.tmdb_id)) && !_hidT.has(String(x.tmdb_id)) && !exNorm.has(_ahwakNorm(x.name)));
+    if(addM.length) S.movies = [...(S.movies || []), ...addM];
+  }
+  if(fs.length){
+    const exId = new Set((S.series || []).map(x => x.id));
+    const exTmdb = new Set((S.series || []).map(x => x.tmdb_id ? String(x.tmdb_id) : '').filter(Boolean));
+    const exNorm = new Set((S.series || []).map(x => _ahwakNorm(x.name || x.en_name)).filter(Boolean));
+    const addS = fs.filter(x => !exId.has(x.id) && !exTmdb.has(String(x.tmdb_id)) && !_hidT.has(String(x.tmdb_id)) && !exNorm.has(_ahwakNorm(x.name)));
+    if(addS.length) S.series = [...(S.series || []), ...addS];
+  }
+}
+function loadFaselCatalog(){
+  if(_faselLoaded || _faselLoading) return;
+  _faselLoading = true;
+  const bust = '?v=' + Math.floor(Date.now() / 600000);
+  fetch('https://abormze.github.io/MTK-MEDIA/vod/faselhd_catalog.json' + bust)
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      _faselLoading = false; _faselLoaded = true;
+      S.faselMovies = ((d && d.movies) || []).map(x => ({
+        id: 'fasel_m_' + x.t, tmdb_id: x.t, imdb_id: x.i || '',
+        name: x.n || '', en_name: x.n || '', group: x.g || 'أفلام أجنبية',
+        kind: 'movie', lang: 'ar', source: 'vidsrc',
+        poster: x.p || '', backdrop: x.p || '',
+        pageUrl: x.u || ('vidsrc:movie:' + x.t + ':ar'),
+        badge: x.r ? ('★ ' + x.r) : '1080p', year: x.y || ''
+      })).filter(x => x.name && x.tmdb_id);
+      S.faselSeries = ((d && d.series) || []).map(x => ({
+        id: 'fasel_s_' + x.t, tmdb_id: x.t, imdb_id: x.i || '',
+        name: x.n || '', en_name: x.n || '', group: x.g || 'Plus+ · مسلسلات',
+        kind: 'series', lang: 'ar', source: 'vidsrc',
+        poster: x.p || '', backdrop: x.p || '',
+        badge: x.r ? ('★ ' + x.r) : '1080p', year: x.y || ''
+      })).filter(x => x.name && x.tmdb_id);
+      _mergeFasel();
+      _tabDirty.movies = _tabDirty.series = true;
+      if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
+      if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
+    }).catch(() => { _faselLoading = false; });
 }
 let _churrosTrLoaded = false, _churrosTrLoading = false;
 function loadChurrosTurkishHe(){
