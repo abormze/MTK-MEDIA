@@ -4405,21 +4405,14 @@ function _hebHealthyLists(){
   return {edS, edN, t123S, t123N, chTr, dedupTr};
 }
 function _getFreshIsraeliSeries(){
-  const {serAll} = _getHebrewLists();
-  const minYr = new Date().getFullYear() - 3; // 2023+
+  const minYr = new Date().getFullYear() - 3; // 2023+ real TMDB release year only
   const vsIlNew = (S.vsHeSeries || [])
     .filter(x => _isItemHealthy(x) && (x.cats || []).includes('israeli') && Number(x.year || 0) >= minYr)
     .sort((a, b) => (Number(b.year || 0) - Number(a.year || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0)));
   const vipNewSer = (S.churrosVip || [])
-    .filter(x => _isItemHealthy(x) && x.kind === 'series' && (x.cats || []).includes('new') && Number(x.year || 0) >= minYr)
+    .filter(x => _isItemHealthy(x) && x.kind === 'series' && Number(x.year || 0) >= minYr)
     .sort((a, b) => (Number(b.year || 0) - Number(a.year || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0)));
-  const vipIlUpdated = serAll.filter(x => {
-    const src = _hebMeta(x).src;
-    if(src === 'vip_tr' || src === 'vip_lat') return false;
-    const b = String(x.badge || '');
-    return b.includes('חדש') || /\b202[456]\b/.test(String(x.name || '') + ' ' + b);
-  });
-  return _vipDedup([...vsIlNew, ...vipNewSer, ...vipIlUpdated]);
+  return _vipDedup([...vsIlNew, ...vipNewSer]);
 }
 function _hebSectionPool(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
