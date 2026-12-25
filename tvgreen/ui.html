@@ -614,9 +614,9 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   <div id="view-series" class="view">
     <div class="sec-title">Series</div>
     <div class="sec-sub">Foreign, Arabic, Turkish, Wadi, Kids &amp; Documentaries</div>
-    <div class="pills" id="serPills"></div>
-    <div class="pills" id="serNewSubPills" style="margin-top:6px;display:none"></div>
-    <div class="plat-rail" id="serPlatformsRail" style="margin:10px 0 6px"></div>
+    <div class="pills" id="serPills" style="display:none"></div>
+    <div class="plat-rail" id="serPlatformsRail" style="margin:6px 0 8px"></div>
+    <div class="pills" id="serNewSubPills" style="margin-top:4px;display:none"></div>
     <div class="plat-active-bar" id="serPlatBanner">
       <div id="serPlatBannerTxt" style="font-size:14px;font-weight:800;color:#fff"></div>
       <button class="pill" style="padding:5px 12px;font-size:12px" onclick="pickSerPlatform('')">✕ عرض كل المسلسلات</button>
@@ -839,6 +839,27 @@ function _isHebItem(s){
 }
 const _AR_TABS = {shahid: 1, movies: 1, series: 1};
 function _arOnly(){ return !!_AR_TABS[S.tab]; }
+function _serCatIcon(c){
+  const s = String(c || '');
+  if(s === 'حلقات جديدة · New') return {bg:'linear-gradient(145deg,#10b981,#047857)', html:'<span style="color:#fff;font-size:15px;font-weight:900;line-height:1">NEW</span><span style="color:#d1fae5;font-size:10px;font-weight:800;margin-top:2px">حلقات</span>', lbl:'حلقات جديدة'};
+  if(s === 'Plus+ · مسلسلات') return {bg:'linear-gradient(145deg,#7c3aed,#3b0764)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">Plus<b style="color:#fbbf24">+</b></span><span style="color:#e9d5ff;font-size:9px;font-weight:800;margin-top:2px">SERIES</span>', lbl:'Plus+ مسلسلات'};
+  if(s === 'Plus+ · وثائقي' || /وثائقي/.test(s)) return {bg:'linear-gradient(145deg,#0f766e,#064e3b)', html:'<span style="color:#fde68a;font-size:15px;font-weight:900;line-height:1">DOC</span><span style="color:#ccfbf1;font-size:10px;font-weight:800;margin-top:2px">وثائقي</span>', lbl: s.replace(/^Plus\+ · /,'Plus+ ')};
+  if(s === 'Plus+ · أطفال' || /أطفال|kids/i.test(s)) return {bg:'linear-gradient(145deg,#0ea5e9,#0369a1)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">أطفال</span><span style="color:#bae6fd;font-size:10px;font-weight:800;margin-top:2px">KIDS</span>', lbl: s.replace(/\s*\(Kids\)/i,'')};
+  if(/BiliBili/i.test(s)) return {bg:'linear-gradient(145deg,#00a1d6,#fb7299)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1">bilibili</span><span style="color:#fff;font-size:9px;font-weight:800;margin-top:2px">ANIME</span>', lbl:'BiliBili أنمي'};
+  if(/أنمي|انمي|anime/i.test(s)) return {bg:'linear-gradient(145deg,#f97316,#b91c1c)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">ANIME</span><span style="color:#ffedd5;font-size:10px;font-weight:800;margin-top:2px">أنمي</span>', lbl:'مسلسلات أنمي'};
+  if(/كورية|كوري/.test(s)) return {bg:'linear-gradient(145deg,#ec4899,#7e22ce)', html:'<span style="color:#fff;font-size:15px;font-weight:900;line-height:1">K-TV</span><span style="color:#fce7f3;font-size:10px;font-weight:800;margin-top:2px">كوري</span>', lbl:'مسلسلات كورية'};
+  if(/هندية|هندي/.test(s)) return {bg:'linear-gradient(145deg,#f59e0b,#be123c)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1">INDIA</span><span style="color:#fef3c7;font-size:10px;font-weight:800;margin-top:2px">هندي</span>', lbl:'مسلسلات هندية'};
+  if(/روسية|روسي/.test(s)) return {bg:'linear-gradient(145deg,#1d4ed8,#b91c1c)', html:'<span style="font-size:18px;line-height:1">🇷🇺</span><span style="color:#fff;font-size:10px;font-weight:800;margin-top:2px">روسي</span>', lbl:'روسية مدبلجة'};
+  if(/إيرانية|إيراني/.test(s)) return {bg:'linear-gradient(145deg,#15803d,#991b1b)', html:'<span style="font-size:18px;line-height:1">🇮🇷</span><span style="color:#fff;font-size:10px;font-weight:800;margin-top:2px">إيراني</span>', lbl:'إيرانية مدبلجة'};
+  if(/رمضان/.test(s)) return {bg:'linear-gradient(145deg,#d97706,#1e1b4b)', html:'<span style="font-size:18px;line-height:1">🌙</span><span style="color:#fef3c7;font-size:10px;font-weight:800;margin-top:2px">رمضان</span>', lbl:s};
+  if(/Turk\+|تركي/.test(s)) return {bg:'linear-gradient(145deg,#dc2626,#7f1d1d)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">تركي</span><span style="color:#fecaca;font-size:9px;font-weight:800;margin-top:2px">TURKISH</span>', lbl:s.replace(/^مسلسلات /,'')};
+  if(/أجنبية|أجنبي/.test(s)) return {bg:'linear-gradient(145deg,#4f46e5,#1e1b4b)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1">GLOBAL</span><span style="color:#e0e7ff;font-size:10px;font-weight:800;margin-top:2px">أجنبي</span>', lbl:'مسلسلات أجنبية'};
+  if(/عربية|عربي/.test(s)) return {bg:'linear-gradient(145deg,#059669,#064e3b)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">عربي</span><span style="color:#a7f3d0;font-size:9px;font-weight:800;margin-top:2px">ARABIC</span>', lbl:'مسلسلات عربية'};
+  if(/آسيوية|آسيوي/.test(s)) return {bg:'linear-gradient(145deg,#0891b2,#164e63)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">ASIA</span><span style="color:#cffafe;font-size:10px;font-weight:800;margin-top:2px">آسيوي</span>', lbl:'آسيوية'};
+  if(/مدبلج/.test(s)) return {bg:'linear-gradient(145deg,#e11d48,#6d28d9)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">DUB</span><span style="color:#ffe4e6;font-size:10px;font-weight:800;margin-top:2px">مدبلج</span>', lbl:s};
+  if(/نتفلكس|netflix/i.test(s)) return {bg:'radial-gradient(circle at 30% 25%,#23090c,#09090d 72%)', html:'<span style="color:#e50914;font-size:28px;font-weight:900;line-height:1">N</span>', lbl:s};
+  return {bg:'linear-gradient(145deg,#334155,#0f172a)', html:`<span style="color:#fff;font-size:12px;font-weight:900;text-align:center;padding:0 4px;line-height:1.15">${esc(s.replace(/^مسلسلات /,'').slice(0,10))}</span>`, lbl:s};
+}
 function renderPlatformBars(){
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
@@ -855,11 +876,12 @@ function renderPlatformBars(){
   if(M2S) Object.keys(_M2S_PID).forEach(pid => { if(!BRAND.hasOwnProperty(pid) && (M2S[_M2S_PID[pid]] || []).length) counts[pid] = M2S[_M2S_PID[pid]].length; });
   const avail = PLAT_DEFS.filter(p => (counts[p.id] || 0) > 0);
   const mkHtml = (fromHome) => {
-    const allBtn = fromHome ? '' : `<div class="plat-item${!S.serPlat?' on':''}" tabindex="0" onclick="pickSerPlatform('')">
-      <div class="plat-circle" style="background:linear-gradient(145deg,#1f2937,#0f172a)"><span style="color:#34D399;font-size:15px;font-weight:900">الكل</span></div>
-      <div class="plat-lbl">All Platforms</div>
+    const allOn = !fromHome && !S.serPlat && S.serCat === 'All';
+    const allBtn = fromHome ? '' : `<div class="plat-item${allOn?' on':''}" tabindex="0" onclick="pickSerCat('All')">
+      <div class="plat-circle" style="background:linear-gradient(145deg,#1f2937,#0f172a)"><span style="color:#34D399;font-size:15px;font-weight:900">الكل</span><span style="color:#94a3b8;font-size:9px;font-weight:800;margin-top:2px">${regSer.length}</span></div>
+      <div class="plat-lbl">الكل</div>
     </div>`;
-    return allBtn + avail.map(p => {
+    const platHtml = avail.map(p => {
       const on = !fromHome && S.serPlat === p.id;
       const fn = fromHome ? `openHomePlatform('${p.id}')` : `pickSerPlatform('${p.id}')`;
       return `<div class="plat-item${on?' on':''}" tabindex="0" onclick="${fn}">
@@ -867,6 +889,17 @@ function renderPlatformBars(){
         <div class="plat-lbl">${p.name}</div>
       </div>`;
     }).join('');
+    if(fromHome) return platHtml;
+    const catList = (S._serCatList || []).filter(x => x.c !== 'All');
+    const catHtml = catList.map(x => {
+      const ic = _serCatIcon(x.c);
+      const on = !S.serPlat && S.serCat === x.c;
+      return `<div class="plat-item${on?' on':''}" tabindex="0" data-sercat="${escAttr(x.c)}" onclick="pickSerCat('${escAttr(x.c)}')">
+        <div class="plat-circle" style="background:${ic.bg}">${ic.html}</div>
+        <div class="plat-lbl">${esc(ic.lbl)} <span style="opacity:.6;font-size:10px">(${x.cnt})</span></div>
+      </div>`;
+    }).join('');
+    return allBtn + platHtml + catHtml;
   };
   const hw = document.getElementById('homePlatformsWrap');
   const hr = document.getElementById('homePlatformsRail');
@@ -1592,7 +1625,7 @@ function pickSerPlatform(pid){
   S.serPlat = (S.serPlat === pid && pid) ? '' : pid;
   if(S.serPlat) S.serCat = 'All';
   S.serPage = 1;
-  renderPlatformBars();
+  if(S.trCat) S.trCat.ser = null;
   renderSeriesPills();
   renderSeriesGrid();
   const on = document.querySelector('#serPlatformsRail .plat-item.on') || document.querySelector('#serPlatformsRail .plat-item');
@@ -3685,10 +3718,13 @@ function renderSeriesPills(){
   });
   tailCats.forEach(g => { if(counts[g] && !cats.includes(g)) cats.push(g); });
   if(!cats.includes(S.serCat)) S.serCat = 'All';
-  document.getElementById('serPills').innerHTML = cats.map(c => {
-    const cnt = c==='حلقات جديدة · New' ? newEps.length : (c==='🇷🇺 مسلسلات روسية مدبلجة' ? (S.ruShows ? S.ruShows.length : 59) : (c==='🇮🇷 مسلسلات إيرانية مدبلجة' ? (S.irShows ? S.irShows.length : 142) : (c==='All' ? regSer.length : (counts[c]||0))));
-    return `<div class="pill${c===S.serCat?' on':''}" tabindex="0" onclick="pickSerCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
-  }).join('');
+  S._serCatList = cats.map(c => ({
+    c,
+    cnt: c==='حلقات جديدة · New' ? newEps.length : (c==='🇷🇺 مسلسلات روسية مدبلجة' ? (S.ruShows ? S.ruShows.length : 59) : (c==='🇮🇷 مسلسلات إيرانية مدبلجة' ? (S.irShows ? S.irShows.length : 142) : (c==='All' ? regSer.length : (counts[c]||0))))
+  }));
+  const sp = document.getElementById('serPills');
+  if(sp) sp.innerHTML = '';
+  renderPlatformBars();
   renderSeriesNewSubPills();
 }
 function loadRussianSeries(){
@@ -3759,8 +3795,8 @@ function pickSerCat(c){
   if(c==='حلقات جديدة · New' && !S.newEps) loadNewEpisodes();
   if(c==='🇷🇺 مسلسلات روسية مدبلجة' && !S.ruLoaded) loadRussianSeries();
   if(c==='🇮🇷 مسلسلات إيرانية مدبلجة' && !S.irLoaded) loadIranianSeries();
-  renderPlatformBars(); renderSeriesPills(); renderSeriesGrid();
-  const on = document.querySelector('#serPills .pill.on');
+  renderSeriesPills(); renderSeriesGrid();
+  const on = document.querySelector('#serPlatformsRail .plat-item.on');
   if(on && window.tvSetFocus) window.tvSetFocus(on);
 }
 function appendMoreSeries(){
