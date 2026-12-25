@@ -2056,9 +2056,7 @@ function openVidsrcOverlay(title, servers, subUrl){
   ttl.textContent = title || '';
   ttl.style.cssText = 'color:#fff;font-weight:700;font-size:13px;white-space:nowrap;margin-inline-end:8px;text-shadow:0 1px 4px #000';
   bar.appendChild(ttl);
-  const _wrapUrl = u => subUrl
-    ? ('https://abormze.github.io/MTK-MEDIA/tvgreen/player.html?src=' + encodeURIComponent(u) + '&sub=' + encodeURIComponent(subUrl) + (window._ovSubDefaultOff ? '&subOff=1' : ''))
-    : u;
+  const _wrapUrl = u => 'https://abormze.github.io/MTK-MEDIA/tvgreen/player.html?v=2&src=' + encodeURIComponent(u) + (subUrl ? ('&sub=' + encodeURIComponent(subUrl)) : '');
   const btns = [];
   servers.forEach((srv, idx) => {
     const b = document.createElement('button');
@@ -2271,11 +2269,12 @@ function playVodUrl(title, pageUrl, keepModal){
       const _ovSrvs = (_ovIds.length ? _ovIds : _ovOrder.filter(id => _directMap[id]))
         .map(id => ({ id, url: _directMap[id] }));
       if(_ovSrvs.length){
-        const _ovSub = _isMov
+        const _needOverlaySub = (S.tab === 'programs' || S.tab === 'wrestling' || S.tab === 'f1');
+        const _ovSub = !_needOverlaySub ? '' : (_isMov
           ? ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=' + _tid + '&lang=' + encodeURIComponent(_lang))
-          : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang));
+          : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang)));
         showToast('');
-        window._ovSubDefaultOff = !(S.tab === 'programs' || S.tab === 'wrestling' || S.tab === 'f1');
+        window._ovSubDefaultOff = false;
         openVidsrcOverlay(title, _ovSrvs, _ovSub);
         return;
       }
