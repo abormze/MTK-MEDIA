@@ -863,7 +863,6 @@ function _serCatIcon(c){
   if(s === 'Plus+ · مسلسلات') return {bg:'linear-gradient(145deg,#7c3aed,#3b0764)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">Plus<b style="color:#fbbf24">+</b></span><span style="color:#e9d5ff;font-size:9px;font-weight:800;margin-top:2px">SERIES</span>', lbl:'Plus+ مسلسلات'};
   if(s === 'Plus+ · وثائقي' || /وثائقي/.test(s)) return {bg:'linear-gradient(145deg,#0f766e,#064e3b)', html:'<span style="color:#fde68a;font-size:15px;font-weight:900;line-height:1">DOC</span><span style="color:#ccfbf1;font-size:10px;font-weight:800;margin-top:2px">وثائقي</span>', lbl: s.replace(/^Plus\+ · /,'Plus+ ')};
   if(s === 'Plus+ · أطفال' || /أطفال|kids/i.test(s)) return {bg:'linear-gradient(145deg,#0ea5e9,#0369a1)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">أطفال</span><span style="color:#bae6fd;font-size:10px;font-weight:800;margin-top:2px">KIDS</span>', lbl: s.replace(/\s*\(Kids\)/i,'')};
-  if(/BiliBili/i.test(s)) return {bg:'linear-gradient(145deg,#00a1d6,#fb7299)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1">bilibili</span><span style="color:#fff;font-size:9px;font-weight:800;margin-top:2px">ANIME</span>', lbl:'BiliBili أنمي'};
   if(/أنمي|انمي|anime/i.test(s)) return {bg:'linear-gradient(145deg,#f97316,#b91c1c)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">ANIME</span><span style="color:#ffedd5;font-size:10px;font-weight:800;margin-top:2px">أنمي</span>', lbl:'مسلسلات أنمي'};
   if(/كورية|كوري/.test(s)) return {bg:'linear-gradient(145deg,#ec4899,#7e22ce)', html:'<span style="color:#fff;font-size:15px;font-weight:900;line-height:1">K-TV</span><span style="color:#fce7f3;font-size:10px;font-weight:800;margin-top:2px">كوري</span>', lbl:'مسلسلات كورية'};
   if(/هندية|هندي/.test(s)) return {bg:'linear-gradient(145deg,#f59e0b,#be123c)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1">INDIA</span><span style="color:#fef3c7;font-size:10px;font-weight:800;margin-top:2px">هندي</span>', lbl:'مسلسلات هندية'};
@@ -3599,7 +3598,6 @@ function _movCatIcon(c){
   if(s === 'Plus+ · أفلام') return {bg:'linear-gradient(145deg,#7c3aed,#3b0764)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">Plus<b style="color:#fbbf24">+</b></span><span style="color:#e9d5ff;font-size:9px;font-weight:800;margin-top:2px">MOVIES</span>', lbl:'Plus+ أفلام'};
   if(s === 'Plus+ · وثائقي' || /وثائقي/.test(s)) return {bg:'linear-gradient(145deg,#0f766e,#064e3b)', html:'<span style="color:#fde68a;font-size:15px;font-weight:900;line-height:1">DOC</span><span style="color:#ccfbf1;font-size:10px;font-weight:800;margin-top:2px">وثائقي</span>', lbl:'وثائقي'};
   if(s === 'Plus+ · أطفال' || /أطفال|كرتون|أنيميشن|kids/i.test(s)) return {bg:'linear-gradient(145deg,#0ea5e9,#0369a1)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">كرتون</span><span style="color:#bae6fd;font-size:9px;font-weight:800;margin-top:2px">KIDS</span>', lbl:s.replace(/^أفلام /,'')};
-  if(/BiliBili/i.test(s)) return {bg:'linear-gradient(145deg,#00a1d6,#fb7299)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1">bilibili</span><span style="color:#fff;font-size:9px;font-weight:800;margin-top:2px">ANIME</span>', lbl:'BiliBili أنمي'};
   if(/نتفلكس|netflix/i.test(s)) return {bg:'radial-gradient(circle at 30% 25%,#23090c,#09090d 72%)', html:'<span style="color:#e50914;font-size:28px;font-weight:900;line-height:1">N</span>', lbl:'Netflix'};
   if(/أجنبي|أجنبية/.test(s)) return {bg:'linear-gradient(145deg,#4f46e5,#1e1b4b)', html:'<span style="color:#fff;font-size:13px;font-weight:900;line-height:1">HOLLY</span><span style="color:#e0e7ff;font-size:10px;font-weight:800;margin-top:2px">أجنبي</span>', lbl:'أفلام أجنبية'};
   if(/عربي|عربية/.test(s)) return {bg:'linear-gradient(145deg,#059669,#064e3b)', html:'<span style="color:#fff;font-size:14px;font-weight:900;line-height:1">عربي</span><span style="color:#a7f3d0;font-size:9px;font-weight:800;margin-top:2px">ARABIC</span>', lbl:'أفلام عربية'};
@@ -4693,16 +4691,19 @@ function loadBilibiliCatalog(){
     .then(d => {
       _biliLoading = false; _biliLoaded = true;
       const items = ((d && Array.isArray(d.items)) ? d.items : []).filter(x => !x.hidden);
+      const isBiliAnime = x => x.sub === 'أنمي' || (Array.isArray(x.g) && x.g.some(g => /anim/i.test(g)));
       S.biliMovies = items.filter(x => x.k === 'movie').map(x => ({
         id: 'bili_m_' + x.t, tmdb_id: x.t, lang: 'ar', name: x.n || x.en,
-        group: '🎌 BiliBili · أنمي', cats: ['anime', 'movie'],
+        group: isBiliAnime(x) ? 'أفلام أنمي' : 'Plus+ · أفلام',
+        cats: isBiliAnime(x) ? ['anime', 'movie'] : ['movie'],
         kind: 'movie', poster: x.p || '', backdrop: x.p || '',
         pageUrl: 'vidsrc:movie:' + x.t + ':ar', badge: x.r ? ('★ ' + x.r) : '1080p',
         source: 'vidsrc', year: x.y || '', overview: ''
       }));
       S.biliSeries = items.filter(x => x.k === 'tv').map(x => ({
         id: 'bili_s_' + x.t, tmdb_id: x.t, lang: 'ar', name: x.n || x.en,
-        group: '🎌 BiliBili · أنمي', cats: ['anime', 'series'],
+        group: isBiliAnime(x) ? 'مسلسلات أنمي' : 'Plus+ · مسلسلات',
+        cats: isBiliAnime(x) ? ['anime', 'series'] : ['drama', 'series'],
         kind: 'series', poster: x.p || '', backdrop: x.p || '',
         pageUrl: 'vidsrc:tv:' + x.t + ':ar', badge: x.r ? ('★ ' + x.r) : '1080p',
         source: 'vidsrc', year: x.y || '', overview: ''
