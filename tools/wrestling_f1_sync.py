@@ -208,141 +208,48 @@ def build_wrestling() -> None:
     root = REPO / "wrestling"
     root.mkdir(parents=True, exist_ok=True)
 
-    yt_feeds = [
-        (
-            "wwe_new_latest",
-            "WWE · أحدث العروض والمباريات (NEW)",
-            "WWE Official · تحديث يومي تلقائي",
-            "NEW · أحدث العروض",
-            "https://www.youtube.com/@WWE/videos",
-            36,
-            180,
-        ),
-        (
-            "ufc_new_latest",
-            "UFC · أحدث النزالات والمواجهات (NEW)",
-            "UFC Official · Free Fights & Events",
-            "NEW · أحدث العروض",
-            "https://www.youtube.com/@ufc/videos",
-            36,
-            180,
-        ),
-        (
-            "aew_new_latest",
-            "AEW · أحدث عروض Dynamite وCollision (NEW)",
-            "AEW Official · تحديث يومي تلقائي",
-            "NEW · أحدث العروض",
-            "https://www.youtube.com/@AEW/videos",
-            30,
-            180,
-        ),
-        (
-            "tna_new_latest",
-            "TNA iMPACT! · أحدث العروض والمباريات (NEW)",
-            "TNA Wrestling Official · تحديث يومي",
-            "NEW · أحدث العروض",
-            "https://www.youtube.com/@TNAWrestling/videos",
-            30,
-            180,
-        ),
-        (
-            "wwe_vault_classics",
-            "WWE Vault · مباريات كاملة وكلاسيكيات Attitude Era",
-            "WWE Vault Official · Full Classic Matches",
-            "WWE",
-            "https://www.youtube.com/@WWEVault/videos",
-            40,
-            300,
-        ),
-        (
-            "wcw_official_classics",
-            "WCW · أفضل المباريات والعروض الكلاسيكية",
-            "WCW Official · Nitro · Starrcade · nWo",
-            "WCW",
-            "https://www.youtube.com/@WCW/videos",
-            40,
-            240,
-        ),
+    # Full shows / full seasons ONLY (no individual match clips per user requirement)
+    shows: list[dict[str, Any]] = [
+        # NEW ongoing 2025-2026 full shows
+        _plus_show("wwe_unreal_plus", "WWE: Unreal · جديد 2025–2026", "WWE: Unreal", "WWE · عروض كاملة · Plus+ 1080p · NEW 2025–2026", "NEW · أحدث العروض", 289485, "tt36614693", 15),
+        # WWE Full Shows
+        _plus_show("wwe_raw_plus", "WWE Monday Night RAW · كامل العروض", "WWE Monday Night RAW", "WWE · عروض كاملة · 1993–2026", "WWE", 4656, "tt0185103", 1759),
+        _plus_show("wwe_smackdown_plus", "WWE SmackDown · كامل العروض", "WWE Smackdown!", "WWE · عروض كاملة · 1999–2026", "WWE", 1549, "tt0227972", 1434),
+        _plus_show("wwe_nxt_plus", "WWE NXT · كامل العروض", "WWE NXT", "WWE · عروض كاملة · 2010–2026", "WWE", 31991, "tt1601141", 953),
+        _plus_show("wwe_legends_bio", "Biography: WWE Legends · أساطير المصارعة", "Biography: WWE Legends", "WWE · حلقات كاملة · 2021–2026", "WWE", 119985, "tt14403784", 55),
+        _plus_show("wwe_wm_rewind", "WrestleMania Rewind · عروض راسلمينيا كاملة", "WrestleMania Rewind", "WWE · عروض كاملة · Classics", "WWE", 94327, "tt3974344", 21),
+        # UFC Full Shows
+        _plus_show("ufc_tuf_plus", "UFC: The Ultimate Fighter · كامل المواسم", "The Ultimate Fighter", "UFC · مواسم كاملة · 2005–2026", "UFC", 517, "tt0445912", 476),
+        _plus_show("ufc_dwcs_plus", "Dana White's Contender Series · UFC كامل", "Dana White's Contender Series", "UFC · عروض كاملة · 2017–2026", "UFC", 72801, "tt10845410", 113),
+        # WCW Full Shows
+        _plus_show("wcw_nitro_plus", "WCW Monday Nitro · كامل العروض الكلاسيكية", "WCW Monday Nitro", "WCW · عروض كاملة · 1995–2001", "WCW", 1837, "tt0185130", 289),
+        _plus_show("wcw_thunder_plus", "WCW Thunder · كامل العروض", "WCW Thunder", "WCW · عروض كاملة · 1998–2001", "WCW", 708, "tt0251469", 156),
+        # AEW Full Shows
+        _plus_show("aew_dynamite_plus", "AEW Dynamite · كامل العروض", "AEW Dynamite", "AEW · عروض كاملة · 2019–2026", "AEW", 91555, "tt10691888", 387),
+        _plus_show("aew_collision_plus", "AEW Collision · كامل العروض", "AEW Collision", "AEW · عروض كاملة · 2023–2026", "AEW", 226687, "tt27776045", 198),
+        _plus_show("aew_rampage_plus", "AEW Rampage · كامل العروض", "AEW Rampage", "AEW · عروض كاملة · 2021–2026", "AEW", 126997, "tt14738480", 178),
+        # TNA Full Shows
+        _plus_show("tna_impact_plus", "TNA iMPACT! Wrestling · كامل العروض", "TNA iMPACT! Wrestling", "TNA · عروض كاملة · 2004–2026", "TNA", 4638, "tt0421463", 1184),
     ]
 
-    shows: list[dict[str, Any]] = []
-    latest_rail: list[dict[str, Any]] = []
-    seen_latest_ids: set[str] = set()
+    # Remove old individual-match YouTube JSON files if present
+    shows_dir = root / "shows"
+    if shows_dir.exists():
+        for p in shows_dir.glob("*.json"):
+            p.unlink()
 
-    for sid, name, creator, cat, url, lim, mdur in yt_feeds:
-        eps = _yt_fetch(url, limit=lim, min_dur=mdur)
-        if not eps:
-            continue
-        avatar = eps[0]["thumb"]
-        entry = _write_show(root, sid, {
-            "name": name,
-            "creator": creator,
-            "category": cat,
-            "avatar": avatar,
-        }, eps)
-        shows.append(entry)
-        if cat == "NEW · أحدث العروض":
-            for ep in eps[:6]:
-                if ep["id"] in seen_latest_ids:
-                    continue
-                seen_latest_ids.add(ep["id"])
-                latest_rail.append({
-                    "id": ep["id"],
-                    "vid": ep["vid"],
-                    "title": ep["title"],
-                    "url": ep["url"],
-                    "thumb": ep["thumb"],
-                    "duration": ep["duration"],
-                    "category": cat,
-                    "creator": creator,
-                    "show_id": sid,
-                    "show_name": name,
-                })
-
-    # Full TMDB / Plus+ series (1080p + auto Arabic subtitles)
-    plus_series = [
-        # WWE
-        _plus_show("wwe_raw_plus", "WWE Monday Night RAW · كامل المواسم", "WWE Monday Night RAW", "WWE · Plus+ 1080p · 1993–2026", "WWE", 4656, "tt0185103", 1759),
-        _plus_show("wwe_smackdown_plus", "WWE SmackDown · كامل المواسم", "WWE Smackdown!", "WWE · Plus+ 1080p · 1999–2026", "WWE", 1549, "tt0227972", 1434),
-        _plus_show("wwe_nxt_plus", "WWE NXT · كامل المواسم", "WWE NXT", "WWE · Plus+ 1080p · 2010–2026", "WWE", 31991, "tt1601141", 953),
-        _plus_show("wwe_unreal_plus", "WWE: Unreal · جديد 2025–2026", "WWE: Unreal", "WWE · Plus+ 1080p · NEW 2025–2026", "NEW · أحدث العروض", 289485, "tt36614693", 15),
-        _plus_show("wwe_legends_bio", "Biography: WWE Legends · أساطير المصارعة", "Biography: WWE Legends", "WWE · Plus+ 1080p · 2021–2026", "WWE", 119985, "tt14403784", 55),
-        _plus_show("wwe_wm_rewind", "WrestleMania Rewind · أعظم لحظات راسلمينيا", "WrestleMania Rewind", "WWE · Plus+ 1080p · Classics", "WWE", 94327, "tt3974344", 21),
-        # UFC
-        _plus_show("ufc_tuf_plus", "UFC: The Ultimate Fighter · كامل المواسم", "The Ultimate Fighter", "UFC · Plus+ 1080p · 2005–2026", "UFC", 517, "tt0445912", 476),
-        _plus_show("ufc_dwcs_plus", "Dana White's Contender Series · UFC", "Dana White's Contender Series", "UFC · Plus+ 1080p · 2017–2026", "UFC", 72801, "tt10845410", 113),
-        # WCW
-        _plus_show("wcw_nitro_plus", "WCW Monday Nitro · العصر الذهبي كامل", "WCW Monday Nitro", "WCW · Plus+ 1080p · 1995–2001", "WCW", 1837, "tt0185130", 289),
-        _plus_show("wcw_thunder_plus", "WCW Thunder · كامل المواسم", "WCW Thunder", "WCW · Plus+ 1080p · 1998–2001", "WCW", 708, "tt0251469", 156),
-        # AEW
-        _plus_show("aew_dynamite_plus", "AEW Dynamite · كامل المواسم", "AEW Dynamite", "AEW · Plus+ 1080p · 2019–2026", "AEW", 91555, "tt10691888", 387),
-        _plus_show("aew_collision_plus", "AEW Collision · كامل المواسم", "AEW Collision", "AEW · Plus+ 1080p · 2023–2026", "AEW", 226687, "tt27776045", 198),
-        _plus_show("aew_rampage_plus", "AEW Rampage · كامل المواسم", "AEW Rampage", "AEW · Plus+ 1080p · 2021–2026", "AEW", 126997, "tt14738480", 178),
-        # TNA
-        _plus_show("tna_impact_plus", "TNA iMPACT! Wrestling · كامل المواسم", "TNA iMPACT! Wrestling", "TNA · Plus+ 1080p · 2004–2026", "TNA", 4638, "tt0421463", 1184),
-    ]
-    shows.extend(plus_series)
-
-    # Deduplicate shows strictly by id
-    uniq: list[dict[str, Any]] = []
-    seen_s: set[str] = set()
-    for s in shows:
-        if s["id"] not in seen_s:
-            seen_s.add(s["id"])
-            uniq.append(s)
-
-    total_eps = sum(int(s.get("episode_count") or 0) for s in uniq)
+    total_eps = sum(int(s.get("episode_count") or 0) for s in shows)
     catalog = {
         "version": 2,
         "updated_at": _now_iso(),
-        "total_shows": len(uniq),
+        "total_shows": len(shows),
         "total_episodes": total_eps,
         "categories": ["الكل", "NEW · أحدث العروض", "WWE", "UFC", "WCW", "AEW", "TNA"],
-        "latest": latest_rail[:24],
-        "shows": uniq,
+        "latest": [],
+        "shows": shows,
     }
     (root / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[wrestling] {len(uniq)} shows, {total_eps} episodes, {len(catalog['latest'])} latest items")
+    print(f"[wrestling] {len(shows)} full shows, {total_eps} full episodes (no separate matches)")
 
 
 def build_f1() -> None:
