@@ -1785,7 +1785,14 @@ function onWatchState(cwStr, tasteStr){
   scheduleHomeRender();
 }
 
+function _syncNativeEps(title, jsonUrl){
+  if(!jsonUrl || !(window.Native && typeof Native.openSeries === 'function')) return;
+  window._silentEpSync = true;
+  try{ Native.openSeries(title || 'Episodes', 'json:' + jsonUrl); }catch(e){ window._silentEpSync = false; }
+}
+
 function onEpisodes(title, jsonStr){
+  if(window._silentEpSync){ window._silentEpSync = false; return; }
   window._epReturnEl = document.querySelector('.tv-focus');
   const eps = JSON.parse(jsonStr) || [];
   document.getElementById('epTitle').textContent = title;
@@ -2262,8 +2269,9 @@ function openYtShow(k, id){
   const root = document.getElementById(st.rootId);
   const f = root && (root.querySelector('.pod-ep-card') || root.querySelector('.pod-back-btn'));
   if(f && window.tvSetFocus) window.tvSetFocus(f);
+  if(sh0 && sh0.file) _syncNativeEps(sh0.name || id, st.base + sh0.file);
   if(!st.showCache[id]){
-    const sh = ((st.data && st.data.shows) || []).find(x => x.id === id);
+    const sh = sh0;
     if(sh && sh.file){
       const bust = Date.now();
       fetch(st.base + sh.file + '?v=' + bust, {cache:'no-store'})
@@ -2795,7 +2803,9 @@ function openAny(item){
     playVodUrl(item.name, 't123:' + item.pageUrl);
   } else if(item.source === 'turkish123' && item.slug){
     showToast('Loading episodes...');
-    fetch('https://panel.greentv.uk/api/v1/turkish123/series/' + encodeURIComponent(item.slug))
+    const tUrl = 'https://panel.greentv.uk/api/v1/turkish123/series/' + encodeURIComponent(item.slug);
+    _syncNativeEps(item.name, tUrl);
+    fetch(tUrl)
       .then(r => r.json())
       .then(d => {
         const eps = (d.episodes || []).map(e => ({title: item.name + ' - ' + e.name, label: e.name, url: e.url}));
