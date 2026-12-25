@@ -828,8 +828,8 @@ public class MainActivity extends Activity {
                     ui.postDelayed(() -> {
                         if (currentChannel == target) playChannel(target);
                     }, 1200);
-                } else if (state == Player.STATE_ENDED && currentChannel == null && currentEpisodeIdx >= 0 && currentEpisodeIdx + 1 < currentEpisodes.size()) {
-                    zapChannel(1);
+                } else if (state == Player.STATE_ENDED && currentChannel == null) {
+                    startAutoNextCountdown();
                 }
             }
             @Override public void onPlayerError(PlaybackException error) {
@@ -2457,13 +2457,62 @@ public class MainActivity extends Activity {
         player.setPlayWhenReady(true);
     }
 
+    private int autoNextSec = 0;
+    private String autoNextSavedTitle = null;
+    private final Runnable autoNextTick = new Runnable() {
+        @Override public void run() {
+            if (currentChannel != null || autoNextSec <= 0) {
+                cancelAutoNextCountdown();
+                return;
+            }
+            if (fsTitle != null) {
+                fsTitle.setText("⏭ الحلقة التالية خلال " + autoNextSec + " ثانية · اضغط أي زر لإلغاء");
+            }
+            if (isFullscreen && fsHud != null) {
+                fsHud.setVisibility(View.VISIBLE);
+                ui.removeCallbacks(hideHudTask);
+            }
+            autoNextSec--;
+            if (autoNextSec <= 0) {
+                cancelAutoNextCountdown();
+                zapChannel(1);
+            } else {
+                ui.postDelayed(this, 1000);
+            }
+        }
+    };
+
+    private void startAutoNextCountdown() {
+        cancelAutoNextCountdown();
+        if (currentChannel != null) return;
+        autoNextSavedTitle = (fsTitle != null && fsTitle.getText() != null) ? fsTitle.getText().toString() : null;
+        autoNextSec = 20;
+        ui.post(autoNextTick);
+    }
+
+    private void cancelAutoNextCountdown() {
+        ui.removeCallbacks(autoNextTick);
+        if (autoNextSec > 0 && fsTitle != null && autoNextSavedTitle != null) {
+            fsTitle.setText(autoNextSavedTitle);
+        }
+        autoNextSec = 0;
+        autoNextSavedTitle = null;
+    }
+
     private void zapChannel(int delta) {
-        if (currentChannel == null && !currentEpisodes.isEmpty() && currentEpisodeIdx >= 0) {
-            int nextEp = currentEpisodeIdx + delta;
-            if (nextEp >= 0 && nextEp < currentEpisodes.size()) {
-                String[] ep = currentEpisodes.get(nextEp);
-                resolveAndPlayVod(ep[0], ep[1]);
-                showFsHudBrief();
+        cancelAutoNextCountdown();
+        if (currentChannel == null) {
+            if (!currentEpisodes.isEmpty() && currentEpisodeIdx >= 0) {
+                int nextEp = currentEpisodeIdx + delta;
+                if (nextEp >= 0 && nextEp < currentEpisodes.size()) {
+                    String[] ep = currentEpisodes.get(nextEp);
+                    resolveAndPlayVod(ep[0], ep[1]);
+                    showFsHudBrief();
+                } else {
+                    evalJs("showToast(" + JSONObject.quote(delta > 0 ? "هذه آخر حلقة متوفرة" : "هذه أول حلقة") + ")");
+                }
+            } else {
+                evalJs("window._onNativeNextPrev && window._onNativeNextPrev(" + delta + ")");
             }
             return;
         }
@@ -2598,6 +2647,9 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && autoNextSec > 0) {
+            cancelAutoNextCountdown();
+        }
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_BACK
                 && vodWebLayer != null && vodWebLayer.getVisibility() == View.VISIBLE) {
             closeVodWeb();

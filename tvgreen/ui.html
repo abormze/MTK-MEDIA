@@ -1869,6 +1869,16 @@ function _playQueueOffset(delta){
   playVodUrl(ep.title, ep.url, true);
   return true;
 }
+window._onNativeNextPrev = function(delta){
+  const d = Number(delta) || 0;
+  if(!d) return;
+  if(!_playQueueOffset(d)){
+    showToast(d > 0 ? 'لا توجد حلقة تالية' : 'لا توجد حلقة سابقة');
+  }
+};
+window._onNativeVodEnded = function(){
+  if(_getAutoNextOn()) _playQueueOffset(1);
+};
 function _cancelUpNext(){
   if(typeof window._upNextCleanup === 'function'){
     try{ window._upNextCleanup(); }catch(e){}
