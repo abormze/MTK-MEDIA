@@ -188,7 +188,14 @@ def _plus_show(
     imdb_id: str,
     ep_count: int,
 ) -> dict[str, Any]:
-    return {
+    hidden_ids: set[int] = set()
+    hp = REPO / "tvgreen" / "health.json"
+    if hp.exists():
+        try:
+            hidden_ids = set(int(x) for x in (json.loads(hp.read_text(encoding="utf-8")).get("hidden_plus_tmdb_ids") or []))
+        except Exception:
+            pass
+    item = {
         "id": show_id,
         "name": name,
         "orig_name": orig_name,
@@ -202,6 +209,9 @@ def _plus_show(
         "episode_count": ep_count,
         "episodes": [],
     }
+    if tmdb_id in hidden_ids:
+        item["hidden"] = True
+    return item
 
 
 def _fetch_mmareplays_ufc(max_events: int = 10) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:

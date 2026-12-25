@@ -265,7 +265,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0227972/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0227972/img",
       "episode_count": 1434,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "wwe_nxt_plus",
@@ -279,7 +280,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt1601141/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1601141/img",
       "episode_count": 953,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "wwe_legends_bio",
@@ -307,7 +309,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt3974344/img",
       "backdrop": "https://images.metahub.space/background/medium/tt3974344/img",
       "episode_count": 21,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "ufc_tuf_plus",
@@ -335,7 +338,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt10845410/img",
       "backdrop": "https://images.metahub.space/background/medium/tt10845410/img",
       "episode_count": 113,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "wcw_nitro_plus",
@@ -349,7 +353,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0185130/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0185130/img",
       "episode_count": 289,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "wcw_thunder_plus",
@@ -363,7 +368,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0251469/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0251469/img",
       "episode_count": 156,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "aew_dynamite_plus",
@@ -377,7 +383,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt10691888/img",
       "backdrop": "https://images.metahub.space/background/medium/tt10691888/img",
       "episode_count": 387,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "aew_collision_plus",
@@ -405,7 +412,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt14738480/img",
       "backdrop": "https://images.metahub.space/background/medium/tt14738480/img",
       "episode_count": 178,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "tna_impact_plus",
@@ -419,7 +427,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0421463/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0421463/img",
       "episode_count": 1184,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     }
   ]
 }

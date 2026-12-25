@@ -15,7 +15,9 @@
     "direct_vod_dead_filtered": 0,
     "plus_movie_ok": true,
     "plus_movie_server": "vidrock",
-    "plus_ar_sub_ok": true
+    "plus_ar_sub_ok": true,
+    "plus_hub_alive": 13,
+    "plus_hub_total": 36
   },
   "plus_priority": [
     "vidrock",
@@ -340,5 +342,30 @@
       "sec": 1.14,
       "count": 395
     }
-  }
+  },
+  "hidden_plus_tmdb_ids": [
+    174,
+    708,
+    1549,
+    1837,
+    1976,
+    2612,
+    3944,
+    4437,
+    4638,
+    5583,
+    8269,
+    12877,
+    16247,
+    31991,
+    40058,
+    58832,
+    72801,
+    91555,
+    94327,
+    126997,
+    211039,
+    233254,
+    289742
+  ]
 }
