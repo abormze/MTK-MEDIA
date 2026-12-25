@@ -199,10 +199,7 @@
   ],
   "dead_yt_ids": [],
   "dead_vod_urls": [],
-  "dead_vod_prefixes": [
-    "https://panel.greentv.uk/api/v1/vod/akwam/",
-    "json:https://panel.greentv.uk/api/v1/vod/akwam/series/"
-  ],
+  "dead_vod_prefixes": [],
   "dead_ed_slugs": [],
   "dead_t123_slugs": [
     "omur-usta"

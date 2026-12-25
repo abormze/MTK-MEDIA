@@ -4724,7 +4724,7 @@ function _ahwakNorm(s){
 function _pruneDeadVodSources(){
   const prefs = (window._TV_HEALTH && Array.isArray(window._TV_HEALTH.dead_vod_prefixes))
     ? window._TV_HEALTH.dead_vod_prefixes
-    : ['https://panel.greentv.uk/api/v1/vod/akwam/', 'json:https://panel.greentv.uk/api/v1/vod/akwam/series/'];
+    : [];
   let emptySet = null;
   try{ emptySet = new Set(JSON.parse(localStorage.getItem('tvg_empty_series_v1') || '[]')); }catch(e){ emptySet = new Set(); }
   const isDead = x => {
