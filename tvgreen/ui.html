@@ -2289,6 +2289,10 @@ function closeYtShow(k){
 }
 function playPodEp(vid, title){
   if(!vid) return;
+  if(String(vid).startsWith('http://') || String(vid).startsWith('https://')){
+    openVidsrcOverlay(title || 'Video', [{ id: 'UFC', url: vid }]);
+    return;
+  }
   playVodUrl(title || 'Video', 'yt:' + vid, true);
 }
 function renderYtHub(k){
