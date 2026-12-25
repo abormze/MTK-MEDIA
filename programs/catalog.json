@@ -43,7 +43,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt1999525/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1999525/img",
       "episode_count": 16,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_mythbusters",
@@ -113,7 +114,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt1414349/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1414349/img",
       "episode_count": 21,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_wwe_raw",
@@ -141,7 +143,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0227972/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0227972/img",
       "episode_count": 751,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_top_gear",
@@ -169,7 +172,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0395891/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0395891/img",
       "episode_count": 73,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_brain_games",
@@ -195,7 +199,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt1156535/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1156535/img",
       "episode_count": 130,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_american_ninja_warrior",
@@ -247,7 +252,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt3007640/img",
       "backdrop": "https://images.metahub.space/background/medium/tt3007640/img",
       "episode_count": 162,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_survivorman",
@@ -261,7 +267,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0770659/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0770659/img",
       "episode_count": 54,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_destroyed_in_seconds",
@@ -275,7 +282,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt1278202/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1278202/img",
       "episode_count": 76,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_monster_garage",
@@ -289,7 +297,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0346343/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0346343/img",
       "episode_count": 98,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_deadliest_catch",
@@ -303,7 +312,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0446809/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0446809/img",
       "episode_count": 245,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_storage_wars",
@@ -331,7 +341,8 @@
       "avatar": "https://static.tvmaze.com/uploads/images/original_untouched/30/76757.jpg",
       "backdrop": "https://images.metahub.space/poster/small/tt0155394/img",
       "episode_count": 69,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_most_shocking",
@@ -345,7 +356,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0944181/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0944181/img",
       "episode_count": 107,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_wcw_monday_nitro",
@@ -359,7 +371,8 @@
       "avatar": "https://images.metahub.space/poster/medium/tt0185130/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0185130/img",
       "episode_count": 292,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "aljazeera_360",

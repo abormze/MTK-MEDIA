@@ -21,7 +21,7 @@ jobs:
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add tvgreen/health.json
+          git add tvgreen/health.json programs/catalog.json wrestling/catalog.json f1/catalog.json
           git diff --cached --quiet && exit 0
           git commit -m "tvgreen: auto health & server priority update"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

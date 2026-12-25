@@ -810,6 +810,148 @@ def probe_plus_movie_and_ar_sub(plus_priority: list[str]):
     return {"plus_movie_ok": movie_ok, "plus_movie_server": top_srv, "plus_ar_sub_ok": plus_ar_sub_ok}
 
 
+def probe_plus_hub_shows(repo_root: str) -> dict:
+    """Verify every Plus+ (vidsrc) show in programs/wrestling/f1 catalogs using Chrome CDP.
+    Auto-hides shows that 404 or hang on FETCHING/LOADING, and auto-restores them once working."""
+    hub_files = [
+        os.path.join(repo_root, "programs", "catalog.json"),
+        os.path.join(repo_root, "wrestling", "catalog.json"),
+        os.path.join(repo_root, "f1", "catalog.json"),
+    ]
+    tids: list[int] = []
+    seen: set[int] = set()
+    loaded: dict[str, dict] = {}
+    for fp in hub_files:
+        if not os.path.exists(fp):
+            continue
+        try:
+            with open(fp, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            loaded[fp] = data
+            for sh in data.get("shows") or []:
+                if sh.get("source") == "vidsrc" and sh.get("tmdb_id"):
+                    tid = int(sh["tmdb_id"])
+                    if tid not in seen:
+                        seen.add(tid)
+                        tids.append(tid)
+        except Exception:
+            continue
+
+    if not tids:
+        return {"plus_hub_alive": 0, "plus_hub_total": 0, "hidden_plus_tmdb_ids": []}
+
+    chrome = _find_chrome_bin()
+    if not chrome:
+        return {"plus_hub_alive": len(tids), "plus_hub_total": len(tids), "hidden_plus_tmdb_ids": []}
+
+    alive_set: set[int] = set()
+    dead_list: list[int] = []
+
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    ud = tempfile.mkdtemp(prefix="tvg_hub_")
+    proc = subprocess.Popen(
+        [
+            chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
+            "--autoplay-policy=no-user-gesture-required", f"--user-agent={EXO_WEB_UA}",
+            f"--remote-debugging-port={port}", f"--user-data-dir={ud}", "about:blank",
+        ],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        ws_url = None
+        for _ in range(30):
+            try:
+                tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=1.5).read())
+                for t in tabs:
+                    if t.get("type") == "page" and t.get("webSocketDebuggerUrl"):
+                        ws_url = t["webSocketDebuggerUrl"]
+                        break
+                if ws_url:
+                    break
+            except Exception:
+                time.sleep(0.2)
+        if not ws_url:
+            return {"plus_hub_alive": len(tids), "plus_hub_total": len(tids), "hidden_plus_tmdb_ids": []}
+
+        cdp = _MiniCDP(ws_url, timeout=4.0)
+        cdp.send_cmd("Page.enable")
+        cdp.send_cmd("Runtime.enable")
+        js_expr = (
+            "(() => { const v = document.querySelector('video'); "
+            "const txt = (document.body ? document.body.innerText : '').trim().replace(/\\s+/g,' ').slice(0,140); "
+            "return {rs: v ? v.readyState : -1, dur: v ? Math.round(v.duration||0) : 0, txt}; })()"
+        )
+        for tid in tids:
+            ok = False
+            try:
+                cdp.send_cmd("Page.navigate", {"url": f"https://vidfast.pro/tv/{tid}/1/1?autoPlay=true&title=false&poster=false"})
+                deadline = time.monotonic() + 8.0
+                time.sleep(2.2)
+                while time.monotonic() < deadline:
+                    rid = cdp.send_cmd("Runtime.evaluate", {"expression": js_expr, "returnByValue": True})
+                    val = None
+                    w0 = time.monotonic()
+                    while time.monotonic() - w0 < 2.0:
+                        m = cdp.recv_msg(0.3)
+                        if m and m.get("id") == rid:
+                            val = m.get("result", {}).get("result", {}).get("value")
+                            break
+                    if val:
+                        u_txt = (val.get("txt") or "").upper()
+                        if "404" in u_txt or "OOPS" in u_txt or "SOMETHING WENT WRONG" in u_txt or "NOT FOUND" in u_txt:
+                            ok = False
+                            break
+                        if val.get("dur", 0) > 0 or val.get("rs", -1) >= 1:
+                            ok = True
+                            break
+                    time.sleep(0.6)
+            except Exception:
+                ok = False
+            if ok:
+                alive_set.add(tid)
+            else:
+                dead_list.append(tid)
+    finally:
+        try:
+            proc.terminate()
+            proc.wait(timeout=4)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+        shutil.rmtree(ud, ignore_errors=True)
+
+    dead_set = set(dead_list)
+    for fp, data in loaded.items():
+        changed = False
+        for sh in data.get("shows") or []:
+            if sh.get("source") == "vidsrc" and sh.get("tmdb_id"):
+                tid = int(sh["tmdb_id"])
+                want_hide = tid in dead_set
+                cur_hide = bool(sh.get("hidden"))
+                if want_hide != cur_hide:
+                    if want_hide:
+                        sh["hidden"] = True
+                    else:
+                        sh.pop("hidden", None)
+                    changed = True
+        if changed:
+            with open(fp, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+
+    print(f"[plus-hub] {len(alive_set)}/{len(tids)} alive, hidden {len(dead_list)}: {dead_list}")
+    return {
+        "plus_hub_alive": len(alive_set),
+        "plus_hub_total": len(tids),
+        "hidden_plus_tmdb_ids": sorted(dead_list),
+    }
+
+
 def main():
     t0 = time.monotonic()
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -863,6 +1005,7 @@ def main():
         prev_dead_ed,
         prev_dead_t123,
     )
+    hub_info = probe_plus_hub_shows(repo_root)
 
     ok_cnt = sum(1 for v in checks.values() if v.get("ok"))
     fail_cnt = len(checks) - ok_cnt
@@ -882,11 +1025,14 @@ def main():
             "direct_vod_alive": vod_url_alive,
             "direct_vod_total": vod_url_total,
             "direct_vod_dead_filtered": len(dead_vod_urls),
+            "plus_hub_alive": hub_info["plus_hub_alive"],
+            "plus_hub_total": hub_info["plus_hub_total"],
             **plus_extra,
         },
         "plus_priority": plus_priority,
         "plus_blocked": plus_blocked,
         "plus_servers": plus_checks,
+        "hidden_plus_tmdb_ids": hub_info["hidden_plus_tmdb_ids"],
         "dead_btolat_ids": dead_btolat,
         "dead_yt_ids": dead_yt,
         "dead_vod_urls": dead_vod_urls,

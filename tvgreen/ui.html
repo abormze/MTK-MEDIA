@@ -2347,7 +2347,7 @@ function renderYtHub(k){
   }
   const q = (st.q || '').trim().toLowerCase();
   const cats = d.categories || ['الكل'];
-  const allShows = d.shows || [];
+  const allShows = (d.shows || []).filter(sh => !sh.hidden);
   const shows = allShows.filter(sh => {
     if(st.cat !== 'الكل' && sh.category !== st.cat) return false;
     if(!q) return true;
