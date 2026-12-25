@@ -2255,15 +2255,15 @@ function playVodUrl(title, pageUrl, keepModal){
         ? {
             vidrock: 'https://vidrock.net/movie/' + _tid + '?server=2',
             vidnest: 'https://vidnest.fun/movie/' + _tid,
-            vidfast: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo',
-            vidsrcsu: 'https://vidsrc.su/embed/movie/' + _tid + '?autoplay=1&lang=' + encodeURIComponent(_lang),
+            vidfast: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=off',
+            vidsrcsu: 'https://vidsrc.su/embed/movie/' + _tid + '?autoplay=1',
             vidzee: 'https://player.vidzee.wtf/embed/movie/' + _tid
           }
         : {
             vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2',
             vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
-            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
-            vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
+            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=off',
+            vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1',
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
       const _ovOrder = ['vidfast', 'vidrock', 'vidsrcsu', 'vidnest'];
