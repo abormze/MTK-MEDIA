@@ -322,7 +322,7 @@ def _probe_plus_real_playback_chrome(server_urls: dict[str, str], per_server_sec
                             seg_ok = (200 <= r3.status < 300) and len(chunk) >= 4
                 except Exception:
                     seg_ok = False
-            ok = bool(media_200) and seg_ok
+            ok = bool(media_200) and seg_ok and not media_err
             results[sid] = {
                 "ok": ok,
                 "mode": "chrome_media",
