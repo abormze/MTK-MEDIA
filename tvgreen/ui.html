@@ -3111,13 +3111,15 @@ function _dedupeByName(list){
 }
 function renderMoviePills(){
   _mergeVidsrcAr();
+  _mergeBilibili();
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
+  if(!_biliLoaded && !_biliLoading) loadBilibiliCatalog();
   const regMov = (S.movies || []).filter(m => !_isHebItem(m));
   const counts = {};
   const cats = ['All'];
   const plusCats = ['Plus+ · أفلام', 'Plus+ · وثائقي', 'Plus+ · أطفال'];
   regMov.forEach(m => {
-    if(m.source === 'vidsrc'){
+    if(m.source === 'vidsrc' && (!m.group || plusCats.includes(m.group))){
       counts['Plus+ · أفلام'] = (counts['Plus+ · أفلام']||0) + 1;
       if((m.cats||[]).includes('doc')) counts['Plus+ · وثائقي'] = (counts['Plus+ · وثائقي']||0) + 1;
       if((m.cats||[]).includes('kids')) counts['Plus+ · أطفال'] = (counts['Plus+ · أطفال']||0) + 1;
@@ -3417,7 +3419,9 @@ function renderSeriesPills(){
   const newEps = _getNewEpisodes();
   if(!S.newEps) loadNewEpisodes();
   _mergeVidsrcAr();
+  _mergeBilibili();
   if(!_vsArLoaded && !_vsArLoading) loadVidsrcArCatalog();
+  if(!_biliLoaded && !_biliLoading) loadBilibiliCatalog();
   const regSer = (S.series || []).filter(s => s.group !== 'حلقات جديدة · New' && !_isHebItem(s));
   const counts = {};
   const cats = ['حلقات جديدة · New', 'All'];
@@ -3949,6 +3953,50 @@ function loadVidsrcArCatalog(){
       if(S.tab === 'home') scheduleHomeRender();
       if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid') _schedShahidRender();
     }).catch(() => { _vsArLoading = false; });
+}
+let _biliLoaded = false, _biliLoading = false;
+function _mergeBilibili(){
+  const bm = S.biliMovies || [], bs = S.biliSeries || [];
+  if(bm.length){
+    const existingTmdb = new Set((S.movies || []).map(x => Number(x.tmdb_id || 0)).filter(Boolean));
+    const existingId = new Set((S.movies || []).map(x => x.id));
+    const addM = bm.filter(x => !existingId.has(x.id) && !existingTmdb.has(Number(x.tmdb_id || 0)));
+    if(addM.length) S.movies = [...(S.movies || []), ...addM];
+  }
+  if(bs.length){
+    const existingTmdb = new Set((S.series || []).map(x => Number(x.tmdb_id || 0)).filter(Boolean));
+    const existingId = new Set((S.series || []).map(x => x.id));
+    const addS = bs.filter(x => !existingId.has(x.id) && !existingTmdb.has(Number(x.tmdb_id || 0)));
+    if(addS.length) S.series = [...(S.series || []), ...addS];
+  }
+}
+function loadBilibiliCatalog(){
+  if(_biliLoaded || _biliLoading) return;
+  _biliLoading = true;
+  fetch('../vod/bilibili_catalog.json?v=' + Date.now())
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      _biliLoading = false; _biliLoaded = true;
+      const items = (d && Array.isArray(d.items)) ? d.items : [];
+      S.biliMovies = items.filter(x => x.k === 'movie').map(x => ({
+        id: 'bili_m_' + x.t, tmdb_id: x.t, lang: 'ar', name: x.n || x.en,
+        group: '🎌 BiliBili · أنمي', cats: ['anime', 'movie'],
+        kind: 'movie', poster: x.p || '', backdrop: x.p || '',
+        pageUrl: 'vidsrc:movie:' + x.t + ':ar', badge: x.r ? ('★ ' + x.r) : '1080p',
+        source: 'vidsrc', year: x.y || '', overview: ''
+      }));
+      S.biliSeries = items.filter(x => x.k === 'tv').map(x => ({
+        id: 'bili_s_' + x.t, tmdb_id: x.t, lang: 'ar', name: x.n || x.en,
+        group: '🎌 BiliBili · أنمي', cats: ['anime', 'series'],
+        kind: 'series', poster: x.p || '', backdrop: x.p || '',
+        pageUrl: 'vidsrc:tv:' + x.t + ':ar', badge: x.r ? ('★ ' + x.r) : '1080p',
+        source: 'vidsrc', year: x.y || '', overview: ''
+      }));
+      _mergeBilibili();
+      _tabDirty.movies = _tabDirty.series = true;
+      if(S.tab === 'movies'){ renderMoviePills(); renderMoviesGrid(); _tabDirty.movies = false; }
+      if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); _tabDirty.series = false; }
+    }).catch(() => { _biliLoading = false; });
 }
 let _churrosTrLoaded = false, _churrosTrLoading = false;
 function loadChurrosTurkishHe(){

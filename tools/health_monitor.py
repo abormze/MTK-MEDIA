@@ -46,6 +46,7 @@ CATALOG_CHECKS = [
     ("churros_vip", "https://abormze.github.io/MTK-MEDIA/vod/churros_vip.json"),
     ("plat_series", "https://abormze.github.io/MTK-MEDIA/vod/plat_series.json"),
     ("dubbed_movies", "https://abormze.github.io/MTK-MEDIA/vod/dubbed_movies.json"),
+    ("bilibili_catalog", "https://abormze.github.io/MTK-MEDIA/vod/bilibili_catalog.json"),
     ("new_episodes", "https://panel.greentv.uk/api/v1/vod/series/new-episodes.json"),
     ("podcast", "https://abormze.github.io/MTK-MEDIA/podcasts/catalog.json"),
     ("programs", "https://abormze.github.io/MTK-MEDIA/programs/catalog.json"),
