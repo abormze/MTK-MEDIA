@@ -1979,7 +1979,9 @@ function playVodUrl(title, pageUrl, keepModal){
           };
       const _useClassicOrder = (S.tab === 'programs');
       if(_useClassicOrder){
-        const _progSrvs = ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id]).map(id => ({ id, url: _directMap[id] }));
+        const _progIds = ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id] && !_blk.includes(id));
+        const _progSrvs = (_progIds.length ? _progIds : ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id]))
+          .map(id => ({ id, url: _directMap[id] }));
         if(_progSrvs.length){
           showToast('');
           openVidsrcOverlay(title, _progSrvs);
