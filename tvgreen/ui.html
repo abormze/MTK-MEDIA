@@ -2073,20 +2073,37 @@ function openVidsrcOverlay(title, servers, subUrl){
   bar.appendChild(ttl);
   const _wrapUrl = u => 'https://abormze.github.io/MTK-MEDIA/tvgreen/player.html?v=2&src=' + encodeURIComponent(u) + (subUrl ? ('&sub=' + encodeURIComponent(subUrl)) : '');
   const btns = [];
+  let activeIdx = 0;
+  let playbackConfirmed = false;
+  let failoverT = null;
+  const switchTo = (idx, isAuto) => {
+    if(!servers[idx]) return;
+    activeIdx = idx;
+    clearTimeout(failoverT);
+    btns.forEach((x, j) => x.style.background = (j === idx ? '#10B981' : 'rgba(15,23,42,.75)'));
+    frame.src = _wrapUrl(servers[idx].url);
+    if(isAuto) showToast('جاري التبديل تلقائياً للسيرفر ' + (idx + 1) + '...');
+    showBar();
+  };
   servers.forEach((srv, idx) => {
     const b = document.createElement('button');
     b.textContent = 'Plus+ ' + (idx + 1);
     b.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:' + (idx===0?'#10B981':'rgba(15,23,42,.75)') + ';color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0';
     b.onclick = () => {
-      btns.forEach(x => x.style.background = 'rgba(15,23,42,.75)');
-      b.style.background = '#10B981';
-      frame.src = _wrapUrl(srv.url);
-      showBar();
+      playbackConfirmed = true;
+      switchTo(idx, false);
     };
     btns.push(b);
     bar.appendChild(b);
   });
   frame.src = _wrapUrl(servers[0].url);
+  if(servers.length > 1 && servers[0].id === 'vidfast'){
+    failoverT = setTimeout(() => {
+      if(!playbackConfirmed && activeIdx === 0 && document.getElementById('ytOverlay') === el){
+        switchTo(1, true);
+      }
+    }, 7000);
+  }
   let subOn = !window._ovSubDefaultOff;
   if(subUrl){
     const ccBtn = document.createElement('button');
@@ -2146,6 +2163,10 @@ function openVidsrcOverlay(title, servers, subUrl){
       dur = Number(p.duration) || 0;
       ended = (p.event === 'ended');
     }
+    if(dur > 0 || cur > 0){
+      playbackConfirmed = true;
+      clearTimeout(failoverT);
+    }
     const nxt = _getNextEpInQueue();
     if(!nxt || upNextTriggered || !_getAutoNextOn()) return;
     if(ended || (dur > 60 && cur > 20 && (dur - cur) <= 22)){
@@ -2156,6 +2177,7 @@ function openVidsrcOverlay(title, servers, subUrl){
   window.addEventListener('message', onPlayerMsg);
   el._cleanup = () => {
     clearTimeout(hideT);
+    clearTimeout(failoverT);
     window.removeEventListener('message', onPlayerMsg);
     _cancelUpNext();
   };
