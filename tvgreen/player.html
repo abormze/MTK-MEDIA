@@ -28,7 +28,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:sys
   const subSpan = document.getElementById('subSpan');
   if(src) pf.src = src;
 
-  let subOn = true, cues = [], lastT = 0, lastAt = performance.now(), isPlaying = false;
+  let subOn = true, cues = [], lastT = 0, lastDur = 0, lastAt = performance.now(), isPlaying = false, lastReportAt = 0;
 
   function parseVtt(txt){
     const out = [];
@@ -80,14 +80,32 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:sys
       lastT = p.currentTime;
       lastAt = performance.now();
     }
+    if(typeof p.duration === 'number' && isFinite(p.duration) && p.duration > 0){
+      lastDur = p.duration;
+    }
+    const isEnded = (p.event === 'ended');
     if(typeof p.playing === 'boolean' || typeof p.paused === 'boolean'){
       isPlaying = (p.playing === true || p.paused === false) && !p.buffering;
       lastAt = performance.now();
     } else if(p.event === 'play' || p.event === 'timeupdate' || p.event === 'playerstatus'){
       isPlaying = !p.buffering;
       lastAt = performance.now();
-    } else if(p.event === 'pause' || p.event === 'ended'){
+    } else if(p.event === 'pause' || isEnded){
       isPlaying = false;
+    }
+    const nowMs = performance.now();
+    if(isEnded || (lastDur > 0 && nowMs - lastReportAt >= 900)){
+      lastReportAt = nowMs;
+      try{
+        if(window.parent && window.parent !== window){
+          window.parent.postMessage({
+            tvgreenEvt: 'progress',
+            currentTime: lastT,
+            duration: lastDur,
+            ended: isEnded
+          }, '*');
+        }
+      }catch(e){}
     }
   });
 
