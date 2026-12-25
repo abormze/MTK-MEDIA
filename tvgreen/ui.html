@@ -1843,6 +1843,11 @@ function openVidsrcOverlay(title, servers){
   topTrigger.style.cssText = 'position:fixed;top:0;left:0;right:0;height:42px;z-index:2;background:transparent';
   topTrigger.onclick = showBar;
   topTrigger.onmousemove = showBar;
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = '✕ إغلاق';
+  closeBtn.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(220,38,38,.85);color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0';
+  closeBtn.onclick = () => closeYtOverlay();
+  bar.appendChild(closeBtn);
   const ttl = document.createElement('span');
   ttl.textContent = title || '';
   ttl.style.cssText = 'color:#fff;font-weight:700;font-size:13px;white-space:nowrap;margin-inline-end:8px;text-shadow:0 1px 4px #000';
@@ -1968,14 +1973,20 @@ function playVodUrl(title, pageUrl, keepModal){
         : {
             vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2',
             vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
-            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo',
+            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
             vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
       const _useClassicOrder = (S.tab === 'programs');
-      const _fastIds = _useClassicOrder
-        ? ['vidsrcsu', 'vidfast', 'vidrock', 'vidnest'].filter(id => _directMap[id] && !_blk.includes(id))
-        : _prio.filter(id => _directMap[id] && !_blk.includes(id));
+      if(_useClassicOrder){
+        const _progSrvs = ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id]).map(id => ({ id, url: _directMap[id] }));
+        if(_progSrvs.length){
+          showToast('');
+          openVidsrcOverlay(title, _progSrvs);
+          return;
+        }
+      }
+      const _fastIds = _prio.filter(id => _directMap[id] && !_blk.includes(id));
       if(window.Native && typeof Native.playVod === 'function' && _fastIds.length){
         const s1 = _directMap[_fastIds[0]];
         const s2 = _fastIds[1] ? _directMap[_fastIds[1]] : '';
