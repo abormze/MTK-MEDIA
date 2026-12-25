@@ -1,0 +1,186 @@
+{
+  "version": 2,
+  "updated_at": "2026-12-25T12:52:02Z",
+  "total_shows": 7,
+  "total_episodes": 124,
+  "categories": [
+    "الكل",
+    "NEW · أحدث السباقات",
+    "وثائقيات ومسلسلات F1",
+    "لقطات وتحليلات F1"
+  ],
+  "latest": [
+    {
+      "id": "vEg5tEG0kSw",
+      "title": "EVERY Grand Prix Highlight Of The 2026 F1 Season",
+      "url": "yt:vEg5tEG0kSw",
+      "thumb": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
+      "duration_str": "3:04:44",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "eDNx6UaAM0Q",
+      "title": "Chasing The Dream | 2026 Abu Dhabi Grand Prix | F2 Behind The Scenes",
+      "url": "yt:eDNx6UaAM0Q",
+      "thumb": "https://i.ytimg.com/vi/eDNx6UaAM0Q/hqdefault.jpg",
+      "duration_str": "13:00",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "9IZhWJIVIOo",
+      "title": "Max Verstappen & GP's Final Grand Prix Together Through The Radio!",
+      "url": "yt:9IZhWJIVIOo",
+      "thumb": "https://i.ytimg.com/vi/9IZhWJIVIOo/hqdefault.jpg",
+      "duration_str": "12:22",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "tanMSD59hc8",
+      "title": "Top 10 Onboards | 2026 Abu Dhabi Grand Prix | Qatar Airways",
+      "url": "yt:tanMSD59hc8",
+      "thumb": "https://i.ytimg.com/vi/tanMSD59hc8/hqdefault.jpg",
+      "duration_str": "12:43",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "AZ_fHCThJtE",
+      "title": "Radio Rewind | 2026 Abu Dhabi Grand Prix | Lenovo",
+      "url": "yt:AZ_fHCThJtE",
+      "thumb": "https://i.ytimg.com/vi/AZ_fHCThJtE/hqdefault.jpg",
+      "duration_str": "15:56",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "LRkncdPXkcw",
+      "title": "Drivers React After The Race | 2026 Abu Dhabi Grand Prix",
+      "url": "yt:LRkncdPXkcw",
+      "thumb": "https://i.ytimg.com/vi/LRkncdPXkcw/hqdefault.jpg",
+      "duration_str": "12:48",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "gYVEQWkpIMA",
+      "title": "Race Highlights | 2026 Abu Dhabi Grand Prix",
+      "url": "yt:gYVEQWkpIMA",
+      "thumb": "https://i.ytimg.com/vi/gYVEQWkpIMA/hqdefault.jpg",
+      "duration_str": "8:12",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "UWM8WvtjiYU",
+      "title": "F2 Feature Race Highlights | 2026 Abu Dhabi Grand Prix",
+      "url": "yt:UWM8WvtjiYU",
+      "thumb": "https://i.ytimg.com/vi/UWM8WvtjiYU/hqdefault.jpg",
+      "duration_str": "8:16",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "7blP3njKjfM",
+      "title": "Drivers React To Qualifying | 2026 Abu Dhabi Grand Prix",
+      "url": "yt:7blP3njKjfM",
+      "thumb": "https://i.ytimg.com/vi/7blP3njKjfM/hqdefault.jpg",
+      "duration_str": "12:00",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
+    }
+  ],
+  "shows": [
+    {
+      "id": "f1_new_races",
+      "name": "Formula 1 · أحدث ملخصات السباقات والتصفيات (NEW)",
+      "orig_name": "Formula 1 · أحدث ملخصات السباقات والتصفيات (NEW)",
+      "creator": "Formula 1 Official · تحديث يومي تلقائي",
+      "category": "NEW · أحدث السباقات",
+      "avatar": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
+      "backdrop": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
+      "episode_count": 9,
+      "file": "shows/f1_new_races.json"
+    },
+    {
+      "id": "f1_radio_onboards",
+      "name": "Formula 1 · Radio Rewind · Top 10 · Onboards",
+      "orig_name": "Formula 1 · Radio Rewind · Top 10 · Onboards",
+      "creator": "Formula 1 Official · تحليلات ولقطات حصرية",
+      "category": "لقطات وتحليلات F1",
+      "avatar": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
+      "backdrop": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
+      "episode_count": 5,
+      "file": "shows/f1_radio_onboards.json"
+    },
+    {
+      "id": "f1_latest_extras",
+      "name": "Formula 1 · أخبار وكواليس السائقين (NEW)",
+      "orig_name": "Formula 1 · أخبار وكواليس السائقين (NEW)",
+      "creator": "Formula 1 Official · Paddock & Interviews",
+      "category": "NEW · أحدث السباقات",
+      "avatar": "https://i.ytimg.com/vi/VauCbJ1lKJA/hqdefault.jpg",
+      "backdrop": "https://i.ytimg.com/vi/VauCbJ1lKJA/hqdefault.jpg",
+      "episode_count": 14,
+      "file": "shows/f1_latest_extras.json"
+    },
+    {
+      "id": "f1_dts_plus",
+      "name": "Formula 1: Drive to Survive · كامل المواسم",
+      "orig_name": "Formula 1: Drive to Survive",
+      "creator": "Netflix · Plus+ 1080p · مترجم بالعربية · 2019–2026",
+      "category": "وثائقيات ومسلسلات F1",
+      "source": "vidsrc",
+      "tmdb_id": 87083,
+      "imdb_id": "tt8289930",
+      "avatar": "https://images.metahub.space/poster/small/tt8289930/img",
+      "backdrop": "https://images.metahub.space/background/medium/tt8289930/img",
+      "episode_count": 78,
+      "episodes": []
+    },
+    {
+      "id": "f1_academy_plus",
+      "name": "F1: The Academy · جديد 2025",
+      "orig_name": "F1: The Academy",
+      "creator": "Netflix · Plus+ 1080p · مترجم بالعربية · 2025",
+      "category": "NEW · أحدث السباقات",
+      "source": "vidsrc",
+      "tmdb_id": 289742,
+      "imdb_id": "tt36711188",
+      "avatar": "https://images.metahub.space/poster/small/tt36711188/img",
+      "backdrop": "https://images.metahub.space/background/medium/tt36711188/img",
+      "episode_count": 7,
+      "episodes": []
+    },
+    {
+      "id": "f1_brawn_plus",
+      "name": "Brawn: The Impossible Formula 1 Story",
+      "orig_name": "Brawn: The Impossible Formula 1 Story",
+      "creator": "Disney+ · Plus+ 1080p · مترجم بالعربية · 2023",
+      "category": "وثائقيات ومسلسلات F1",
+      "source": "vidsrc",
+      "tmdb_id": 233254,
+      "imdb_id": "tt22297946",
+      "avatar": "https://images.metahub.space/poster/small/tt22297946/img",
+      "backdrop": "https://images.metahub.space/background/medium/tt22297946/img",
+      "episode_count": 4,
+      "episodes": []
+    },
+    {
+      "id": "f1_senna_plus",
+      "name": "Senna · أسطورة الفورمولا 1 (2024)",
+      "orig_name": "Senna",
+      "creator": "Netflix · Plus+ 1080p · مترجم بالعربية · 2024",
+      "category": "وثائقيات ومسلسلات F1",
+      "source": "vidsrc",
+      "tmdb_id": 211039,
+      "imdb_id": "tt9145758",
+      "avatar": "https://images.metahub.space/poster/small/tt9145758/img",
+      "backdrop": "https://images.metahub.space/background/medium/tt9145758/img",
+      "episode_count": 7,
+      "episodes": []
+    }
+  ]
+}

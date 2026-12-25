@@ -1,0 +1,61 @@
+{
+  "id": "f1_radio_onboards",
+  "name": "Formula 1 · Radio Rewind · Top 10 · Onboards",
+  "creator": "Formula 1 Official · تحليلات ولقطات حصرية",
+  "category": "لقطات وتحليلات F1",
+  "avatar": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
+  "updated_at": "2026-12-25T12:52:02Z",
+  "episode_count": 5,
+  "episodes": [
+    {
+      "id": "ibQvoJZsPYo",
+      "title": "Every Opening Lap Of The 2026 F1 Season!",
+      "url": "yt:ibQvoJZsPYo",
+      "thumb": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
+      "duration": 4367,
+      "duration_str": "1:12:47",
+      "published": "",
+      "rank": 0
+    },
+    {
+      "id": "eFeqpSTpNCA",
+      "title": "The Best Moves Of The 2026 F3 Season!",
+      "url": "yt:eFeqpSTpNCA",
+      "thumb": "https://i.ytimg.com/vi/eFeqpSTpNCA/hqdefault.jpg",
+      "duration": 391,
+      "duration_str": "6:31",
+      "published": "",
+      "rank": 1
+    },
+    {
+      "id": "qh_ThKx5EZE",
+      "title": "Kimi Antonelli: ‘Winning Is The Best Feeling’ | F1 Beyond The Grid Podcast",
+      "url": "yt:qh_ThKx5EZE",
+      "thumb": "https://i.ytimg.com/vi/qh_ThKx5EZE/hqdefault.jpg",
+      "duration": 4197,
+      "duration_str": "1:09:57",
+      "published": "",
+      "rank": 2
+    },
+    {
+      "id": "R4rFolPz_sc",
+      "title": "Alex Dunne's Best Moments | 2026 FIA Formula 2 Championship",
+      "url": "yt:R4rFolPz_sc",
+      "thumb": "https://i.ytimg.com/vi/R4rFolPz_sc/hqdefault.jpg",
+      "duration": 558,
+      "duration_str": "9:18",
+      "published": "",
+      "rank": 3
+    },
+    {
+      "id": "h_ftejhIp1M",
+      "title": "Behind Max Verstappen's Overtaking MASTERCLASS In Abu Dhabi | F1 TV's Palmer's Analysis",
+      "url": "yt:h_ftejhIp1M",
+      "thumb": "https://i.ytimg.com/vi/h_ftejhIp1M/hqdefault.jpg",
+      "duration": 836,
+      "duration_str": "13:56",
+      "published": "",
+      "rank": 4
+    }
+  ]
+}

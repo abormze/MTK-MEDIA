@@ -10,6 +10,10 @@
 <link rel="dns-prefetch" href="https://img1.hscow.com"/>
 <link rel="preconnect" href="https://player.vidzee.wtf" crossorigin/>
 <link rel="preconnect" href="https://panel.greentv.uk" crossorigin/>
+<link rel="preconnect" href="https://vidfast.pro" crossorigin/>
+<link rel="preconnect" href="https://vidfast.vc" crossorigin/>
+<link rel="dns-prefetch" href="https://vidsrc.su"/>
+<link rel="dns-prefetch" href="https://opensubtitles-v3.strem.io"/>
 <style>
 @font-face{font-family:'Outfit';src:url('fonts/outfit_regular.ttf');font-weight:400}
 @font-face{font-family:'Outfit';src:url('fonts/outfit_semibold.ttf');font-weight:600}
@@ -449,6 +453,8 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
       <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
       <button class="nav-item" data-tab="programs" onclick="switchTab('programs')">برامج ومسرح</button>
+      <button class="nav-item" data-tab="wrestling" onclick="switchTab('wrestling')">WWE · UFC</button>
+      <button class="nav-item" data-tab="f1" onclick="switchTab('f1')">Formula 1</button>
       <button class="nav-item" data-tab="hebrew" onclick="switchTab('hebrew')">עברית</button>
       <button class="nav-item" data-tab="kaduregel" onclick="switchTab('kaduregel')">⚽ כדורגל</button>
       <button class="nav-item" data-tab="islamic" onclick="switchTab('islamic')">Islamic</button>
@@ -653,6 +659,16 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   <!-- PROGRAMS & THEATER -->
   <div id="view-programs" class="view">
     <div class="pod-wrap" id="prgRoot"><div class="pod-sub">جاري تحميل مكتبة البرامج والمسرحيات العربية...</div></div>
+  </div>
+
+  <!-- WWE · UFC WRESTLING & MMA -->
+  <div id="view-wrestling" class="view">
+    <div class="pod-wrap" id="wrsRoot"><div class="pod-sub">جاري تحميل أكبر مكتبة مصارعة وUFC (WWE · UFC · WCW · AEW · TNA)...</div></div>
+  </div>
+
+  <!-- FORMULA 1 -->
+  <div id="view-f1" class="view">
+    <div class="pod-wrap" id="f1Root"><div class="pod-sub">جاري تحميل مكتبة Formula 1 وأحدث السباقات...</div></div>
   </div>
 
   <!-- HEBREW -->
@@ -1896,9 +1912,9 @@ function openVidsrcOverlay(title, servers, subUrl){
   let lastT = 0, lastAt = performance.now(), isPlaying = false;
   const subBox = document.createElement('div');
   subBox.id = 'ytSubBox';
-  subBox.style.cssText = 'position:fixed;bottom:11%;left:6%;right:6%;z-index:4;text-align:center;pointer-events:none;direction:rtl;display:none';
+  subBox.style.cssText = 'position:fixed;bottom:11%;left:6%;right:6%;z-index:2147483647;text-align:center;pointer-events:none;direction:rtl;display:none';
   const subSpan = document.createElement('span');
-  subSpan.style.cssText = 'display:inline-block;max-width:92%;padding:5px 14px;border-radius:8px;background:rgba(0,0,0,.76);color:#fff;font-weight:700;font-size:clamp(16px,2.5vw,28px);line-height:1.45;text-shadow:0 2px 4px #000;white-space:pre-line';
+  subSpan.style.cssText = 'display:inline-block;max-width:92%;padding:5px 14px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font-weight:700;font-size:clamp(16px,2.5vw,28px);line-height:1.45;text-shadow:0 2px 4px #000;white-space:pre-line';
   subBox.appendChild(subSpan);
   if(subUrl){
     const ccBtn = document.createElement('button');
@@ -1911,10 +1927,19 @@ function openVidsrcOverlay(title, servers, subUrl){
       showBar();
     };
     bar.appendChild(ccBtn);
-    fetch(subUrl).then(r => r.ok ? r.text() : '').then(txt => { subCues = _parseVttCues(txt); }).catch(() => {});
+    fetch(subUrl).then(r => r.ok ? r.text() : '').then(txt => {
+      subCues = _parseVttCues(txt);
+      if(!subCues.length && subUrl.includes('lang=ar')){
+        const enUrl = subUrl.replace('lang=ar', 'lang=en');
+        fetch(enUrl).then(r => r.ok ? r.text() : '').then(et => {
+          if(!subCues.length){ const ec = _parseVttCues(et); if(ec.length) subCues = ec; }
+        }).catch(() => {});
+      }
+    }).catch(() => {});
   }
   const onMsg = ev => {
-    const d = ev && ev.data;
+    let d = ev && ev.data;
+    if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){ return; } }
     if(!d || typeof d !== 'object') return;
     const payload = (d.type === 'PLAYER_EVENT' && d.data) ? d.data : (d.event ? d : null);
     if(!payload) return;
@@ -1925,14 +1950,17 @@ function openVidsrcOverlay(title, servers, subUrl){
     if(typeof payload.playing === 'boolean' || typeof payload.paused === 'boolean'){
       isPlaying = (payload.playing === true || payload.paused === false) && !payload.buffering;
       lastAt = performance.now();
-    } else if(payload.event === 'play' || payload.event === 'timeupdate'){
-      isPlaying = true;
+    } else if(payload.event === 'play' || payload.event === 'timeupdate' || payload.event === 'playerstatus'){
+      isPlaying = !payload.buffering;
       lastAt = performance.now();
     } else if(payload.event === 'pause' || payload.event === 'ended'){
       isPlaying = false;
     }
   };
   window.addEventListener('message', onMsg);
+  const pollTimer = setInterval(() => {
+    try{ if(frame.contentWindow) frame.contentWindow.postMessage({command: 'getStatus'}, '*'); }catch(e){}
+  }, 1200);
   const subTimer = setInterval(() => {
     if(!subOn || !subCues.length){ subBox.style.display = 'none'; return; }
     const nowT = isPlaying ? (lastT + (performance.now() - lastAt) / 1000) : lastT;
@@ -1948,6 +1976,7 @@ function openVidsrcOverlay(title, servers, subUrl){
   }, 200);
   el._cleanup = () => {
     window.removeEventListener('message', onMsg);
+    clearInterval(pollTimer);
     clearInterval(subTimer);
     clearTimeout(hideT);
   };
@@ -2066,7 +2095,7 @@ function playVodUrl(title, pageUrl, keepModal){
             vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
-      const _useClassicOrder = (S.tab === 'programs');
+      const _useClassicOrder = (S.tab === 'programs' || S.tab === 'wrestling' || S.tab === 'f1');
       if(_useClassicOrder){
         const _progIds = ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id] && !_blk.includes(id));
         const _progSrvs = (_progIds.length ? _progIds : ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id]))
@@ -2189,6 +2218,8 @@ function switchTab(tab){
     else if(prevTab === 'highlights'){ _clr('hlGrid'); _clr('fmGrid'); }
     else if(prevTab === 'podcast'){ _clr('podRoot'); }
     else if(prevTab === 'programs'){ _clr('prgRoot'); }
+    else if(prevTab === 'wrestling'){ _clr('wrsRoot'); }
+    else if(prevTab === 'f1'){ _clr('f1Root'); }
     else if(prevTab === 'shahid'){ _clr('shRows'); _clr('shGrid'); }
     else if(prevTab === 'islamic'){ _clr('gridIslamic'); }
   }
@@ -2211,6 +2242,8 @@ function switchTab(tab){
   if(tab === 'highlights') loadHighlights(!HL.loaded);
   if(tab === 'podcast') loadYtHub('podcast', !YTH.podcast.loaded);
   if(tab === 'programs') loadYtHub('programs', !YTH.programs.loaded);
+  if(tab === 'wrestling') loadYtHub('wrestling', !YTH.wrestling.loaded);
+  if(tab === 'f1') loadYtHub('f1', !YTH.f1.loaded);
   syncPreviewHole();
 }
 
@@ -2229,6 +2262,22 @@ const YTH = {
     title:'🎭 برامج الزمن الجميل والمسرح العربي',
     latestTitle:'🔥 مختارات مميزة · الحصن · حلها واحتلها · كان يا مكان · مسرحيات',
     gridTitle:'⭐ البرامج والمسرحيات الكاملة',
+    loaded:false, loading:false, cat:'الكل', q:'', showId:'', showQ:'', showSort:'newest', data:null, showCache:{}
+  },
+  wrestling: {
+    base:'https://abormze.github.io/MTK-MEDIA/wrestling/',
+    rootId:'wrsRoot',
+    title:'🥊 WWE · UFC · WCW · AEW · TNA — أكبر مكتبة مصارعة وفنون قتالية',
+    latestTitle:'🆕 NEW · أحدث العروض والمباريات والنزالات (تحديث تلقائي)',
+    gridTitle:'🏆 عروض ومواسم المصارعة والـ UFC الكاملة',
+    loaded:false, loading:false, cat:'الكل', q:'', showId:'', showQ:'', showSort:'newest', data:null, showCache:{}
+  },
+  f1: {
+    base:'https://abormze.github.io/MTK-MEDIA/f1/',
+    rootId:'f1Root',
+    title:'🏎️ Formula 1 — أحدث السباقات والوثائقيات والكلاسيكيات',
+    latestTitle:'🆕 NEW · أحدث ملخصات السباقات والتصفيات (تحديث تلقائي)',
+    gridTitle:'🏁 سباقات ووثائقيات Formula 1 الكاملة',
     loaded:false, loading:false, cat:'الكل', q:'', showId:'', showQ:'', showSort:'newest', data:null, showCache:{}
   }
 };
