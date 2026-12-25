@@ -1955,7 +1955,22 @@ function onEpisodes(title, jsonStr){
   document.getElementById('epTitle').textContent = title;
   const body = document.getElementById('epBody');
   if(!eps.length){
-    body.innerHTML = '<div class="empty" style="grid-column:1/-1">No episodes found</div>';
+    const nk = _ahwakNorm(title);
+    const fb = nk && (S.ahwakSeries || []).find(x => Array.isArray(x.episodes) && x.episodes.length && _ahwakNorm(x.name) === nk);
+    if(fb){
+      const fe = fb.episodes.map(e => ({title: e.t || (fb.name + ' - ' + e.l), label: e.l, url: e.u}));
+      return onEpisodes(fb.name, JSON.stringify(fe));
+    }
+    if(nk){
+      try{
+        const em = JSON.parse(localStorage.getItem('tvg_empty_series_v1') || '[]');
+        if(!em.includes(nk)){ em.push(nk); localStorage.setItem('tvg_empty_series_v1', JSON.stringify(em.slice(-300))); }
+      }catch(e){}
+      S.series = (S.series || []).filter(x => _ahwakNorm(x.name) !== nk);
+      if(S.tab === 'series'){ renderSeriesPills(); renderSeriesGrid(); }
+    }
+    showToast('الحلقات غير متوفرة حالياً — تم إخفاء المسلسل');
+    return;
   } else {
     body.innerHTML = eps.map((e, i) =>
       `<button class="ep-btn" data-ep="${i}" tabindex="0" onclick="playVodUrl('${escAttr(e.title)}','${escAttr(e.url)}',true)">${esc(e.label)}</button>`
@@ -4706,7 +4721,26 @@ function _ahwakNorm(s){
     .replace(/[إأآا]/g, 'ا').replace(/[ةه]/g, 'ه').replace(/[ىي]/g, 'ي')
     .replace(/[^0-9a-z\u0600-\u06ff]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
+function _pruneDeadVodSources(){
+  const prefs = (window._TV_HEALTH && Array.isArray(window._TV_HEALTH.dead_vod_prefixes))
+    ? window._TV_HEALTH.dead_vod_prefixes
+    : ['https://panel.greentv.uk/api/v1/vod/akwam/', 'json:https://panel.greentv.uk/api/v1/vod/akwam/series/'];
+  let emptySet = null;
+  try{ emptySet = new Set(JSON.parse(localStorage.getItem('tvg_empty_series_v1') || '[]')); }catch(e){ emptySet = new Set(); }
+  const isDead = x => {
+    const u = String(x && x.pageUrl || '');
+    if(u && prefs.some(p => u.startsWith(p))) return true;
+    return false;
+  };
+  if(Array.isArray(S.movies) && S.movies.length){
+    S.movies = S.movies.filter(x => !isDead(x));
+  }
+  if(Array.isArray(S.series) && S.series.length){
+    S.series = S.series.filter(x => !isDead(x) && (!emptySet.size || !emptySet.has(_ahwakNorm(x.name)) || (Array.isArray(x.episodes) && x.episodes.length)));
+  }
+}
 function _mergeAhwak(){
+  _pruneDeadVodSources();
   const am = S.ahwakMovies || [], as = S.ahwakSeries || [];
   if(am.length){
     const existingId = new Set((S.movies || []).map(x => x.id));
