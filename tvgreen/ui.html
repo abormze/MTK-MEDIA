@@ -1799,6 +1799,7 @@ function closeEpModal(){
 function closeYtOverlay(fromPop){
   const el = document.getElementById('ytOverlay');
   if(el){
+    if(el._cleanup){ try{ el._cleanup(); }catch(e){} }
     const prevF = el._prevFocus;
     try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){}
     const f = document.getElementById('ytOverlayFrame');
@@ -1819,7 +1820,28 @@ function openEmbedOverlay(title, embedUrl){
   el.innerHTML = `<iframe id="ytOverlayFrame" style="position:fixed;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;border:0;background:#000" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${escAttr(embedUrl)}"></iframe>`;
   document.body.appendChild(el);
 }
-function openVidsrcOverlay(title, servers){
+function _parseVttCues(vttText){
+  const cues = [];
+  if(!vttText) return cues;
+  const toSec = ts => {
+    const p = ts.trim().replace(',', '.').split(':').map(Number);
+    if(p.length === 3) return p[0]*3600 + p[1]*60 + p[2];
+    if(p.length === 2) return p[0]*60 + p[1];
+    return 0;
+  };
+  const blocks = String(vttText).replace(/\r\n?/g, '\n').split(/\n\n+/);
+  for(const b of blocks){
+    const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+    const ti = lines.findIndex(l => l.includes('-->'));
+    if(ti < 0) continue;
+    const m = lines[ti].match(/([\d:.]+)\s*-->\s*([\d:.]+)/);
+    if(!m) continue;
+    const txt = lines.slice(ti + 1).join('\n').replace(/<[^>]+>/g, '').trim();
+    if(txt) cues.push({ s: toSec(m[1]), e: toSec(m[2]), t: txt });
+  }
+  return cues;
+}
+function openVidsrcOverlay(title, servers, subUrl){
   if(!servers || !servers.length){ showToast('Stream unavailable'); return; }
   closeYtOverlay(true);
   try{ history.pushState({ytOverlay:1}, ''); }catch(e){}
@@ -1869,10 +1891,71 @@ function openVidsrcOverlay(title, servers){
     bar.appendChild(b);
   });
   frame.src = servers[0].url;
+  let subOn = true;
+  let subCues = [];
+  let lastT = 0, lastAt = performance.now(), isPlaying = false;
+  const subBox = document.createElement('div');
+  subBox.id = 'ytSubBox';
+  subBox.style.cssText = 'position:fixed;bottom:11%;left:6%;right:6%;z-index:4;text-align:center;pointer-events:none;direction:rtl;display:none';
+  const subSpan = document.createElement('span');
+  subSpan.style.cssText = 'display:inline-block;max-width:92%;padding:5px 14px;border-radius:8px;background:rgba(0,0,0,.76);color:#fff;font-weight:700;font-size:clamp(16px,2.5vw,28px);line-height:1.45;text-shadow:0 2px 4px #000;white-space:pre-line';
+  subBox.appendChild(subSpan);
+  if(subUrl){
+    const ccBtn = document.createElement('button');
+    ccBtn.textContent = 'CC عربي';
+    ccBtn.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:#10B981;color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0';
+    ccBtn.onclick = () => {
+      subOn = !subOn;
+      ccBtn.style.background = subOn ? '#10B981' : 'rgba(15,23,42,.75)';
+      if(!subOn) subBox.style.display = 'none';
+      showBar();
+    };
+    bar.appendChild(ccBtn);
+    fetch(subUrl).then(r => r.ok ? r.text() : '').then(txt => { subCues = _parseVttCues(txt); }).catch(() => {});
+  }
+  const onMsg = ev => {
+    const d = ev && ev.data;
+    if(!d || typeof d !== 'object') return;
+    const payload = (d.type === 'PLAYER_EVENT' && d.data) ? d.data : (d.event ? d : null);
+    if(!payload) return;
+    if(typeof payload.currentTime === 'number' && isFinite(payload.currentTime)){
+      lastT = payload.currentTime;
+      lastAt = performance.now();
+    }
+    if(typeof payload.playing === 'boolean' || typeof payload.paused === 'boolean'){
+      isPlaying = (payload.playing === true || payload.paused === false) && !payload.buffering;
+      lastAt = performance.now();
+    } else if(payload.event === 'play' || payload.event === 'timeupdate'){
+      isPlaying = true;
+      lastAt = performance.now();
+    } else if(payload.event === 'pause' || payload.event === 'ended'){
+      isPlaying = false;
+    }
+  };
+  window.addEventListener('message', onMsg);
+  const subTimer = setInterval(() => {
+    if(!subOn || !subCues.length){ subBox.style.display = 'none'; return; }
+    const nowT = isPlaying ? (lastT + (performance.now() - lastAt) / 1000) : lastT;
+    if(nowT <= 0 && !isPlaying){ subBox.style.display = 'none'; return; }
+    let txt = '';
+    for(let i = 0; i < subCues.length; i++){
+      const c = subCues[i];
+      if(nowT >= c.s && nowT <= c.e){ txt = txt ? (txt + '\n' + c.t) : c.t; }
+      else if(c.s > nowT) break;
+    }
+    if(txt){ subSpan.textContent = txt; subBox.style.display = 'block'; }
+    else { subBox.style.display = 'none'; }
+  }, 200);
+  el._cleanup = () => {
+    window.removeEventListener('message', onMsg);
+    clearInterval(subTimer);
+    clearTimeout(hideT);
+  };
   el._showBar = showBar;
   el._bar = bar;
   el._prevFocus = document.querySelector('.tv-focus');
   el.appendChild(frame);
+  el.appendChild(subBox);
   el.appendChild(topTrigger);
   el.appendChild(bar);
   document.body.appendChild(el);
@@ -1989,8 +2072,11 @@ function playVodUrl(title, pageUrl, keepModal){
         const _progSrvs = (_progIds.length ? _progIds : ['vidfast', 'vidsrcsu', 'vidrock'].filter(id => _directMap[id]))
           .map(id => ({ id, url: _directMap[id] }));
         if(_progSrvs.length){
+          const _progSub = _isMov
+            ? ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=' + _tid + '&lang=' + encodeURIComponent(_lang))
+            : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang));
           showToast('');
-          openVidsrcOverlay(title, _progSrvs);
+          openVidsrcOverlay(title, _progSrvs, _progSub);
           return;
         }
       }
