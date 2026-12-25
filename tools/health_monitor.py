@@ -1075,6 +1075,8 @@ def probe_ahwak_catalog(repo_root: str) -> tuple[list[str], int, int]:
         "file was deleted", "file not found", "no longer available",
         "video has been removed", "video_removed", "vp_video_stub",
         "404 not found", "not_found", "access denied",
+        "this video not found", "video not found", "media not found",
+        "file is no longer available", "has been deleted", "copyright infringement",
     )
     MEDIA_KW = (".m3u8", ".mp4", "data-options", "sources:", "jwplayer", "videojs", "player.")
 
@@ -1135,6 +1137,20 @@ def probe_ahwak_catalog(repo_root: str) -> tuple[list[str], int, int]:
             for ep in eps[:2]:
                 cand.extend(_split_candidates(ep.get("u") or ""))
             tasks.append((sid, cand))
+
+    # Also check plus: items inside vod/dubbed_movies.json (e.g. ahwak_* dubbed movies)
+    dub_path = os.path.join(repo_root, "vod", "dubbed_movies.json")
+    if os.path.isfile(dub_path):
+        try:
+            with open(dub_path, encoding="utf-8") as f:
+                dd = json.load(f)
+            for it in (dd.get("items") or []):
+                u = str(it.get("u") or "")
+                iid = str(it.get("id") or "").strip()
+                if iid and u.startswith("plus:"):
+                    tasks.append((iid, _split_candidates(u)))
+        except Exception:
+            pass
 
     if not tasks:
         return [], 0, 0

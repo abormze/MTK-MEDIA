@@ -2249,9 +2249,9 @@ function playVodUrl(title, pageUrl, keepModal){
   if(u.startsWith('plus:')){
     const raw = u.slice(5);
     const prim = raw.split('#')[0];
-    if(/^https?:\/\/(?:www\.)?(ok\.ru|vidmoly\.org|1vid\.xyz|vidspeed\.org|vidspeeds\.org|mp4plus\.org|hgcloud\.to)\//i.test(prim)){
+    if(/^https?:\/\/(?:www\.)?ok\.ru\/videoembed\//i.test(prim)){
       let emb = prim;
-      if(/ok\.ru\/videoembed\//i.test(emb) && !/[?&]autoplay=/i.test(emb)){
+      if(!/[?&]autoplay=/i.test(emb)){
         emb += (emb.includes('?') ? '&' : '?') + 'autoplay=1';
       }
       openEmbedOverlay(title, emb);
@@ -3666,6 +3666,7 @@ function loadDubbedMoviesCatalog(){
     _dubMovLoading = false;
     _dubMovLoaded = true;
     const arr = (d && Array.isArray(d.items)) ? d.items : [];
+    const _deadAh = new Set((window._TV_HEALTH && Array.isArray(window._TV_HEALTH.dead_ahwak_ids)) ? window._TV_HEALTH.dead_ahwak_ids : []);
     _dubMovItems = arr.map(x => ({
       id: x.id,
       name: x.n || '',
@@ -3678,7 +3679,7 @@ function loadDubbedMoviesCatalog(){
       badge: x.b || 'مدبلج',
       group: '🎙️ أفلام مدبلجة',
       type: 'movie',
-    })).filter(x => x.name && x.url);
+    })).filter(x => x.name && x.url && !_deadAh.has(String(x.id)));
     if(S.tab === 'movies'){
       renderMoviePills();
       if(S.movCat === '🎙️ أفلام مدبلجة') renderMoviesGrid();
