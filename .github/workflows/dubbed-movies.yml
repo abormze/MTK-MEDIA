@@ -1,0 +1,34 @@
+name: Dubbed Movies Catalog Sync
+
+on:
+  schedule:
+    - cron: '25 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dubbed-movies-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Refresh dubbed movies catalog (YouTube + Ahwak)
+        run: python3 tools/dubbed_movies.py
+      - name: Commit & push if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet vod/dubbed_movies.json vod/dubbed_movies_cache.json; then
+            git add vod/dubbed_movies.json vod/dubbed_movies_cache.json
+            git commit -m "dubbed-movies: auto-sync YouTube & Ahwak catalog"
+            git pull --rebase origin main || true
+            git push
+          fi

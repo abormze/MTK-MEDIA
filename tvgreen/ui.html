@@ -3134,6 +3134,10 @@ function renderMoviePills(){
     const midIdx = Math.min(3, cats.length);
     cats.splice(midIdx, 0, '🎬 سلاسل الأفلام', '🏆 أفضل 250 فيلم');
   }
+  if(!_dubMovLoaded && !_dubMovLoading) loadDubbedMoviesCatalog();
+  const dubList = (_dubMovItems || []).filter(m => _isItemHealthy(m));
+  counts['🎙️ أفلام مدبلجة'] = dubList.length;
+  cats.splice(Math.min(4, cats.length), 0, '🎙️ أفلام مدبلجة');
   cats.forEach(c => {
     if(_isNetflixCatName(c)) counts[c] = _dedupeByName(regMov.filter(m => m.group === c || _isNetflixItem(m))).length;
   });
@@ -3144,8 +3148,43 @@ function renderMoviePills(){
     return `<div class="pill${c===S.movCat?' on':''}" tabindex="0" onclick="pickMovCat('${escAttr(c)}')">${esc(c)} <span style="opacity:.65;font-size:11px">(${cnt})</span></div>`;
   }).join('');
 }
+let _dubMovItems = [];
+let _dubMovLoaded = false;
+let _dubMovLoading = false;
+function loadDubbedMoviesCatalog(){
+  if(_dubMovLoaded || _dubMovLoading) return;
+  _dubMovLoading = true;
+  fetch('../vod/dubbed_movies.json?v=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+    _dubMovLoading = false;
+    _dubMovLoaded = true;
+    const arr = (d && Array.isArray(d.items)) ? d.items : [];
+    _dubMovItems = arr.map(x => ({
+      id: x.id,
+      name: x.n || '',
+      poster: x.p || '',
+      url: x.u || '',
+      pageUrl: x.u || '',
+      year: x.y || '',
+      sub: x.sub || 'أمريكي',
+      source: x.src || 'dubbed',
+      badge: x.b || 'مدبلج',
+      group: '🎙️ أفلام مدبلجة',
+      type: 'movie',
+    })).filter(x => x.name && x.url);
+    if(S.tab === 'movies'){
+      renderMoviePills();
+      if(S.movCat === '🎙️ أفلام مدبلجة') renderMoviesGrid();
+    }
+  }).catch(() => { _dubMovLoading = false; });
+}
+function pickDubSub(sub){
+  S.dubSub = sub; S.movPage = 1; renderMoviesGrid();
+  const g = document.getElementById('gridMovies');
+  const on = g && g.querySelector('.pill.on');
+  if(on && window.tvSetFocus) window.tvSetFocus(on);
+}
 function pickMovCat(c){
-  S.movCat = c; S.movColId = ''; S.movColSub = 'الكل'; S.movPage = 1;
+  S.movCat = c; S.movColId = ''; S.movColSub = 'الكل'; S.dubSub = 'الكل'; S.movPage = 1;
   renderMoviePills(); renderMoviesGrid();
   const on = document.querySelector('#movPills .pill.on');
   if(on && window.tvSetFocus) window.tvSetFocus(on);
@@ -3239,6 +3278,30 @@ function renderMoviesGrid(){
             <div class="vsub">${esc(c.titleEn)} · ${esc(c.cat)}</div>
           </div>
         </div>`).join('') : '<div class="empty">لا توجد سلاسل مطابقة</div>'}`;
+    return;
+  }
+  if(S.movCat === '🎙️ أفلام مدبلجة'){
+    if(!_dubMovLoaded && !_dubMovLoading) loadDubbedMoviesCatalog();
+    const allDub = (_dubMovItems || []).filter(m => _isItemHealthy(m));
+    const subOrder = ['الكل', 'أمريكي', 'أنيميشن وعائلي', 'أكشن وإثارة', 'هندي', 'دراما ورومانسية', 'روسي', 'تركي وآسيوي'];
+    const subCats = subOrder.filter(sc => sc === 'الكل' || allDub.some(m => m.sub === sc));
+    const activeSub = subCats.includes(S.dubSub) ? S.dubSub : 'الكل';
+    const list = allDub.filter(m => (activeSub === 'الكل' || m.sub === activeSub) && (!q || m.name.toLowerCase().includes(q)));
+    S.movFiltered = list;
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const page = Math.min(Math.max(1, S.movPage || 1), pages);
+    S.movPage = page;
+    const start = (page - 1) * PAGE_SIZE;
+    const shown = list.slice(start, start + PAGE_SIZE);
+    S.movRendered = shown.length;
+    const pillsHtml = `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;direction:rtl">${subCats.map(sc => {
+      const cnt = sc === 'الكل' ? allDub.length : allDub.filter(m => m.sub === sc).length;
+      return `<div class="pill${sc===activeSub?' on':''}" tabindex="0" onclick="pickDubSub('${escAttr(sc)}')">${esc(sc)} (${cnt})</div>`;
+    }).join('')}</div>`;
+    grid.innerHTML = pillsHtml + (shown.length
+      ? shown.map(m => vodCardHtml(m, m.badge || 'مدبلج')).join('')
+      : `<div class="empty">${_dubMovLoaded ? 'لا توجد أفلام مدبلجة مطابقة' : 'جاري تحميل الأفلام المدبلجة...'}</div>`);
+    renderPager('movPager', page, list.length, 'mov');
     return;
   }
   if(S.movCat === '🏆 أفضل 250 فيلم' && window.MTK_COLLECTIONS){
