@@ -204,12 +204,125 @@ def _plus_show(
     }
 
 
+def _fetch_mmareplays_ufc(max_events: int = 10) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Scrape latest UFC full events & fights from https://mmareplays.com/ufc/."""
+    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0"}
+    try:
+        html = urllib.request.urlopen(urllib.request.Request("https://mmareplays.com/ufc/", headers=hdrs), timeout=15).read().decode("utf-8", "replace")
+    except Exception:
+        return [], []
+    # Collect unique /events/ufc-... slugs and /fight/ufc-... slugs
+    ev_slugs: list[str] = []
+    for m in re.findall(r'href="(/events/ufc[^"]+)"', html):
+        if m not in ev_slugs:
+            ev_slugs.append(m)
+    top_fights: list[str] = []
+    for m in re.findall(r'href="(/fight/ufc[^"]+)"', html):
+        if m not in top_fights:
+            top_fights.append(m)
+
+    # Group top_fights by event prefix (e.g. ufc-335) so latest event is always included
+    ev_pages: list[tuple[str, str, list[str]]] = []
+    seen_ev_keys: set[str] = set()
+    by_pref: dict[str, list[str]] = {}
+    for fpath in top_fights:
+        m = re.match(r"/fight/(ufc-(?:vegas-\d+|fight-night-[a-z0-9-]+|\d+))-", fpath)
+        key = m.group(1) if m else "ufc-latest"
+        by_pref.setdefault(key, []).append(fpath)
+    for key, flist in by_pref.items():
+        if key not in seen_ev_keys:
+            seen_ev_keys.add(key)
+            nice = key.replace("-", " ").upper()
+            ev_pages.append((key, f"{nice} · عرض UFC كامل (NEW)", flist[:12]))
+    for ep in ev_slugs[:max_events]:
+        key = ep.rstrip("/").split("/")[-1]
+        if key in seen_ev_keys:
+            continue
+        seen_ev_keys.add(key)
+        try:
+            eh = urllib.request.urlopen(urllib.request.Request("https://mmareplays.com" + ep, headers=hdrs), timeout=12).read().decode("utf-8", "replace")
+        except Exception:
+            continue
+        flist = []
+        for fm in re.findall(r'href="(/fight/[^"]+)"', eh):
+            if fm not in flist:
+                flist.append(fm)
+        if flist:
+            nice = key.replace("-", " ").upper()
+            ev_pages.append((key, f"{nice} · عرض UFC كامل", flist[:12]))
+
+    shows: list[dict[str, Any]] = []
+    latest_items: list[dict[str, Any]] = []
+    for idx_ev, (key, ev_title, flist) in enumerate(ev_pages[:max_events]):
+        eps: list[dict[str, Any]] = []
+        ev_thumb = "https://images.metahub.space/poster/small/tt0445912/img"
+        for fpath in flist:
+            try:
+                fh = urllib.request.urlopen(urllib.request.Request("https://mmareplays.com" + fpath, headers=hdrs), timeout=10).read().decode("utf-8", "replace")
+            except Exception:
+                continue
+            embs = re.findall(r'data-embed-href="(/embed/[^"]+)"', fh)
+            if not embs:
+                continue
+            emb_url = "https://mmareplays.com" + embs[0]
+            tm = re.search(r'<title>([^<]+)</title>', fh)
+            ftitle = re.sub(r'\s*[-|].*mmareplays.*$', '', tm.group(1), flags=re.I).strip() if tm else fpath.split("/")[-1].replace("-", " ").title()
+            im = re.search(r'https://img\.mmareplays\.com/mma/fighters/[^"\']+', fh)
+            thumb = im.group(0) if im else ev_thumb
+            if ev_thumb.endswith("img") and im:
+                ev_thumb = thumb
+            eps.append({
+                "id": emb_url,
+                "vid": emb_url,
+                "title": ftitle,
+                "url": emb_url,
+                "thumb": thumb,
+                "duration": "Full Replay",
+                "published": "",
+            })
+        if not eps:
+            continue
+        sid = "mma_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_")
+        cat = "NEW · أحدث العروض" if idx_ev < 3 else "UFC"
+        entry = _write_show(REPO / "wrestling", sid, {
+            "name": ev_title,
+            "creator": "UFC · mmareplays.com · Full Event Replays",
+            "category": cat,
+            "avatar": ev_thumb,
+        }, eps)
+        shows.append(entry)
+        if idx_ev < 3:
+            for ep in eps[:4]:
+                latest_items.append({
+                    "id": ep["id"],
+                    "vid": ep["vid"],
+                    "title": ep["title"],
+                    "url": ep["url"],
+                    "thumb": ep["thumb"],
+                    "duration": "Full Replay",
+                    "category": "NEW · أحدث العروض",
+                    "creator": "UFC · mmareplays.com",
+                    "show_id": sid,
+                    "show_name": ev_title,
+                })
+    return shows, latest_items
+
+
 def build_wrestling() -> None:
     root = REPO / "wrestling"
     root.mkdir(parents=True, exist_ok=True)
 
-    # Full shows / full seasons ONLY (no individual match clips per user requirement)
-    shows: list[dict[str, Any]] = [
+    # Remove old individual-match YouTube JSON files if present
+    shows_dir = root / "shows"
+    if shows_dir.exists():
+        for p in shows_dir.glob("*.json"):
+            p.unlink()
+
+    # 1. UFC Full Events from mmareplays.com/ufc/
+    mma_shows, mma_latest = _fetch_mmareplays_ufc(max_events=8)
+
+    # 2. Full shows / full seasons ONLY (no individual YouTube match clips)
+    shows: list[dict[str, Any]] = list(mma_shows) + [
         # NEW ongoing 2025-2026 full shows
         _plus_show("wwe_unreal_plus", "WWE: Unreal · جديد 2025–2026", "WWE: Unreal", "WWE · عروض كاملة · Plus+ 1080p · NEW 2025–2026", "NEW · أحدث العروض", 289485, "tt36614693", 15),
         # WWE Full Shows
@@ -232,12 +345,6 @@ def build_wrestling() -> None:
         _plus_show("tna_impact_plus", "TNA iMPACT! Wrestling · كامل العروض", "TNA iMPACT! Wrestling", "TNA · عروض كاملة · 2004–2026", "TNA", 4638, "tt0421463", 1184),
     ]
 
-    # Remove old individual-match YouTube JSON files if present
-    shows_dir = root / "shows"
-    if shows_dir.exists():
-        for p in shows_dir.glob("*.json"):
-            p.unlink()
-
     total_eps = sum(int(s.get("episode_count") or 0) for s in shows)
     catalog = {
         "version": 2,
@@ -245,11 +352,11 @@ def build_wrestling() -> None:
         "total_shows": len(shows),
         "total_episodes": total_eps,
         "categories": ["الكل", "NEW · أحدث العروض", "WWE", "UFC", "WCW", "AEW", "TNA"],
-        "latest": [],
+        "latest": mma_latest[:12],
         "shows": shows,
     }
     (root / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[wrestling] {len(shows)} full shows, {total_eps} full episodes (no separate matches)")
+    print(f"[wrestling] {len(shows)} full shows ({len(mma_shows)} UFC mmareplays events), {total_eps} episodes")
 
 
 def build_f1() -> None:
