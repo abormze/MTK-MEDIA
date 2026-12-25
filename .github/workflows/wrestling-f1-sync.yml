@@ -1,0 +1,29 @@
+name: Sync Wrestling (WWE/UFC/WCW/AEW/TNA) & Formula 1 Catalogs
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run wrestling & Formula 1 catalog sync
+        run: python3 tools/wrestling_f1_sync.py
+      - name: Commit & push updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wrestling/ f1/
+          if ! git diff --cached --quiet; then
+            git commit -m "auto-sync: تحديث عروض NEW في WWE·UFC وFormula 1"
+            git push
+          fi

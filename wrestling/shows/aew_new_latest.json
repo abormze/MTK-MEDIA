@@ -1,0 +1,31 @@
+{
+  "id": "aew_new_latest",
+  "name": "AEW · أحدث عروض Dynamite وCollision (NEW)",
+  "creator": "AEW Official · تحديث يومي تلقائي",
+  "category": "NEW · أحدث العروض",
+  "avatar": "https://i.ytimg.com/vi/ttd-va5cN9o/hqdefault.jpg",
+  "updated_at": "2026-12-25T12:52:00Z",
+  "episode_count": 2,
+  "episodes": [
+    {
+      "id": "ttd-va5cN9o",
+      "title": "FULL MATCH: Ilja Dragunov vs Hechicero - AEW National Championship | AEW Worlds End 2026 Buy In",
+      "url": "yt:ttd-va5cN9o",
+      "thumb": "https://i.ytimg.com/vi/ttd-va5cN9o/hqdefault.jpg",
+      "duration": 1013,
+      "duration_str": "16:53",
+      "published": "",
+      "rank": 0
+    },
+    {
+      "id": "tjjb-79RIm8",
+      "title": "Best of AEW Holiday Bash 🎄🎁",
+      "url": "yt:tjjb-79RIm8",
+      "thumb": "https://i.ytimg.com/vi/tjjb-79RIm8/hqdefault.jpg",
+      "duration": 8239,
+      "duration_str": "2:17:19",
+      "published": "",
+      "rank": 1
+    }
+  ]
+}
