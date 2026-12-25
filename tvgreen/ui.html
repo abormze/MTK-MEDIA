@@ -1961,14 +1961,21 @@ function playVodUrl(title, pageUrl, keepModal){
         ? {
             vidrock: 'https://vidrock.net/movie/' + _tid + '?server=2',
             vidnest: 'https://vidnest.fun/movie/' + _tid,
+            vidfast: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo',
+            vidsrcsu: 'https://vidsrc.su/embed/movie/' + _tid + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/movie/' + _tid
           }
         : {
             vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2',
             vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
+            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo',
+            vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
-      const _fastIds = _prio.filter(id => _directMap[id] && !_blk.includes(id));
+      const _useClassicOrder = (S.tab === 'programs');
+      const _fastIds = _useClassicOrder
+        ? ['vidfast', 'vidsrcsu', 'vidrock', 'vidnest'].filter(id => _directMap[id] && !_blk.includes(id))
+        : _prio.filter(id => _directMap[id] && !_blk.includes(id));
       if(window.Native && typeof Native.playVod === 'function' && _fastIds.length){
         const s1 = _directMap[_fastIds[0]];
         const s2 = _fastIds[1] ? _directMap[_fastIds[1]] : '';

@@ -2,7 +2,7 @@
   "version": 2,
   "updated_at": "2026-12-25T03:56:59Z",
   "total_shows": 141,
-  "total_episodes": 9986,
+  "total_episodes": 9802,
   "categories": [
     "الكل",
     "الجزيرة 360 وبرامج سياسية",
@@ -215,31 +215,29 @@
     },
     {
       "id": "plus_takeshi_s_castle",
-      "name": "الحصن · Takeshi's Castle",
+      "name": "الحصن · Takeshi's Castle (مدبلج)",
       "orig_name": "Takeshi's Castle",
-      "creator": "Plus+ 1080p · مترجم بالعربية · 2002 · ★8.2",
+      "creator": "حلقات كاملة مدبلجة بالعربية",
       "category": "برامج عالمية مترجمة",
-      "source": "vidsrc",
-      "tmdb_id": 5689,
       "imdb_id": "tt0375466",
-      "avatar": "https://images.metahub.space/poster/small/tt0375466/img",
+      "avatar": "https://i.ytimg.com/vi/EJj2kwuWHVk/hqdefault.jpg",
       "backdrop": "https://images.metahub.space/background/medium/tt0375466/img",
-      "episode_count": 122,
-      "episodes": []
+      "episode_count": 13,
+      "episodes": [],
+      "file": "shows/takeshis_castle_ar.json"
     },
     {
       "id": "plus_dual_survival",
-      "name": "البقاء المزدوج · Dual Survival",
+      "name": "شركاء البقاء · Dual Survival (مدبلج)",
       "orig_name": "Dual Survival",
-      "creator": "Plus+ 1080p · مترجم بالعربية · 2010 · ★7.4",
+      "creator": "ناشيونال جيوغرافيك / مدبلج بالعربية",
       "category": "برامج عالمية مترجمة",
-      "source": "vidsrc",
-      "tmdb_id": 32997,
       "imdb_id": "tt1673441",
-      "avatar": "https://images.metahub.space/poster/small/tt1673441/img",
+      "avatar": "https://i.ytimg.com/vi/2GSq_lJDFMk/hqdefault.jpg",
       "backdrop": "https://images.metahub.space/background/medium/tt1673441/img",
-      "episode_count": 84,
-      "episodes": []
+      "episode_count": 9,
+      "episodes": [],
+      "file": "shows/dual_survival_ar.json"
     },
     {
       "id": "plus_naked_and_afraid",
