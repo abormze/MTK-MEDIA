@@ -2,7 +2,7 @@
   "version": 2,
   "updated_at": "2026-12-25T03:56:59Z",
   "total_shows": 116,
-  "total_episodes": 5562,
+  "total_episodes": 5558,
   "categories": [
     "الكل",
     "الجزيرة 360 وبرامج سياسية",
@@ -252,8 +252,8 @@
       "name": "الساحر المقنّع · كشف أسرار السحرة (مترجم)",
       "creator": "Breaking the Magician's Code · حلقات كاملة مترجمة بالعربية",
       "category": "برامج قديمة",
-      "avatar": "https://i.ytimg.com/vi/0UXQuM3OKiA/hqdefault.jpg",
-      "episode_count": 13,
+      "avatar": "https://i.ytimg.com/vi/xZWKdtX-srQ/hqdefault.jpg",
+      "episode_count": 9,
       "total_views": 0,
       "total_views_txt": "",
       "file": "shows/masked_magician.json"
