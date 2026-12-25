@@ -1799,10 +1799,12 @@ function closeEpModal(){
 function closeYtOverlay(fromPop){
   const el = document.getElementById('ytOverlay');
   if(el){
+    const prevF = el._prevFocus;
     try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){}
     const f = document.getElementById('ytOverlayFrame');
     if(f) f.src = 'about:blank';
     el.remove();
+    if(prevF && prevF.isConnected && window.tvSetFocus) window.tvSetFocus(prevF);
     if(!fromPop && history.state && history.state.ytOverlay){ try{ history.back(); }catch(e){} }
   }
 }
@@ -1868,6 +1870,8 @@ function openVidsrcOverlay(title, servers){
   });
   frame.src = servers[0].url;
   el._showBar = showBar;
+  el._bar = bar;
+  el._prevFocus = document.querySelector('.tv-focus');
   el.appendChild(frame);
   el.appendChild(topTrigger);
   el.appendChild(bar);
@@ -5008,16 +5012,20 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     const yto = document.getElementById("ytOverlay");
     if(yto){
       if(dir === "back"){ closeYtOverlay(true); return; }
+      const barHidden = yto._bar && yto._bar.style.opacity === "0";
       if(yto._showBar) yto._showBar();
       const yBtns = Array.from(yto.querySelectorAll("button"));
       if(yBtns.length){
         const curI = yBtns.indexOf(curEl);
         if(dir === "ok"){
+          if(barHidden){ setFocus(curI >= 0 ? yBtns[curI] : yBtns[0]); return; }
           const tgt = curI >= 0 ? yBtns[curI] : yBtns[0];
           if(tgt) tgt.click();
           return;
         }
-        const delta = (dir === "left" || dir === "down") ? 1 : -1;
+        const isRtl = getComputedStyle(yto._bar || yto).direction === "rtl";
+        const fwd = isRtl ? "left" : "right";
+        const delta = (dir === fwd || dir === "down") ? 1 : -1;
         const nextI = curI < 0 ? 0 : (curI + delta + yBtns.length) % yBtns.length;
         setFocus(yBtns[nextI]);
       }
