@@ -2289,11 +2289,16 @@ function closeYtShow(k){
 }
 function playPodEp(vid, title){
   if(!vid) return;
-  if(String(vid).startsWith('http://') || String(vid).startsWith('https://')){
-    openVidsrcOverlay(title || 'Video', [{ id: 'UFC', url: vid }]);
+  const sv = String(vid);
+  if(sv.startsWith('http://') || sv.startsWith('https://')){
+    if(/\.m3u8(\?|$)/i.test(sv) || /\.mp4(\?|$)/i.test(sv)){
+      playVodUrl(title || 'Video', sv, true);
+      return;
+    }
+    openVidsrcOverlay(title || 'Video', [{ id: 'UFC', url: sv }]);
     return;
   }
-  playVodUrl(title || 'Video', 'yt:' + vid, true);
+  playVodUrl(title || 'Video', 'yt:' + sv, true);
 }
 function renderYtHub(k){
   const st = YTH[k];
