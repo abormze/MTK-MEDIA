@@ -75,15 +75,17 @@
     },
     {
       "id": "plus_man_vs_wild",
-      "name": "في البرية · Man vs. Wild (مدبلج)",
+      "name": "رجل في مواجهة البرية · Man vs. Wild",
       "orig_name": "Man vs. Wild",
-      "creator": "ناشيونال جيوغرافيك أبوظبي · مدبلج بالعربية",
+      "creator": "Plus+ 1080p · مترجم بالعربية · 2006 · ★8.1",
       "category": "برامج عالمية مترجمة",
+      "source": "vidsrc",
+      "tmdb_id": 4709,
+      "imdb_id": "tt0883772",
       "avatar": "https://images.metahub.space/poster/small/tt0883772/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0883772/img",
-      "episode_count": 4,
-      "episodes": [],
-      "file": "shows/man_vs_wild_ar.json"
+      "episode_count": 66,
+      "episodes": []
     },
     {
       "id": "plus_jackass",
