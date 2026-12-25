@@ -1867,10 +1867,12 @@ function openVidsrcOverlay(title, servers){
     bar.appendChild(b);
   });
   frame.src = servers[0].url;
+  el._showBar = showBar;
   el.appendChild(frame);
   el.appendChild(topTrigger);
   el.appendChild(bar);
   document.body.appendChild(el);
+  if(window.tvSetFocus && btns[0]) tvSetFocus(btns[0]);
   try{
     if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
     else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
@@ -5003,8 +5005,22 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
   window.tvNav = function(dir){
     window._lastNavAt = Date.now();
-    if(dir === "back" && document.getElementById("ytOverlay")){
-      closeYtOverlay(true);
+    const yto = document.getElementById("ytOverlay");
+    if(yto){
+      if(dir === "back"){ closeYtOverlay(true); return; }
+      if(yto._showBar) yto._showBar();
+      const yBtns = Array.from(yto.querySelectorAll("button"));
+      if(yBtns.length){
+        const curI = yBtns.indexOf(curEl);
+        if(dir === "ok"){
+          const tgt = curI >= 0 ? yBtns[curI] : yBtns[0];
+          if(tgt) tgt.click();
+          return;
+        }
+        const delta = (dir === "left" || dir === "down") ? 1 : -1;
+        const nextI = curI < 0 ? 0 : (curI + delta + yBtns.length) % yBtns.length;
+        setFocus(yBtns[nextI]);
+      }
       return;
     }
     const ep = document.getElementById("epModal");
