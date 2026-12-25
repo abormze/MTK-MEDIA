@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated_at": "2026-12-22T02:01:20Z",
-  "total_shows": 114,
-  "total_episodes": 5499,
+  "updated_at": "2026-12-25T03:56:59Z",
+  "total_shows": 116,
+  "total_episodes": 5562,
   "categories": [
     "الكل",
     "الجزيرة 360 وبرامج سياسية",
@@ -249,14 +249,36 @@
     },
     {
       "id": "masked_magician",
-      "name": "الساحر المقنّع · كشف أسرار وخدع السحرة",
-      "creator": "Breaking the Magician's Code · كل المواسم والأجزاء كاملة",
+      "name": "الساحر المقنّع · كشف أسرار السحرة (مترجم)",
+      "creator": "Breaking the Magician's Code · حلقات كاملة مترجمة بالعربية",
       "category": "برامج قديمة",
       "avatar": "https://i.ytimg.com/vi/0UXQuM3OKiA/hqdefault.jpg",
-      "episode_count": 21,
+      "episode_count": 13,
       "total_views": 0,
-      "total_views_txt": "21 حلقة",
+      "total_views_txt": "",
       "file": "shows/masked_magician.json"
+    },
+    {
+      "id": "fbi_files",
+      "name": "ملفات الـ FBI · مكتب التحقيقات الفيدرالي (مدبلج)",
+      "creator": "The FBI Files · جرائم حقيقية مدبلجة بصوت جهاد الأطرش",
+      "category": "برامج قديمة",
+      "avatar": "https://i.ytimg.com/vi/SG7lDLEPccM/hqdefault.jpg",
+      "episode_count": 40,
+      "total_views": 0,
+      "total_views_txt": "",
+      "file": "shows/fbi_files.json"
+    },
+    {
+      "id": "smartest_heists",
+      "name": "أذكى سرقات العصر (مدبلج)",
+      "creator": "وثائقي جرائم وسطو حقيقي · حلقات كاملة مدبلجة للعربية",
+      "category": "برامج قديمة",
+      "avatar": "https://i.ytimg.com/vi/_7m8OTQJxew/hqdefault.jpg",
+      "episode_count": 31,
+      "total_views": 0,
+      "total_views_txt": "",
+      "file": "shows/smartest_heists.json"
     },
     {
       "id": "al_hisn",
