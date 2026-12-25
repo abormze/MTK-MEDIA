@@ -3465,13 +3465,28 @@ function _renderThemedRails(tab, list, opts){
 
   let html = '';
   // 1. Top 10 row (gold theme)
-  const top10 = list.slice().sort((a, b) => {
+  const autoTop10 = list.slice().sort((a, b) => {
     const pDiff = (b.poster ? 1 : 0) - (a.poster ? 1 : 0);
     if(pDiff) return pDiff;
     const rDiff = _trRating(b) - _trRating(a);
     if(Math.abs(rDiff) >= 0.2) return rDiff;
     return (Number(b.year) || 0) - (Number(a.year) || 0);
-  }).slice(0, 10);
+  });
+  let top10 = autoTop10.slice(0, 10);
+  if(opts.pinnedTop10 && opts.pinnedTop10.length){
+    const seenT = new Set();
+    const pinned = [];
+    const pushT = x => {
+      if(!x) return;
+      const k = String(x.tmdb_id || x.id || (x.name || '').trim().toLowerCase());
+      if(seenT.has(k)) return;
+      seenT.add(k);
+      pinned.push(x);
+    };
+    opts.pinnedTop10.forEach(pushT);
+    for(let i = 0; i < autoTop10.length && pinned.length < 10; i++) pushT(autoTop10[i]);
+    top10 = pinned.slice(0, 10);
+  }
   const topTitle = isDoc
     ? (isHe ? '🏆 Top 10 דוקומנטרי' : '🏆 Top 10 وثائقيات')
     : (isHe ? '🏆 Top 10 הנצפים ביותר' : '🏆 Top 10 الأكثر مشاهدة');
@@ -4560,6 +4575,38 @@ function renderHebrewGenres(){
 function pickHebCat(c){ S.hebCat = c; S.hebGenre = 'הכל'; S.hebPage = 1; if(S.trCat) S.trCat.heb = null; renderHebrewPills(); renderHebrewGenres(); renderHebrewGrid(); const on = document.querySelector('#hebPlatformsRail .plat-item.on'); if(on && window.tvSetFocus) window.tvSetFocus(on); }
 function pickHebGenre(g){ S.hebGenre = g; S.hebPage = 1; if(S.trCat) S.trCat.heb = null; renderHebrewGenres(); renderHebrewGrid(); }
 function appendMoreHebrew(){ return false; }
+const _HEB_TOP10_SPECS = [
+  /^(פאודה|fauda)$/i,
+  /^(טהרן|tehran)$/i,
+  /^(שטיסל|shtisel)$/i,
+  /^(מנאייכ|manayek)$/i,
+  /^(שעת נעילה|valley of tears)$/i,
+  /^(כפולים|false flag)$/i,
+  /^(חטופים|hatufim|prisoners of war)$/i,
+  /^(קופה ראשית|kupa rashit|checkout)$/i,
+  /^(עבודה ערבית|arab labor)$/i,
+  /^(להיות איתה|the beauty and the baker|beauty and the baker)$/i,
+];
+function _getHebPinnedTop10(){
+  const {serAll} = _getHebrewLists();
+  const pool = [...(S.vsHeSeries || []), ...(S.churrosVip || []).filter(x => x.kind === 'series'), ...serAll].filter(_isItemHealthy);
+  const out = [];
+  const used = new Set();
+  for(const rx of _HEB_TOP10_SPECS){
+    const hit = pool.find(x => {
+      const id = String(x.tmdb_id || x.id || x.name || '');
+      if(used.has(id)) return false;
+      const n1 = String(x.name || '').trim();
+      const n2 = String(x.orig_name || x.en || '').trim();
+      return rx.test(n1) || (n2 && rx.test(n2));
+    });
+    if(hit){
+      used.add(String(hit.tmdb_id || hit.id || hit.name || ''));
+      out.push(hit);
+    }
+  }
+  return out;
+}
 function renderHebrewGrid(){
   const pool = _hebSectionPool();
   const q = (document.getElementById('hebSearch').value || '').trim().toLowerCase();
@@ -4568,7 +4615,8 @@ function renderHebrewGrid(){
     : _prioritizeNew(pool.filter(x => (S.hebGenre==='הכל' || _hebMeta(x).genre===S.hebGenre) && (!q || (x.name||'').toLowerCase().includes(q))));
   S.hebFiltered = list;
   const isHebDoc = /דוקו|דוקומנטרי|doc/i.test(String(S.hebCat || '') + ' ' + String(S.hebGenre || ''));
-  if(!q && S.hebGenre === 'הכל' && _renderThemedRails('heb', list, {isHe:true, isDoc: isHebDoc, badge: 'סדרה'})) return;
+  const useIlTop10 = !isHebDoc && (S.hebCat === 'הכל' || S.hebCat === 'חדש · ישראלי' || S.hebCat === 'Plus+ · ישראלי');
+  if(!q && S.hebGenre === 'הכל' && _renderThemedRails('heb', list, {isHe:true, isDoc: isHebDoc, badge: 'סדרה', pinnedTop10: useIlTop10 ? _getHebPinnedTop10() : null})) return;
   _trClear('heb');
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, S.hebPage || 1), pages);
