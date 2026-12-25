@@ -888,8 +888,8 @@ def probe_plus_hub_shows(repo_root: str) -> dict:
             ok = False
             try:
                 cdp.send_cmd("Page.navigate", {"url": f"https://vidfast.pro/tv/{tid}/1/1?autoPlay=true&title=false&poster=false"})
-                deadline = time.monotonic() + 8.0
-                time.sleep(2.2)
+                deadline = time.monotonic() + 9.0
+                time.sleep(3.5)
                 while time.monotonic() < deadline:
                     rid = cdp.send_cmd("Runtime.evaluate", {"expression": js_expr, "returnByValue": True})
                     val = None
@@ -904,10 +904,10 @@ def probe_plus_hub_shows(repo_root: str) -> dict:
                         if "404" in u_txt or "OOPS" in u_txt or "SOMETHING WENT WRONG" in u_txt or "NOT FOUND" in u_txt:
                             ok = False
                             break
-                        if val.get("dur", 0) > 0 or val.get("rs", -1) >= 1:
+                        if val.get("dur", 0) > 60:
                             ok = True
                             break
-                    time.sleep(0.6)
+                    time.sleep(0.7)
             except Exception:
                 ok = False
             if ok:

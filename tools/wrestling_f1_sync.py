@@ -501,18 +501,121 @@ def build_wrestling() -> None:
     print(f"[wrestling] {len(shows)} full shows ({len(ms_shows)} MySeed WWE, {len(mma_shows)} UFC mmareplays), {total_eps} episodes")
 
 
+def _curl_get(url: str, timeout: int = 15) -> str:
+    try:
+        return subprocess.check_output(
+            ["curl", "-4", "-sL", "-m", str(timeout), "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0", url],
+            stderr=subprocess.DEVNULL,
+        ).decode("utf-8", "replace")
+    except Exception:
+        return ""
+
+
+def _verify_okru_embed(embed_url: str) -> bool:
+    """Verify ok.ru videoembed actually has a live playable video (not deleted/404)."""
+    body = _curl_get(embed_url, timeout=10)
+    if not body or len(body) < 2000:
+        return False
+    low = body.lower()
+    if any(bad in low for bad in ("vp_video_stub", "video_not_found", "copyright", "video has been deleted", "видео удалено", "not found")):
+        return False
+    return ("data-options=" in low or "videoplayer" in low or "ok.ru/video" in low)
+
+
+def _fetch_fullraces_f1(max_pages: int = 4) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Scrape & verify full Formula 1 Grand Prix races + qualifying/sprints from fullraces.com (ok.ru embeds)."""
+    seen_pages: set[str] = set()
+    page_items: list[tuple[str, str, str]] = []
+    for pg in range(1, max_pages + 1):
+        u = "https://fullraces.com/watch/formula_1/formula_1_2024/21" if pg == 1 else f"https://fullraces.com/watch/formula_1/formula_1_2024/21-{pg}"
+        html = _curl_get(u, timeout=15)
+        if not html:
+            break
+        for href in re.findall(r'href="(https?://fullraces\.com/[^"]*(?:grand-prix|formula-1)[^"]*)"', html, re.I):
+            if href in seen_pages or "/watch/" in href:
+                continue
+            low = href.lower()
+            if any(skip in low for skip in ("practice", "pre-race", "post-race", "build-up", "teds-")):
+                continue
+            seen_pages.add(href)
+            slug = href.rstrip("/").split("/")[-1]
+            title = re.sub(r"-full-race-replay.*$|-full-replay.*$", "", slug, flags=re.I).replace("-", " ").title()
+            title = re.sub(r"\bF1\b", "F1", title)
+            kind = "race" if low.startswith("https://fullraces.com/race-") else "qualifying"
+            page_items.append((href, title, kind))
+
+    race_eps: list[dict[str, Any]] = []
+    qual_eps: list[dict[str, Any]] = []
+    seen_embeds: set[str] = set()
+    for href, title, kind in page_items[:36]:
+        ph = _curl_get(href, timeout=12)
+        if not ph:
+            continue
+        ok_ids = re.findall(r'ok\.ru/videoembed/(\d+)', ph)
+        if not ok_ids:
+            continue
+        emb = f"https://ok.ru/videoembed/{ok_ids[0]}?autoplay=1"
+        if emb in seen_embeds:
+            continue
+        if not _verify_okru_embed(emb):
+            continue
+        seen_embeds.add(emb)
+        im = re.search(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"', ph, re.I)
+        thumb = im.group(1) if im else "https://images.metahub.space/poster/small/tt8289930/img"
+        ep = {
+            "id": emb,
+            "vid": emb,
+            "title": title,
+            "url": emb,
+            "thumb": thumb,
+            "duration": "سباق كامل HD" if kind == "race" else "تصفيات / Sprint كاملة",
+            "published": "",
+        }
+        if kind == "race":
+            race_eps.append(ep)
+        else:
+            qual_eps.append(ep)
+
+    shows: list[dict[str, Any]] = []
+    latest_items: list[dict[str, Any]] = []
+    if race_eps:
+        shows.append(_write_show(REPO / "f1", "f1_full_races_verified", {
+            "name": "Formula 1 · السباقات الكاملة 2025–2026 (NEW)",
+            "creator": "Full Grand Prix Replays · HD مفحوصة ومباشرة",
+            "category": "NEW · أحدث السباقات",
+            "avatar": race_eps[0]["thumb"],
+        }, race_eps))
+        for ep in race_eps[:8]:
+            latest_items.append({
+                **ep,
+                "category": "NEW · أحدث السباقات",
+                "creator": "Formula 1 · سباق كامل",
+                "show_id": "f1_full_races_verified",
+                "show_name": "Formula 1 · السباقات الكاملة",
+            })
+    if qual_eps:
+        shows.append(_write_show(REPO / "f1", "f1_full_quali_verified", {
+            "name": "Formula 1 · التصفيات وسباقات Sprint الكاملة",
+            "creator": "Qualifying & Sprint Full Replays · HD مفحوصة",
+            "category": "سباقات كاملة",
+            "avatar": qual_eps[0]["thumb"],
+        }, qual_eps))
+    return shows, latest_items
+
+
 def build_f1() -> None:
     root = REPO / "f1"
     root.mkdir(parents=True, exist_ok=True)
 
+    full_f1_shows, full_f1_latest = _fetch_fullraces_f1(max_pages=4)
     f1_all = _yt_fetch("https://www.youtube.com/@Formula1/videos", limit=80, min_dur=150)
 
     race_hl = [e for e in f1_all if re.search(r"race highlights|sprint highlights|qualifying highlights|grand prix", e["title"], re.I)]
     radio_top = [e for e in f1_all if e not in race_hl and re.search(r"radio|top 10|onboard|pole|lap|jolyon|tech|analysis|best", e["title"], re.I)]
     other_new = [e for e in f1_all if e not in race_hl and e not in radio_top]
 
-    shows: list[dict[str, Any]] = []
-    latest_rail: list[dict[str, Any]] = []
+    shows: list[dict[str, Any]] = list(full_f1_shows)
+    latest_rail: list[dict[str, Any]] = list(full_f1_latest)
 
     if race_hl:
         shows.append(_write_show(root, "f1_new_races", {
@@ -521,7 +624,7 @@ def build_f1() -> None:
             "category": "NEW · أحدث السباقات",
             "avatar": race_hl[0]["thumb"],
         }, race_hl[:36]))
-        for ep in race_hl[:16]:
+        for ep in race_hl[:8]:
             latest_rail.append({
                 "id": ep["id"],
                 "vid": ep["vid"],
@@ -565,12 +668,12 @@ def build_f1() -> None:
         "updated_at": _now_iso(),
         "total_shows": len(shows),
         "total_episodes": total_eps,
-        "categories": ["الكل", "NEW · أحدث السباقات", "وثائقيات ومسلسلات F1", "لقطات وتحليلات F1"],
+        "categories": ["الكل", "NEW · أحدث السباقات", "سباقات كاملة", "وثائقيات ومسلسلات F1", "لقطات وتحليلات F1"],
         "latest": latest_rail[:16],
         "shows": shows,
     }
     (root / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[f1] {len(shows)} shows, {total_eps} episodes, {len(catalog['latest'])} latest items")
+    print(f"[f1] {len(shows)} shows ({len(full_f1_shows)} verified full-race hubs), {total_eps} episodes, {len(catalog['latest'])} latest items")
 
 
 if __name__ == "__main__":
