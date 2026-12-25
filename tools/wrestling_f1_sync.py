@@ -18,6 +18,8 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -318,21 +320,151 @@ def _fetch_mmareplays_ufc(max_events: int = 10) -> tuple[list[dict[str, Any]], l
     return shows, latest_items
 
 
+def _myseed_hls_url(page_url: str) -> str:
+    import base64
+    b = base64.urlsafe_b64encode(page_url.encode("utf-8")).decode("ascii").rstrip("=")
+    return f"https://panel.greentv.uk/api/v1/vod/myseed/hls/{b}.m3u8"
+
+
+def _fetch_myseed_wwe(max_pages: int = 8) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Scrape full Arabic-subtitled WWE/wrestling shows from https://myseed.sbs/category/wwe-shows/
+    and wrap each show with the native panel.greentv.uk HLS proxy."""
+    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0"}
+    seen_urls: set[str] = set()
+    all_items: list[dict[str, str]] = []
+    block_pat = re.compile(
+        r'<a[^>]+href="(https?://myseed\.sbs/[^"]+)"[^>]*title="([^"]+)"[\s\S]{0,600}?(?:data-src|src)="(https?://myseed\.sbs/wp-content/uploads/[^"]+)"',
+        re.I,
+    )
+    for page in range(1, max_pages + 1):
+        u = "https://myseed.sbs/category/wwe-shows/" if page == 1 else f"https://myseed.sbs/category/wwe-shows/page/{page}/"
+        try:
+            html = urllib.request.urlopen(urllib.request.Request(u, headers=hdrs), timeout=15).read().decode("utf-8", "replace")
+        except Exception:
+            break
+        added_on_page = 0
+        for href, title, img in block_pat.findall(html):
+            if href in seen_urls:
+                continue
+            low = (title + " " + urllib.parse.unquote(href)).lower()
+            if not any(k in low for k in ("wwe", "raw", "smackdown", "nxt", "aew", "tna", "ufc", "عرض", "مصارع", "راو", "سماك", "راسلمينيا", "wrestlemania")):
+                continue
+            seen_urls.add(href)
+            hls = _myseed_hls_url(href)
+            clean_t = re.sub(r"\s+", " ", title).strip()
+            all_items.append({
+                "id": hls,
+                "vid": hls,
+                "title": clean_t,
+                "url": hls,
+                "page_url": href,
+                "thumb": img,
+                "duration": "عرض كامل · مترجم",
+                "published": "",
+            })
+            added_on_page += 1
+        if added_on_page == 0:
+            break
+
+    if not all_items:
+        return [], []
+
+    raw_eps, sd_eps, nxt_eps, aew_eps, ppv_eps = [], [], [], [], []
+    for ep in all_items:
+        low = ep["title"].lower()
+        if "aew" in low:
+            aew_eps.append(ep)
+        elif "raw" in low or "الرو" in low or "راو" in low:
+            raw_eps.append(ep)
+        elif "smackdown" in low or "سماك" in low:
+            sd_eps.append(ep)
+        elif "nxt" in low:
+            nxt_eps.append(ep)
+        else:
+            ppv_eps.append(ep)
+
+    def _strip(eps: list[dict[str, str]]) -> list[dict[str, str]]:
+        return [{k: v for k, v in e.items() if k != "page_url"} for e in eps]
+
+    shows: list[dict[str, Any]] = []
+    # NEW latest WWE full shows card
+    new_eps = _strip(all_items[:30])
+    shows.append(_write_show(REPO / "wrestling", "myseed_wwe_new", {
+        "name": "WWE · أحدث العروض الكاملة مترجمة (NEW)",
+        "creator": "MySeed · عروض كاملة مترجمة للعربية · HLS مباشر",
+        "category": "NEW · أحدث العروض",
+        "avatar": new_eps[0]["thumb"],
+    }, new_eps))
+
+    if raw_eps:
+        shows.append(_write_show(REPO / "wrestling", "myseed_wwe_raw", {
+            "name": "WWE Monday Night RAW · كامل مترجم",
+            "creator": "WWE RAW · عروض كاملة مترجمة للعربية · MySeed",
+            "category": "WWE",
+            "avatar": raw_eps[0]["thumb"],
+        }, _strip(raw_eps)))
+    if sd_eps:
+        shows.append(_write_show(REPO / "wrestling", "myseed_wwe_smackdown", {
+            "name": "WWE SmackDown Live · كامل مترجم",
+            "creator": "WWE SmackDown · عروض كاملة مترجمة للعربية · MySeed",
+            "category": "WWE",
+            "avatar": sd_eps[0]["thumb"],
+        }, _strip(sd_eps)))
+    if ppv_eps:
+        shows.append(_write_show(REPO / "wrestling", "myseed_wwe_ppv", {
+            "name": "WWE PPV & Specials · المهرجانات الكاملة مترجمة",
+            "creator": "WrestleMania · Royal Rumble · SummerSlam · Survivor Series",
+            "category": "WWE",
+            "avatar": ppv_eps[0]["thumb"],
+        }, _strip(ppv_eps)))
+    if nxt_eps:
+        shows.append(_write_show(REPO / "wrestling", "myseed_wwe_nxt", {
+            "name": "WWE NXT · كامل مترجم",
+            "creator": "WWE NXT · عروض كاملة مترجمة للعربية · MySeed",
+            "category": "WWE",
+            "avatar": nxt_eps[0]["thumb"],
+        }, _strip(nxt_eps)))
+    if aew_eps:
+        shows.append(_write_show(REPO / "wrestling", "myseed_aew", {
+            "name": "AEW · عروض كاملة مترجمة",
+            "creator": "AEW · عروض كاملة مترجمة للعربية · MySeed",
+            "category": "AEW",
+            "avatar": aew_eps[0]["thumb"],
+        }, _strip(aew_eps)))
+
+    latest_items = [{
+        "id": ep["id"],
+        "vid": ep["vid"],
+        "title": ep["title"],
+        "url": ep["url"],
+        "thumb": ep["thumb"],
+        "duration": "عرض كامل · مترجم",
+        "category": "NEW · أحدث العروض",
+        "creator": "WWE · مترجم (MySeed)",
+        "show_id": "myseed_wwe_new",
+        "show_name": "WWE · أحدث العروض الكاملة مترجمة",
+    } for ep in new_eps[:10]]
+    return shows, latest_items
+
+
 def build_wrestling() -> None:
     root = REPO / "wrestling"
     root.mkdir(parents=True, exist_ok=True)
 
-    # Remove old individual-match YouTube JSON files if present
+    # Remove old JSON files if present
     shows_dir = root / "shows"
     if shows_dir.exists():
         for p in shows_dir.glob("*.json"):
             p.unlink()
 
-    # 1. UFC Full Events from mmareplays.com/ufc/
+    # 1. Full Arabic-subtitled WWE shows from myseed.sbs/category/wwe-shows/ (native HLS)
+    ms_shows, ms_latest = _fetch_myseed_wwe(max_pages=8)
+
+    # 2. UFC Full Events from mmareplays.com/ufc/
     mma_shows, mma_latest = _fetch_mmareplays_ufc(max_events=8)
 
-    # 2. Full shows / full seasons ONLY (no individual YouTube match clips)
-    shows: list[dict[str, Any]] = list(mma_shows) + [
+    # 3. Plus+ Full shows / full seasons (auto-filtered by health_monitor.py)
+    shows: list[dict[str, Any]] = list(ms_shows) + list(mma_shows) + [
         # NEW ongoing 2025-2026 full shows
         _plus_show("wwe_unreal_plus", "WWE: Unreal · جديد 2025–2026", "WWE: Unreal", "WWE · عروض كاملة · Plus+ 1080p · NEW 2025–2026", "NEW · أحدث العروض", 289485, "tt36614693", 15),
         # WWE Full Shows
@@ -362,11 +494,11 @@ def build_wrestling() -> None:
         "total_shows": len(shows),
         "total_episodes": total_eps,
         "categories": ["الكل", "NEW · أحدث العروض", "WWE", "UFC", "WCW", "AEW", "TNA"],
-        "latest": mma_latest[:12],
+        "latest": ms_latest[:8] + mma_latest[:6],
         "shows": shows,
     }
     (root / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[wrestling] {len(shows)} full shows ({len(mma_shows)} UFC mmareplays events), {total_eps} episodes")
+    print(f"[wrestling] {len(shows)} full shows ({len(ms_shows)} MySeed WWE, {len(mma_shows)} UFC mmareplays), {total_eps} episodes")
 
 
 def build_f1() -> None:

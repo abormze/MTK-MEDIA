@@ -1,0 +1,461 @@
+{
+  "id": "myseed_wwe_ppv",
+  "name": "WWE PPV & Specials · المهرجانات الكاملة مترجمة",
+  "creator": "WrestleMania · Royal Rumble · SummerSlam · Survivor Series",
+  "category": "WWE",
+  "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/938418282_1191816173789331_2188176961612831932_n-253x450.webp",
+  "updated_at": "2026-12-25T14:51:24Z",
+  "episode_count": 45,
+  "episodes": [
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utam9obi1jZW5hLWNsYXNzaWMtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utam9obi1jZW5hLWNsYXNzaWMtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE John Cena Classic 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utam9obi1jZW5hLWNsYXNzaWMtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/938418282_1191816173789331_2188176961612831932_n-253x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 0
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Wrestlepalooza 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/n18NpTq0IUIZO2ANz94I8QrIBAj-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 1
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLXdhcmdhbWVzLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLXdhcmdhbWVzLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Survivor Series WarGames 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLXdhcmdhbWVzLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/11/bd0RIvxejjzn3aaromB6MXNDmVP-299x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 2
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Crown Jewel 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/11/610Cv9gRQLAmwm2a0iCfEWGNFtG-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 3
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Money in the Bank 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/10/830594624_2099471360671113_7718054850144976828_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 4
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbmlnaHQtb2YtY2hhbXBpb25zLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbmlnaHQtb2YtY2hhbXBpb25zLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Night of Champions 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbmlnaHQtb2YtY2hhbXBpb25zLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/06/jPWp1JcSLLcnhjOTFU3iUeURxph-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 5
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtaW4taXRhbHktMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtaW4taXRhbHktMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Clash in Italy 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtaW4taXRhbHktMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/06/yaX9DGhSP2wUpPEGeww8nBMb8Iw-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 6
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi1iYWNrbGFzaC10YW1wYS0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi1iYWNrbGFzaC10YW1wYS0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض Backlash Tampa 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi1iYWNrbGFzaC10YW1wYS0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/05/gQS2Sn0iodpjsMHQYLrHDL0Y13-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 7
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00Mi1uaWdodC0yLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00Mi1uaWdodC0yLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض رسلمينيا WWE WrestleMania 42 Night 2 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00Mi1uaWdodC0yLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/04/671818502_18074383667649518_6453683343917572162_n-338x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 8
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00Mi1uaWdodC0xLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00Mi1uaWdodC0xLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض رسلمينيا WWE WrestleMania 42 Night 1 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00Mi1uaWdodC0xLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/04/oJyELpYHqW7qtEOsqDtar3mBswv-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 9
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Elimination Chamber 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/03/642845120_1476477030517033_6598082936007790357_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 10
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utcm95YWwtcnVtYmxlLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utcm95YWwtcnVtYmxlLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Royal Rumble 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utcm95YWwtcnVtYmxlLTIwMjYtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/02/f9NOLejYqlbiAUFs6gvEads79OK-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 11
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0yNC0wMS0yMDI2Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0yNC0wMS0yMDI2Lw.m3u8",
+      "title": "عرض WWE Main Event 24.01.2026",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0yNC0wMS0yMDI2Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/01/618061311_1449325163232220_290196160856013461_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 12
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0xMy0xMi0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0xMy0xMi0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Main Event 13.12.2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0xMy0xMi0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/12/600209593_1419057056259031_6707793819107587530_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 13
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLXdhcmdhbWVzLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLXdhcmdhbWVzLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Survivor Series WarGames 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLXdhcmdhbWVzLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/11/591738554_1408907617273975_2340650474047063334_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 14
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0wMS0xMS0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0wMS0xMS0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Main Event 01.11.2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0wMS0xMS0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/11/571277022_1386989749465762_2274394022639540000_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 15
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Crown Jewel 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/10/iA2SexIKmmZGbQaZK10YIen3AKv-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 16
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Wrestlepalooza 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/09/nigCd4SaacDaLZSKsXWWnDMqJtM-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 17
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtaW4tcGFyaXMtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtaW4tcGFyaXMtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Clash in Paris 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtaW4tcGFyaXMtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/09/lZIC936A9r6c94XVzY2AqNZYlmC-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 18
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI1LXN1bmRheS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI1LXN1bmRheS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Summerslam 2025 Sunday مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI1LXN1bmRheS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/08/1fQz1Tdop0TA4HIDTDeHCDZEBxP-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 19
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI1LXNhdHVyZGF5LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI1LXNhdHVyZGF5LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Summerslam 2025 Saturday مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI1LXNhdHVyZGF5LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/08/indblmC8wcPffpGBPFDvFMnFkgc-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 20
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZXZvbHV0aW9uLTIwMjUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZXZvbHV0aW9uLTIwMjUv.m3u8",
+      "title": "عرض WWE Evolution 2025",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZXZvbHV0aW9uLTIwMjUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/07/518354216_1297957398368998_5425587669733000852_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 21
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc2F0dXJkYXktbWFpbi1ldmVudC0xMi0wNy0yMDI1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc2F0dXJkYXktbWFpbi1ldmVudC0xMi0wNy0yMDI1Lw.m3u8",
+      "title": "عرض WWE Saturday Main Event 12.07.2025",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc2F0dXJkYXktbWFpbi1ldmVudC0xMi0wNy0yMDI1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/07/517369487_1297286585102746_2536592848543831350_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 22
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbmlnaHQtb2YtY2hhbXBpb25zLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbmlnaHQtb2YtY2hhbXBpb25zLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Night of Champions 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbmlnaHQtb2YtY2hhbXBpb25zLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/06/513951006_1286791159485622_7718985236916402138_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 23
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Money in the Bank 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/06/504351235_1270630484435023_4507041422059249090_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 24
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc2F0dXJkYXktbmlnaHRzLW1haW4tZXZlbnQteHh4aXgtMjAyNS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc2F0dXJkYXktbmlnaHRzLW1haW4tZXZlbnQteHh4aXgtMjAyNS8.m3u8",
+      "title": "عرض WWE Saturday Nights Main Event XXXIX 2025",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc2F0dXJkYXktbmlnaHRzLW1haW4tZXZlbnQteHh4aXgtMjAyNS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/05/500031134_1261491232015615_7238358442088396621_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 25
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFja2xhc2gtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFja2xhc2gtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Backlash 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFja2xhc2gtMjAyNS0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/05/495335312_1251964226301649_774150993769828002_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 26
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MS1uaWdodC0yLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MS1uaWdodC0yLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض رسلمينيا WWE WrestleMania 41 Night 2 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MS1uaWdodC0yLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/04/ppR5K0MUCAeCNAiqW1iTOxkLFzp-318x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 27
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MS1uaWdodC0xLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MS1uaWdodC0xLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض رسلمينيا WWE WrestleMania 41 Night 1 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MS1uaWdodC0xLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/04/jzPK38qZBUxbsegnF5MlqLdaEFq-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 28
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Elimination Chamber 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI1LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/03/482659935_18303318535236590_157218908472458126_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 29
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utcm95YWwtcnVtYmxlLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utcm95YWwtcnVtYmxlLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Royal Rumble 2025 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utcm95YWwtcnVtYmxlLTIwMjUtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/02/475513750_1181467110018028_6234056912817864751_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 30
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0yNS0wMS0yMDI1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0yNS0wMS0yMDI1Lw.m3u8",
+      "title": "عرض WWE Main Event 25.01.2025",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0yNS0wMS0yMDI1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2025/01/475069545_1176730490491690_86998467839334982_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 31
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0xNC0xMi0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0xNC0xMi0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Main Event 14.12.2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbWFpbi1ldmVudC0xNC0xMi0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/12/470195894_1147909506707122_2588672948582910756_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 32
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Survivor Series 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3Vydml2b3Itc2VyaWVzLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/12/468624976_1138343610997045_6682026796539741804_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 33
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Crown Jewel 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY3Jvd24tamV3ZWwtMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/11/465273232_1118119529686120_2329476757745338893_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 34
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFkLWJsb29kLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFkLWJsb29kLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Bad Blood 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFkLWJsb29kLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/10/462002375_1098560368308703_7197836054484174006_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 35
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFzaC1pbi1iZXJsaW4tMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFzaC1pbi1iZXJsaW4tMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Bash In Berlin 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFzaC1pbi1iZXJsaW4tMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/08/457500298_885622336956590_3078175201060482716_n-350x417.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 36
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Summerslam 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utc3VtbWVyc2xhbS0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/08/mYyzNhcqOnI2V7mDdS3jpArl9ro-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 37
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Money in the Bank 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtbW9uZXktaW4tdGhlLWJhbmstMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/07/450164519_1039967070834700_2763415588490069837_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 38
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtYXQtdGhlLWNhc3RsZS0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtYXQtdGhlLWNhc3RsZS0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Clash At The Castle 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtY2xhc2gtYXQtdGhlLWNhc3RsZS0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/06/Poster_clash_at_the_castle-304x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 39
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Uta2luZy1hbmQtcXVlZW4tb2YtdGhlLXJpbmctMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Uta2luZy1hbmQtcXVlZW4tb2YtdGhlLXJpbmctMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE King And Queen Of The Ring 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Uta2luZy1hbmQtcXVlZW4tb2YtdGhlLXJpbmctMjAyNC0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/05/Poster_K_Q_OFTHERING-304x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 40
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFja2xhc2gtZnJhbmNlLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFja2xhc2gtZnJhbmNlLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض WWE Backlash France 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtYmFja2xhc2gtZnJhbmNlLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/05/photo_5888513975610622073_y-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 41
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MC1uaWdodC0yLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MC1uaWdodC0yLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض رسلمينيا WWE WrestleMania 40 Night 2 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MC1uaWdodC0yLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/04/1S6DYUGIOvNjmFAFyuIG5vlMsQC-scaled-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 42
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MC1uaWdodC0xLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MC1uaWdodC0xLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "title": "عرض رسلمينيا WWE WrestleMania 40 Night 1 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjElZDglYjMlZDklODQlZDklODUlZDklOGElZDklODYlZDklOGElZDglYTctd3dlLXdyZXN0bGVtYW5pYS00MC1uaWdodC0xLTIwMjQtJWQ5JTg1JWQ4JWFhJWQ4JWIxJWQ4JWFjJWQ5JTg1Lw.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/04/lYjstaTvdJoTPYrIYL6jhXj6EY5-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 43
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض WWE Elimination Chamber 2024 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2UtZWxpbWluYXRpb24tY2hhbWJlci0yMDI0LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2024/02/429686270_812845600869448_1233051588926576283_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "published": "",
+      "rank": 44
+    }
+  ]
+}

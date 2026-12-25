@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated_at": "2026-12-25T13:12:47Z",
-  "total_shows": 20,
-  "total_episodes": 7289,
+  "updated_at": "2026-12-25T14:52:24Z",
+  "total_shows": 24,
+  "total_episodes": 7639,
   "categories": [
     "الكل",
     "NEW · أحدث العروض",
@@ -13,6 +13,102 @@
     "TNA"
   ],
   "latest": [
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0yMS0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0yMS0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض الرو WWE RAW 21.12.2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0yMS0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/969779668_2245888719680592_4331421242157497222_n-338x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMTgtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMTgtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض سماك داون لايف WWE Smackdown Live 18.12.2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMTgtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/958182435_4717085035275287_4313063307243831332_n-338x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utam9obi1jZW5hLWNsYXNzaWMtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utam9obi1jZW5hLWNsYXNzaWMtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE John Cena Classic 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utam9obi1jZW5hLWNsYXNzaWMtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/938418282_1191816173789331_2188176961612831932_n-253x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0xNC0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0xNC0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض الرو WWE RAW 14.12.2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0xNC0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/2bZ5c9sHbzApWVIsUoWztg43EgB-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض WWE Wrestlepalooza 2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi13d2Utd3Jlc3RsZXBhbG9vemEtMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/n18NpTq0IUIZO2ANz94I8QrIBAj-300x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMTEtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMTEtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض سماك داون لايف WWE Smackdown Live 11.12.2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMTEtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/946878711_1174873351968732_877872845428981954_n-338x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0wNy0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0wNy0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "title": "عرض الرو WWE RAW 07.12.2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0wNy0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/933398678_1930827641427117_3537394031724295045_n-350x438.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMDQtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMDQtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض سماك داون لايف WWE Smackdown Live 04.12.2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMDQtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/933122447_1189942190277850_3404121741501424409_n-338x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
     {
       "id": "https://mmareplays.com/embed/iMz6gi30jniJViGcT2iAbY2pcIWCLZIaWd4zdcIn_OspgOE/",
       "vid": "https://mmareplays.com/embed/iMz6gi30jniJViGcT2iAbY2pcIWCLZIaWd4zdcIn_OspgOE/",
@@ -84,81 +180,53 @@
       "creator": "UFC · mmareplays.com",
       "show_id": "mma_ufc_latest",
       "show_name": "UFC LATEST · عرض UFC كامل (NEW)"
-    },
-    {
-      "id": "https://mmareplays.com/embed/qDtLMZx73-tYodBvnndRnnxe4VbTokKg2Vm8N0b2X7kchvM/",
-      "vid": "https://mmareplays.com/embed/qDtLMZx73-tYodBvnndRnnxe4VbTokKg2Vm8N0b2X7kchvM/",
-      "title": "Luke Riley vs Gabriel Santos Full Fight Replay",
-      "url": "https://mmareplays.com/embed/qDtLMZx73-tYodBvnndRnnxe4VbTokKg2Vm8N0b2X7kchvM/",
-      "thumb": "https://img.mmareplays.com/mma/fighters/luke-riley-7908d6d339b063af.avif",
-      "duration": "Full Replay",
-      "category": "NEW · أحدث العروض",
-      "creator": "UFC · mmareplays.com",
-      "show_id": "mma_ufc_latest",
-      "show_name": "UFC LATEST · عرض UFC كامل (NEW)"
-    },
-    {
-      "id": "https://mmareplays.com/embed/A9BzCbRrB_MQ4ZhnxucZ9gQe-Q570m2i6UGr1VbMvlOuFTg/",
-      "vid": "https://mmareplays.com/embed/A9BzCbRrB_MQ4ZhnxucZ9gQe-Q570m2i6UGr1VbMvlOuFTg/",
-      "title": "Levan Chokheli vs Islam Dulatov Full Fight Replay",
-      "url": "https://mmareplays.com/embed/A9BzCbRrB_MQ4ZhnxucZ9gQe-Q570m2i6UGr1VbMvlOuFTg/",
-      "thumb": "https://img.mmareplays.com/mma/fighters/levan-chokheli-f7f8af0e694ad6fa.avif",
-      "duration": "Full Replay",
-      "category": "NEW · أحدث العروض",
-      "creator": "UFC · mmareplays.com",
-      "show_id": "mma_ufc_latest",
-      "show_name": "UFC LATEST · عرض UFC كامل (NEW)"
-    },
-    {
-      "id": "https://mmareplays.com/embed/z2TbYYwjX-tYacA_jp8xnrxGUabjGpW7BcqfP6ptUpxWc9w/",
-      "vid": "https://mmareplays.com/embed/z2TbYYwjX-tYacA_jp8xnrxGUabjGpW7BcqfP6ptUpxWc9w/",
-      "title": "Jared Gordon vs Melquizael Costa Full Fight Replay",
-      "url": "https://mmareplays.com/embed/z2TbYYwjX-tYacA_jp8xnrxGUabjGpW7BcqfP6ptUpxWc9w/",
-      "thumb": "https://img.mmareplays.com/mma/fighters/jared-gordon-165bb16b97350523.avif",
-      "duration": "Full Replay",
-      "category": "NEW · أحدث العروض",
-      "creator": "UFC · mmareplays.com",
-      "show_id": "mma_ufc_334",
-      "show_name": "UFC 334 · عرض UFC كامل"
-    },
-    {
-      "id": "https://mmareplays.com/embed/qAUB-0ItlRFu7wq10EGr1CqAKxztVGncIs_wbr37UgIQoTU/",
-      "vid": "https://mmareplays.com/embed/qAUB-0ItlRFu7wq10EGr1CqAKxztVGncIs_wbr37UgIQoTU/",
-      "title": "Donte Johnson vs Cesar Almeida Full Fight Replay",
-      "url": "https://mmareplays.com/embed/qAUB-0ItlRFu7wq10EGr1CqAKxztVGncIs_wbr37UgIQoTU/",
-      "thumb": "https://img.mmareplays.com/mma/fighters/donte-johnson-eebcd34590caf9fb.avif",
-      "duration": "Full Replay",
-      "category": "NEW · أحدث العروض",
-      "creator": "UFC · mmareplays.com",
-      "show_id": "mma_ufc_334",
-      "show_name": "UFC 334 · عرض UFC كامل"
-    },
-    {
-      "id": "https://mmareplays.com/embed/TxfuLlnwEtylWpXgW-wMafEVhGmWKXzRRQ6Gc8WXJvuKKfU/",
-      "vid": "https://mmareplays.com/embed/TxfuLlnwEtylWpXgW-wMafEVhGmWKXzRRQ6Gc8WXJvuKKfU/",
-      "title": "Jim Miller vs Terrance McKinney Full Fight Replay",
-      "url": "https://mmareplays.com/embed/TxfuLlnwEtylWpXgW-wMafEVhGmWKXzRRQ6Gc8WXJvuKKfU/",
-      "thumb": "https://img.mmareplays.com/mma/fighters/jim-miller-71638739cbf4490a.avif",
-      "duration": "Full Replay",
-      "category": "NEW · أحدث العروض",
-      "creator": "UFC · mmareplays.com",
-      "show_id": "mma_ufc_334",
-      "show_name": "UFC 334 · عرض UFC كامل"
-    },
-    {
-      "id": "https://mmareplays.com/embed/wtKyzg2oxizZIlmgDyTYOd3dOMmiES5fpXvgmyHNxDTJQGo/",
-      "vid": "https://mmareplays.com/embed/wtKyzg2oxizZIlmgDyTYOd3dOMmiES5fpXvgmyHNxDTJQGo/",
-      "title": "Macy Chiasson vs Bia Mesquita Full Fight Replay",
-      "url": "https://mmareplays.com/embed/wtKyzg2oxizZIlmgDyTYOd3dOMmiES5fpXvgmyHNxDTJQGo/",
-      "thumb": "https://img.mmareplays.com/mma/fighters/macy-chiasson-30239c262d899848.avif",
-      "duration": "Full Replay",
-      "category": "NEW · أحدث العروض",
-      "creator": "UFC · mmareplays.com",
-      "show_id": "mma_ufc_334",
-      "show_name": "UFC 334 · عرض UFC كامل"
     }
   ],
   "shows": [
+    {
+      "id": "myseed_wwe_new",
+      "name": "WWE · أحدث العروض الكاملة مترجمة (NEW)",
+      "orig_name": "WWE · أحدث العروض الكاملة مترجمة (NEW)",
+      "creator": "MySeed · عروض كاملة مترجمة للعربية · HLS مباشر",
+      "category": "NEW · أحدث العروض",
+      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/969779668_2245888719680592_4331421242157497222_n-338x450.webp",
+      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/969779668_2245888719680592_4331421242157497222_n-338x450.webp",
+      "episode_count": 30,
+      "file": "shows/myseed_wwe_new.json"
+    },
+    {
+      "id": "myseed_wwe_raw",
+      "name": "WWE Monday Night RAW · كامل مترجم",
+      "orig_name": "WWE Monday Night RAW · كامل مترجم",
+      "creator": "WWE RAW · عروض كاملة مترجمة للعربية · MySeed",
+      "category": "WWE",
+      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/969779668_2245888719680592_4331421242157497222_n-338x450.webp",
+      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/969779668_2245888719680592_4331421242157497222_n-338x450.webp",
+      "episode_count": 137,
+      "file": "shows/myseed_wwe_raw.json"
+    },
+    {
+      "id": "myseed_wwe_smackdown",
+      "name": "WWE SmackDown Live · كامل مترجم",
+      "orig_name": "WWE SmackDown Live · كامل مترجم",
+      "creator": "WWE SmackDown · عروض كاملة مترجمة للعربية · MySeed",
+      "category": "WWE",
+      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/958182435_4717085035275287_4313063307243831332_n-338x450.webp",
+      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/958182435_4717085035275287_4313063307243831332_n-338x450.webp",
+      "episode_count": 138,
+      "file": "shows/myseed_wwe_smackdown.json"
+    },
+    {
+      "id": "myseed_wwe_ppv",
+      "name": "WWE PPV & Specials · المهرجانات الكاملة مترجمة",
+      "orig_name": "WWE PPV & Specials · المهرجانات الكاملة مترجمة",
+      "creator": "WrestleMania · Royal Rumble · SummerSlam · Survivor Series",
+      "category": "WWE",
+      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/938418282_1191816173789331_2188176961612831932_n-253x450.webp",
+      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/938418282_1191816173789331_2188176961612831932_n-253x450.webp",
+      "episode_count": 45,
+      "file": "shows/myseed_wwe_ppv.json"
+    },
     {
       "id": "mma_ufc_335",
       "name": "UFC 335 · عرض UFC كامل (NEW)",
