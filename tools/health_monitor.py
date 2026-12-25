@@ -979,6 +979,86 @@ def probe_plus_hub_shows(repo_root: str) -> dict:
     }
 
 
+def probe_sources_vod(repo_root: str) -> list[str]:
+    """Sample every source in vod/sources.json:
+    - For json: series sources, verify at least 1 of 5 sampled series has episodes > 0.
+    - For direct panel.greentv.uk movie sources, verify at least 1 of 5 sampled URLs returns 200/206/302.
+    Returns URL prefixes of completely dead sources (auto-restored once working again).
+    """
+    src_path = os.path.join(repo_root, "vod", "sources.json")
+    if not os.path.exists(src_path):
+        return []
+    try:
+        with open(src_path, "r", encoding="utf-8") as f:
+            sources = json.load(f)
+    except Exception:
+        return []
+    dead_prefixes: list[str] = []
+    seen_pref: set[str] = set()
+    for s in sources:
+        cu = str(s.get("catUrl") or "").strip()
+        if not cu:
+            continue
+        try:
+            st, _, raw = fetch_raw(cu, timeout=12)
+            if st != 200:
+                continue
+            d = json.loads(raw.decode("utf-8", "replace"))
+            items = d if isinstance(d, list) else (d.get("items") or d.get("series") or d.get("movies") or [])
+            if not items:
+                continue
+            sample = items[:5]
+            u0 = str(sample[0].get("url") or "").strip()
+            if u0.startswith("json:") and "/" in u0[5:]:
+                pref = u0[: u0.rfind("/") + 1]
+                if pref in seen_pref:
+                    continue
+                seen_pref.add(pref)
+                alive = 0
+                for it in sample:
+                    eu = str(it.get("url") or "").strip()
+                    if not eu.startswith("json:"):
+                        continue
+                    est, _, eraw = fetch_raw(eu[5:], timeout=8)
+                    if est == 200:
+                        try:
+                            ed = json.loads(eraw.decode("utf-8", "replace"))
+                            if len(ed.get("episodes") or []) > 0:
+                                alive += 1
+                                break
+                        except Exception:
+                            pass
+                if alive == 0:
+                    dead_prefixes.append(pref)
+            elif u0.startswith("https://panel.greentv.uk/api/v1/vod/") and u0.endswith(".mp4"):
+                pref = u0[: u0.rfind("/") + 1]
+                if pref in seen_pref:
+                    continue
+                seen_pref.add(pref)
+                alive = 0
+                for it in sample:
+                    mu = str(it.get("url") or "").strip()
+                    if not mu.startswith("http"):
+                        continue
+                    req = urllib.request.Request(mu, headers={"User-Agent": UA, "Range": "bytes=0-1"})
+                    try:
+                        with urllib.request.urlopen(req, timeout=8) as r:
+                            if 200 <= r.status < 400:
+                                alive += 1
+                                break
+                    except urllib.error.HTTPError as e:
+                        if e.code in (206, 301, 302, 416):
+                            alive += 1
+                            break
+                    except Exception:
+                        pass
+                if alive == 0:
+                    dead_prefixes.append(pref)
+        except Exception:
+            continue
+    return sorted(set(dead_prefixes))
+
+
 def main():
     t0 = time.monotonic()
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1033,6 +1113,7 @@ def main():
         prev_dead_t123,
     )
     hub_info = probe_plus_hub_shows(repo_root)
+    dead_vod_prefixes = probe_sources_vod(repo_root)
 
     ok_cnt = sum(1 for v in checks.values() if v.get("ok"))
     fail_cnt = len(checks) - ok_cnt
@@ -1063,6 +1144,7 @@ def main():
         "dead_btolat_ids": dead_btolat,
         "dead_yt_ids": dead_yt,
         "dead_vod_urls": dead_vod_urls,
+        "dead_vod_prefixes": dead_vod_prefixes,
         "dead_ed_slugs": heb_info["dead_ed_slugs"],
         "dead_t123_slugs": heb_info["dead_t123_slugs"],
         "hebrew_health": heb_info["hebrew_health"],
