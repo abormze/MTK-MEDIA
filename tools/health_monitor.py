@@ -45,6 +45,7 @@ CATALOG_CHECKS = [
     ("topcinema_netflix", "https://abormze.github.io/MTK-MEDIA/vod/topcinema_netflix.json"),
     ("churros_vip", "https://abormze.github.io/MTK-MEDIA/vod/churros_vip.json"),
     ("plat_series", "https://abormze.github.io/MTK-MEDIA/vod/plat_series.json"),
+    ("dubbed_movies", "https://abormze.github.io/MTK-MEDIA/vod/dubbed_movies.json"),
     ("new_episodes", "https://panel.greentv.uk/api/v1/vod/series/new-episodes.json"),
     ("podcast", "https://abormze.github.io/MTK-MEDIA/podcasts/catalog.json"),
     ("programs", "https://abormze.github.io/MTK-MEDIA/programs/catalog.json"),
@@ -675,8 +676,9 @@ def probe_youtube_videos(
     heb_series: dict | None,
     heb_movies: dict | None,
     prev_dead_yt: set[str] | None = None,
+    dubbed_data: dict | None = None,
 ):
-    """Probe all YouTube video IDs (yt:...) across IPFL / ליגת העל, Highlights, and Hebrew VOD.
+    """Probe all YouTube video IDs (yt:...) across IPFL / ליגת העל, Highlights, Hebrew VOD, and Dubbed Movies.
     Only marks dead on explicit 404/401/403 (deleted/private/embed-blocked); transient errors
     preserve prior state; videos returning 200 are restored automatically.
     """
@@ -685,7 +687,7 @@ def probe_youtube_videos(
 
     def _collect(obj):
         if isinstance(obj, dict):
-            u = str(obj.get("url") or "")
+            u = str(obj.get("url") or obj.get("u") or "")
             if u.startswith("yt:"):
                 vid = u[3:].split("#", 1)[0].split("?", 1)[0].strip()
                 if vid:
@@ -699,7 +701,7 @@ def probe_youtube_videos(
             for it in obj:
                 _collect(it)
 
-    for src in (ipfl_data, hl_data, heb_series, heb_movies):
+    for src in (ipfl_data, hl_data, heb_series, heb_movies, dubbed_data):
         if src:
             _collect(src)
 
@@ -845,6 +847,7 @@ def main():
         payloads.get("hebrew_series"),
         payloads.get("hebrew_movies"),
         prev_dead_yt,
+        dubbed_data=payloads.get("dubbed_movies"),
     )
     dead_vod_urls, vod_url_alive, vod_url_total = probe_direct_vod_urls(
         payloads.get("hebrew_movies"),
