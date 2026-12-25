@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>TV GREEN Player</title>
+<link rel="preconnect" href="https://vidfast.pro" crossorigin/>
+<link rel="preconnect" href="https://vidfast.vc" crossorigin/>
+<link rel="preconnect" href="https://panel.greentv.uk" crossorigin/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,'Tajawal',sans-serif}
+#pf{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000;z-index:1}
+#subBox{position:fixed;bottom:14%;left:5%;right:5%;z-index:2147483647;text-align:center;pointer-events:none;direction:rtl;display:none}
+#subSpan{display:inline-block;max-width:94%;padding:6px 16px;border-radius:8px;background:rgba(0,0,0,.80);color:#fff;font-weight:700;font-size:clamp(16px,2.7vw,30px);line-height:1.45;text-shadow:0 2px 6px #000;white-space:pre-line}
+</style>
+</head>
+<body>
+<iframe id="pf" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="origin"></iframe>
+<div id="subBox"><span id="subSpan"></span></div>
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const src = qs.get('src') || '';
+  const sub = qs.get('sub') || '';
+  const pf = document.getElementById('pf');
+  const subBox = document.getElementById('subBox');
+  const subSpan = document.getElementById('subSpan');
+  if(src) pf.src = src;
+
+  let subOn = true, cues = [], lastT = 0, lastAt = performance.now(), isPlaying = false;
+
+  function parseVtt(txt){
+    const out = [];
+    if(!txt) return out;
+    const toSec = ts => {
+      const p = ts.trim().replace(',', '.').split(':').map(Number);
+      if(p.length === 3) return p[0]*3600 + p[1]*60 + p[2];
+      if(p.length === 2) return p[0]*60 + p[1];
+      return 0;
+    };
+    const blocks = String(txt).replace(/\r\n?/g, '\n').split(/\n\n+/);
+    for(const b of blocks){
+      const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+      const ti = lines.findIndex(l => l.includes('-->'));
+      if(ti < 0) continue;
+      const m = lines[ti].match(/([\d:.]+)\s*-->\s*([\d:.]+)/);
+      if(!m) continue;
+      const t = lines.slice(ti + 1).join('\n').replace(/<[^>]+>/g, '').trim();
+      if(t) out.push({ s: toSec(m[1]), e: toSec(m[2]), t });
+    }
+    return out;
+  }
+
+  function loadSub(u){
+    if(!u) return;
+    fetch(u).then(r => r.ok ? r.text() : '').then(txt => {
+      cues = parseVtt(txt);
+      if(!cues.length && u.includes('lang=ar')){
+        fetch(u.replace('lang=ar', 'lang=en')).then(r => r.ok ? r.text() : '').then(et => {
+          if(!cues.length) cues = parseVtt(et);
+        }).catch(() => {});
+      }
+    }).catch(() => {});
+  }
+  loadSub(sub);
+
+  window.addEventListener('message', ev => {
+    let d = ev && ev.data;
+    if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){ return; } }
+    if(!d || typeof d !== 'object') return;
+    if(d.tvgreenCmd === 'toggleSub'){
+      subOn = !subOn;
+      if(!subOn) subBox.style.display = 'none';
+      return;
+    }
+    const p = (d.type === 'PLAYER_EVENT' && d.data) ? d.data : (d.event ? d : null);
+    if(!p) return;
+    if(typeof p.currentTime === 'number' && isFinite(p.currentTime)){
+      lastT = p.currentTime;
+      lastAt = performance.now();
+    }
+    if(typeof p.playing === 'boolean' || typeof p.paused === 'boolean'){
+      isPlaying = (p.playing === true || p.paused === false) && !p.buffering;
+      lastAt = performance.now();
+    } else if(p.event === 'play' || p.event === 'timeupdate' || p.event === 'playerstatus'){
+      isPlaying = !p.buffering;
+      lastAt = performance.now();
+    } else if(p.event === 'pause' || p.event === 'ended'){
+      isPlaying = false;
+    }
+  });
+
+  setInterval(() => {
+    try{ if(pf.contentWindow) pf.contentWindow.postMessage({command: 'getStatus'}, '*'); }catch(e){}
+  }, 1000);
+
+  setInterval(() => {
+    if(!subOn || !cues.length){ subBox.style.display = 'none'; return; }
+    const nowT = isPlaying ? (lastT + (performance.now() - lastAt) / 1000) : lastT;
+    if(nowT <= 0 && !isPlaying){ subBox.style.display = 'none'; return; }
+    let txt = '';
+    for(let i = 0; i < cues.length; i++){
+      const c = cues[i];
+      if(nowT >= c.s && nowT <= c.e){ txt = txt ? (txt + '\n' + c.t) : c.t; }
+      else if(c.s > nowT) break;
+    }
+    if(txt){ subSpan.textContent = txt; subBox.style.display = 'block'; }
+    else { subBox.style.display = 'none'; }
+  }, 200);
+})();
+</script>
+</body>
+</html>

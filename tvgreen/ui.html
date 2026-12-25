@@ -1892,6 +1892,9 @@ function openVidsrcOverlay(title, servers, subUrl){
   ttl.textContent = title || '';
   ttl.style.cssText = 'color:#fff;font-weight:700;font-size:13px;white-space:nowrap;margin-inline-end:8px;text-shadow:0 1px 4px #000';
   bar.appendChild(ttl);
+  const _wrapUrl = u => subUrl
+    ? ('https://abormze.github.io/MTK-MEDIA/tvgreen/player.html?src=' + encodeURIComponent(u) + '&sub=' + encodeURIComponent(subUrl))
+    : u;
   const btns = [];
   servers.forEach((srv, idx) => {
     const b = document.createElement('button');
@@ -1900,22 +1903,14 @@ function openVidsrcOverlay(title, servers, subUrl){
     b.onclick = () => {
       btns.forEach(x => x.style.background = 'rgba(15,23,42,.75)');
       b.style.background = '#10B981';
-      frame.src = srv.url;
+      frame.src = _wrapUrl(srv.url);
       showBar();
     };
     btns.push(b);
     bar.appendChild(b);
   });
-  frame.src = servers[0].url;
+  frame.src = _wrapUrl(servers[0].url);
   let subOn = true;
-  let subCues = [];
-  let lastT = 0, lastAt = performance.now(), isPlaying = false;
-  const subBox = document.createElement('div');
-  subBox.id = 'ytSubBox';
-  subBox.style.cssText = 'position:fixed;bottom:11%;left:6%;right:6%;z-index:2147483647;text-align:center;pointer-events:none;direction:rtl;display:none';
-  const subSpan = document.createElement('span');
-  subSpan.style.cssText = 'display:inline-block;max-width:92%;padding:5px 14px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font-weight:700;font-size:clamp(16px,2.5vw,28px);line-height:1.45;text-shadow:0 2px 4px #000;white-space:pre-line';
-  subBox.appendChild(subSpan);
   if(subUrl){
     const ccBtn = document.createElement('button');
     ccBtn.textContent = 'CC عربي';
@@ -1923,68 +1918,16 @@ function openVidsrcOverlay(title, servers, subUrl){
     ccBtn.onclick = () => {
       subOn = !subOn;
       ccBtn.style.background = subOn ? '#10B981' : 'rgba(15,23,42,.75)';
-      if(!subOn) subBox.style.display = 'none';
+      try{ if(frame.contentWindow) frame.contentWindow.postMessage({tvgreenCmd:'toggleSub'}, '*'); }catch(e){}
       showBar();
     };
     bar.appendChild(ccBtn);
-    fetch(subUrl).then(r => r.ok ? r.text() : '').then(txt => {
-      subCues = _parseVttCues(txt);
-      if(!subCues.length && subUrl.includes('lang=ar')){
-        const enUrl = subUrl.replace('lang=ar', 'lang=en');
-        fetch(enUrl).then(r => r.ok ? r.text() : '').then(et => {
-          if(!subCues.length){ const ec = _parseVttCues(et); if(ec.length) subCues = ec; }
-        }).catch(() => {});
-      }
-    }).catch(() => {});
   }
-  const onMsg = ev => {
-    let d = ev && ev.data;
-    if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){ return; } }
-    if(!d || typeof d !== 'object') return;
-    const payload = (d.type === 'PLAYER_EVENT' && d.data) ? d.data : (d.event ? d : null);
-    if(!payload) return;
-    if(typeof payload.currentTime === 'number' && isFinite(payload.currentTime)){
-      lastT = payload.currentTime;
-      lastAt = performance.now();
-    }
-    if(typeof payload.playing === 'boolean' || typeof payload.paused === 'boolean'){
-      isPlaying = (payload.playing === true || payload.paused === false) && !payload.buffering;
-      lastAt = performance.now();
-    } else if(payload.event === 'play' || payload.event === 'timeupdate' || payload.event === 'playerstatus'){
-      isPlaying = !payload.buffering;
-      lastAt = performance.now();
-    } else if(payload.event === 'pause' || payload.event === 'ended'){
-      isPlaying = false;
-    }
-  };
-  window.addEventListener('message', onMsg);
-  const pollTimer = setInterval(() => {
-    try{ if(frame.contentWindow) frame.contentWindow.postMessage({command: 'getStatus'}, '*'); }catch(e){}
-  }, 1200);
-  const subTimer = setInterval(() => {
-    if(!subOn || !subCues.length){ subBox.style.display = 'none'; return; }
-    const nowT = isPlaying ? (lastT + (performance.now() - lastAt) / 1000) : lastT;
-    if(nowT <= 0 && !isPlaying){ subBox.style.display = 'none'; return; }
-    let txt = '';
-    for(let i = 0; i < subCues.length; i++){
-      const c = subCues[i];
-      if(nowT >= c.s && nowT <= c.e){ txt = txt ? (txt + '\n' + c.t) : c.t; }
-      else if(c.s > nowT) break;
-    }
-    if(txt){ subSpan.textContent = txt; subBox.style.display = 'block'; }
-    else { subBox.style.display = 'none'; }
-  }, 200);
-  el._cleanup = () => {
-    window.removeEventListener('message', onMsg);
-    clearInterval(pollTimer);
-    clearInterval(subTimer);
-    clearTimeout(hideT);
-  };
+  el._cleanup = () => { clearTimeout(hideT); };
   el._showBar = showBar;
   el._bar = bar;
   el._prevFocus = document.querySelector('.tv-focus');
   el.appendChild(frame);
-  el.appendChild(subBox);
   el.appendChild(topTrigger);
   el.appendChild(bar);
   document.body.appendChild(el);
