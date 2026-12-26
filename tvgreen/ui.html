@@ -2706,7 +2706,13 @@ function renderVipHub(){
   const allEntries = [
     ...movies.map(m => ({ ...m, _isSeries:false })),
     ...series.map(s => ({ ...s, _isSeries:true })),
-  ].sort((a, b) => (b.added_at || 0) - (a.added_at || 0));
+  ].sort((a, b) => {
+    const a26 = _vipIs2026(a) ? 1 : 0;
+    const b26 = _vipIs2026(b) ? 1 : 0;
+    if(b26 !== a26) return b26 - a26;
+    if(a26 && b26 && a._isSeries !== b._isSeries) return a._isSeries ? 1 : -1;
+    return (b.added_at || 0) - (a.added_at || 0);
+  });
 
   const dynGroups = Array.from(new Set(cleanedItems.map(x => x.group).filter(Boolean)));
   const extraPills = dynGroups
@@ -2779,7 +2785,15 @@ function renderVipHub(){
 
     let html = '';
 
-    // 1. 🏆 Top 10 Netflix-style numbered rail (gold — prioritizes 2026 releases first)
+    // 1. 🆕 NEW · Strictly 2026 movies & releases FIRST at the very top (emerald)
+    const only2026 = list.filter(_vipIs2026);
+    if(only2026.length){
+      html += rowHtml('new2026', '🆕 أفلام وإصدارات 2026 · أول القائمة', '#10b981',
+        'linear-gradient(135deg,rgba(16,185,129,.20),rgba(14,16,24,.86))',
+        only2026.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '2026')).join(''), only2026, false);
+    }
+
+    // 2. 🏆 Top 10 Netflix-style numbered rail (gold — prioritizes 2026 releases first)
     const top10Pool = list.filter(x => _vipIs2026(x) && x.img)
       .concat(list.filter(x => !_vipIs2026(x) && x.img))
       .concat(list.filter(x => !x.img));
@@ -2787,14 +2801,6 @@ function renderVipHub(){
     html += rowHtml('top10', '🏆 Top 10 الأكثر مشاهدة في VIP', '#f59e0b',
       'linear-gradient(135deg,rgba(245,158,11,.20),rgba(14,16,24,.86))',
       top10.map((it, i) => _vipTop10CardHtml(it, it._isSeries, i + 1)).join(''), top10, true);
-
-    // 2. 🆕 NEW · Strictly 2026 releases rail (emerald)
-    const only2026 = list.filter(_vipIs2026);
-    if(only2026.length){
-      html += rowHtml('new2026', '🆕 NEW · أحدث إصدارات 2026 فقط', '#10b981',
-        'linear-gradient(135deg,rgba(16,185,129,.17),rgba(14,16,24,.86))',
-        only2026.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '2026')).join(''), only2026, false);
-    }
 
     // 3. Dedicated Category rails when viewing 'الكل'
     if(VIP.cat === 'الكل'){
