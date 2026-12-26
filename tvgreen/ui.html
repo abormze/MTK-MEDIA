@@ -2478,7 +2478,7 @@ function loadVipHub(force){
   VIP.loading = true;
   const root = document.getElementById('vipRoot');
   if(root && !VIP.items.length) root.innerHTML = '<div style="padding:36px;text-align:center;color:#fbbf24;font-weight:700">جاري تحميل مكتبة VIP-MOVIES-SERIES السحابية...</div>';
-  fetch('https://panel.greentv.uk/api/v1/tg/catalog.json?t=' + Date.now())
+  fetch('https://edge1.greentv.uk/vip/catalog.json?t=' + Date.now())
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .catch(() => fetch('https://abormze.github.io/MTK-MEDIA/vod/vip_telegram.json?t=' + Date.now()).then(r => r.json()))
     .then(d => {
@@ -2517,16 +2517,28 @@ function openVipSeries(seriesName){
   renderVipHub();
 }
 
-function playVipItem(title, url, queueList){
-  if(Array.isArray(queueList) && queueList.length){
-    window._epQueue = {
-      list: queueList.map(e => ({ title: e.name || title, url: 'direct:' + e.url })),
-      idx: Math.max(0, queueList.findIndex(e => e.url === url))
-    };
-  } else {
-    window._epQueue = null;
-  }
-  playVodUrl(title, 'direct:' + url);
+function _signVipId(itemId){
+  return fetch('https://edge1.greentv.uk/vip/sign/' + encodeURIComponent(itemId) + '?t=' + Date.now())
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => (d && d.ok && d.url) ? d.url : Promise.reject('no_url'));
+}
+
+function playVipItem(title, itemId, queueList){
+  if(!itemId) return;
+  _signVipId(itemId).then(signedUrl => {
+    if(Array.isArray(queueList) && queueList.length){
+      const curIdx = Math.max(0, queueList.findIndex(e => e.id === itemId));
+      window._epQueue = {
+        list: queueList.map(e => ({ title: e.name || title, url: e.id === itemId ? ('direct:' + signedUrl) : ('json:https://edge1.greentv.uk/vip/sign/' + encodeURIComponent(e.id)) })),
+        idx: curIdx
+      };
+    } else {
+      window._epQueue = null;
+    }
+    playVodUrl(title, 'direct:' + signedUrl);
+  }).catch(() => {
+    if(typeof toast === 'function') toast('تعذّر توقيع رابط البث المشفّر — حاول مجدداً');
+  });
 }
 
 function _vipCardHtml(it, isSeries){
@@ -2534,7 +2546,7 @@ function _vipCardHtml(it, isSeries){
   const badge = isSeries ? (`${it.episodes.length} حلقة`) : (it.size_mb ? `${Math.round(it.size_mb)} MB · VIP` : 'VIP HLS');
   const onclick = isSeries
     ? `openVipSeries(${JSON.stringify(it.name)})`
-    : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.url)}, null)`;
+    : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.id)}, null)`;
   return `<div class="vcard" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}' style="border-color:rgba(251,191,36,.22)">
     <div class="vthumb" style="position:relative">
       <img src="${esc(poster)}" loading="lazy" alt=""/>
@@ -2551,7 +2563,7 @@ function renderVipHub(){
   const sub = document.getElementById('vipSub');
   if(!root) return;
   const { movies, series } = _vipGroupSeries(VIP.items);
-  if(sub) sub.textContent = `مكتبة سحابية خاصة عالية السرعة • ${movies.length} فيلم • ${series.length} مسلسل (${VIP.items.length} ملف HLS جاهز)`;
+  if(sub) sub.textContent = `مكتبة سحابية مشفّرة (LB-1) • ${movies.length} فيلم • ${series.length} مسلسل (${VIP.items.length} ملف HLS محمي)`;
 
   if(VIP.seriesOpen){
     const ser = series.find(s => s.name === VIP.seriesOpen);
@@ -2561,7 +2573,7 @@ function renderVipHub(){
         <button class="pill" onclick="openVipSeries('')">◀ رجوع إلى VIP-MOVIES-SERIES</button>
         <div style="font-size:18px;font-weight:900;color:#fbbf24">${esc(ser.name)} (${eps.length} حلقة)</div>
       </div>
-      <div class="vgrid">${eps.map((ep, i) => `<div class="vcard" tabindex="0" onclick='playVipItem(${JSON.stringify(ep.name).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.url).replace(/'/g,"&#39;")}, ${JSON.stringify(eps).replace(/'/g,"&#39;")})' style="border-color:rgba(251,191,36,.28)">
+      <div class="vgrid">${eps.map((ep, i) => `<div class="vcard" tabindex="0" onclick='playVipItem(${JSON.stringify(ep.name).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.id).replace(/'/g,"&#39;")}, ${JSON.stringify(eps).replace(/'/g,"&#39;")})' style="border-color:rgba(251,191,36,.28)">
         <div class="vthumb" style="position:relative">
           <img src="${esc(ep.img || ser.img || '')}" loading="lazy" alt=""/>
           <span style="position:absolute;top:6px;right:6px;background:#f59e0b;color:#000;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px">حلقة ${i+1}</span>

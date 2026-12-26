@@ -1,6 +1,48 @@
 {
-  "updated_at": 1798245378,
+  "ok": true,
+  "node": "LB-1",
+  "protected": true,
+  "count": 4,
   "items": [
+    {
+      "id": "ak_mov_11643",
+      "name": "حوبة",
+      "group": "أكوام · أفلام عربية",
+      "kind": "movie",
+      "series": "",
+      "img": "https://img-akwam.dl365s.com/thumb/178x260/uploads/Whu8Q.webp",
+      "year": "",
+      "segments": 98,
+      "size_mb": 775.5,
+      "added_at": 1798246150,
+      "protected": true
+    },
+    {
+      "id": "ak_mov_11701",
+      "name": "الكلام على إيه",
+      "group": "أكوام · أفلام عربية",
+      "kind": "movie",
+      "series": "",
+      "img": "https://img-akwam.dl365s.com/thumb/178x260/uploads/mwTOa.webp",
+      "year": "",
+      "segments": 217,
+      "size_mb": 1212.7,
+      "added_at": 1798245994,
+      "protected": true
+    },
+    {
+      "id": "ak_mov_11705",
+      "name": "الجواهرجي",
+      "group": "أكوام · أفلام عربية",
+      "kind": "movie",
+      "series": "",
+      "img": "https://img-akwam.dl365s.com/thumb/178x260/uploads/OVznk.webp",
+      "year": "",
+      "segments": 213,
+      "size_mb": 1196.7,
+      "added_at": 1798245656,
+      "protected": true
+    },
     {
       "id": "ak_mov_11745",
       "name": "الكلاب السبعة",
@@ -11,8 +53,8 @@
       "year": "",
       "segments": 614,
       "size_mb": 982.1,
-      "url": "https://panel.greentv.uk/api/v1/tg/hls/ak_mov_11745/index.m3u8",
-      "added_at": 1798245378
+      "added_at": 1798245378,
+      "protected": true
     }
   ]
 }
