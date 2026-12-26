@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-26T04:01:21Z",
+  "updated_at": "2026-12-26T12:14:03Z",
   "total_shows": 7,
   "total_episodes": 124,
   "categories": [
@@ -11,18 +11,6 @@
     "لقطات وتحليلات F1"
   ],
   "latest": [
-    {
-      "id": "ibQvoJZsPYo",
-      "vid": "ibQvoJZsPYo",
-      "title": "The Full First Lap Of Every Grand Prix | 2026 Season",
-      "url": "yt:ibQvoJZsPYo",
-      "thumb": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
-      "duration": "1:12:47",
-      "category": "NEW · أحدث السباقات",
-      "creator": "Formula 1 Official",
-      "show_id": "f1_new_races",
-      "show_name": "Formula 1 · أحدث السباقات"
-    },
     {
       "id": "vEg5tEG0kSw",
       "vid": "vEg5tEG0kSw",
@@ -106,6 +94,18 @@
       "creator": "Formula 1 Official",
       "show_id": "f1_new_races",
       "show_name": "Formula 1 · أحدث السباقات"
+    },
+    {
+      "id": "UWM8WvtjiYU",
+      "vid": "UWM8WvtjiYU",
+      "title": "F2 Feature Race Highlights | 2026 Abu Dhabi Grand Prix",
+      "url": "yt:UWM8WvtjiYU",
+      "thumb": "https://i.ytimg.com/vi/UWM8WvtjiYU/hqdefault.jpg",
+      "duration": "8:16",
+      "category": "NEW · أحدث السباقات",
+      "creator": "Formula 1 Official",
+      "show_id": "f1_new_races",
+      "show_name": "Formula 1 · أحدث السباقات"
     }
   ],
   "shows": [
@@ -115,9 +115,9 @@
       "orig_name": "Formula 1 · أحدث ملخصات السباقات والتصفيات (NEW)",
       "creator": "Formula 1 Official · تحديث يومي تلقائي",
       "category": "NEW · أحدث السباقات",
-      "avatar": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
-      "backdrop": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
-      "episode_count": 10,
+      "avatar": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
+      "backdrop": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
+      "episode_count": 9,
       "file": "shows/f1_new_races.json"
     },
     {
@@ -126,9 +126,9 @@
       "orig_name": "Formula 1 · Radio Rewind · Top 10 · Onboards",
       "creator": "Formula 1 Official · تحليلات ولقطات حصرية",
       "category": "لقطات وتحليلات F1",
-      "avatar": "https://i.ytimg.com/vi/eFeqpSTpNCA/hqdefault.jpg",
-      "backdrop": "https://i.ytimg.com/vi/eFeqpSTpNCA/hqdefault.jpg",
-      "episode_count": 4,
+      "avatar": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
+      "backdrop": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
+      "episode_count": 5,
       "file": "shows/f1_radio_onboards.json"
     },
     {

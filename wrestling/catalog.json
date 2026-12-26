@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-26T04:01:20Z",
+  "updated_at": "2026-12-26T12:14:03Z",
   "total_shows": 24,
   "total_episodes": 7639,
   "categories": [
@@ -13,6 +13,18 @@
     "TNA"
   ],
   "latest": [
+    {
+      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMjUtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMjUtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "title": "عرض سماك داون لايف WWE Smackdown Live 25.12.2026 مترجم",
+      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMjUtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
+      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/961422456_1886798632325421_7893298953400762055_n-338x450.webp",
+      "duration": "عرض كامل · مترجم",
+      "category": "NEW · أحدث العروض",
+      "creator": "WWE · مترجم (MySeed)",
+      "show_id": "myseed_wwe_new",
+      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
+    },
     {
       "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0yMS0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
       "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0yMS0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
@@ -91,18 +103,6 @@
       "title": "عرض الرو WWE RAW 07.12.2026 مترجم",
       "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYTclZDklODQlZDglYjElZDklODgtd3dlLXJhdy0wNy0xMi0yMDI2LSVkOSU4NSVkOCVhYSVkOCViMSVkOCVhYyVkOSU4NS8.m3u8",
       "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/933398678_1930827641427117_3537394031724295045_n-350x438.webp",
-      "duration": "عرض كامل · مترجم",
-      "category": "NEW · أحدث العروض",
-      "creator": "WWE · مترجم (MySeed)",
-      "show_id": "myseed_wwe_new",
-      "show_name": "WWE · أحدث العروض الكاملة مترجمة"
-    },
-    {
-      "id": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMDQtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
-      "vid": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMDQtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
-      "title": "عرض سماك داون لايف WWE Smackdown Live 04.12.2026 مترجم",
-      "url": "https://panel.greentv.uk/api/v1/vod/myseed/hls/aHR0cHM6Ly9teXNlZWQuc2JzLyVkOCViOSVkOCViMSVkOCViNi0lZDglYjMlZDklODUlZDglYTclZDklODMtJWQ4JWFmJWQ4JWE3JWQ5JTg4JWQ5JTg2LSVkOSU4NCVkOCVhNyVkOSU4YSVkOSU4MS13d2Utc21hY2tkb3duLWxpdmUtMDQtMTItMjAyNi0lZDklODUlZDglYWElZDglYjElZDglYWMlZDklODUv.m3u8",
-      "thumb": "https://myseed.sbs/wp-content/uploads/2026/12/933122447_1189942190277850_3404121741501424409_n-338x450.webp",
       "duration": "عرض كامل · مترجم",
       "category": "NEW · أحدث العروض",
       "creator": "WWE · مترجم (MySeed)",
@@ -189,8 +189,8 @@
       "orig_name": "WWE · أحدث العروض الكاملة مترجمة (NEW)",
       "creator": "MySeed · عروض كاملة مترجمة للعربية · HLS مباشر",
       "category": "NEW · أحدث العروض",
-      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/969779668_2245888719680592_4331421242157497222_n-338x450.webp",
-      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/969779668_2245888719680592_4331421242157497222_n-338x450.webp",
+      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/961422456_1886798632325421_7893298953400762055_n-338x450.webp",
+      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/961422456_1886798632325421_7893298953400762055_n-338x450.webp",
       "episode_count": 30,
       "file": "shows/myseed_wwe_new.json"
     },
@@ -211,8 +211,8 @@
       "orig_name": "WWE SmackDown Live · كامل مترجم",
       "creator": "WWE SmackDown · عروض كاملة مترجمة للعربية · MySeed",
       "category": "WWE",
-      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/958182435_4717085035275287_4313063307243831332_n-338x450.webp",
-      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/958182435_4717085035275287_4313063307243831332_n-338x450.webp",
+      "avatar": "https://myseed.sbs/wp-content/uploads/2026/12/961422456_1886798632325421_7893298953400762055_n-338x450.webp",
+      "backdrop": "https://myseed.sbs/wp-content/uploads/2026/12/961422456_1886798632325421_7893298953400762055_n-338x450.webp",
       "episode_count": 138,
       "file": "shows/myseed_wwe_smackdown.json"
     },
