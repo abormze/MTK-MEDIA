@@ -2545,21 +2545,78 @@ function _vipCleanGroup(g){
   return String(g || '').replace(/أكوام\s*[·•\-–]?\s*/g, '').replace(/akwam\s*[·•\-–]?\s*/ig, '').trim() || 'VIP';
 }
 
-function _vipCardHtml(it, isSeries){
-  const poster = it.img || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="#111827"/><text x="100" y="155" fill="#fbbf24" font-size="22" font-weight="bold" text-anchor="middle">VIP</text></svg>');
-  const badge = isSeries ? (`${it.episodes.length} حلقة`) : (it.year ? `VIP · ${it.year}` : 'VIP');
+function _vipPosterHtml(it, isSeries, badgeOverride){
+  const poster = it.img || '';
   const grp = _vipCleanGroup(it.group);
+  const badge = badgeOverride || (isSeries ? (`${it.episodes.length} حلقة`) : (it.year ? `★ ${it.year}` : '★ VIP'));
   const onclick = isSeries
     ? `openVipSeries(${JSON.stringify(it.name)})`
     : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.id)}, null)`;
-  return `<div class="vcard" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}' style="border-color:rgba(251,191,36,.22)">
-    <div class="vthumb" style="position:relative">
-      <img src="${esc(poster)}" loading="lazy" alt=""/>
-      <span style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px">★ ${esc(badge)}</span>
+  const media = poster
+    ? `<img src="${escAttr(poster)}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'"/>`
+    : `<div class="vposter-gen" style="--gh:${_genHue(it.name)}"><i>${esc(grp)}</i><b>${esc(it.name)}</b></div>`;
+  return `<div class="vposter" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}'>
+    ${media}
+    <span class="vposter-badge">${esc(badge)}</span>
+    <div class="vposter-info">
+      <div class="vposter-title">${esc(it.name)}</div>
+      <div class="vposter-sub">${esc(grp)}</div>
     </div>
-    <div class="vname">${esc(it.name)}</div>
-    <div class="vsub" style="color:#fbbf24;opacity:.85">${esc(grp)}</div>
   </div>`;
+}
+
+function _vipTop10CardHtml(it, isSeries, rank){
+  const onclick = isSeries
+    ? `openVipSeries(${JSON.stringify(it.name)})`
+    : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.id)}, null)`;
+  return `<div class="top10-wrap" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}'>
+    <div class="top10-num">${rank}</div>
+    ${_vipPosterHtml(it, isSeries, 'TOP ' + rank)}
+  </div>`;
+}
+
+const _VIP_GROUP_THEMES = [
+  { rx: /أفلام عربية|عربي.*فيلم/i, icon: '🎬', c: '#ef4444', bg: 'linear-gradient(135deg,rgba(239,68,68,.18),rgba(14,16,24,.86))' },
+  { rx: /مسلسلات عربية|عربي.*مسلسل/i, icon: '📺', c: '#a855f7', bg: 'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.86))' },
+  { rx: /أفلام أجنبية|أجنبي.*فيلم/i, icon: '🌍', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.18),rgba(14,16,24,.86))' },
+  { rx: /مسلسلات أجنبية|أجنبي.*مسلسل/i, icon: '🔥', c: '#f97316', bg: 'linear-gradient(135deg,rgba(249,115,22,.18),rgba(14,16,24,.86))' },
+  { rx: /تركي/i, icon: '🇹🇷', c: '#ec4899', bg: 'linear-gradient(135deg,rgba(236,72,153,.18),rgba(14,16,24,.86))' },
+  { rx: /هندي/i, icon: '🇮🇳', c: '#eab308', bg: 'linear-gradient(135deg,rgba(234,179,8,.18),rgba(14,16,24,.86))' },
+  { rx: /آسيوي|كوري|صيني|ياباني/i, icon: '🌏', c: '#06b6d4', bg: 'linear-gradient(135deg,rgba(6,182,212,.18),rgba(14,16,24,.86))' },
+  { rx: /أنمي|كرتون|أطفال|مدبلج/i, icon: '🍥', c: '#22d3ee', bg: 'linear-gradient(135deg,rgba(34,211,238,.18),rgba(14,16,24,.86))' },
+  { rx: /وثائقي/i, icon: '🎥', c: '#14b8a6', bg: 'linear-gradient(135deg,rgba(20,184,166,.18),rgba(14,16,24,.86))' },
+  { rx: /رمضان/i, icon: '🌙', c: '#f59e0b', bg: 'linear-gradient(135deg,rgba(245,158,11,.18),rgba(14,16,24,.86))' },
+  { rx: /برامج|مسرح|مصارعة/i, icon: '🎭', c: '#8b5cf6', bg: 'linear-gradient(135deg,rgba(139,92,246,.18),rgba(14,16,24,.86))' },
+];
+const _VIP_FALLBACK_COLORS = [
+  { c: '#38bdf8', bg: 'linear-gradient(135deg,rgba(56,189,248,.16),rgba(14,16,24,.86))' },
+  { c: '#f43f5e', bg: 'linear-gradient(135deg,rgba(244,63,94,.16),rgba(14,16,24,.86))' },
+  { c: '#84cc16', bg: 'linear-gradient(135deg,rgba(132,204,22,.16),rgba(14,16,24,.86))' },
+  { c: '#fb923c', bg: 'linear-gradient(135deg,rgba(251,146,60,.16),rgba(14,16,24,.86))' },
+];
+const _VIP_GENRE_DEFS = [
+  { id: 'action', t: '💥 أكشن وإثارة', c: '#ef4444', bg: 'linear-gradient(135deg,rgba(239,68,68,.16),rgba(14,16,24,.86))',
+    rx: /أكشن|حرب|قتال|مهمة|عصابة|انتقام|هروب|المقاتل|الكلاب|الذئاب|الرصاص|الشبح|الصقر|النسر|العاصفة|المهمة|مطاردة|شرطة|جريمة|الضابط|البلطجي|العميل|قناص|action|war|killer|agent/i },
+  { id: 'comedy', t: '😂 كوميديا وضحك', c: '#eab308', bg: 'linear-gradient(135deg,rgba(234,179,8,.16),rgba(14,16,24,.86))',
+    rx: /كوميد|ضحك|مقلب|عريس|فرح|جواز|حما|ماما|بابا|عمو|خالو|اللمبي|بوحة|تيتة|نوم التلات|أهلا|عسل|شلب|شنب|فول|كابتن|حظ|مستر|comedy|funny/i },
+  { id: 'horror', t: '👻 رعب وغموض', c: '#8b5cf6', bg: 'linear-gradient(135deg,rgba(139,92,246,.16),rgba(14,16,24,.86))',
+    rx: /رعب|شبح|عفريت|جن|لعنة|الشيطان|الظلام|المسكون|المقبرة|موت|قاتل|سر|لغز|غامض|ليل|دماء|horror|ghost|devil|dark/i },
+  { id: 'romance', t: '❤️ رومانسية وعائلي', c: '#ec4899', bg: 'linear-gradient(135deg,rgba(236,72,153,.16),rgba(14,16,24,.86))',
+    rx: /حب|غرام|عشق|قلب|حبيب|رومانس|عائل|أسرة|أمي|أبي|ابني|بنتي|زواج|قصة حب|الورد|عمر وسلمى|love|heart|romance/i },
+  { id: 'drama', t: '🎭 دراما وتشويق', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.16),rgba(14,16,24,.86))',
+    rx: /دراما|حكاية|قصة|أيام|زمن|الشارع|الحارة|البيت|السجن|القضية|المحكمة|صوت|دموع|رحلة|حياة|الماضي|المصير|drama|story/i },
+];
+let _vipRailLists = {};
+
+function openVipRailCat(key){
+  VIP.railCat = key || '';
+  renderVipHub();
+  const root = document.getElementById('vipRoot');
+  if(root) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function _vipCardHtml(it, isSeries){
+  return _vipPosterHtml(it, isSeries, '');
 }
 
 function renderVipHub(){
@@ -2579,12 +2636,13 @@ function renderVipHub(){
         <button class="pill" onclick="openVipSeries('')">◀ رجوع إلى VIP-MOVIES-SERIES</button>
         <div style="font-size:18px;font-weight:900;color:#fbbf24">${esc(ser.name)} (${eps.length} حلقة)</div>
       </div>
-      <div class="vgrid">${eps.map((ep, i) => `<div class="vcard" tabindex="0" onclick='playVipItem(${JSON.stringify(ep.name).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.id).replace(/'/g,"&#39;")}, ${JSON.stringify(eps).replace(/'/g,"&#39;")})' style="border-color:rgba(251,191,36,.28)">
-        <div class="vthumb" style="position:relative">
-          <img src="${esc(ep.img || ser.img || '')}" loading="lazy" alt=""/>
-          <span style="position:absolute;top:6px;right:6px;background:#f59e0b;color:#000;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px">حلقة ${i+1}</span>
+      <div class="vgrid">${eps.map((ep, i) => `<div class="vposter" tabindex="0" onclick='playVipItem(${JSON.stringify(ep.name).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.id).replace(/'/g,"&#39;")}, ${JSON.stringify(eps).replace(/'/g,"&#39;")})'>
+        <img src="${escAttr(ep.img || ser.img || '')}" loading="lazy" decoding="async" alt="" onerror="this.style.display='none'"/>
+        <span class="vposter-badge">حلقة ${i+1}</span>
+        <div class="vposter-info">
+          <div class="vposter-title">${esc(ep.name)}</div>
+          <div class="vposter-sub">${esc(ser.name)}</div>
         </div>
-        <div class="vname">${esc(ep.name)}</div>
       </div>`).join('')}</div>`;
       return;
     }
@@ -2594,7 +2652,7 @@ function renderVipHub(){
   const dynGroups = Array.from(new Set(cleanedItems.map(x => x.group).filter(Boolean)));
   const cats = ['الكل', 'أفلام', 'مسلسلات', ...dynGroups];
   if(pillsEl){
-    pillsEl.innerHTML = cats.map(c => `<button class="pill ${VIP.cat===c?'on':''}" onclick="VIP.cat=${JSON.stringify(c).replace(/"/g,'&quot;')};renderVipHub()">${esc(c)}</button>`).join('');
+    pillsEl.innerHTML = cats.map(c => `<button class="pill ${VIP.cat===c?'on':''}" onclick="VIP.cat=${JSON.stringify(c).replace(/"/g,'&quot;')};VIP.railCat='';renderVipHub()">${esc(c)}</button>`).join('');
   }
 
   const allEntries = [
@@ -2615,18 +2673,86 @@ function renderVipHub(){
     return;
   }
 
-  if(VIP.cat === 'الكل' && !q){
+  // Drill-down view when user clicks a Netflix rail header or "عرض الكل"
+  if(VIP.railCat && _vipRailLists[VIP.railCat] && !q){
+    const rc = _vipRailLists[VIP.railCat];
+    root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:${rc.color || '#f59e0b'}">
+      <button type="button" class="pill on" onclick="openVipRailCat('')">◀ رجوع إلى كل الفئات</button>
+      <div class="tr-cat-bar-title">${esc(rc.title)} (${rc.items.length})</div>
+    </div>
+    <div class="vgrid">${rc.items.map(it => _vipPosterHtml(it, it._isSeries, '')).join('')}</div>`;
+    return;
+  }
+
+  // Netflix/Shahid-style themed horizontal rails when not searching and enough items
+  if(!q && list.length >= 6){
+    _vipRailLists = {};
+    const moreTxt = 'عرض الكل ‹';
+    const rowHtml = (id, title, color, bg, cards, fullItems, isTop10) => {
+      if(!cards) return '';
+      const key = 'vip::' + id;
+      const hasMore = !isTop10 && fullItems && fullItems.length > 0;
+      if(hasMore) _vipRailLists[key] = { title, color, items: fullItems };
+      const keyAttr = escAttr(key);
+      const hd = hasMore
+        ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))">${esc(title)}<span class="tr-tag">${fullItems.length}</span><span class="sh-cat-more">${moreTxt}</span></button></div>`
+        : `<div class="sh-row-hd">${esc(title)}<span class="tr-tag">${isTop10 ? 'TOP 10' : (fullItems ? fullItems.length : '')}</span></div>`;
+      const moreCard = (hasMore && fullItems.length > 10)
+        ? `<div class="vposter sh-more-card" role="button" tabindex="0" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))"><b>${moreTxt}</b><small>${esc(title)} (${fullItems.length})</small></div>`
+        : '';
+      return `<div class="sh-row tr-row" style="--rc:${color};--rbg:${bg}">${hd}<div class="rail">${cards}${moreCard}</div></div>`;
+    };
+
     let html = '';
-    const latest = list.slice(0, 20);
-    html += `<div style="margin-bottom:20px"><div style="font-size:16px;font-weight:900;color:#fbbf24;margin-bottom:10px">🔥 أحدث الإضافات · VIP-MOVIES-SERIES (${latest.length})</div><div class="vgrid">${latest.map(it => _vipCardHtml(it, it._isSeries)).join('')}</div></div>`;
-    for(const g of dynGroups){
-      const subItems = list.filter(x => x.group === g);
-      if(!subItems.length) continue;
-      html += `<div style="margin-bottom:20px"><div style="font-size:16px;font-weight:900;color:#e5e7eb;margin-bottom:10px">★ ${esc(g)} (${subItems.length})</div><div class="vgrid">${subItems.slice(0, 24).map(it => _vipCardHtml(it, it._isSeries)).join('')}</div></div>`;
+
+    // 1. 🏆 Top 10 Netflix-style numbered rail (gold)
+    const top10Pool = list.filter(x => x.img).concat(list.filter(x => !x.img));
+    const top10 = top10Pool.slice(0, 10);
+    html += rowHtml('top10', '🏆 Top 10 الأكثر مشاهدة في VIP', '#f59e0b',
+      'linear-gradient(135deg,rgba(245,158,11,.20),rgba(14,16,24,.86))',
+      top10.map((it, i) => _vipTop10CardHtml(it, it._isSeries, i + 1)).join(''), top10, true);
+
+    // 2. 🆕 Latest additions rail (emerald)
+    const latest = list.slice(0, 30);
+    html += rowHtml('latest', '🆕 أحدث الإضافات · VIP-MOVIES-SERIES', '#10b981',
+      'linear-gradient(135deg,rgba(16,185,129,.17),rgba(14,16,24,.86))',
+      latest.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '')).join(''), latest, false);
+
+    // 3. Dedicated Movies / Series rails when viewing 'الكل'
+    if(VIP.cat === 'الكل'){
+      const serOnly = list.filter(x => x._isSeries);
+      if(serOnly.length >= 2){
+        html += rowHtml('vip_series', '📺 مسلسلات VIP الكاملة', '#a855f7',
+          'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.86))',
+          serOnly.slice(0, 14).map(it => _vipPosterHtml(it, true, '')).join(''), serOnly, false);
+      }
+      // Dynamic group rails with Netflix color themes
+      dynGroups.forEach((g, idx) => {
+        const subItems = list.filter(x => x.group === g);
+        if(!subItems.length) return;
+        const th = _VIP_GROUP_THEMES.find(t => t.rx.test(g)) || { icon: '★', ..._VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length] };
+        html += rowHtml('grp_' + idx, `${th.icon} ${g}`, th.c, th.bg,
+          subItems.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '')).join(''), subItems, false);
+      });
     }
+
+    // 4. Smart Netflix Genre rails (Action, Comedy, Horror, Romance, Drama)
+    _VIP_GENRE_DEFS.forEach(gd => {
+      const bucket = list.filter(it => gd.rx.test((it.name || '') + ' ' + (it.group || '')));
+      if(bucket.length >= 4){
+        html += rowHtml('genre_' + gd.id, gd.t, gd.c, gd.bg,
+          bucket.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '')).join(''), bucket, false);
+      }
+    });
+
+    // 5. Full catalog rail so every item is accessible with 1 click
+    html += rowHtml('all', '📚 كل مكتبة VIP كاملة', '#94a3b8',
+      'linear-gradient(135deg,rgba(148,163,184,.14),rgba(14,16,24,.86))',
+      list.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '')).join(''), list, false);
+
     root.innerHTML = html;
   } else {
-    root.innerHTML = `<div class="vgrid">${list.map(it => _vipCardHtml(it, it._isSeries)).join('')}</div>`;
+    root.innerHTML = `<div class="vgrid">${list.map(it => _vipPosterHtml(it, it._isSeries, '')).join('')}</div>`;
   }
 }
 
