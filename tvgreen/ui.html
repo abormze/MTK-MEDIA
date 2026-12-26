@@ -2541,9 +2541,14 @@ function playVipItem(title, itemId, queueList){
   });
 }
 
+function _vipCleanGroup(g){
+  return String(g || '').replace(/أكوام\s*[·•\-–]?\s*/g, '').replace(/akwam\s*[·•\-–]?\s*/ig, '').trim() || 'VIP';
+}
+
 function _vipCardHtml(it, isSeries){
-  const poster = it.img || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="#111827"/><text x="100" y="155" fill="#fbbf24" font-size="22" font-weight="bold" text-anchor="middle">VIP HLS</text></svg>');
-  const badge = isSeries ? (`${it.episodes.length} حلقة`) : (it.size_mb ? `${Math.round(it.size_mb)} MB · VIP` : 'VIP HLS');
+  const poster = it.img || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="#111827"/><text x="100" y="155" fill="#fbbf24" font-size="22" font-weight="bold" text-anchor="middle">VIP</text></svg>');
+  const badge = isSeries ? (`${it.episodes.length} حلقة`) : (it.year ? `VIP · ${it.year}` : 'VIP');
+  const grp = _vipCleanGroup(it.group);
   const onclick = isSeries
     ? `openVipSeries(${JSON.stringify(it.name)})`
     : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.id)}, null)`;
@@ -2553,7 +2558,7 @@ function _vipCardHtml(it, isSeries){
       <span style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px">★ ${esc(badge)}</span>
     </div>
     <div class="vname">${esc(it.name)}</div>
-    <div class="vsub" style="color:#fbbf24;opacity:.85">${esc(it.group || '')}</div>
+    <div class="vsub" style="color:#fbbf24;opacity:.85">${esc(grp)}</div>
   </div>`;
 }
 
@@ -2562,8 +2567,9 @@ function renderVipHub(){
   const root = document.getElementById('vipRoot');
   const sub = document.getElementById('vipSub');
   if(!root) return;
-  const { movies, series } = _vipGroupSeries(VIP.items);
-  if(sub) sub.textContent = `مكتبة سحابية مشفّرة (LB-1) • ${movies.length} فيلم • ${series.length} مسلسل (${VIP.items.length} ملف HLS محمي)`;
+  const cleanedItems = VIP.items.map(it => ({ ...it, group: _vipCleanGroup(it.group) }));
+  const { movies, series } = _vipGroupSeries(cleanedItems);
+  if(sub) sub.textContent = `مكتبة VIP السحابية الخاصة • ${movies.length} فيلم • ${series.length} مسلسل`;
 
   if(VIP.seriesOpen){
     const ser = series.find(s => s.name === VIP.seriesOpen);
@@ -2585,7 +2591,7 @@ function renderVipHub(){
     VIP.seriesOpen = '';
   }
 
-  const dynGroups = Array.from(new Set(VIP.items.map(x => x.group).filter(Boolean)));
+  const dynGroups = Array.from(new Set(cleanedItems.map(x => x.group).filter(Boolean)));
   const cats = ['الكل', 'أفلام', 'مسلسلات', ...dynGroups];
   if(pillsEl){
     pillsEl.innerHTML = cats.map(c => `<button class="pill ${VIP.cat===c?'on':''}" onclick="VIP.cat=${JSON.stringify(c).replace(/"/g,'&quot;')};renderVipHub()">${esc(c)}</button>`).join('');
@@ -2605,7 +2611,7 @@ function renderVipHub(){
   });
 
   if(!list.length){
-    root.innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;font-size:15px">جاري نقل مكتبة أكوام إلى سحابة VIP الآن — اضغط ↻ تحديث بعد دقيقة لمشاهدة أحدث الأفلام والمسلسلات المرفوعة.</div>';
+    root.innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;font-size:15px">جاري تحديث مكتبة VIP-MOVIES-SERIES الآن — اضغط ↻ تحديث بعد دقيقة لمشاهدة أحدث الأفلام والمسلسلات.</div>';
     return;
   }
 
