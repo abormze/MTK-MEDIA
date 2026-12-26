@@ -1264,6 +1264,19 @@ def main():
         json.dump(out, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
+    # Sync VIP Telegram Cloud HLS catalog into GitHub (vod/vip_telegram.json)
+    try:
+        st_tg, _, raw_tg = fetch_raw("https://panel.greentv.uk/api/v1/tg/catalog.json", timeout=15)
+        if st_tg == 200 and raw_tg:
+            tg_data = json.loads(raw_tg.decode("utf-8", "replace"))
+            if isinstance(tg_data, dict) and isinstance(tg_data.get("items"), list):
+                vip_path = os.path.join(repo_root, "vod", "vip_telegram.json")
+                with open(vip_path, "w", encoding="utf-8") as vf:
+                    json.dump(tg_data, vf, ensure_ascii=False, indent=2)
+                    vf.write("\n")
+    except Exception:
+        pass
+
     print(
         f"Health monitor done in {out['elapsed_sec']}s: "
         f"catalogs {ok_cnt}/{len(checks)} OK, "
