@@ -2479,7 +2479,8 @@ function loadVipHub(force){
   const root = document.getElementById('vipRoot');
   if(root && !VIP.items.length) root.innerHTML = '<div style="padding:36px;text-align:center;color:#fbbf24;font-weight:700">جاري تحميل مكتبة VIP-MOVIES-SERIES السحابية...</div>';
   fetch('https://panel.greentv.uk/api/v1/tg/catalog.json?t=' + Date.now())
-    .then(r => r.json())
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .catch(() => fetch('https://abormze.github.io/MTK-MEDIA/vod/vip_telegram.json?t=' + Date.now()).then(r => r.json()))
     .then(d => {
       VIP.items = (d && Array.isArray(d.items)) ? d.items : [];
       VIP.loaded = true;
