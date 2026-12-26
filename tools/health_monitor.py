@@ -1264,9 +1264,9 @@ def main():
         json.dump(out, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    # Sync VIP Telegram Cloud HLS catalog into GitHub (vod/vip_telegram.json)
+    # Sync VIP Telegram Cloud HLS metadata catalog from LB-1 into GitHub (vod/vip_telegram.json, zero plain stream URLs)
     try:
-        st_tg, _, raw_tg = fetch_raw("https://panel.greentv.uk/api/v1/tg/catalog.json", timeout=15)
+        st_tg, _, raw_tg = fetch_raw("https://edge1.greentv.uk/vip/catalog.json", timeout=15)
         if st_tg == 200 and raw_tg:
             tg_data = json.loads(raw_tg.decode("utf-8", "replace"))
             if isinstance(tg_data, dict) and isinstance(tg_data.get("items"), list):
