@@ -2499,9 +2499,11 @@ function _vipGroupSeries(items){
     if(it.kind === 'episode' && it.series){
       const key = it.series;
       if(!serMap.has(key)){
-        serMap.set(key, { id:'vipser_' + key, name:key, group:it.group || 'VIP مسلسلات', kind:'series', img:it.img || '', episodes:[] });
+        serMap.set(key, { id:'vipser_' + key, name:key, group:it.group || 'VIP مسلسلات', kind:'series', img:it.img || '', added_at: it.added_at || 0, episodes:[] });
       }
-      serMap.get(key).episodes.push(it);
+      const sObj = serMap.get(key);
+      if((it.added_at || 0) > (sObj.added_at || 0)) sObj.added_at = it.added_at || 0;
+      sObj.episodes.push(it);
     } else {
       movies.push(it);
     }
@@ -2520,6 +2522,8 @@ function playVipItem(title, url, queueList){
       list: queueList.map(e => ({ title: e.name || title, url: 'direct:' + e.url })),
       idx: Math.max(0, queueList.findIndex(e => e.url === url))
     };
+  } else {
+    window._epQueue = null;
   }
   playVodUrl(title, 'direct:' + url);
 }
@@ -2577,7 +2581,7 @@ function renderVipHub(){
   const allEntries = [
     ...movies.map(m => ({ ...m, _isSeries:false })),
     ...series.map(s => ({ ...s, _isSeries:true })),
-  ];
+  ].sort((a, b) => (b.added_at || 0) - (a.added_at || 0));
   const q = (VIP.q || '').trim().toLowerCase();
   let list = allEntries.filter(it => {
     if(q && !(it.name || '').toLowerCase().includes(q) && !(it.group || '').toLowerCase().includes(q)) return false;
