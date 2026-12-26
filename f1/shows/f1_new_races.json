@@ -4,8 +4,8 @@
   "creator": "Formula 1 Official · تحديث يومي تلقائي",
   "category": "NEW · أحدث السباقات",
   "avatar": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
-  "updated_at": "2026-12-26T12:14:03Z",
-  "episode_count": 9,
+  "updated_at": "2026-12-26T21:16:37Z",
+  "episode_count": 8,
   "episodes": [
     {
       "id": "vEg5tEG0kSw",
@@ -94,17 +94,6 @@
       "duration_sec": 496,
       "published": "",
       "rank": 7
-    },
-    {
-      "id": "7blP3njKjfM",
-      "vid": "7blP3njKjfM",
-      "title": "Drivers React To Qualifying | 2026 Abu Dhabi Grand Prix",
-      "url": "yt:7blP3njKjfM",
-      "thumb": "https://i.ytimg.com/vi/7blP3njKjfM/hqdefault.jpg",
-      "duration": "12:00",
-      "duration_sec": 720,
-      "published": "",
-      "rank": 8
     }
   ]
 }
