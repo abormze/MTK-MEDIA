@@ -2500,10 +2500,12 @@ function _vipGroupSeries(items){
     if(it.kind === 'episode' && it.series){
       const key = it.series;
       if(!serMap.has(key)){
-        serMap.set(key, { id:'vipser_' + key, name:key, group:it.group || 'VIP مسلسلات', kind:'series', img:it.img || '', added_at: it.added_at || 0, episodes:[] });
+        serMap.set(key, { id:'vipser_' + key, name:key, group:it.group || 'VIP مسلسلات', kind:'series', img:it.img || '', year: it.year || '', added_at: it.added_at || 0, episodes:[] });
       }
       const sObj = serMap.get(key);
       if((it.added_at || 0) > (sObj.added_at || 0)) sObj.added_at = it.added_at || 0;
+      if(String(it.year || '') === '2026') sObj.year = '2026';
+      else if(!sObj.year && it.year) sObj.year = it.year;
       sObj.episodes.push(it);
     } else {
       movies.push(it);
@@ -2577,7 +2579,7 @@ function _vipTop10CardHtml(it, isSeries, rank){
 
 const _VIP_PILL_CATS = [
   { id: 'الكل', label: 'الكل' },
-  { id: 'NEW', label: '🆕 NEW · أحدث الإصدارات' },
+  { id: 'NEW', label: '🆕 NEW · 2026' },
   { id: 'أفلام', label: '🎬 كل الأفلام' },
   { id: 'مسلسلات', label: '📺 كل المسلسلات' },
   { id: 'أفلام عربية', label: '🎬 أفلام عربية', rx: /أفلام عربية|عربي.*فيلم/i, kind: 'movie' },
@@ -2639,8 +2641,15 @@ const _VIP_GENRE_DEFS = [
 ];
 let _vipRailLists = {};
 
+function _vipIs2026(it){
+  if(!it) return false;
+  if(String(it.year || '').includes('2026')) return true;
+  return /\b2026\b/.test((it.name || '') + ' ' + (it.group || ''));
+}
+
 function _vipMatchCat(it, catId){
-  if(!catId || catId === 'الكل' || catId === 'NEW') return true;
+  if(!catId || catId === 'الكل') return true;
+  if(catId === 'NEW') return _vipIs2026(it);
   if(catId === 'أفلام') return !it._isSeries;
   if(catId === 'مسلسلات') return it._isSeries;
   const def = _VIP_PILL_CATS.find(c => c.id === catId);
@@ -2707,7 +2716,7 @@ function renderVipHub(){
 
   if(pillsEl){
     pillsEl.innerHTML = allPills.map(p => {
-      const cnt = p.id === 'الكل' ? allEntries.length : (p.id === 'NEW' ? Math.min(allEntries.length, 60) : allEntries.filter(it => _vipMatchCat(it, p.id)).length);
+      const cnt = p.id === 'الكل' ? allEntries.length : allEntries.filter(it => _vipMatchCat(it, p.id)).length;
       const cntTxt = cnt > 0 ? ` (${cnt})` : '';
       return `<button class="pill ${VIP.cat===p.id?'on':''}" onclick="VIP.cat=${JSON.stringify(p.id).replace(/"/g,'&quot;')};VIP.railCat='';renderVipHub()">${esc(p.label)}${cntTxt}</button>`;
     }).join('');
@@ -2718,9 +2727,6 @@ function renderVipHub(){
     if(q && !(it.name || '').toLowerCase().includes(q) && !(it.group || '').toLowerCase().includes(q)) return false;
     return _vipMatchCat(it, VIP.cat);
   });
-  if(VIP.cat === 'NEW' && !q){
-    list = list.slice(0, 60);
-  }
 
   if(!list.length){
     const curPill = allPills.find(p => p.id === VIP.cat);
@@ -2743,12 +2749,12 @@ function renderVipHub(){
     return;
   }
 
-  // Dedicated NEW view shows a crisp grid of the newest releases
+  // Dedicated NEW view shows strictly 2026 releases only
   if(VIP.cat === 'NEW' && !q){
     root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:#10b981">
-      <div class="tr-cat-bar-title">🆕 NEW · أحدث الإصدارات والإضافات في VIP (${list.length})</div>
+      <div class="tr-cat-bar-title">🆕 NEW · أحدث إصدارات 2026 فقط (${list.length})</div>
     </div>
-    <div class="vgrid">${list.map(it => _vipPosterHtml(it, it._isSeries, 'NEW')).join('')}</div>`;
+    <div class="vgrid">${list.map(it => _vipPosterHtml(it, it._isSeries, '2026')).join('')}</div>`;
     return;
   }
 
@@ -2773,18 +2779,22 @@ function renderVipHub(){
 
     let html = '';
 
-    // 1. 🏆 Top 10 Netflix-style numbered rail (gold)
-    const top10Pool = list.filter(x => x.img).concat(list.filter(x => !x.img));
+    // 1. 🏆 Top 10 Netflix-style numbered rail (gold — prioritizes 2026 releases first)
+    const top10Pool = list.filter(x => _vipIs2026(x) && x.img)
+      .concat(list.filter(x => !_vipIs2026(x) && x.img))
+      .concat(list.filter(x => !x.img));
     const top10 = top10Pool.slice(0, 10);
     html += rowHtml('top10', '🏆 Top 10 الأكثر مشاهدة في VIP', '#f59e0b',
       'linear-gradient(135deg,rgba(245,158,11,.20),rgba(14,16,24,.86))',
       top10.map((it, i) => _vipTop10CardHtml(it, it._isSeries, i + 1)).join(''), top10, true);
 
-    // 2. 🆕 NEW · Latest releases rail (emerald)
-    const latest = list.slice(0, 30);
-    html += rowHtml('latest', '🆕 NEW · أحدث الإصدارات والإضافات', '#10b981',
-      'linear-gradient(135deg,rgba(16,185,129,.17),rgba(14,16,24,.86))',
-      latest.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, 'NEW')).join(''), latest, false);
+    // 2. 🆕 NEW · Strictly 2026 releases rail (emerald)
+    const only2026 = list.filter(_vipIs2026);
+    if(only2026.length){
+      html += rowHtml('new2026', '🆕 NEW · أحدث إصدارات 2026 فقط', '#10b981',
+        'linear-gradient(135deg,rgba(16,185,129,.17),rgba(14,16,24,.86))',
+        only2026.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '2026')).join(''), only2026, false);
+    }
 
     // 3. Dedicated Category rails when viewing 'الكل'
     if(VIP.cat === 'الكل'){
