@@ -5837,7 +5837,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     const fr = fromEl.getBoundingClientRect();
     const fx = fr.left + fr.width/2, fy = fr.top + fr.height/2;
-    const crossW = isHoriz ? 3.2 : (fromEl.classList.contains("pill") ? 1.2 : 2.2);
+    const crossW = isHoriz ? 3.2 : ((fromEl.classList.contains("pill") || fromEl.classList.contains("plat-item")) ? 1.2 : 2.2);
     let best = null, bestScore = 1e18;
     for(let i = 0; i < list.length; i++){
       const el = list[i];
@@ -5998,7 +5998,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
           const ch = document.querySelector("#liveList .ch-row.on") || liveChs()[0] || liveCats()[0];
           if(ch){ setFocus(ch); return; }
         }
-        const first = document.querySelector(".view.on .pill.on, .view.on .pill, .view.on .hero-btn, .view.on .vposter, .view.on .pod-show-card") || focusablesInView()[0];
+        const first = Array.from(document.querySelectorAll(".view.on .plat-item.on, .view.on .plat-item, .view.on .pill.on, .view.on .pill, .view.on .hero-btn, .view.on .vposter, .view.on .top10-wrap, .view.on .pod-show-card")).find(isVisible) || focusablesInView()[0];
         if(first) setFocus(first);
         return;
       }
