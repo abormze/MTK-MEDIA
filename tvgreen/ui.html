@@ -449,6 +449,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="live" onclick="switchTab('live')">Live</button>
       <button class="nav-item" data-tab="matchday" onclick="switchTab('matchday')">⚽ Matchday</button>
       <button class="nav-item" data-tab="highlights" onclick="switchTab('highlights')">أهداف وملخصات</button>
+      <button class="nav-item" data-tab="vip" onclick="switchTab('vip')" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b120e;font-weight:900;border-color:#fbbf24">★ VIP-MOVIES-SERIES</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
       <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
@@ -602,6 +603,22 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <div class="vgrid" id="fmGrid"><div style="opacity:.7;padding:18px">جاري تحميل المباريات الكاملة...</div></div>
       <div class="pager" id="fmPager"></div>
     </div>
+  </div>
+
+  <!-- VIP-MOVIES-SERIES (Telegram Cloud HLS) -->
+  <div id="view-vip" class="view">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(180,83,9,.28),rgba(16,185,129,.16) 55%,rgba(15,23,42,.85));border:1px solid rgba(251,191,36,.35);margin-bottom:14px">
+      <div>
+        <div style="font-size:22px;font-weight:900;letter-spacing:.3px;color:#fbbf24">★ VIP-MOVIES-SERIES</div>
+        <div id="vipSub" style="font-size:13px;color:#d1d5db;margin-top:3px">مكتبة سحابية خاصة عالية السرعة • بث HLS فوري بدون إعلانات أو تقطيع</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <input id="vipSearch" class="search-inp" style="max-width:260px;margin:0" placeholder="ابحث في VIP..." oninput="VIP.q=this.value;renderVipHub()"/>
+        <button class="pill" style="border-color:rgba(251,191,36,.5);color:#fbbf24" onclick="loadVipHub(true)">↻ تحديث</button>
+      </div>
+    </div>
+    <div class="pills" id="vipPills" style="margin-bottom:14px"></div>
+    <div id="vipRoot"></div>
   </div>
 
   <!-- MOVIES -->
@@ -2424,6 +2441,7 @@ function switchTab(tab){
     else if(prevTab === 'programs'){ _clr('prgRoot'); }
     else if(prevTab === 'wrestling'){ _clr('wrsRoot'); }
     else if(prevTab === 'f1'){ _clr('f1Root'); }
+    else if(prevTab === 'vip'){ _clr('vipRoot'); }
     else if(prevTab === 'shahid'){ _clr('shRows'); _clr('shGrid'); }
     else if(prevTab === 'islamic'){ _clr('gridIslamic'); }
   }
@@ -2448,7 +2466,149 @@ function switchTab(tab){
   if(tab === 'programs') loadYtHub('programs', !YTH.programs.loaded);
   if(tab === 'wrestling') loadYtHub('wrestling', !YTH.wrestling.loaded);
   if(tab === 'f1') loadYtHub('f1', !YTH.f1.loaded);
+  if(tab === 'vip') loadVipHub(!VIP.loaded);
   syncPreviewHole();
+}
+
+const VIP = { loaded:false, loading:false, items:[], cat:'الكل', q:'', seriesOpen:'' };
+
+function loadVipHub(force){
+  if(VIP.loading) return;
+  if(VIP.loaded && !force){ renderVipHub(); return; }
+  VIP.loading = true;
+  const root = document.getElementById('vipRoot');
+  if(root && !VIP.items.length) root.innerHTML = '<div style="padding:36px;text-align:center;color:#fbbf24;font-weight:700">جاري تحميل مكتبة VIP-MOVIES-SERIES السحابية...</div>';
+  fetch('https://panel.greentv.uk/api/v1/tg/catalog.json?t=' + Date.now())
+    .then(r => r.json())
+    .then(d => {
+      VIP.items = (d && Array.isArray(d.items)) ? d.items : [];
+      VIP.loaded = true;
+      VIP.loading = false;
+      renderVipHub();
+    })
+    .catch(() => {
+      VIP.loading = false;
+      if(root) root.innerHTML = '<div style="padding:36px;text-align:center;color:#f87171">تعذّر الاتصال بخادم VIP السحابي — اضغط تحديث للمحاولة مجدداً</div>';
+    });
+}
+
+function _vipGroupSeries(items){
+  const movies = [];
+  const serMap = new Map();
+  for(const it of items){
+    if(it.kind === 'episode' && it.series){
+      const key = it.series;
+      if(!serMap.has(key)){
+        serMap.set(key, { id:'vipser_' + key, name:key, group:it.group || 'VIP مسلسلات', kind:'series', img:it.img || '', added_at: it.added_at || 0, episodes:[] });
+      }
+      const sObj = serMap.get(key);
+      if((it.added_at || 0) > (sObj.added_at || 0)) sObj.added_at = it.added_at || 0;
+      sObj.episodes.push(it);
+    } else {
+      movies.push(it);
+    }
+  }
+  return { movies, series: Array.from(serMap.values()) };
+}
+
+function openVipSeries(seriesName){
+  VIP.seriesOpen = seriesName;
+  renderVipHub();
+}
+
+function playVipItem(title, url, queueList){
+  if(Array.isArray(queueList) && queueList.length){
+    window._epQueue = {
+      list: queueList.map(e => ({ title: e.name || title, url: 'direct:' + e.url })),
+      idx: Math.max(0, queueList.findIndex(e => e.url === url))
+    };
+  } else {
+    window._epQueue = null;
+  }
+  playVodUrl(title, 'direct:' + url);
+}
+
+function _vipCardHtml(it, isSeries){
+  const poster = it.img || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="#111827"/><text x="100" y="155" fill="#fbbf24" font-size="22" font-weight="bold" text-anchor="middle">VIP HLS</text></svg>');
+  const badge = isSeries ? (`${it.episodes.length} حلقة`) : (it.size_mb ? `${Math.round(it.size_mb)} MB · VIP` : 'VIP HLS');
+  const onclick = isSeries
+    ? `openVipSeries(${JSON.stringify(it.name)})`
+    : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.url)}, null)`;
+  return `<div class="vcard" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}' style="border-color:rgba(251,191,36,.22)">
+    <div class="vthumb" style="position:relative">
+      <img src="${esc(poster)}" loading="lazy" alt=""/>
+      <span style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px">★ ${esc(badge)}</span>
+    </div>
+    <div class="vname">${esc(it.name)}</div>
+    <div class="vsub" style="color:#fbbf24;opacity:.85">${esc(it.group || '')}</div>
+  </div>`;
+}
+
+function renderVipHub(){
+  const pillsEl = document.getElementById('vipPills');
+  const root = document.getElementById('vipRoot');
+  const sub = document.getElementById('vipSub');
+  if(!root) return;
+  const { movies, series } = _vipGroupSeries(VIP.items);
+  if(sub) sub.textContent = `مكتبة سحابية خاصة عالية السرعة • ${movies.length} فيلم • ${series.length} مسلسل (${VIP.items.length} ملف HLS جاهز)`;
+
+  if(VIP.seriesOpen){
+    const ser = series.find(s => s.name === VIP.seriesOpen);
+    if(ser){
+      const eps = ser.episodes.slice().reverse();
+      root.innerHTML = `<div style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="pill" onclick="openVipSeries('')">◀ رجوع إلى VIP-MOVIES-SERIES</button>
+        <div style="font-size:18px;font-weight:900;color:#fbbf24">${esc(ser.name)} (${eps.length} حلقة)</div>
+      </div>
+      <div class="vgrid">${eps.map((ep, i) => `<div class="vcard" tabindex="0" onclick='playVipItem(${JSON.stringify(ep.name).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.url).replace(/'/g,"&#39;")}, ${JSON.stringify(eps).replace(/'/g,"&#39;")})' style="border-color:rgba(251,191,36,.28)">
+        <div class="vthumb" style="position:relative">
+          <img src="${esc(ep.img || ser.img || '')}" loading="lazy" alt=""/>
+          <span style="position:absolute;top:6px;right:6px;background:#f59e0b;color:#000;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px">حلقة ${i+1}</span>
+        </div>
+        <div class="vname">${esc(ep.name)}</div>
+      </div>`).join('')}</div>`;
+      return;
+    }
+    VIP.seriesOpen = '';
+  }
+
+  const dynGroups = Array.from(new Set(VIP.items.map(x => x.group).filter(Boolean)));
+  const cats = ['الكل', 'أفلام', 'مسلسلات', ...dynGroups];
+  if(pillsEl){
+    pillsEl.innerHTML = cats.map(c => `<button class="pill ${VIP.cat===c?'on':''}" onclick="VIP.cat=${JSON.stringify(c).replace(/"/g,'&quot;')};renderVipHub()">${esc(c)}</button>`).join('');
+  }
+
+  const allEntries = [
+    ...movies.map(m => ({ ...m, _isSeries:false })),
+    ...series.map(s => ({ ...s, _isSeries:true })),
+  ].sort((a, b) => (b.added_at || 0) - (a.added_at || 0));
+  const q = (VIP.q || '').trim().toLowerCase();
+  let list = allEntries.filter(it => {
+    if(q && !(it.name || '').toLowerCase().includes(q) && !(it.group || '').toLowerCase().includes(q)) return false;
+    if(VIP.cat === 'أفلام') return !it._isSeries;
+    if(VIP.cat === 'مسلسلات') return it._isSeries;
+    if(VIP.cat !== 'الكل') return it.group === VIP.cat;
+    return true;
+  });
+
+  if(!list.length){
+    root.innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;font-size:15px">جاري نقل مكتبة أكوام إلى سحابة VIP الآن — اضغط ↻ تحديث بعد دقيقة لمشاهدة أحدث الأفلام والمسلسلات المرفوعة.</div>';
+    return;
+  }
+
+  if(VIP.cat === 'الكل' && !q){
+    let html = '';
+    const latest = list.slice(0, 20);
+    html += `<div style="margin-bottom:20px"><div style="font-size:16px;font-weight:900;color:#fbbf24;margin-bottom:10px">🔥 أحدث الإضافات · VIP-MOVIES-SERIES (${latest.length})</div><div class="vgrid">${latest.map(it => _vipCardHtml(it, it._isSeries)).join('')}</div></div>`;
+    for(const g of dynGroups){
+      const subItems = list.filter(x => x.group === g);
+      if(!subItems.length) continue;
+      html += `<div style="margin-bottom:20px"><div style="font-size:16px;font-weight:900;color:#e5e7eb;margin-bottom:10px">★ ${esc(g)} (${subItems.length})</div><div class="vgrid">${subItems.slice(0, 24).map(it => _vipCardHtml(it, it._isSeries)).join('')}</div></div>`;
+    }
+    root.innerHTML = html;
+  } else {
+    root.innerHTML = `<div class="vgrid">${list.map(it => _vipCardHtml(it, it._isSeries)).join('')}</div>`;
+  }
 }
 
 const YTH = {
