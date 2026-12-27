@@ -3,10 +3,21 @@
   "name": "Formula 1 · Radio Rewind · Top 10 · Onboards",
   "creator": "Formula 1 Official · تحليلات ولقطات حصرية",
   "category": "لقطات وتحليلات F1",
-  "avatar": "https://i.ytimg.com/vi/ibQvoJZsPYo/hqdefault.jpg",
-  "updated_at": "2026-12-27T12:28:18Z",
-  "episode_count": 5,
+  "avatar": "https://i.ytimg.com/vi/mU-B9I7pnGc/hqdefault.jpg",
+  "updated_at": "2026-12-27T21:46:35Z",
+  "episode_count": 6,
   "episodes": [
+    {
+      "id": "mU-B9I7pnGc",
+      "vid": "mU-B9I7pnGc",
+      "title": "Best of Team Radios 2026 | Formula 1",
+      "url": "yt:mU-B9I7pnGc",
+      "thumb": "https://i.ytimg.com/vi/mU-B9I7pnGc/hqdefault.jpg",
+      "duration": "40:05",
+      "duration_sec": 2405,
+      "published": "",
+      "rank": 0
+    },
     {
       "id": "ibQvoJZsPYo",
       "vid": "ibQvoJZsPYo",
@@ -16,7 +27,7 @@
       "duration": "1:12:47",
       "duration_sec": 4367,
       "published": "",
-      "rank": 0
+      "rank": 1
     },
     {
       "id": "eFeqpSTpNCA",
@@ -27,7 +38,7 @@
       "duration": "6:31",
       "duration_sec": 391,
       "published": "",
-      "rank": 1
+      "rank": 2
     },
     {
       "id": "qh_ThKx5EZE",
@@ -38,7 +49,7 @@
       "duration": "1:09:57",
       "duration_sec": 4197,
       "published": "",
-      "rank": 2
+      "rank": 3
     },
     {
       "id": "R4rFolPz_sc",
@@ -49,7 +60,7 @@
       "duration": "9:18",
       "duration_sec": 558,
       "published": "",
-      "rank": 3
+      "rank": 4
     },
     {
       "id": "h_ftejhIp1M",
@@ -60,7 +71,7 @@
       "duration": "13:56",
       "duration_sec": 836,
       "published": "",
-      "rank": 4
+      "rank": 5
     }
   ]
 }
