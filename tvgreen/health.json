@@ -1,27 +1,26 @@
 {
-  "updated_at": "2026-12-27T02:30:03Z",
-  "elapsed_sec": 728.2,
+  "updated_at": "2026-12-27T09:12:11Z",
+  "elapsed_sec": 725.34,
   "summary": {
-    "catalogs_ok": 27,
-    "catalogs_fail": 0,
-    "btolat_alive": 27,
+    "catalogs_ok": 26,
+    "catalogs_fail": 1,
+    "btolat_alive": 34,
     "btolat_total": 45,
-    "btolat_dead_filtered": 18,
-    "yt_alive": 297,
-    "yt_total": 297,
-    "yt_dead_filtered": 0,
+    "btolat_dead_filtered": 11,
+    "yt_alive": 293,
+    "yt_total": 294,
+    "yt_dead_filtered": 1,
     "direct_vod_alive": 40,
     "direct_vod_total": 40,
     "direct_vod_dead_filtered": 0,
-    "plus_hub_alive": 17,
+    "plus_hub_alive": 22,
     "plus_hub_total": 75,
-    "plus_movie_ok": true,
+    "plus_movie_ok": false,
     "plus_movie_server": "vidfast",
     "plus_ar_sub_ok": true
   },
   "plus_priority": [
-    "vidfast",
-    "vidsrcsu"
+    "vidfast"
   ],
   "plus_blocked": [
     "cinesrc",
@@ -30,6 +29,7 @@
     "vidnest",
     "vidrock",
     "vidsrcsh",
+    "vidsrcsu",
     "vidzee"
   ],
   "plus_servers": {
@@ -37,12 +37,12 @@
       "ok": false,
       "mode": "chrome_media",
       "status": 200,
-      "media_ok": true,
+      "media_ok": false,
       "seg_ok": false,
-      "media_err": 404,
-      "ready_state": -1,
+      "media_err": 0,
+      "ready_state": 0,
       "video_w": 0,
-      "sec": 3.11
+      "sec": 9.36
     },
     "vidnest": {
       "ok": false,
@@ -53,7 +53,7 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.45
+      "sec": 9.29
     },
     "vidzee": {
       "ok": false,
@@ -64,7 +64,7 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 2.87
+      "sec": 1.99
     },
     "vidlink": {
       "ok": false,
@@ -75,7 +75,7 @@
       "media_err": 428,
       "ready_state": 0,
       "video_w": 0,
-      "sec": 9.32
+      "sec": 9.55
     },
     "vidfast": {
       "ok": true,
@@ -86,22 +86,20 @@
       "media_err": 0,
       "ready_state": 0,
       "video_w": 0,
-      "sec": 3.68,
+      "sec": 3.65,
       "netflix_top_ok": 3,
       "netflix_top_total": 3
     },
     "vidsrcsu": {
-      "ok": true,
+      "ok": false,
       "mode": "chrome_media",
       "status": 200,
-      "media_ok": true,
-      "seg_ok": true,
+      "media_ok": false,
+      "seg_ok": false,
       "media_err": 0,
       "ready_state": 0,
       "video_w": 0,
-      "sec": 4.43,
-      "netflix_top_ok": 1,
-      "netflix_top_total": 3
+      "sec": 9.49
     },
     "cinesrc": {
       "ok": false,
@@ -112,7 +110,7 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.4
+      "sec": 9.5
     },
     "primesrc": {
       "ok": false,
@@ -123,7 +121,7 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.54
+      "sec": 9.31
     },
     "vidsrcsh": {
       "ok": false,
@@ -134,28 +132,24 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.29
+      "sec": 9.54
     }
   },
   "hidden_plus_tmdb_ids": [
     174,
-    320,
+    517,
     708,
     1837,
     1976,
     3944,
-    4437,
     4638,
     4709,
-    5583,
     8269,
+    12278,
     12877,
     16247,
     31991,
-    34971,
     40058,
-    56942,
-    58832,
     70923,
     72801,
     84737,
@@ -179,11 +173,11 @@
     156571,
     207993,
     208703,
-    211039,
     222783,
     225458,
     226687,
     230246,
+    233254,
     235489,
     238975,
     239320,
@@ -194,8 +188,7 @@
     274149,
     282136,
     288404,
-    305386,
-    1303336
+    305386
   ],
   "dead_btolat_ids": [
     "97270",
@@ -206,18 +199,13 @@
     "97290",
     "97293",
     "97294",
-    "97295",
-    "97296",
     "97303",
-    "97322",
-    "97323",
     "97337",
-    "97338",
-    "97361",
-    "97362",
-    "97382"
+    "97338"
   ],
-  "dead_yt_ids": [],
+  "dead_yt_ids": [
+    "xUPyb2_ju1s"
+  ],
   "dead_vod_urls": [],
   "dead_vod_prefixes": [],
   "dead_ahwak_ids": [
@@ -775,163 +763,162 @@
     "highlights": {
       "ok": true,
       "status": 200,
-      "sec": 1.7,
-      "count": 105
+      "sec": 1.93,
+      "count": 102
     },
     "ipfl_highlights": {
       "ok": true,
       "status": 200,
-      "sec": 0.11,
+      "sec": 0.23,
       "count": 217
     },
     "matchday": {
       "ok": true,
       "status": 200,
-      "sec": 0.6,
+      "sec": 0.81,
       "count": 3
     },
     "platforms": {
       "ok": true,
       "status": 200,
-      "sec": 0.47,
+      "sec": 0.56,
       "count": 348
     },
     "shahid_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.28,
-      "count": 613
+      "sec": 0.4,
+      "count": 615
     },
     "netflix_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.27,
-      "count": 3696
+      "sec": 0.39,
+      "count": 3697
     },
     "disney_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.38,
-      "count": 7788
+      "sec": 0.82,
+      "count": 7787
     },
     "disney_catalog": {
       "ok": true,
       "status": 200,
-      "sec": 0.24,
+      "sec": 0.23,
       "count": 412
     },
     "laroza_disney": {
       "ok": true,
       "status": 200,
-      "sec": 0.04,
+      "sec": 0.2,
       "count": 207
     },
     "viola_platforms": {
       "ok": true,
       "status": 200,
-      "sec": 0.1,
+      "sec": 0.15,
       "count": 4
     },
     "topcinema_netflix": {
       "ok": true,
       "status": 200,
-      "sec": 0.27,
+      "sec": 0.17,
       "count": 962
     },
     "churros_vip": {
       "ok": true,
       "status": 200,
-      "sec": 0.17,
+      "sec": 0.22,
       "count": 275
     },
     "plat_series": {
       "ok": true,
       "status": 200,
-      "sec": 0.25,
+      "sec": 0.35,
       "count": 11
     },
     "dubbed_movies": {
       "ok": true,
       "status": 200,
-      "sec": 0.21,
+      "sec": 0.1,
       "count": 329
     },
     "bilibili_catalog": {
       "ok": true,
       "status": 200,
-      "sec": 0.04,
+      "sec": 0.16,
       "count": 39
     },
     "ahwak_catalog": {
       "ok": true,
       "status": 200,
-      "sec": 0.07,
+      "sec": 0.4,
       "count": 797
     },
     "new_episodes": {
       "ok": true,
       "status": 200,
-      "sec": 0.63,
+      "sec": 0.7,
       "count": 110
     },
     "podcast": {
       "ok": true,
       "status": 200,
-      "sec": 0.07,
+      "sec": 0.22,
       "count": 54
     },
     "programs": {
       "ok": true,
       "status": 200,
-      "sec": 0.18,
+      "sec": 0.13,
       "count": 141
     },
     "islamic": {
       "ok": true,
       "status": 200,
-      "sec": 0.12,
+      "sec": 0.18,
       "count": 133
     },
     "hebrew_series": {
       "ok": true,
       "status": 200,
-      "sec": 1.08,
+      "sec": 1.18,
       "count": 1652
     },
     "hebrew_movies": {
       "ok": true,
       "status": 200,
-      "sec": 1.04,
+      "sec": 0.79,
       "count": 1685
     },
     "hebrew_en": {
-      "ok": true,
-      "status": 200,
-      "sec": 13.46,
-      "count": 184
+      "ok": false,
+      "status": "TimeoutError",
+      "sec": 15.04
     },
     "plus_he": {
       "ok": true,
       "status": 200,
-      "sec": 0.62,
-      "count": 211
+      "sec": 1.1,
+      "count": 425
     },
     "plus_ar": {
       "ok": true,
       "status": 200,
-      "sec": 1.1,
-      "count": 1319
+      "sec": 1.16,
+      "count": 1464
     },
     "expressdizi": {
       "ok": true,
       "status": 200,
-      "sec": 0.8,
+      "sec": 0.86,
       "count": 111
     },
     "turkish123": {
       "ok": true,
       "status": 200,
-      "sec": 0.85,
+      "sec": 0.89,
       "count": 395
     }
   }
