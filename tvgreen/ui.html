@@ -1152,6 +1152,7 @@ function loadTopCinemaNetflix(){
       TC_NF = d;
       if(typeof renderPlatformBars === 'function') renderPlatformBars();
       if(S.tab === 'shahid' && S.pp === 'netflix') _schedShahidRender();
+      if(typeof VIP !== 'undefined' && VIP.loaded) renderVipHub();
     }).catch(() => { _tcNfLoading = false; });
 }
 function _tcNetflixItems(){
@@ -2486,6 +2487,7 @@ function switchTab(tab){
 const VIP = { loaded:false, loading:false, items:[], cat:'الكل', q:'', seriesOpen:'' };
 
 function loadVipHub(force){
+  if(typeof loadTopCinemaNetflix === 'function') loadTopCinemaNetflix();
   if(VIP.loading) return;
   if(VIP.loaded && !force){ renderVipHub(); return; }
   VIP.loading = true;
@@ -2596,6 +2598,7 @@ function _vipTop10CardHtml(it, isSeries, rank){
 const _VIP_PILL_CATS = [
   { id: 'الكل', ic: '★', label: 'الكل · VIP', bg: 'linear-gradient(135deg,#b45309,#f59e0b 55%,#78350f)', bd: '#fbbf24', glow: 'rgba(245,158,11,.45)' },
   { id: 'NEW', ic: '🆕', label: 'NEW · 2026', bg: 'linear-gradient(135deg,#047857,#10b981 55%,#064e3b)', bd: '#34d399', glow: 'rgba(16,185,129,.5)' },
+  { id: 'Netflix', ic: 'N', label: 'NETFLIX', rx: /netflix|نتفلكس/i, bg: 'linear-gradient(135deg,#7f1d1d,#e50914 55%,#450a0a)', bd: '#ef4444', glow: 'rgba(229,9,20,.65)' },
   { id: 'أفلام', ic: '🎬', label: 'كل الأفلام', bg: 'linear-gradient(135deg,#991b1b,#e50914 55%,#450a0a)', bd: '#f87171', glow: 'rgba(229,9,20,.5)' },
   { id: 'مسلسلات', ic: '📺', label: 'كل المسلسلات', bg: 'linear-gradient(135deg,#6b21a8,#a855f7 55%,#3b0764)', bd: '#c084fc', glow: 'rgba(168,85,247,.5)' },
   { id: 'أفلام عربية', ic: '🎞️', label: 'أفلام عربية', rx: /أفلام عربية|عربي.*فيلم/i, kind: 'movie', bg: 'linear-gradient(135deg,#b91c1c,#ef4444 55%,#450a0a)', bd: '#fca5a5', glow: 'rgba(239,68,68,.45)' },
@@ -2615,6 +2618,7 @@ const _VIP_PILL_CATS = [
 ];
 
 const _VIP_GROUP_THEMES = [
+  { rx: /netflix|نتفلكس/i, icon: 'N', c: '#e50914', bg: 'linear-gradient(135deg,rgba(229,9,20,.24),rgba(14,16,24,.90))' },
   { rx: /أفلام عربية|عربي.*فيلم/i, icon: '🎬', c: '#ef4444', bg: 'linear-gradient(135deg,rgba(239,68,68,.18),rgba(14,16,24,.86))' },
   { rx: /مسلسلات عربية|عربي.*مسلسل/i, icon: '📺', c: '#a855f7', bg: 'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.86))' },
   { rx: /أفلام أجنبية|أجنبي.*فيلم/i, icon: '🌍', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.18),rgba(14,16,24,.86))' },
@@ -2737,8 +2741,10 @@ function renderVipHub(){
   const allPills = [..._VIP_PILL_CATS, ...extraPills];
 
   if(pillsEl){
+    const _tcNfCnt = (typeof _tcNetflixItems === 'function') ? _tcNetflixItems().length : 0;
     pillsEl.innerHTML = allPills.map((p, idx) => {
-      const cnt = p.id === 'الكل' ? allEntries.length : allEntries.filter(it => _vipMatchCat(it, p.id)).length;
+      const baseCnt = p.id === 'الكل' ? allEntries.length : allEntries.filter(it => _vipMatchCat(it, p.id)).length;
+      const cnt = p.id === 'Netflix' ? (baseCnt + _tcNfCnt) : baseCnt;
       const bg = p.bg || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].bg;
       const bd = p.bd || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].c;
       const glow = p.glow || 'rgba(245,158,11,.35)';
@@ -2751,6 +2757,10 @@ function renderVipHub(){
   }
 
   const q = (VIP.q || '').trim().toLowerCase();
+  if(VIP.cat === 'Netflix'){
+    _renderVipNetflixHub(root, allEntries.filter(it => _vipMatchCat(it, 'Netflix')), VIP.q);
+    return;
+  }
   let list = allEntries.filter(it => {
     if(q && !(it.name || '').toLowerCase().includes(q) && !(it.group || '').toLowerCase().includes(q)) return false;
     return _vipMatchCat(it, VIP.cat);
@@ -2776,6 +2786,132 @@ function renderVipHub(){
     <div class="vgrid">${rc.items.map(it => _vipPosterHtml(it, it._isSeries, '')).join('')}</div>`;
     return;
   }
+
+function _vipNfCardHtml(x, badgeOverride){
+  if(x._vipCloud) return _vipPosterHtml(x, x._isSeries, badgeOverride || '');
+  const poster = x.poster || x.img || '';
+  const badge = badgeOverride || (x.year ? ('★ ' + x.year) : 'NETFLIX');
+  const grp = x.kind === 'series' ? 'Netflix · مسلسل' : 'Netflix · فيلم';
+  const gen = `<div class="vposter-gen" style="--gh:${_genHue(x.name)}"><i>NETFLIX</i><b>${esc(x.name)}</b></div>`;
+  const img = poster
+    ? `<img src="${escAttr(poster)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="this.remove()"/>`
+    : '';
+  return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(x.id)}')">
+    ${gen}${img}
+    <span class="vposter-badge" style="z-index:2;background:#e50914">${esc(badge)}</span>
+    <div class="vposter-info" style="z-index:2">
+      <div class="vposter-title">${esc(x.name)}</div>
+      <div class="vposter-sub">${esc(grp)}</div>
+    </div>
+  </div>`;
+}
+
+function _renderVipNetflixHub(root, cloudNfList, q){
+  if(typeof loadTopCinemaNetflix === 'function' && !TC_NF) loadTopCinemaNetflix();
+  const apiAll = (typeof _tcNetflixItems === 'function') ? _tcNetflixItems() : [];
+  const cloudNorm = new Set(cloudNfList.map(x => String(x.name || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '')));
+  const cloudTagged = cloudNfList.map(x => ({ ...x, _vipCloud: true }));
+  const apiDedup = apiAll.filter(x => {
+    const k1 = String(x.en_name || x.name || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+    const k2 = String(x.name || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+    return !cloudNorm.has(k1) && !cloudNorm.has(k2);
+  });
+  const ql = (q || '').trim().toLowerCase();
+  const matchQ = x => !ql || String(x.name || '').toLowerCase().includes(ql) || String(x.en_name || '').toLowerCase().includes(ql);
+  const cList = cloudTagged.filter(matchQ);
+  const aList = apiDedup.filter(matchQ);
+  const combined = [...cList, ...aList];
+
+  if(VIP.railCat && _vipRailLists[VIP.railCat] && !ql){
+    const rc = _vipRailLists[VIP.railCat];
+    root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:${rc.color || '#e50914'}">
+      <button type="button" class="pill on" onclick="openVipRailCat('')">◀ رجوع إلى NETFLIX</button>
+      <div class="tr-cat-bar-title">${esc(rc.title)} (${rc.items.length})</div>
+    </div>
+    <div class="vgrid">${rc.items.map(it => _vipNfCardHtml(it, '')).join('')}</div>`;
+    return;
+  }
+
+  const hdr = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;margin-bottom:16px;border-radius:14px;background:linear-gradient(135deg,rgba(229,9,20,.28),rgba(14,16,24,.94));border:1px solid rgba(229,9,20,.55)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:26px;font-weight:900;letter-spacing:2px;color:#e50914;text-shadow:0 0 18px rgba(229,9,20,.6)">NETFLIX</span>
+      <span style="font-size:13px;color:#e5e7eb;font-weight:700">مكتبة نتفلكس الكاملة · ${combined.length} عمل (${cList.length} سحابي VIP بصوتيات وترجمات كاملة + ${aList.length} فهرس TMDB)</span>
+    </div>
+  </div>`;
+
+  if(ql){
+    root.innerHTML = hdr + `<div class="vgrid">${combined.slice(0, 120).map(it => _vipNfCardHtml(it, '')).join('')}</div>`;
+    return;
+  }
+
+  _vipRailLists = {};
+  const moreTxt = 'عرض الكل ‹';
+  const rowHtml = (id, title, color, bg, cards, fullItems, isTop10) => {
+    if(!cards) return '';
+    const key = 'vipnf::' + id;
+    const hasMore = !isTop10 && fullItems && fullItems.length > 0;
+    if(hasMore) _vipRailLists[key] = { title, color, items: fullItems };
+    const keyAttr = escAttr(key);
+    const hd = hasMore
+      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))">${esc(title)}<span class="tr-tag">${fullItems.length}</span><span class="sh-cat-more">${moreTxt}</span></button></div>`
+      : `<div class="sh-row-hd">${esc(title)}<span class="tr-tag">${isTop10 ? 'TOP 10' : (fullItems ? fullItems.length : '')}</span></div>`;
+    const moreCard = (hasMore && fullItems.length > 12)
+      ? `<div class="vposter sh-more-card" role="button" tabindex="0" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))"><b>${moreTxt}</b><small>${esc(title)} (${fullItems.length})</small></div>`
+      : '';
+    return `<div class="sh-row tr-row" style="--rc:${color};--rbg:${bg}">${hd}<div class="rail">${cards}${moreCard}</div></div>`;
+  };
+
+  let html = hdr;
+  if(cList.length){
+    html += rowHtml('cloud', '☁️ نتفلكس سحابي VIP · صوتيات وترجمات كاملة', '#e50914',
+      'linear-gradient(135deg,rgba(229,9,20,.24),rgba(14,16,24,.90))',
+      cList.slice(0, 14).map(it => _vipNfCardHtml(it, 'VIP 1080p')).join(''), cList, false);
+  }
+  const top10 = combined.filter(x => x.img || x.poster).slice(0, 10);
+  if(top10.length){
+    html += rowHtml('top10', '🏆 Top 10 الأكثر مشاهدة على NETFLIX', '#f59e0b',
+      'linear-gradient(135deg,rgba(245,158,11,.20),rgba(14,16,24,.88))',
+      top10.map((it, i) => `<div class="top10-wrap">${'<div class="top10-num">' + (i + 1) + '</div>'}${_vipNfCardHtml(it, 'TOP ' + (i + 1))}</div>`).join(''), top10, true);
+  }
+  const newest = combined.filter(x => String(x.year || '') === '2026' || String(x.year || '') === '2025');
+  if(newest.length){
+    html += rowHtml('new', '🆕 أحدث إصدارات NETFLIX (2025–2026)', '#10b981',
+      'linear-gradient(135deg,rgba(16,185,129,.20),rgba(14,16,24,.88))',
+      newest.slice(0, 14).map(it => _vipNfCardHtml(it, String(it.year || 'NEW'))).join(''), newest, false);
+  }
+  const nfSeries = aList.filter(x => x.kind === 'series');
+  const nfMovies = aList.filter(x => x.kind !== 'series');
+  const gMatch = (x, keys) => (x._g || []).some(g => keys.includes(g));
+  const nfCats = [
+    { id:'action', t:'🔥 مسلسلات نتفلكس · أكشن ومغامرة', k:['action','adventure'], c:'#ef4444', bg:'linear-gradient(135deg,rgba(239,68,68,.18),rgba(14,16,24,.88))' },
+    { id:'drama', t:'🎭 مسلسلات نتفلكس · دراما', k:['drama'], c:'#a855f7', bg:'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.88))' },
+    { id:'crime', t:'🕵️ مسلسلات نتفلكس · جريمة وغموض', k:['crime','mystery'], c:'#f97316', bg:'linear-gradient(135deg,rgba(249,115,22,.18),rgba(14,16,24,.88))' },
+    { id:'scifi', t:'🚀 مسلسلات نتفلكس · خيال علمي وفانتازيا', k:['scifi','fantasy'], c:'#06b6d4', bg:'linear-gradient(135deg,rgba(6,182,212,.18),rgba(14,16,24,.88))' },
+    { id:'comedy', t:'😂 مسلسلات نتفلكس · كوميديا', k:['comedy'], c:'#eab308', bg:'linear-gradient(135deg,rgba(234,179,8,.18),rgba(14,16,24,.88))' },
+    { id:'thriller', t:'😱 مسلسلات نتفلكس · إثارة ورعب', k:['thriller','horror'], c:'#dc2626', bg:'linear-gradient(135deg,rgba(220,38,38,.18),rgba(14,16,24,.88))' },
+    { id:'anime', t:'🍥 مسلسلات نتفلكس · أنمي وكرتون', k:['anime','animation'], c:'#6366f1', bg:'linear-gradient(135deg,rgba(99,102,241,.18),rgba(14,16,24,.88))' },
+    { id:'kids', t:'🧸 مسلسلات نتفلكس · أطفال وعائلي', k:['kids','family'], c:'#38bdf8', bg:'linear-gradient(135deg,rgba(56,189,248,.18),rgba(14,16,24,.88))' },
+    { id:'doc', t:'🎥 نتفلكس · وثائقيات', k:['doc','documentary'], c:'#84cc16', bg:'linear-gradient(135deg,rgba(132,204,22,.18),rgba(14,16,24,.88))' },
+  ];
+  nfCats.forEach(cat => {
+    const sub = nfSeries.filter(x => gMatch(x, cat.k));
+    if(sub.length >= 2){
+      html += rowHtml(cat.id, cat.t, cat.c, cat.bg,
+        sub.slice(0, 14).map(it => _vipNfCardHtml(it, '')).join(''), sub, false);
+    }
+  });
+  if(nfSeries.length){
+    html += rowHtml('all_ser', '📺 كل مسلسلات NETFLIX الكاملة', '#e50914',
+      'linear-gradient(135deg,rgba(229,9,20,.18),rgba(14,16,24,.88))',
+      nfSeries.slice(0, 14).map(it => _vipNfCardHtml(it, '')).join(''), nfSeries, false);
+  }
+  if(nfMovies.length){
+    html += rowHtml('all_mov', '🎬 كل أفلام NETFLIX الكاملة', '#f43f5e',
+      'linear-gradient(135deg,rgba(244,63,94,.18),rgba(14,16,24,.88))',
+      nfMovies.slice(0, 14).map(it => _vipNfCardHtml(it, '')).join(''), nfMovies, false);
+  }
+  root.innerHTML = html;
+}
 
   // Dedicated NEW view shows strictly 2026 releases only
   if(VIP.cat === 'NEW' && !q){
