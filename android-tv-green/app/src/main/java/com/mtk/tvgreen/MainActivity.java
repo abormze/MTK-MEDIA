@@ -37,6 +37,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.OptIn;
+import androidx.webkit.WebSettingsCompat;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
@@ -90,6 +93,28 @@ public class MainActivity extends Activity {
     private static final String PASTEBIN_URL = "https://pastebin.com/raw/H9bMsVb5";
     private static final String PLAYER_UA = "MTK-TV-GREEN/3.0 (Android; TV GREEN)";
     private static final String WEB_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
+    private static final String ANTI_WV_JS =
+            "(function(){try{"
+            + "var _b=[{brand:'Not_A Brand',version:'8'},{brand:'Chromium',version:'120'},{brand:'Google Chrome',version:'120'}];"
+            + "var _uad={brands:_b,mobile:true,platform:'Android',"
+            + "getHighEntropyValues:function(h){return Promise.resolve({brands:_b,fullVersionList:_b,mobile:true,platform:'Android',platformVersion:'13.0.0',uaFullVersion:'120.0.6099.230',model:'',architecture:'',bitness:'64',wow64:false});},"
+            + "toJSON:function(){return {brands:_b,mobile:true,platform:'Android'};}};"
+            + "Object.defineProperty(Navigator.prototype,'userAgentData',{get:function(){return _uad;},configurable:true});"
+            + "}catch(e){}})();";
+
+    private static void applyAntiWebViewDetection(WebView wv) {
+        if (wv == null) return;
+        try {
+            WebSettings s = wv.getSettings();
+            s.setUserAgentString(WEB_UA);
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+                WebSettingsCompat.setRequestedWithHeaderOriginAllowList(s, java.util.Collections.emptySet());
+            }
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                WebViewCompat.addDocumentStartJavaScript(wv, ANTI_WV_JS, java.util.Collections.singleton("*"));
+            }
+        } catch (Throwable ignored) {}
+    }
 
     private static final class Channel {
         int num;
@@ -300,6 +325,7 @@ public class MainActivity extends Activity {
         ws.setAllowFileAccess(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        applyAntiWebViewDetection(webView);
         webView.addJavascriptInterface(new Bridge(), "Native");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
@@ -358,7 +384,7 @@ public class MainActivity extends Activity {
         rws.setDomStorageEnabled(true);
         rws.setMediaPlaybackRequiresUserGesture(false);
         rws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        rws.setUserAgentString(WEB_UA);
+        applyAntiWebViewDetection(vodResolver);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(vodResolver, true);
         vodResolver.addJavascriptInterface(new Object() {

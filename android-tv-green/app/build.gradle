@@ -7,8 +7,8 @@ android {
         applicationId 'com.mtk.tvgreen'
         minSdk 26
         targetSdk 35
-        versionCode 61
-        versionName '5.27'
+        versionCode 62
+        versionName '5.28'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
     }
     signingConfigs {
@@ -47,4 +47,5 @@ dependencies {
     implementation 'javazoom:jlayer:1.0.1'
     implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
 }
