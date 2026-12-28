@@ -2320,8 +2320,8 @@ function playVodUrl(title, pageUrl, keepModal){
     }
     if(apiUrl){
       const _th = window._TV_HEALTH || {};
-      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority : ['vidfast', 'vidrock', 'vidnest', 'vidzee', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'];
-      const _blk = Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc'];
+      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority.filter(id => id !== 'vidsrcsu') : ['vidfast', 'vidrock', 'vidnest', 'vidzee', 'primesrc', 'vidsrcsh', 'vidlink'];
+      const _blk = Array.from(new Set((Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc']).concat(['vidsrcsu', 'cinesrc'])));
       const _tid = encodeURIComponent(parts[2] || '');
       const _isMov = parts[1] === 'movie';
       const _lang = _isMov ? (parts[3] || 'he') : (parts[5] || 'he');
@@ -2330,20 +2330,19 @@ function playVodUrl(title, pageUrl, keepModal){
             vidrock: 'https://vidrock.net/movie/' + _tid + '?server=2',
             vidnest: 'https://vidnest.fun/movie/' + _tid,
             vidfast: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
-            vidsrcsu: 'https://vidsrc.su/embed/movie/' + _tid + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/movie/' + _tid
           }
         : {
             vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2',
             vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
             vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
-            vidsrcsu: 'https://vidsrc.su/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoplay=1&lang=' + encodeURIComponent(_lang),
             vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
           };
-      const _ovOrder = ['vidfast', 'vidrock', 'vidsrcsu', 'vidnest'];
+      const _ovOrder = ['vidfast', 'vidrock', 'vidnest', 'vidzee'];
       const _ovIds = _ovOrder.filter(id => _directMap[id] && !_blk.includes(id));
-      const _ovSrvs = (_ovIds.length ? _ovIds : _ovOrder.filter(id => _directMap[id]))
-        .map(id => ({ id, url: _directMap[id] }));
+      if(!_ovIds.length) _ovIds.push('vidfast');
+      if(_ovIds.length < 2 && !_ovIds.includes('vidrock')) _ovIds.push('vidrock');
+      const _ovSrvs = _ovIds.map(id => ({ id, url: _directMap[id] }));
       if(_ovSrvs.length){
         const _needOverlaySub = (S.tab === 'programs' || S.tab === 'wrestling' || S.tab === 'f1');
         const _ovSub = !_needOverlaySub ? '' : (_isMov
@@ -3093,8 +3092,8 @@ function renderYtHub(k){
 }
 
 window._TV_HEALTH = {
-  plus_priority: ['vidrock', 'vidnest', 'vidzee', 'vidfast', 'vidsrcsu', 'primesrc', 'vidsrcsh', 'vidlink'],
-  plus_blocked: ['cinesrc'],
+  plus_priority: ['vidfast', 'vidrock', 'vidnest', 'vidzee'],
+  plus_blocked: ['cinesrc', 'vidsrcsu'],
   dead_btolat: new Set(),
   dead_yt: new Set(),
   dead_urls: new Set(),

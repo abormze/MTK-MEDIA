@@ -67,6 +67,8 @@ BASE_PLUS_ORDER = ["vidrock", "vidnest", "vidzee", "vidfast", "vidsrcsu", "prime
 EXO_WEB_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 # Servers known to fail media resolution in headless/WebView even when embed returns 200
 DEGRADED_PLUS = {"vidlink", "vidsrcsh", "primesrc"}
+# Servers that actively block Android WebView ("In-App Browser Detected" / flixer.cx)
+WEBVIEW_BLOCKED_PLUS = {"vidsrcsu", "cinesrc"}
 MEDIA_URL_RE = re.compile(r"(?:\.m3u8(?:\?|$)|\.mp4(?:\?|$)|/master\.txt(?:\?|$))", re.I)
 AD_HOST_RE = re.compile(r"(?:yamaexchange|suurl5|doubleclick|googlesyndication|popads|adsterra|exoclick|monetag)", re.I)
 
@@ -475,11 +477,12 @@ def probe_plus_servers(plus_ar: dict | None, plus_he: dict | None):
         nf_miss = max(0, nf_tot - nf_ok)
         return (penalty + err_pen + nf_miss * 15, base, results.get(sid, {}).get("sec", 9.9))
 
-    priority = sorted(healthy, key=rank_key)
+    priority = [s for s in sorted(healthy, key=rank_key) if s not in WEBVIEW_BLOCKED_PLUS]
     if not priority:
-        priority = ["vidrock", "vidnest", "vidzee", "vidfast", "vidsrcsu", "primesrc", "vidsrcsh", "vidlink"]
-    if "cinesrc" not in healthy and "cinesrc" not in blocked:
-        blocked.append("cinesrc")
+        priority = ["vidfast", "vidrock", "vidnest", "vidzee"]
+    for _wb in WEBVIEW_BLOCKED_PLUS:
+        if _wb not in blocked:
+            blocked.append(_wb)
     return priority, sorted(set(blocked)), results
 
 
