@@ -1,7 +1,7 @@
 {
-  "versionCode": 61,
-  "versionName": "5.27",
+  "versionCode": 62,
+  "versionName": "5.28",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.27 — Next/Prev ينقل للحلقة التالية/السابقة في كل المسلسلات بدل قنوات Live + انتقال تلقائي للحلقة التالية بعد 20 ثانية (يُلغى بأي زر بالريموت)"
+  "notes": "TV GREEN v5.28 — إخفاء علامة Android WebView (userAgentData + User-Agent + X-Requested-With) لمنع حظر سيرفرات البث داخل التطبيق"
 }
