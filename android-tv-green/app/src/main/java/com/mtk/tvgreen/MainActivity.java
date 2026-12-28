@@ -2,6 +2,7 @@ package com.mtk.tvgreen;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -32,6 +33,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -41,10 +43,13 @@ import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import androidx.media3.common.C;
+import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.Tracks;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
@@ -723,16 +728,7 @@ public class MainActivity extends Activity {
         acts.addView(hudBtn("+15s ⏩", false, v -> seekBy(15000)));
         acts.addView(hudBtn("◀ Prev", false, v -> zapChannel(-1)));
         acts.addView(hudBtn("Next ▶", false, v -> zapChannel(1)));
-        acts.addView(hudBtn("CC", false, v -> {
-            subsEnabled = !subsEnabled;
-            if (player != null) {
-                player.setTrackSelectionParameters(player.getTrackSelectionParameters()
-                        .buildUpon()
-                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
-                        .build());
-            }
-            Toast.makeText(this, subsEnabled ? "Subtitles ON" : "Subtitles OFF", Toast.LENGTH_SHORT).show();
-        }));
+        acts.addView(hudBtn("🔊 الصوت والترجمة", false, v -> showAudioSubDialog()));
         fsAspectBtn = hudBtn("Aspect: " + aspectLabel(), false, v -> cycleAspect());
         fsFavBtn = hudBtn("☆ Fav", false, v -> toggleFavoriteByName(currentChannel != null ? currentChannel.name : ""));
         acts.addView(fsAspectBtn);
@@ -1826,6 +1822,14 @@ public class MainActivity extends Activity {
                     coverSub = java.net.URLDecoder.decode(rawMedia.substring(scIdx + 11), "UTF-8");
                 } catch (Exception ignored) {}
                 rawMedia = rawMedia.substring(0, scIdx);
+            } else {
+                int subsIdx = rawMedia.indexOf("#subs=");
+                if (subsIdx >= 0) {
+                    try {
+                        coverSub = java.net.URLDecoder.decode(rawMedia.substring(subsIdx + 6), "UTF-8");
+                    } catch (Exception ignored) {}
+                    rawMedia = rawMedia.substring(0, subsIdx);
+                }
             }
             final String mediaUrl = rawMedia;
             final String finalCoverSub = coverSub;
@@ -2445,15 +2449,41 @@ public class MainActivity extends Activity {
         MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
         if (looksHls) mb.setMimeType(MimeTypes.APPLICATION_M3U8);
         if (subUrl != null && !subUrl.isEmpty()) {
-            android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
-            String mime = (!isHeSub && !alreadyPanelVtt && subUrl.toLowerCase().contains(".srt")) ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
-            MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
-                    .setMimeType(mime)
-                    .setLanguage(isHeSub ? "he" : "ar")
-                    .setLabel(isHeSub ? "עברית" : "العربية")
-                    .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
-                    .build();
-            mb.setSubtitleConfigurations(Collections.singletonList(sc));
+            String trimmedSub = subUrl.trim();
+            if (trimmedSub.startsWith("[")) {
+                try {
+                    JSONArray arr = new JSONArray(trimmedSub);
+                    List<MediaItem.SubtitleConfiguration> subList = new ArrayList<>();
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject so = arr.optJSONObject(i);
+                        if (so == null) continue;
+                        String su = so.optString("url", "").trim();
+                        if (su.isEmpty()) continue;
+                        String sl = so.optString("lang", "ar").trim();
+                        String slbl = so.optString("label", friendlyLang(sl, "")).trim();
+                        String mime = su.toLowerCase().contains(".srt") ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
+                        int flags = (i == 0 || "ar".equalsIgnoreCase(sl) || "ara".equalsIgnoreCase(sl))
+                                ? C.SELECTION_FLAG_DEFAULT : 0;
+                        subList.add(new MediaItem.SubtitleConfiguration.Builder(Uri.parse(su))
+                                .setMimeType(mime)
+                                .setLanguage(sl)
+                                .setLabel(slbl)
+                                .setSelectionFlags(flags)
+                                .build());
+                    }
+                    if (!subList.isEmpty()) mb.setSubtitleConfigurations(subList);
+                } catch (Exception ignored) {}
+            } else {
+                android.util.Log.i("TVONAIR_SUB", "attaching subtitle=" + subUrl);
+                String mime = (!isHeSub && !alreadyPanelVtt && subUrl.toLowerCase().contains(".srt")) ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
+                MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
+                        .setMimeType(mime)
+                        .setLanguage(isHeSub ? "he" : "ar")
+                        .setLabel(isHeSub ? "עברית" : "العربية")
+                        .setSelectionFlags(C.SELECTION_FLAG_DEFAULT | C.SELECTION_FLAG_FORCED)
+                        .build();
+                mb.setSubtitleConfigurations(Collections.singletonList(sc));
+            }
         }
         MediaItem item = mb.build();
         if (isHlsLive) {
@@ -2573,6 +2603,238 @@ public class MainActivity extends Activity {
             case 3: return "Full Width";
             default: return "Fit";
         }
+    }
+
+    private String friendlyLang(String code, String label) {
+        if (label != null && !label.trim().isEmpty() && !label.trim().equalsIgnoreCase(code)) {
+            return label.trim();
+        }
+        String c = (code == null ? "" : code.trim().toLowerCase());
+        if (c.startsWith("ar")) return "العربية";
+        if (c.startsWith("en")) return "English";
+        if (c.startsWith("he") || c.startsWith("iw")) return "עברית";
+        if (c.startsWith("fr")) return "Français";
+        if (c.startsWith("es") || c.startsWith("sp")) return "Español";
+        if (c.startsWith("tr") || c.startsWith("tu")) return "Türkçe";
+        if (c.startsWith("de") || c.startsWith("ge")) return "Deutsch";
+        if (c.startsWith("it")) return "Italiano";
+        if (c.startsWith("pt") || c.startsWith("po")) return "Português";
+        if (c.startsWith("hi")) return "हिन्दी";
+        if (c.startsWith("ja") || c.startsWith("jp")) return "日本語";
+        if (c.startsWith("ko")) return "한국어";
+        if (c.startsWith("ru")) return "Русский";
+        if (c.startsWith("zh") || c.startsWith("ch")) return "中文";
+        if (c.isEmpty() || "und".equals(c)) return "الافتراضي (Original)";
+        return c.toUpperCase();
+    }
+
+    private void showAudioSubDialog() {
+        if (player == null) return;
+        final Dialog dlg = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        FrameLayout backdrop = new FrameLayout(this);
+        backdrop.setBackgroundColor(0xD8080A0F);
+        backdrop.setPadding(dp(24), dp(24), dp(24), dp(24));
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(box(0xFF14161F, 0x44FFFFFF, 16));
+        card.setPadding(dp(22), dp(18), dp(22), dp(18));
+        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
+                dp(620), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        card.setLayoutParams(cardLp);
+
+        // Header
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView titleTv = new TextView(this);
+        titleTv.setText("الصوت والترجمة  ·  Audio & Subtitles");
+        titleTv.setTextColor(Color.WHITE);
+        titleTv.setTextSize(17);
+        titleTv.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titleTv.setLayoutParams(tLp);
+        Button closeBtn = new Button(this);
+        closeBtn.setText("✕ إغلاق");
+        closeBtn.setAllCaps(false);
+        closeBtn.setTextColor(Color.WHITE);
+        closeBtn.setTextSize(13);
+        closeBtn.setBackground(box(0xFF2A2E3D, 0x44FFFFFF, 10));
+        closeBtn.setPadding(dp(14), dp(6), dp(14), dp(6));
+        closeBtn.setOnClickListener(v -> dlg.dismiss());
+        head.addView(titleTv);
+        head.addView(closeBtn);
+        card.addView(head);
+
+        // 2-Column Netflix Layout (Audio | Subtitles)
+        LinearLayout cols = new LinearLayout(this);
+        cols.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams colsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(300));
+        colsLp.topMargin = dp(14);
+        cols.setLayoutParams(colsLp);
+
+        LinearLayout audioCol = new LinearLayout(this);
+        audioCol.setOrientation(LinearLayout.VERTICAL);
+        TextView audioHdr = new TextView(this);
+        audioHdr.setText("🔊  الصوت (Audio)");
+        audioHdr.setTextColor(0xFF34D399);
+        audioHdr.setTextSize(14);
+        audioHdr.setTypeface(Typeface.DEFAULT_BOLD);
+        audioHdr.setPadding(dp(4), 0, dp(4), dp(8));
+        audioCol.addView(audioHdr);
+
+        ScrollView audioScroll = new ScrollView(this);
+        LinearLayout audioList = new LinearLayout(this);
+        audioList.setOrientation(LinearLayout.VERTICAL);
+        audioScroll.addView(audioList);
+        audioCol.addView(audioScroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout subCol = new LinearLayout(this);
+        subCol.setOrientation(LinearLayout.VERTICAL);
+        TextView subHdr = new TextView(this);
+        subHdr.setText("💬  الترجمة (Subtitles)");
+        subHdr.setTextColor(0xFFFBBF24);
+        subHdr.setTextSize(14);
+        subHdr.setTypeface(Typeface.DEFAULT_BOLD);
+        subHdr.setPadding(dp(4), 0, dp(4), dp(8));
+        subCol.addView(subHdr);
+
+        ScrollView subScroll = new ScrollView(this);
+        LinearLayout subList = new LinearLayout(this);
+        subList.setOrientation(LinearLayout.VERTICAL);
+        subScroll.addView(subList);
+        subCol.addView(subScroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        View divider = new View(this);
+        divider.setBackgroundColor(0x22FFFFFF);
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT);
+        divLp.leftMargin = dp(12);
+        divLp.rightMargin = dp(12);
+
+        cols.addView(audioCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        cols.addView(divider, divLp);
+        cols.addView(subCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        card.addView(cols);
+        backdrop.addView(card);
+        dlg.setContentView(backdrop);
+
+        final Runnable[] refreshRef = new Runnable[1];
+        refreshRef[0] = () -> {
+            if (player == null) return;
+            audioList.removeAllViews();
+            subList.removeAllViews();
+            Tracks tracks = player.getCurrentTracks();
+            boolean textDisabled = player.getTrackSelectionParameters().disabledTrackTypes.contains(C.TRACK_TYPE_TEXT);
+
+            // Populate Audio Tracks
+            int audioCount = 0;
+            for (Tracks.Group g : tracks.getGroups()) {
+                if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
+                for (int i = 0; i < g.length; i++) {
+                    if (!g.isTrackSupported(i)) continue;
+                    Format f = g.getTrackFormat(i);
+                    boolean sel = g.isTrackSelected(i);
+                    String langName = friendlyLang(f.language, f.label);
+                    String ch = f.channelCount >= 6 ? " · 5.1" : (f.channelCount == 2 ? " · Stereo" : "");
+                    final Tracks.Group fg = g;
+                    final int fi = i;
+                    Button btn = makeTrackRow((sel ? "✓  " : "     ") + langName + ch, sel, v -> {
+                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                                .setOverrideForType(new TrackSelectionOverride(fg.getMediaTrackGroup(), fi))
+                                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                                .build());
+                        Toast.makeText(this, "الصوت: " + langName, Toast.LENGTH_SHORT).show();
+                        ui.postDelayed(refreshRef[0], 180);
+                    });
+                    audioList.addView(btn);
+                    audioCount++;
+                }
+            }
+            if (audioCount == 0) {
+                TextView emptyA = new TextView(this);
+                emptyA.setText("الصوت الافتراضي فقط");
+                emptyA.setTextColor(0xFF9CA3AF);
+                emptyA.setTextSize(13);
+                emptyA.setPadding(dp(8), dp(8), dp(8), dp(8));
+                audioList.addView(emptyA);
+            }
+
+            // Populate Subtitle Tracks (Off first!)
+            boolean offSel = textDisabled || !subsEnabled;
+            subList.addView(makeTrackRow((offSel ? "✓  " : "     ") + "إيقاف (Off)", offSel, v -> {
+                subsEnabled = false;
+                player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                        .build());
+                Toast.makeText(this, "الترجمة: إيقاف", Toast.LENGTH_SHORT).show();
+                ui.postDelayed(refreshRef[0], 150);
+            }));
+
+            int subCount = 0;
+            for (Tracks.Group g : tracks.getGroups()) {
+                if (g.getType() != C.TRACK_TYPE_TEXT) continue;
+                for (int i = 0; i < g.length; i++) {
+                    if (!g.isTrackSupported(i)) continue;
+                    Format f = g.getTrackFormat(i);
+                    boolean sel = !offSel && g.isTrackSelected(i);
+                    String langName = friendlyLang(f.language, f.label);
+                    final Tracks.Group fg = g;
+                    final int fi = i;
+                    Button btn = makeTrackRow((sel ? "✓  " : "     ") + langName, sel, v -> {
+                        subsEnabled = true;
+                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                                .setOverrideForType(new TrackSelectionOverride(fg.getMediaTrackGroup(), fi))
+                                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                                .build());
+                        Toast.makeText(this, "الترجمة: " + langName, Toast.LENGTH_SHORT).show();
+                        ui.postDelayed(refreshRef[0], 180);
+                    });
+                    subList.addView(btn);
+                    subCount++;
+                }
+            }
+            if (subCount == 0) {
+                TextView emptyS = new TextView(this);
+                emptyS.setText("لا توجد ترجمة مدمجة لهذا البث");
+                emptyS.setTextColor(0xFF9CA3AF);
+                emptyS.setTextSize(12);
+                emptyS.setPadding(dp(8), dp(8), dp(8), dp(8));
+                subList.addView(emptyS);
+            }
+        };
+
+        refreshRef[0].run();
+        dlg.show();
+    }
+
+    private Button makeTrackRow(String text, boolean selected, View.OnClickListener click) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        b.setTextColor(selected ? 0xFF10B981 : Color.WHITE);
+        b.setTextSize(14);
+        b.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        b.setBackground(box(selected ? 0xFF122922 : 0xFF1C1F2B, selected ? 0xAA10B981 : 0x22FFFFFF, 10));
+        b.setPadding(dp(12), dp(9), dp(12), dp(9));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(6);
+        b.setLayoutParams(lp);
+        b.setFocusable(true);
+        b.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                b.setBackground(box(0xFF065F46, 0xFF34D399, 10));
+            } else {
+                b.setBackground(box(selected ? 0xFF122922 : 0xFF1C1F2B, selected ? 0xAA10B981 : 0x22FFFFFF, 10));
+            }
+        });
+        b.setOnClickListener(click);
+        return b;
     }
 
     private void cycleAspect() {

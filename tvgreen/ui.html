@@ -2235,6 +2235,10 @@ function playVodUrl(title, pageUrl, keepModal){
     if(qi >= 0) window._epQueue.idx = qi;
   }
   _recordTaste({ name: title, pageUrl: u, group: S.tab });
+  if(u.startsWith('vip:')){
+    playVipItem(title, u.slice(4), null);
+    return;
+  }
   if(u.startsWith('heben:')){
     showToast('Loading Hebrew subtitles...');
     let p = {};
@@ -2531,22 +2535,24 @@ function openVipSeries(seriesName){
 function _signVipId(itemId){
   return fetch('https://edge1.greentv.uk/vip/sign/' + encodeURIComponent(itemId) + '?t=' + Date.now())
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(d => (d && d.ok && d.url) ? d.url : Promise.reject('no_url'));
+    .then(d => (d && d.ok && d.url) ? { url: d.url, subs: Array.isArray(d.subs) ? d.subs : [] } : Promise.reject('no_url'));
 }
 
 function playVipItem(title, itemId, queueList){
   if(!itemId) return;
-  _signVipId(itemId).then(signedUrl => {
+  _signVipId(itemId).then(sig => {
+    const subFrag = (sig.subs && sig.subs.length) ? ('#subs=' + encodeURIComponent(JSON.stringify(sig.subs))) : '';
+    const fullDirect = 'direct:' + sig.url + subFrag;
     if(Array.isArray(queueList) && queueList.length){
       const curIdx = Math.max(0, queueList.findIndex(e => e.id === itemId));
       window._epQueue = {
-        list: queueList.map(e => ({ title: e.name || title, url: e.id === itemId ? ('direct:' + signedUrl) : ('json:https://edge1.greentv.uk/vip/sign/' + encodeURIComponent(e.id)) })),
+        list: queueList.map(e => ({ title: e.name || title, url: e.id === itemId ? fullDirect : ('vip:' + e.id) })),
         idx: curIdx
       };
     } else {
       window._epQueue = null;
     }
-    playVodUrl(title, 'direct:' + signedUrl);
+    playVodUrl(title, fullDirect);
   }).catch(() => {
     if(typeof toast === 'function') toast('تعذّر توقيع رابط البث المشفّر — حاول مجدداً');
   });
