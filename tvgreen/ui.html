@@ -620,7 +620,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(180,83,9,.28),rgba(16,185,129,.16) 55%,rgba(15,23,42,.85));border:1px solid rgba(251,191,36,.35);margin-bottom:14px">
       <div>
         <div style="font-size:22px;font-weight:900;letter-spacing:.3px;color:#fbbf24">★ VIP-MOVIES-SERIES</div>
-        <div id="vipSub" style="font-size:13px;color:#d1d5db;margin-top:3px">مكتبة سحابية خاصة عالية السرعة • بث HLS فوري بدون إعلانات أو تقطيع</div>
+        <div id="vipSub" style="font-size:13px;color:#d1d5db;margin-top:3px">مكتبة VIP خاصة عالية السرعة • بث فوري بدون إعلانات أو تقطيع</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <input id="vipSearch" class="search-inp" style="max-width:260px;margin:0" placeholder="ابحث في VIP..." oninput="VIP.q=this.value;renderVipHub()"/>
@@ -2326,7 +2326,6 @@ function playVodUrl(title, pageUrl, keepModal){
       const _dbUrl = _isMov
         ? ('https://edge1.greentv.uk/vip/debrid/movie/' + encodeURIComponent(parts[2]))
         : ('https://edge1.greentv.uk/vip/debrid/tv/' + encodeURIComponent(parts[2]) + '?s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1'));
-      showToast('جاري تشغيل البث السحابي المباشر...');
       fetch(_dbUrl)
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(d => {
@@ -2337,10 +2336,8 @@ function playVodUrl(title, pageUrl, keepModal){
             }
             const subFrag = subs.length ? ('#subs=' + encodeURIComponent(JSON.stringify(subs))) : '';
             const heFrag = _wantHe ? (subFrag ? '&he_sub=1' : '#he_sub=1') : '';
-            showToast('');
             playVodUrl(title, 'direct:' + d.url + subFrag + heFrag, keepModal);
           } else {
-            showToast('جاري تجربة السيرفر البديل...');
             const _tid = encodeURIComponent(parts[2] || '');
             const _srvs = _isMov
               ? [{ id: 'vidfast', url: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang) }, { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid + '?server=2' }]
@@ -2349,7 +2346,6 @@ function playVodUrl(title, pageUrl, keepModal){
           }
         })
         .catch(() => {
-          showToast('تعذّر جلب البث السحابي — جاري فتح البديل...');
           const _tid = encodeURIComponent(parts[2] || '');
           const _srvs = _isMov
             ? [{ id: 'vidfast', url: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang) }, { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid + '?server=2' }]
@@ -2533,7 +2529,7 @@ function loadVipHub(force){
   if(VIP.loaded && !force){ renderVipHub(); return; }
   VIP.loading = true;
   const root = document.getElementById('vipRoot');
-  if(root && !VIP.items.length) root.innerHTML = '<div style="padding:36px;text-align:center;color:#fbbf24;font-weight:700">جاري تحميل مكتبة VIP-MOVIES-SERIES السحابية...</div>';
+  if(root && !VIP.items.length) root.innerHTML = '<div style="padding:36px;text-align:center;color:#fbbf24;font-weight:700">جاري تحميل مكتبة VIP-MOVIES-SERIES...</div>';
   fetch('https://edge1.greentv.uk/vip/catalog.json?t=' + Date.now())
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .catch(() => fetch('https://abormze.github.io/MTK-MEDIA/vod/vip_telegram.json?t=' + Date.now()).then(r => r.json()))
@@ -2545,7 +2541,7 @@ function loadVipHub(force){
     })
     .catch(() => {
       VIP.loading = false;
-      if(root) root.innerHTML = '<div style="padding:36px;text-align:center;color:#f87171">تعذّر الاتصال بخادم VIP السحابي — اضغط تحديث للمحاولة مجدداً</div>';
+      if(root) root.innerHTML = '<div style="padding:36px;text-align:center;color:#f87171">تعذّر الاتصال بخادم VIP — اضغط تحديث للمحاولة مجدداً</div>';
     });
 }
 
@@ -2741,7 +2737,7 @@ function renderVipHub(){
   if(!root) return;
   const cleanedItems = VIP.items.map(it => ({ ...it, group: _vipCleanGroup(it.group) }));
   const { movies, series } = _vipGroupSeries(cleanedItems);
-  if(sub) sub.textContent = `مكتبة VIP السحابية الخاصة • ${movies.length} فيلم • ${series.length} مسلسل`;
+  if(sub) sub.textContent = `مكتبة VIP الخاصة • ${movies.length} فيلم • ${series.length} مسلسل`;
 
   if(VIP.seriesOpen){
     const ser = series.find(s => s.name === VIP.seriesOpen);
@@ -2812,7 +2808,7 @@ function renderVipHub(){
     const label = curPill ? curPill.label : VIP.cat;
     root.innerHTML = `<div style="padding:44px 20px;text-align:center;color:#fbbf24;font-size:15px;line-height:1.8">
       <div style="font-size:20px;font-weight:900;margin-bottom:6px">${esc(label)}</div>
-      <div style="color:#9ca3af">جاري رفع محتوى هذه الفئة تلقائياً على سحابة VIP (24/7) — اضغط ↻ تحديث لاحقاً أو اختر فئة أخرى.</div>
+      <div style="color:#9ca3af">جاري تحديث محتوى هذه الفئة تلقائياً (24/7) — اضغط ↻ تحديث لاحقاً أو اختر فئة أخرى.</div>
     </div>`;
     return;
   }
@@ -2876,7 +2872,7 @@ function _renderVipNetflixHub(root, cloudNfList, q){
   const hdr = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;margin-bottom:16px;border-radius:14px;background:linear-gradient(135deg,rgba(229,9,20,.28),rgba(14,16,24,.94));border:1px solid rgba(229,9,20,.55)">
     <div style="display:flex;align-items:center;gap:12px">
       <span style="font-size:26px;font-weight:900;letter-spacing:2px;color:#e50914;text-shadow:0 0 18px rgba(229,9,20,.6)">NETFLIX</span>
-      <span style="font-size:13px;color:#e5e7eb;font-weight:700">مكتبة نتفلكس الكاملة · ${combined.length} عمل (${cList.length} سحابي VIP بصوتيات وترجمات كاملة + ${aList.length} فهرس TMDB)</span>
+      <span style="font-size:13px;color:#e5e7eb;font-weight:700">مكتبة نتفلكس الكاملة · ${combined.length} عمل</span>
     </div>
   </div>`;
 
@@ -2904,7 +2900,7 @@ function _renderVipNetflixHub(root, cloudNfList, q){
 
   let html = hdr;
   if(cList.length){
-    html += rowHtml('cloud', '☁️ نتفلكس سحابي VIP · صوتيات وترجمات كاملة', '#e50914',
+    html += rowHtml('cloud', '🎬 نتفلكس VIP · صوتيات وترجمات كاملة', '#e50914',
       'linear-gradient(135deg,rgba(229,9,20,.24),rgba(14,16,24,.90))',
       cList.slice(0, 14).map(it => _vipNfCardHtml(it, 'VIP 1080p')).join(''), cList, false);
   }
