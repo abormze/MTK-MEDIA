@@ -2317,6 +2317,40 @@ function playVodUrl(title, pageUrl, keepModal){
         if(ar) title = ar.name + (ep ? ' - ' + ep : '');
       }
     }
+    // VIP-MOVIES-SERIES (Netflix & VIP): play directly on native TV GREEN ExoPlayer via LB-1 TorBox Pro API (multi-audio + multi-subs, NO Plus+ box)
+    if(S.tab === 'vip' && (parts[1] === 'movie' || parts[1] === 'ep')){
+      const _dbUrl = parts[1] === 'movie'
+        ? ('https://edge1.greentv.uk/vip/debrid/movie/' + encodeURIComponent(parts[2]))
+        : ('https://edge1.greentv.uk/vip/debrid/tv/' + encodeURIComponent(parts[2]) + '?s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1'));
+      showToast('جاري تشغيل البث السحابي المباشر (VIP)...');
+      fetch(_dbUrl)
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(d => {
+          if(d && d.ok && d.url){
+            const subFrag = (Array.isArray(d.subs) && d.subs.length) ? ('#subs=' + encodeURIComponent(JSON.stringify(d.subs))) : '';
+            showToast('');
+            playVodUrl(title, 'direct:' + d.url + subFrag, keepModal);
+          } else {
+            showToast('جاري تجربة السيرفر البديل...');
+            const _tid = encodeURIComponent(parts[2] || '');
+            const _isMov = parts[1] === 'movie';
+            const _srvs = _isMov
+              ? [{ id: 'vidfast', url: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=ar' }, { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid + '?server=2' }]
+              : [{ id: 'vidfast', url: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=ar' }, { id: 'vidrock', url: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2' }];
+            openVidsrcOverlay(title, _srvs, '');
+          }
+        })
+        .catch(() => {
+          showToast('تعذّر جلب البث السحابي — جاري فتح البديل...');
+          const _tid = encodeURIComponent(parts[2] || '');
+          const _isMov = parts[1] === 'movie';
+          const _srvs = _isMov
+            ? [{ id: 'vidfast', url: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=ar' }, { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid + '?server=2' }]
+            : [{ id: 'vidfast', url: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=ar' }, { id: 'vidrock', url: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2' }];
+          openVidsrcOverlay(title, _srvs, '');
+        });
+      return;
+    }
     let apiUrl = '';
     if(parts[1] === 'movie'){
       apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=movie&id=' + encodeURIComponent(parts[2]) + '&lang=' + encodeURIComponent(parts[3] || 'he');
