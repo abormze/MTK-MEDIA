@@ -827,34 +827,70 @@ public class MainActivity extends Activity {
             @Override public void onTracksChanged(Tracks tracks) {
                 if (autoArTrackApplied || player == null || tracks == null) return;
                 boolean hasAnyAudio = false;
-                boolean hasArabicAudio = false;
+                Tracks.Group arAudioGroup = null;
+                int arAudioIdx = -1;
+                Tracks.Group targetSubGroup = null;
+                int targetSubIdx = -1;
+                boolean targetSubIsForced = true;
+                String wantLang = pendingVodForceHe ? "he" : "ar";
                 for (Tracks.Group g : tracks.getGroups()) {
-                    if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
-                    for (int i = 0; i < g.length; i++) {
-                        if (!g.isTrackSupported(i)) continue;
-                        hasAnyAudio = true;
-                        Format f = g.getTrackFormat(i);
-                        String lg = f.language == null ? "" : f.language.trim().toLowerCase();
-                        String lb = f.label == null ? "" : f.label.trim().toLowerCase();
-                        if (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب")) {
-                            hasArabicAudio = true;
+                    if (g.getType() == C.TRACK_TYPE_AUDIO) {
+                        for (int i = 0; i < g.length; i++) {
+                            if (!g.isTrackSupported(i)) continue;
+                            hasAnyAudio = true;
+                            Format f = g.getTrackFormat(i);
+                            String lg = f.language == null ? "" : f.language.trim().toLowerCase();
+                            String lb = f.label == null ? "" : f.label.trim().toLowerCase();
+                            if (arAudioGroup == null && (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب"))) {
+                                arAudioGroup = g;
+                                arAudioIdx = i;
+                            }
+                        }
+                    } else if (g.getType() == C.TRACK_TYPE_TEXT) {
+                        for (int i = 0; i < g.length; i++) {
+                            if (!g.isTrackSupported(i)) continue;
+                            Format f = g.getTrackFormat(i);
+                            String lg = f.language == null ? "" : f.language.trim().toLowerCase();
+                            String lb = f.label == null ? "" : f.label.trim().toLowerCase();
+                            boolean match = pendingVodForceHe
+                                    ? (lg.startsWith("he") || lg.startsWith("iw") || lb.contains("hebr") || lb.contains("עבר"))
+                                    : (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب"));
+                            if (match) {
+                                boolean forced = lb.contains("forced") || (f.selectionFlags & C.SELECTION_FLAG_FORCED) != 0;
+                                if (targetSubGroup == null || (targetSubIsForced && !forced)) {
+                                    targetSubGroup = g;
+                                    targetSubIdx = i;
+                                    targetSubIsForced = forced;
+                                }
+                            }
                         }
                     }
                 }
                 if (!hasAnyAudio) return;
-                autoArTrackApplied = true;
-                if (hasArabicAudio && !pendingVodForceHe) {
+                if (arAudioGroup != null && !pendingVodForceHe) {
+                    autoArTrackApplied = true;
                     subsEnabled = false;
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                             .buildUpon()
-                            .setPreferredAudioLanguage("ar")
+                            .setOverrideForType(new TrackSelectionOverride(arAudioGroup.getMediaTrackGroup(), arAudioIdx))
+                            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                            .build());
+                } else if (targetSubGroup != null) {
+                    autoArTrackApplied = true;
+                    subsEnabled = true;
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                            .buildUpon()
+                            .setOverrideForType(new TrackSelectionOverride(targetSubGroup.getMediaTrackGroup(), targetSubIdx))
+                            .setPreferredTextLanguage(wantLang)
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                             .build());
                 } else {
                     subsEnabled = true;
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                             .buildUpon()
-                            .setPreferredTextLanguage(pendingVodForceHe ? "he" : "ar")
+                            .setPreferredTextLanguage(wantLang)
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                             .build());
                 }
@@ -2771,29 +2807,39 @@ public class MainActivity extends Activity {
             Tracks tracks = player.getCurrentTracks();
             boolean textDisabled = player.getTrackSelectionParameters().disabledTrackTypes.contains(C.TRACK_TYPE_TEXT);
 
-            // Populate Audio Tracks
-            int audioCount = 0;
+            // Populate Audio Tracks (Arabic first, then English, then others)
+            java.util.List<Object[]> audioEntries = new java.util.ArrayList<>();
             for (Tracks.Group g : tracks.getGroups()) {
                 if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
                 for (int i = 0; i < g.length; i++) {
                     if (!g.isTrackSupported(i)) continue;
                     Format f = g.getTrackFormat(i);
-                    boolean sel = g.isTrackSelected(i);
-                    String langName = friendlyLang(f.language, f.label);
-                    String ch = f.channelCount >= 6 ? " · 5.1" : (f.channelCount == 2 ? " · Stereo" : "");
-                    final Tracks.Group fg = g;
-                    final int fi = i;
-                    Button btn = makeTrackRow((sel ? "✓  " : "     ") + langName + ch, sel, v -> {
-                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                                .setOverrideForType(new TrackSelectionOverride(fg.getMediaTrackGroup(), fi))
-                                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
-                                .build());
-                        Toast.makeText(this, "الصوت: " + langName, Toast.LENGTH_SHORT).show();
-                        ui.postDelayed(refreshRef[0], 180);
-                    });
-                    audioList.addView(btn);
-                    audioCount++;
+                    String lg = f.language == null ? "" : f.language.trim().toLowerCase();
+                    String lb = f.label == null ? "" : f.label.trim().toLowerCase();
+                    int prio = (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب")) ? 0
+                            : (lg.startsWith("en") || lb.contains("engl")) ? 1 : 2;
+                    audioEntries.add(new Object[]{prio, g, i, f});
                 }
+            }
+            java.util.Collections.sort(audioEntries, (a, b) -> Integer.compare((int) a[0], (int) b[0]));
+            int audioCount = 0;
+            for (Object[] row : audioEntries) {
+                final Tracks.Group fg = (Tracks.Group) row[1];
+                final int fi = (int) row[2];
+                Format f = (Format) row[3];
+                boolean sel = fg.isTrackSelected(fi);
+                String langName = friendlyLang(f.language, f.label);
+                String ch = f.channelCount >= 6 ? " · 5.1" : (f.channelCount == 2 ? " · Stereo" : "");
+                Button btn = makeTrackRow((sel ? "✓  " : "     ") + langName + ch, sel, v -> {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                            .setOverrideForType(new TrackSelectionOverride(fg.getMediaTrackGroup(), fi))
+                            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                            .build());
+                    Toast.makeText(this, "الصوت: " + langName, Toast.LENGTH_SHORT).show();
+                    ui.postDelayed(refreshRef[0], 180);
+                });
+                audioList.addView(btn);
+                audioCount++;
             }
             if (audioCount == 0) {
                 TextView emptyA = new TextView(this);
@@ -2804,7 +2850,7 @@ public class MainActivity extends Activity {
                 audioList.addView(emptyA);
             }
 
-            // Populate Subtitle Tracks (Off first!)
+            // Populate Subtitle Tracks: Arabic 1st, English 2nd, Hebrew 3rd, others below, Off at top
             boolean offSel = textDisabled || !subsEnabled;
             subList.addView(makeTrackRow((offSel ? "✓  " : "     ") + "إيقاف (Off)", offSel, v -> {
                 subsEnabled = false;
@@ -2816,28 +2862,44 @@ public class MainActivity extends Activity {
                 ui.postDelayed(refreshRef[0], 150);
             }));
 
-            int subCount = 0;
+            java.util.List<Object[]> subEntries = new java.util.ArrayList<>();
             for (Tracks.Group g : tracks.getGroups()) {
                 if (g.getType() != C.TRACK_TYPE_TEXT) continue;
                 for (int i = 0; i < g.length; i++) {
                     if (!g.isTrackSupported(i)) continue;
                     Format f = g.getTrackFormat(i);
-                    boolean sel = !offSel && g.isTrackSelected(i);
-                    String langName = friendlyLang(f.language, f.label);
-                    final Tracks.Group fg = g;
-                    final int fi = i;
-                    Button btn = makeTrackRow((sel ? "✓  " : "     ") + langName, sel, v -> {
-                        subsEnabled = true;
-                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                                .setOverrideForType(new TrackSelectionOverride(fg.getMediaTrackGroup(), fi))
-                                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-                                .build());
-                        Toast.makeText(this, "الترجمة: " + langName, Toast.LENGTH_SHORT).show();
-                        ui.postDelayed(refreshRef[0], 180);
-                    });
-                    subList.addView(btn);
-                    subCount++;
+                    String lg = f.language == null ? "" : f.language.trim().toLowerCase();
+                    String lb = f.label == null ? "" : f.label.trim().toLowerCase();
+                    boolean forced = lb.contains("forced") || (f.selectionFlags & C.SELECTION_FLAG_FORCED) != 0;
+                    int prio = (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب")) ? 0
+                            : (lg.startsWith("en") || lb.contains("engl")) ? 1
+                            : (lg.startsWith("he") || lg.startsWith("iw") || lb.contains("hebr") || lb.contains("עבר")) ? 2
+                            : (forced ? 4 : 3);
+                    subEntries.add(new Object[]{prio, forced ? 1 : 0, g, i, f});
                 }
+            }
+            java.util.Collections.sort(subEntries, (a, b) -> {
+                int c = Integer.compare((int) a[0], (int) b[0]);
+                return c != 0 ? c : Integer.compare((int) a[1], (int) b[1]);
+            });
+            int subCount = 0;
+            for (Object[] row : subEntries) {
+                final Tracks.Group fg = (Tracks.Group) row[2];
+                final int fi = (int) row[3];
+                Format f = (Format) row[4];
+                boolean sel = !offSel && fg.isTrackSelected(fi);
+                String langName = friendlyLang(f.language, f.label);
+                Button btn = makeTrackRow((sel ? "✓  " : "     ") + langName, sel, v -> {
+                    subsEnabled = true;
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                            .setOverrideForType(new TrackSelectionOverride(fg.getMediaTrackGroup(), fi))
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                            .build());
+                    Toast.makeText(this, "الترجمة: " + langName, Toast.LENGTH_SHORT).show();
+                    ui.postDelayed(refreshRef[0], 180);
+                });
+                subList.addView(btn);
+                subCount++;
             }
             if (subCount == 0) {
                 TextView emptyS = new TextView(this);
