@@ -44,7 +44,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt1999525/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1999525/img",
       "episode_count": 16,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "plus_mythbusters",
@@ -87,8 +88,7 @@
       "avatar": "https://images.metahub.space/poster/small/tt0883772/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0883772/img",
       "episode_count": 66,
-      "episodes": [],
-      "hidden": true
+      "episodes": []
     },
     {
       "id": "plus_jackass",
@@ -327,8 +327,7 @@
       "avatar": "https://images.metahub.space/poster/small/tt1785123/img",
       "backdrop": "https://images.metahub.space/background/medium/tt1785123/img",
       "episode_count": 339,
-      "episodes": [],
-      "hidden": true
+      "episodes": []
     },
     {
       "id": "plus_world_s_wildest_police_videos",
