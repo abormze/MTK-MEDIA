@@ -4,15 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>TV GREEN</title>
-<link rel="preconnect" href="https://vidnest.fun" crossorigin/>
-<link rel="dns-prefetch" href="https://ss-cf.ehgfdas.workers.dev"/>
-<link rel="preconnect" href="https://vidrock.net" crossorigin/>
-<link rel="dns-prefetch" href="https://img1.hscow.com"/>
-<link rel="preconnect" href="https://player.vidzee.wtf" crossorigin/>
+<link rel="preconnect" href="https://edge1.greentv.uk" crossorigin/>
 <link rel="preconnect" href="https://panel.greentv.uk" crossorigin/>
-<link rel="preconnect" href="https://vidfast.pro" crossorigin/>
-<link rel="preconnect" href="https://vidfast.vc" crossorigin/>
-<link rel="dns-prefetch" href="https://vidsrc.su"/>
 <link rel="dns-prefetch" href="https://opensubtitles-v3.strem.io"/>
 <style>
 @font-face{font-family:'Outfit';src:url('fonts/outfit_regular.ttf');font-weight:400}
@@ -2338,19 +2331,11 @@ function playVodUrl(title, pageUrl, keepModal){
             const heFrag = _wantHe ? (subFrag ? '&he_sub=1' : '#he_sub=1') : '';
             playVodUrl(title, 'direct:' + d.url + subFrag + heFrag, keepModal);
           } else {
-            const _tid = encodeURIComponent(parts[2] || '');
-            const _srvs = _isMov
-              ? [{ id: 'vidfast', url: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang) }, { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid + '?server=2' }]
-              : [{ id: 'vidfast', url: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang) }, { id: 'vidrock', url: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2' }];
-            openVidsrcOverlay(title, _srvs, '');
+            showToast('هذا العمل غير متوفر حالياً');
           }
         })
         .catch(() => {
-          const _tid = encodeURIComponent(parts[2] || '');
-          const _srvs = _isMov
-            ? [{ id: 'vidfast', url: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang) }, { id: 'vidrock', url: 'https://vidrock.net/movie/' + _tid + '?server=2' }]
-            : [{ id: 'vidfast', url: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang) }, { id: 'vidrock', url: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2' }];
-          openVidsrcOverlay(title, _srvs, '');
+          showToast('تعذّر الاتصال بالسيرفر — حاول مرة أخرى');
         });
       return;
     }
@@ -3317,7 +3302,8 @@ function refreshTvHealth(){
       if(Array.isArray(h.dead_vod_urls)) window._TV_HEALTH.dead_urls = new Set(h.dead_vod_urls.map(String));
       if(Array.isArray(h.dead_ed_slugs)) window._TV_HEALTH.dead_ed = new Set(h.dead_ed_slugs.map(String));
       if(Array.isArray(h.dead_t123_slugs)) window._TV_HEALTH.dead_t123 = new Set(h.dead_t123_slugs.map(String));
-      if(Array.isArray(h.dead_tmdb_ids)) window._TV_HEALTH.dead_tmdb = new Set(h.dead_tmdb_ids.map(String));
+      const _dt = [].concat(Array.isArray(h.dead_tmdb_ids) ? h.dead_tmdb_ids : [], Array.isArray(h.hidden_plus_tmdb_ids) ? h.hidden_plus_tmdb_ids : []);
+      if(_dt.length) window._TV_HEALTH.dead_tmdb = new Set(_dt.map(String));
       if(Array.isArray(h.dead_names)) window._TV_HEALTH.dead_names = new Set(h.dead_names.map(s => String(s).trim().toLowerCase()));
       if(S.tab === 'home') scheduleHomeRender();
       if(S.tab === 'highlights' && HL.loaded) renderHighlights();
