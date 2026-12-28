@@ -1151,8 +1151,11 @@ function loadTopCinemaNetflix(){
 function _tcNetflixItems(){
   if(!TC_NF) return [];
   const out = [];
+  const _dt = (window._TV_HEALTH && window._TV_HEALTH.dead_tmdb) || null;
   const mk = (r, kind) => {
     if(!r || !r.t) return;
+    if(r.y && Number(r.y) > 2026) return;
+    if(_dt && _dt.has(String(r.t))) return;
     if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const isS = kind === 'series';
     const id = (isS ? 'tc_s_' : 'tc_m_') + r.t;
@@ -1169,6 +1172,7 @@ function _tcNetflixItems(){
       };
     }
     const x = _ppExtra[id];
+    if(typeof _isItemHealthy === 'function' && !_isItemHealthy(x)) return;
     x._b_netflix = 'netflix';
     out.push(x);
   };
@@ -1200,17 +1204,22 @@ function _m2sItems(pid){
   const L = (M2S && M2S[_M2S_PID[pid]]) || [];
   const arS = S.vsArSeries || [], out = [];
   const arBy = new Map(arS.map(x => [String(x.tmdb_id), x]));
+  const _dt = (window._TV_HEALTH && window._TV_HEALTH.dead_tmdb) || null;
   L.forEach(r => {
+    if(!r || !r.t) return;
+    if(r.y && Number(r.y) > 2026) return;
+    if(_dt && _dt.has(String(r.t))) return;
     if(r.l === 'he' || /[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const hit = arBy.get(String(r.t));
     const _tag = o => { if(r.g) o._g = [...new Set([...(o._g || []), ...r.g])]; if(r.v > (o._pv || 0)) o._pv = r.v; return o; };
-    if(hit){ if(!hit._m2sr) hit._m2sr = r.r; out.push(_tag(hit)); return; }
+    if(hit){ if(typeof _isItemHealthy === 'function' && !_isItemHealthy(hit)) return; if(!hit._m2sr) hit._m2sr = r.r; out.push(_tag(hit)); return; }
     const id = 'vsx_s_' + r.t;
-    if(!_ppExtra[id]) _ppExtra[id] = {id, tmdb_id: r.t, lang: 'ar', kind: 'series', source: 'vidsrc', name: r.a || r.n, group: 'Plus+ · مسلسلات',
+    if(!_ppExtra[id]) _ppExtra[id] = {id, tmdb_id: r.t, lang: 'ar', kind: 'series', source: 'vidsrc', name: r.a || r.n, group: 'مسلسلات',
       poster: r.p ? 'https://image.tmdb.org/t/p/w342' + r.p : (r.i ? 'https://images.metahub.space/poster/medium/' + r.i + '/img' : ''),
       backdrop: r.i ? 'https://images.metahub.space/background/medium/' + r.i + '/img' : '', pageUrl: '', badge: r.r ? '★ ' + r.r : 'HD', year: r.y || '', overview: '',
       cats: _M2S_CAT[r.l] ? [_M2S_CAT[r.l]] : []};
     const x = _ppExtra[id];
+    if(typeof _isItemHealthy === 'function' && !_isItemHealthy(x)) return;
     x['_b_' + pid] = x['_b_' + pid] || (pid === 'disney' ? 'plus' : _M2S_PID[pid]);
     out.push(_tag(x));
   });
@@ -2339,82 +2348,8 @@ function playVodUrl(title, pageUrl, keepModal){
         });
       return;
     }
-    let apiUrl = '';
-    if(parts[1] === 'movie'){
-      apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=movie&id=' + encodeURIComponent(parts[2]) + '&lang=' + encodeURIComponent(parts[3] || 'he');
-    } else if(parts[1] === 'ep'){
-      apiUrl = 'https://panel.greentv.uk/api/v1/vidsrc/play?type=tv&id=' + encodeURIComponent(parts[2]) + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(parts[5] || 'he');
-    }
-    if(apiUrl){
-      const _th = window._TV_HEALTH || {};
-      const _prio = (Array.isArray(_th.plus_priority) && _th.plus_priority.length) ? _th.plus_priority.filter(id => id !== 'vidsrcsu') : ['vidfast', 'vidrock', 'vidnest', 'vidzee', 'primesrc', 'vidsrcsh', 'vidlink'];
-      const _blk = Array.from(new Set((Array.isArray(_th.plus_blocked) ? _th.plus_blocked : ['cinesrc']).concat(['vidsrcsu', 'cinesrc'])));
-      const _tid = encodeURIComponent(parts[2] || '');
-      const _isMov = parts[1] === 'movie';
-      const _lang = _isMov ? (parts[3] || 'he') : (parts[5] || 'he');
-      const _directMap = _isMov
-        ? {
-            vidrock: 'https://vidrock.net/movie/' + _tid + '?server=2',
-            vidnest: 'https://vidnest.fun/movie/' + _tid,
-            vidfast: 'https://vidfast.pro/movie/' + _tid + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
-            vidzee: 'https://player.vidzee.wtf/embed/movie/' + _tid
-          }
-        : {
-            vidrock: 'https://vidrock.net/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?server=2',
-            vidnest: 'https://vidnest.fun/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1'),
-            vidfast: 'https://vidfast.pro/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1') + '?autoPlay=true&title=false&poster=false&server=bravo&sub=' + encodeURIComponent(_lang),
-            vidzee: 'https://player.vidzee.wtf/embed/tv/' + _tid + '/' + encodeURIComponent(parts[3] || '1') + '/' + encodeURIComponent(parts[4] || '1')
-          };
-      const _ovOrder = ['vidfast', 'vidrock', 'vidnest', 'vidzee'];
-      const _ovIds = _ovOrder.filter(id => _directMap[id] && !_blk.includes(id));
-      if(!_ovIds.length) _ovIds.push('vidfast');
-      if(_ovIds.length < 2 && !_ovIds.includes('vidrock')) _ovIds.push('vidrock');
-      const _ovSrvs = _ovIds.map(id => ({ id, url: _directMap[id] }));
-      if(_ovSrvs.length){
-        const _needOverlaySub = (S.tab === 'programs' || S.tab === 'wrestling' || S.tab === 'f1');
-        const _ovSub = !_needOverlaySub ? '' : (_isMov
-          ? ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=movie&id=' + _tid + '&lang=' + encodeURIComponent(_lang))
-          : ('https://panel.greentv.uk/api/v1/vidsrc/vtt/auto.vtt?type=tv&id=' + _tid + '&s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1') + '&lang=' + encodeURIComponent(_lang)));
-        showToast('');
-        window._ovSubDefaultOff = false;
-        openVidsrcOverlay(title, _ovSrvs, _ovSub);
-        return;
-      }
-      showToast('Loading Plus+...');
-      fetch(apiUrl)
-        .then(r => r.json())
-        .then(d => {
-          let srvs = Array.isArray(d && d.servers) ? d.servers.slice() : [];
-          const _extraSrvs = Object.keys(_directMap).map(id => ({ id, url: _directMap[id] }));
-          _extraSrvs.forEach(es => { if(!srvs.some(x => x && x.id === es.id)) srvs.push(es); });
-          if(!srvs.length){ showToast('Stream unavailable'); return; }
-          srvs = srvs.filter(x => x && x.url && !_blk.includes(x.id)).sort((a, b) => {
-            const ia = _prio.indexOf(a.id), ib = _prio.indexOf(b.id);
-            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-          });
-          if(!srvs.length) srvs = _extraSrvs.concat((d && d.servers) || []);
-          if(window.Native && typeof Native.playVod === 'function'){
-            let s1 = srvs[0].url;
-            let s2 = srvs[1] ? srvs[1].url : '';
-            if(srvs[0].id === 'vidfast' && !s1.includes('server=')){
-              if(!s2) s2 = s1;
-              s1 = s1 + (s1.includes('?') ? '&' : '?') + 'server=bravo';
-            }
-            const sub = (d && d.sub_vtt) ? d.sub_vtt : '';
-            const isHe = (d && d.lang === 'he');
-            const payload = 'plus:' + s1
-              + (s2 ? '#fb=' + encodeURIComponent(s2) : '')
-              + (sub ? '#sub=' + encodeURIComponent(sub) : '')
-              + (isHe ? '#he_sub' : '');
-            Native.playVod(title, payload);
-          } else {
-            showToast('');
-            openVidsrcOverlay(title, srvs);
-          }
-        })
-        .catch(() => showToast('Stream unavailable'));
-      return;
-    }
+    showToast('هذا العمل غير متوفر حالياً');
+    return;
   }
   if(u.startsWith('t123:')){
     showToast('Loading 1080p stream...');
@@ -3256,8 +3191,6 @@ function renderYtHub(k){
 }
 
 window._TV_HEALTH = {
-  plus_priority: ['vidfast', 'vidrock', 'vidnest', 'vidzee'],
-  plus_blocked: ['cinesrc', 'vidsrcsu'],
   dead_btolat: new Set(),
   dead_yt: new Set(),
   dead_urls: new Set(),
@@ -3305,7 +3238,10 @@ function refreshTvHealth(){
       const _dt = [].concat(Array.isArray(h.dead_tmdb_ids) ? h.dead_tmdb_ids : [], Array.isArray(h.hidden_plus_tmdb_ids) ? h.hidden_plus_tmdb_ids : []);
       if(_dt.length) window._TV_HEALTH.dead_tmdb = new Set(_dt.map(String));
       if(Array.isArray(h.dead_names)) window._TV_HEALTH.dead_names = new Set(h.dead_names.map(s => String(s).trim().toLowerCase()));
+      if(typeof renderPlatformBars === 'function') renderPlatformBars();
       if(S.tab === 'home') scheduleHomeRender();
+      if(S.tab === 'vip' && typeof VIP !== 'undefined' && VIP.loaded) renderVipHub();
+      if(S.tab === 'shahid' && S.pp && S.pp !== 'shahid') _schedShahidRender();
       if(S.tab === 'highlights' && HL.loaded) renderHighlights();
       if(S.tab === 'kaduregel') renderKaduregelSection();
       if(S.tab === 'hebrew') renderHebrewSection();
@@ -3313,7 +3249,7 @@ function refreshTvHealth(){
       if(S.tab === 'series') renderSeriesGrid();
     }).catch(() => {});
 }
-setTimeout(refreshTvHealth, 400);
+refreshTvHealth();
 setInterval(refreshTvHealth, 900000);
 
 const HL = {loaded:false, loading:false, cat:'btolat', categories:[], highlights:[], fullMatches:[], ipfl:[], ipflLoaded:false, ipflLoading:false};
