@@ -21,15 +21,15 @@
   },
   "plus_priority": [
     "vidfast",
-    "vidsrcsu"
+    "vidrock"
   ],
   "plus_blocked": [
     "cinesrc",
     "primesrc",
     "vidlink",
     "vidnest",
-    "vidrock",
     "vidsrcsh",
+    "vidsrcsu",
     "vidzee"
   ],
   "plus_servers": {
