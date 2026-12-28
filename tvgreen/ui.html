@@ -999,8 +999,11 @@ function loadDisneyCatalog(){
 function _disneyCatalogItems(){
   if(!DN_CAT || !Array.isArray(DN_CAT.movies)) return [];
   const out = [];
+  const _dt = (window._TV_HEALTH && window._TV_HEALTH.dead_tmdb) || null;
   DN_CAT.movies.forEach(r => {
     if(!r || !r.t) return;
+    if(r.y && Number(r.y) > 2026) return;
+    if(_dt && _dt.has(String(r.t))) return;
     if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const id = 'dn_m_' + r.t;
     if(!_ppExtra[id]){
@@ -1016,6 +1019,7 @@ function _disneyCatalogItems(){
       };
     }
     const x = _ppExtra[id];
+    if(typeof _isItemHealthy === 'function' && !_isItemHealthy(x)) return;
     x._b_disney = r.b || 'disney';
     out.push(x);
   });
@@ -1040,8 +1044,11 @@ function loadLarozaDisney(){
 function _larozaDisneyItems(){
   if(!LZ_DN || !Array.isArray(LZ_DN.movies)) return [];
   const out = [];
+  const _dt = (window._TV_HEALTH && window._TV_HEALTH.dead_tmdb) || null;
   LZ_DN.movies.forEach(r => {
     if(!r || !r.t) return;
+    if(r.y && Number(r.y) > 2026) return;
+    if(_dt && _dt.has(String(r.t))) return;
     if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const id = 'lz_m_' + r.t;
     if(!_ppExtra[id]){
@@ -1057,6 +1064,7 @@ function _larozaDisneyItems(){
       };
     }
     const x = _ppExtra[id];
+    if(typeof _isItemHealthy === 'function' && !_isItemHealthy(x)) return;
     x._b_disney = r.b || 'animation';
     out.push(x);
   });
@@ -1110,8 +1118,11 @@ function _violaItems(pid){
   const L = (VIOLA && VIOLA.platforms && VIOLA.platforms[pid]) || [];
   const out = [];
   const lbl = (PP[pid] && PP[pid].label) || pid;
+  const _dt = (window._TV_HEALTH && window._TV_HEALTH.dead_tmdb) || null;
   L.forEach(r => {
     if(!r || !r.t) return;
+    if(r.y && Number(r.y) > 2026) return;
+    if(_dt && _dt.has(String(r.t))) return;
     if(/[\u0590-\u05FF]/.test((r.n || '') + (r.a || ''))) return;
     const id = 'vl_s_' + r.t;
     if(!_ppExtra[id]){
@@ -1126,6 +1137,7 @@ function _violaItems(pid){
       };
     }
     const x = _ppExtra[id];
+    if(typeof _isItemHealthy === 'function' && !_isItemHealthy(x)) return;
     x['_b_' + pid] = pid === 'disney' ? 'plus' : (_M2S_PID[pid] || pid);
     out.push(x);
   });
