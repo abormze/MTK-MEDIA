@@ -1,7 +1,7 @@
 {
-  "versionCode": 62,
-  "versionName": "5.28",
+  "versionCode": 63,
+  "versionName": "5.29",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.28 — إخفاء علامة Android WebView (userAgentData + User-Agent + X-Requested-With) لمنع حظر سيرفرات البث داخل التطبيق"
+  "notes": "TV GREEN v5.29 — قائمة اختيار الصوت والترجمة بأسلوب نتفلكس + دعم ترجمات VTT متعددة"
 }
