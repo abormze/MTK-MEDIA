@@ -824,6 +824,41 @@ public class MainActivity extends Activity {
         applyAspectMode();
 
         player.addListener(new Player.Listener() {
+            @Override public void onTracksChanged(Tracks tracks) {
+                if (autoArTrackApplied || player == null || tracks == null) return;
+                boolean hasAnyAudio = false;
+                boolean hasArabicAudio = false;
+                for (Tracks.Group g : tracks.getGroups()) {
+                    if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
+                    for (int i = 0; i < g.length; i++) {
+                        if (!g.isTrackSupported(i)) continue;
+                        hasAnyAudio = true;
+                        Format f = g.getTrackFormat(i);
+                        String lg = f.language == null ? "" : f.language.trim().toLowerCase();
+                        String lb = f.label == null ? "" : f.label.trim().toLowerCase();
+                        if (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب")) {
+                            hasArabicAudio = true;
+                        }
+                    }
+                }
+                if (!hasAnyAudio) return;
+                autoArTrackApplied = true;
+                if (hasArabicAudio && !pendingVodForceHe) {
+                    subsEnabled = false;
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                            .buildUpon()
+                            .setPreferredAudioLanguage("ar")
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                            .build());
+                } else {
+                    subsEnabled = true;
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters()
+                            .buildUpon()
+                            .setPreferredTextLanguage(pendingVodForceHe ? "he" : "ar")
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                            .build());
+                }
+            }
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_READY) {
                     retryCount = 0;
@@ -2426,8 +2461,12 @@ public class MainActivity extends Activity {
                 || host.contains("trafficjunky") || host.contains("tsyndicate") || host.contains("realsrv");
     }
 
+    private boolean autoArTrackApplied = false;
+
     private void startExoUrl(String url, String ua, Map<String, String> hdrs, String subUrl) {
         if (player == null) return;
+        autoArTrackApplied = false;
+        subsEnabled = true;
         DefaultHttpDataSource.Factory dsf = new DefaultHttpDataSource.Factory()
                 .setUserAgent(ua)
                 .setAllowCrossProtocolRedirects(true)
@@ -2505,6 +2544,9 @@ public class MainActivity extends Activity {
         }
         player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                 .buildUpon()
+                .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
+                .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                .setPreferredAudioLanguage("ar")
                 .setPreferredTextLanguage(isHeSub ? "he" : "ar")
                 .setSelectUndeterminedTextLanguage(true)
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
