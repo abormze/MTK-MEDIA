@@ -1,7 +1,7 @@
 {
-  "versionCode": 63,
-  "versionName": "5.29",
+  "versionCode": 64,
+  "versionName": "5.30",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.29 — قائمة اختيار الصوت والترجمة بأسلوب نتفلكس + دعم ترجمات VTT متعددة"
+  "notes": "TV GREEN v5.30 — اختيار الصوت العربي تلقائياً وإيقاف الترجمة العربية تلقائياً عند توفر صوت عربي"
 }
