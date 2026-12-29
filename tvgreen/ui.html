@@ -609,19 +609,23 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   </div>
 
   <!-- VIP-MOVIES-SERIES (Telegram Cloud HLS) -->
-  <div id="view-vip" class="view">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(180,83,9,.28),rgba(16,185,129,.16) 55%,rgba(15,23,42,.85));border:1px solid rgba(251,191,36,.35);margin-bottom:14px">
+  <div id="view-vip" class="view" style="--p:#f59e0b;--p2:#fbbf24;--pglow:rgba(245,158,11,.45)">
+    <div class="sh-top" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div>
-        <div style="font-size:22px;font-weight:900;letter-spacing:.3px;color:#fbbf24">★ VIP-MOVIES-SERIES</div>
-        <div id="vipSub" style="font-size:13px;color:#d1d5db;margin-top:3px">مكتبة VIP خاصة عالية السرعة • بث فوري بدون إعلانات أو تقطيع</div>
+        <div class="sh-logo" style="color:#fbbf24">★ VIP<span>MOVIES · SERIES</span></div>
+        <div id="vipSub" style="font-size:12.5px;color:#d1d5db;margin-top:2px">مكتبة VIP الخاصة • بث فوري</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <input id="vipSearch" class="search-inp" style="max-width:260px;margin:0" placeholder="ابحث في VIP..." oninput="VIP.q=this.value;renderVipHub()"/>
+        <input id="vipSearch" class="search-inp" style="max-width:300px;margin:0;direction:rtl" placeholder="ابحث في VIP..." oninput="VIP.q=this.value;S.vipPage=1;renderVipHub()"/>
         <button class="pill" style="border-color:rgba(251,191,36,.5);color:#fbbf24" onclick="loadVipHub(true)">↻ تحديث</button>
       </div>
     </div>
+    <div class="sh-hero" id="vipHero" style="display:none"></div>
     <div class="pills" id="vipPills" style="margin-bottom:14px"></div>
     <div id="vipRoot"></div>
+    <div class="sh-row-hd" id="vipAllWrap" style="display:none"><span id="vipAllHd">كل مكتبة VIP</span> <small id="vipAllCnt"></small></div>
+    <div class="vgrid" id="vipGrid"></div>
+    <div class="pager" id="vipPager"></div>
   </div>
 
   <!-- MOVIES -->
@@ -1662,6 +1666,7 @@ function goGridPage(kind, p){
   const cfg = {
     sh:  {key:'shPage',  fn:renderShahidGrid,  grid:'shGrid',     view:'view-shahid'},
     ardb:{key:'ardbPage',fn:renderArdbGrid,    grid:'ardbGrid',   view:'view-ardb'},
+    vip: {key:'vipPage', fn:renderVipGrid,     grid:'vipGrid',    view:'view-vip'},
     mov: {key:'movPage', fn:renderMoviesGrid,  grid:'gridMovies', view:'view-movies'},
     ser: {key:'serPage', fn:renderSeriesGrid,  grid:'gridSeries', view:'view-series'},
     heb: {key:'hebPage', fn:renderHebrewGrid,    grid:'gridHebrew',    view:'view-hebrew'},
@@ -1723,11 +1728,7 @@ function pickSerPlatform(pid){
 
 function showToast(msg){
   const t = document.getElementById('toast');
-  if(!msg){ t.style.display='none'; return; }
-  t.textContent = msg;
-  t.style.display = 'block';
-  clearTimeout(t._tm);
-  t._tm = setTimeout(()=>{ t.style.display='none'; }, 4500);
+  if(t) t.style.display = 'none';
 }
 
 function onInit(jsonStr){
@@ -3098,11 +3099,73 @@ function renderArdbHub(){
   renderArdbGrid();
 }
 
+let _vipHeroList = [];
+let _vipHeroIdx = 0;
+let _vipGridSource = { title: 'كل مكتبة VIP', items: [], mode: 'vip', badge: '' };
+
+function _vipHeroHtml(){
+  const it = _vipHeroList[_vipHeroIdx];
+  if(!it) return '';
+  const bg = it.img || '';
+  const tag = '★ VIP' + (_vipIs2026(it) ? ' · NEW 2026' : (it._isSeries ? ' · مسلسل' : ' · فيلم'));
+  const info = ['VIP', it.group || '', it.year || '', it._isSeries && it.episodes ? (it.episodes.length + ' حلقة') : ''].filter(Boolean).join('   |   ');
+  return `<div class="sh-hero-bg" style="background-image:url('${escAttr(bg)}');background-position:center 22%"></div><div class="sh-hero-shade"></div>
+    <div class="sh-hero-body">
+      <div class="sh-hero-tag" style="background:#f59e0b;color:#09090b;font-weight:900">${esc(tag)}</div>
+      <div class="sh-hero-title">${esc(it.name)}</div>
+      <div class="sh-hero-info" style="color:#fde68a">${esc(info)}</div>
+      <div class="sh-hero-btns">
+        <button class="sh-btn sh-play" style="background:#f59e0b;color:#09090b" onclick="_vipHeroPlay()">▶ شاهد الآن</button>
+        <button class="sh-btn sh-next" onclick="vipHeroGo(1, true)">التالي ‹</button>
+      </div>
+      <div class="sh-dots">${_vipHeroList.map((_, i) => `<span class="${i === _vipHeroIdx ? 'on' : ''}"></span>`).join('')}</div>
+    </div>`;
+}
+function vipHeroGo(d, keepFocus){
+  if(!_vipHeroList.length) return;
+  _vipHeroIdx = (_vipHeroIdx + d + _vipHeroList.length) % _vipHeroList.length;
+  const h = document.getElementById('vipHero');
+  if(h) h.innerHTML = _vipHeroHtml();
+  if(keepFocus && window.tvSetFocus) window.tvSetFocus(document.querySelector('#vipHero .sh-next'));
+}
+function _vipHeroPlay(){
+  const it = _vipHeroList[_vipHeroIdx];
+  if(!it) return;
+  if(it._isSeries) openVipSeries(it.name);
+  else playVipItem(it.name, it.id, null);
+}
+function renderVipGrid(){
+  const aw = document.getElementById('vipAllWrap');
+  const hd = document.getElementById('vipAllHd');
+  const cnt = document.getElementById('vipAllCnt');
+  const gr = document.getElementById('vipGrid');
+  const pg = document.getElementById('vipPager');
+  if(!gr) return;
+  const items = (_vipGridSource && Array.isArray(_vipGridSource.items)) ? _vipGridSource.items : [];
+  if(!items.length){
+    if(aw) aw.style.display = 'none';
+    gr.innerHTML = '';
+    if(pg){ pg.innerHTML = ''; pg.style.display = 'none'; }
+    return;
+  }
+  if(aw) aw.style.display = '';
+  if(hd) hd.textContent = _vipGridSource.title || 'كل مكتبة VIP';
+  if(cnt) cnt.textContent = `(${items.length.toLocaleString()})`;
+  const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const cur = Math.min(Math.max(1, S.vipPage || 1), pages);
+  S.vipPage = cur;
+  const slice = items.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE);
+  const badge = _vipGridSource.badge || '';
+  gr.innerHTML = slice.map(it => _vipGridSource.mode === 'nf' ? _vipNfCardHtml(it, badge) : _vipPosterHtml(it, it._isSeries, badge)).join('');
+  renderPager('vipPager', cur, items.length, 'vip');
+}
+
 function openVipRailCat(key){
   VIP.railCat = key || '';
+  S.vipPage = 1;
   renderVipHub();
-  const root = document.getElementById('vipRoot');
-  if(root) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const v = document.getElementById('view-vip');
+  if(v) v.scrollTop = 0;
 }
 
 function _vipCardHtml(it, isSeries){
@@ -3113,6 +3176,7 @@ function renderVipHub(){
   const pillsEl = document.getElementById('vipPills');
   const root = document.getElementById('vipRoot');
   const sub = document.getElementById('vipSub');
+  const heroEl = document.getElementById('vipHero');
   if(!root) return;
   const cleanedItems = VIP.items.map(it => ({ ...it, group: _vipCleanGroup(it.group) }));
   const { movies, series } = _vipGroupSeries(cleanedItems);
@@ -3121,6 +3185,9 @@ function renderVipHub(){
   if(VIP.seriesOpen){
     const ser = series.find(s => s.name === VIP.seriesOpen);
     if(ser){
+      if(heroEl) heroEl.style.display = 'none';
+      _vipGridSource = { title: '', items: [], mode: 'vip', badge: '' };
+      renderVipGrid();
       const eps = ser.episodes.slice().reverse();
       root.innerHTML = `<div style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
         <button class="pill" onclick="openVipSeries('')">◀ رجوع إلى VIP-MOVIES-SERIES</button>
@@ -3173,6 +3240,19 @@ function renderVipHub(){
   }
 
   const q = (VIP.q || '').trim().toLowerCase();
+  // Full-bleed Netflix-style VIP hero banner (prioritize working HD posters like TMDB/CDN over blocked ak.sv)
+  const _goodHeroImg = x => !!(x && x.img && /^https?:\/\//i.test(x.img) && !/ak\.sv|akwam/i.test(x.img));
+  const _heroPool = allEntries.filter(x => _vipIs2026(x) && _goodHeroImg(x))
+    .concat(allEntries.filter(x => !_vipIs2026(x) && _goodHeroImg(x)))
+    .concat(allEntries.filter(x => _vipIs2026(x) && x.img))
+    .concat(allEntries.filter(x => !_vipIs2026(x) && x.img));
+  const _seenHero = new Set();
+  _vipHeroList = _heroPool.filter(x => { const k = x.name || x.id; if(_seenHero.has(k)) return false; _seenHero.add(k); return true; }).slice(0, 8);
+  if(_vipHeroIdx >= _vipHeroList.length) _vipHeroIdx = 0;
+  if(heroEl){
+    heroEl.innerHTML = _vipHeroHtml();
+    heroEl.style.display = (!q && !VIP.railCat && VIP.cat === 'الكل' && _vipHeroList.length) ? 'block' : 'none';
+  }
   if(VIP.cat === 'Netflix'){
     _renderVipNetflixHub(root, allEntries.filter(it => _vipMatchCat(it, 'Netflix')), VIP.q);
     return;
@@ -3198,8 +3278,9 @@ function renderVipHub(){
     root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:${rc.color || '#f59e0b'}">
       <button type="button" class="pill on" onclick="openVipRailCat('')">◀ رجوع إلى كل الفئات</button>
       <div class="tr-cat-bar-title">${esc(rc.title)} (${rc.items.length})</div>
-    </div>
-    <div class="vgrid">${rc.items.map(it => _vipPosterHtml(it, it._isSeries, '')).join('')}</div>`;
+    </div>`;
+    _vipGridSource = { title: rc.title, items: rc.items, mode: 'vip', badge: '' };
+    renderVipGrid();
     return;
   }
 
@@ -3243,8 +3324,9 @@ function _renderVipNetflixHub(root, cloudNfList, q){
     root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:${rc.color || '#e50914'}">
       <button type="button" class="pill on" onclick="openVipRailCat('')">◀ رجوع إلى NETFLIX</button>
       <div class="tr-cat-bar-title">${esc(rc.title)} (${rc.items.length})</div>
-    </div>
-    <div class="vgrid">${rc.items.map(it => _vipNfCardHtml(it, '')).join('')}</div>`;
+    </div>`;
+    _vipGridSource = { title: rc.title, items: rc.items, mode: 'nf', badge: '' };
+    renderVipGrid();
     return;
   }
 
@@ -3327,15 +3409,18 @@ function _renderVipNetflixHub(root, cloudNfList, q){
       nfMovies.slice(0, 14).map(it => _vipNfCardHtml(it, '')).join(''), nfMovies, false);
   }
   root.innerHTML = html;
+  _vipGridSource = { title: 'كل أعمال NETFLIX في VIP', items: combined, mode: 'nf', badge: '' };
+  renderVipGrid();
 }
 
 
-  // Dedicated NEW view shows strictly 2026 releases only
+  // Dedicated NEW view shows strictly 2026 releases only (with pagination)
   if(VIP.cat === 'NEW' && !q){
     root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:#10b981">
       <div class="tr-cat-bar-title">🆕 NEW · أحدث إصدارات 2026 فقط (${list.length})</div>
-    </div>
-    <div class="vgrid">${list.map(it => _vipPosterHtml(it, it._isSeries, '2026')).join('')}</div>`;
+    </div>`;
+    _vipGridSource = { title: '🆕 NEW · أحدث إصدارات 2026 فقط', items: list, mode: 'vip', badge: '2026' };
+    renderVipGrid();
     return;
   }
 
@@ -3409,8 +3494,12 @@ function _renderVipNetflixHub(root, cloudNfList, q){
       list.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '')).join(''), list, false);
 
     root.innerHTML = html;
+    _vipGridSource = { title: VIP.cat === 'الكل' ? 'كل مكتبة VIP' : VIP.cat, items: list, mode: 'vip', badge: '' };
+    renderVipGrid();
   } else {
-    root.innerHTML = `<div class="vgrid">${list.map(it => _vipPosterHtml(it, it._isSeries, '')).join('')}</div>`;
+    root.innerHTML = '';
+    _vipGridSource = { title: q ? ('نتائج البحث عن: ' + VIP.q) : (VIP.cat === 'الكل' ? 'كل مكتبة VIP' : VIP.cat), items: list, mode: 'vip', badge: '' };
+    renderVipGrid();
   }
 }
 
