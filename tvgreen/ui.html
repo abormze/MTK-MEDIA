@@ -5423,7 +5423,7 @@ function _hebHealthyLists(){
   const edN = _dEd ? (S.edHeNew || []).filter(x => !_dEd.has(String(x.slug || ''))) : (S.edHeNew || []);
   const t123S = _dT ? (S.t123Series || []).filter(x => !_dT.has(String(x.slug || ''))) : (S.t123Series || []);
   const t123N = _dT ? (S.t123New || []).filter(x => !_dT.has(String(x.slug || ''))) : (S.t123New || []);
-  const chTr = S.churrosTrHe || [];
+  const chTr = (S.churrosTrHe || []).filter(_isItemHealthy);
   const seenK = new Set();
   const dedupTr = arr => arr.filter(x => {
     const k = x.tmdb_id ? ('t:' + x.tmdb_id) : ('n:' + String(x.name || '').toLowerCase().replace(/[^0-9a-z\u0590-\u05ff]+/g, ' ').trim());
@@ -5447,7 +5447,7 @@ function _hebSectionPool(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const {edS, edN, t123S, t123N, chTr, dedupTr} = _hebHealthyLists();
   const enS = S.hebEnSeries || [], enN = S.hebEnNew || [];
-  const vsM = S.vsHeMovies || [], vsS = S.vsHeSeries || [];
+  const vsM = (S.vsHeMovies || []).filter(_isItemHealthy), vsS = (S.vsHeSeries || []).filter(_isItemHealthy);
   const vsAll = [...vsM, ...vsS];
   const vsDoc = vsAll.filter(x => (x.cats || []).includes('doc'));
   const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
@@ -5498,7 +5498,7 @@ function renderHebrewSection(){
 function renderHebrewPills(){
   const {vipTr, vipLat, vipTop, kan, yes, hot, mako, r13, c14, kankids, mov, serAll} = _getHebrewLists();
   const {edS, edN, t123S, t123N, chTr} = _hebHealthyLists();
-  const vsM = S.vsHeMovies || [], vsS = S.vsHeSeries || [];
+  const vsM = (S.vsHeMovies || []).filter(_isItemHealthy), vsS = (S.vsHeSeries || []).filter(_isItemHealthy);
   const vsAll = [...vsM, ...vsS];
   const vsDoc = vsAll.filter(x => (x.cats || []).includes('doc'));
   const vsKids = vsAll.filter(x => (x.cats || []).includes('kids'));
@@ -5682,10 +5682,10 @@ function _vipDedup(arr){
   });
 }
 function _vipBuckets(){
-  const all = S.churrosVip || [];
+  const all = (S.churrosVip || []).filter(_isItemHealthy);
   const {serAll, mov} = _getHebrewLists();
   const {edS, t123S, chTr} = _hebHealthyLists();
-  const vsAll = [...(S.vsHeMovies || []), ...(S.vsHeSeries || [])];
+  const vsAll = [...(S.vsHeMovies || []), ...(S.vsHeSeries || [])].filter(_isItemHealthy);
   const vsIl = vsAll.filter(x => (x.cats || []).includes('israeli'));
   const hebN = _getHebrewNewEpisodes();
   const byCat = c => all.filter(x => (x.cats || []).includes(c));
