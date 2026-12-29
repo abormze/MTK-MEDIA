@@ -672,18 +672,26 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   </div>
 
   <!-- .ARDB PLATFORM -->
-  <div id="view-ardb" class="view">
+  <div id="view-ardb" class="view" style="--p:#f97316;--p2:#fb923c;--pglow:rgba(249,115,22,.45)">
     <div class="sh-top" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div style="display:flex;align-items:center;gap:12px">
         <button type="button" class="pill on" style="background:#f97316;color:#09090b;border-color:#fb923c;font-weight:900" onclick="closeArdbHub()">◀ رجوع</button>
         <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1">
-          <span style="display:inline-flex;align-items:baseline;gap:3px"><b style="color:#fff;font-size:22px;font-weight:900;letter-spacing:.8px">ARDB</b><i style="width:7px;height:7px;border-radius:50%;background:#f97316;box-shadow:0 0 10px #f97316;display:inline-block"></i></span>
-          <span style="width:36px;height:3px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:3px"></span>
+          <span style="display:inline-flex;align-items:baseline;gap:3px"><b style="color:#fff;font-size:24px;font-weight:900;letter-spacing:.8px">ARDB</b><i style="width:8px;height:8px;border-radius:50%;background:#f97316;box-shadow:0 0 10px #f97316;display:inline-block"></i></span>
+          <span style="width:38px;height:3px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:3px"></span>
         </div>
       </div>
-      <input id="ardbSearch" class="search-inp" style="max-width:340px;direction:rtl" placeholder="ابحث في أفلام ومسلسلات .ARDB..." oninput="ARDB.q=this.value;ARDB.railCat='';ARDB.openSeries=null;renderArdbHub()"/>
+      <input id="ardbSearch" class="search-inp" style="max-width:340px;direction:rtl" placeholder="ابحث في أفلام ومسلسلات .ARDB..." oninput="ARDB.q=this.value;S.ardbPage=1;ARDB.openSeries=null;renderArdbGrid()"/>
     </div>
-    <div id="ardbRoot"></div>
+    <div class="sh-hero" id="ardbHero" style="display:none"></div>
+    <div id="ardbRows"></div>
+    <div class="sh-cat-bar" id="ardbCatBar">
+      <button type="button" class="sh-cat-back" id="ardbCatBack" onclick="openArdbRailCat('')">‹ رجوع إلى .ARDB</button>
+    </div>
+    <div id="ardbSeriesWrap" style="display:none"></div>
+    <div class="sh-row-hd" id="ardbAllWrap"><span id="ardbAllHd">كل أعمال .ARDB</span> <small id="ardbAllCnt"></small></div>
+    <div class="vgrid" id="ardbGrid"></div>
+    <div class="pager" id="ardbPager"></div>
   </div>
 
   <!-- PODCAST -->
@@ -1653,6 +1661,7 @@ function renderPager(elId, page, total, kind){
 function goGridPage(kind, p){
   const cfg = {
     sh:  {key:'shPage',  fn:renderShahidGrid,  grid:'shGrid',     view:'view-shahid'},
+    ardb:{key:'ardbPage',fn:renderArdbGrid,    grid:'ardbGrid',   view:'view-ardb'},
     mov: {key:'movPage', fn:renderMoviesGrid,  grid:'gridMovies', view:'view-movies'},
     ser: {key:'serPage', fn:renderSeriesGrid,  grid:'gridSeries', view:'view-series'},
     heb: {key:'hebPage', fn:renderHebrewGrid,    grid:'gridHebrew',    view:'view-hebrew'},
@@ -2694,9 +2703,39 @@ function _vipMatchCat(it, catId){
   return it.group === catId;
 }
 
-const ARDB = { items: [], loaded: false, loading: false, err: '', filter: 'all', q: '', railCat: '', backTab: 'series', openSeries: null, metaCache: {}, season: '1' };
+const ARDB = { items: [], loaded: false, loading: false, err: '', q: '', railCat: '', backTab: 'series', openSeries: null, metaCache: {}, season: '1', heroList: [], heroIdx: 0 };
 const _ARDB_BY_KEY = {};
 let _ardbRailLists = {};
+
+function _ardbHeroHtml(){
+  const s = ARDB.heroList[ARDB.heroIdx];
+  if(!s) return '';
+  const key = s.k + ':' + s.id;
+  _ARDB_BY_KEY[key] = s;
+  const bg = s.p || '';
+  const kindLbl = s.k === 's' ? 'مسلسل' : ((s.c || []).includes('theatre') ? 'مسرحية' : 'فيلم');
+  const tagTxt = '.ARDB' + ((s.c || []).includes('ramadan') ? ' · رمضان 2026' : (' · ' + kindLbl));
+  const info = ['.ARDB', s.r ? ('★ ' + s.r) : '', s.y || '', (s.g || []).slice(0, 3).join(' · ')].filter(Boolean).join('   |   ');
+  return `<div class="sh-hero-bg" style="background-image:url('${escAttr(bg)}');background-position:center 22%"></div><div class="sh-hero-shade"></div>
+    <div class="sh-hero-body">
+      <div class="sh-hero-tag" style="background:#f97316;color:#09090b;font-weight:900">${esc(tagTxt)}</div>
+      <div class="sh-hero-title">${esc(s.n)}</div>
+      <div class="sh-hero-info" style="color:#fdba74">${esc(info)}</div>
+      <div class="sh-hero-btns">
+        <button class="sh-btn sh-play" style="background:#f97316;color:#09090b" onclick="clickArdbItem('${escAttr(key)}')">▶ شاهد الآن</button>
+        <button class="sh-btn sh-next" onclick="ardbHeroGo(1, true)">التالي ‹</button>
+      </div>
+      <div class="sh-dots">${ARDB.heroList.map((_, i) => `<span class="${i === ARDB.heroIdx ? 'on' : ''}"></span>`).join('')}</div>
+    </div>`;
+}
+
+function ardbHeroGo(d, keepFocus){
+  if(!ARDB.heroList.length) return;
+  ARDB.heroIdx = (ARDB.heroIdx + d + ARDB.heroList.length) % ARDB.heroList.length;
+  const h = document.getElementById('ardbHero');
+  if(h) h.innerHTML = _ardbHeroHtml();
+  if(keepFocus && window.tvSetFocus) window.tvSetFocus(document.querySelector('#ardbHero .sh-next'));
+}
 
 function loadArdbCatalog(force){
   if(ARDB.loaded && !force) return;
@@ -2738,29 +2777,30 @@ function openArdbHub(){
   if(S && S.tab && S.tab !== 'ardb') ARDB.backTab = S.tab;
   ARDB.openSeries = null;
   ARDB.railCat = '';
-  ARDB.filter = 'all';
   ARDB.q = '';
+  S.ardbPage = 1;
   const inp = document.getElementById('ardbSearch');
   if(inp) inp.value = '';
   loadArdbCatalog();
   switchTab('ardb');
   renderArdbHub();
-  const root = document.getElementById('ardbRoot');
-  if(root) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const v = document.getElementById('view-ardb');
+  if(v) v.scrollTop = 0;
 }
 
 function closeArdbHub(){
   if(ARDB.openSeries){ ARDB.openSeries = null; renderArdbHub(); return; }
-  if(ARDB.railCat){ ARDB.railCat = ''; renderArdbHub(); return; }
+  if(ARDB.railCat){ openArdbRailCat(''); return; }
   const backTab = ARDB.backTab || 'series';
   switchTab(backTab);
 }
 
 function openArdbRailCat(key){
   ARDB.railCat = key || '';
+  S.ardbPage = 1;
   renderArdbHub();
-  const root = document.getElementById('ardbRoot');
-  if(root) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const v = document.getElementById('view-ardb');
+  if(v) v.scrollTop = 0;
 }
 
 function _ardbCardHtml(x, badgeOverride){
@@ -2800,6 +2840,16 @@ async function playArdbStream(kind, idVal, s, e, title){
     const r = await fetch(`https://edge1.greentv.uk/vip/aradeb/play/${kind}/${encodeURIComponent(idVal)}${qs}`);
     const d = await r.json();
     if(d && d.ok && d.url){
+      // Verify stream is real cached video (not Aradeb's tiny <30MB "not cached yet" video or 500)
+      try {
+        const h = await fetch(d.url, { method: 'HEAD' });
+        const cl = Number(h.headers.get('content-length') || 0);
+        if(!h.ok || (cl > 0 && cl < 30 * 1048576)){
+          showToast('⚠️ هذا العمل غير مخزّن حالياً — جرّب عملاً آخر');
+          setTimeout(() => showToast(''), 3200);
+          return;
+        }
+      } catch(_){}
       showToast('');
       playVodUrl(title, 'direct:' + d.url);
       return;
@@ -2815,9 +2865,22 @@ async function playArdbStream(kind, idVal, s, e, title){
 async function openArdbSeries(it){
   ARDB.openSeries = it;
   ARDB.season = '1';
-  const root = document.getElementById('ardbRoot');
-  if(!root) return;
-  root.innerHTML = `<div style="padding:36px 20px;text-align:center;color:#f97316;font-size:15px;font-weight:700">⏳ جاري تحميل حلقات ${esc(it.n)}...</div>`;
+  const sw = document.getElementById('ardbSeriesWrap');
+  const hero = document.getElementById('ardbHero');
+  const rows = document.getElementById('ardbRows');
+  const bar = document.getElementById('ardbCatBar');
+  const aw = document.getElementById('ardbAllWrap');
+  const gr = document.getElementById('ardbGrid');
+  const pg = document.getElementById('ardbPager');
+  if(!sw) return;
+  if(hero) hero.style.display = 'none';
+  if(rows) rows.style.display = 'none';
+  if(bar) bar.style.display = 'none';
+  if(aw) aw.style.display = 'none';
+  if(gr) gr.style.display = 'none';
+  if(pg) pg.style.display = 'none';
+  sw.style.display = 'block';
+  sw.innerHTML = `<div style="padding:36px 20px;text-align:center;color:#f97316;font-size:15px;font-weight:700">⏳ جاري تحميل حلقات ${esc(it.n)}...</div>`;
   let meta = ARDB.metaCache[it.id];
   if(!meta){
     try {
@@ -2850,13 +2913,13 @@ async function openArdbSeries(it){
     return;
   }
   if(!seasons[ARDB.season]) ARDB.season = sKeys[0];
-  _renderArdbSeriesView(root, it, meta, sKeys);
+  _renderArdbSeriesView(sw, it, meta, sKeys);
 }
 
 function _renderArdbSeriesView(root, it, meta, sKeys){
   const seasons = (meta && meta.seasons) ? meta.seasons : {};
   const eps = seasons[ARDB.season] || [];
-  const sPills = sKeys.map(sk => `<button type="button" class="pill ${ARDB.season===sk?'on':''}" style="${ARDB.season===sk?'background:#f97316;color:#09090b;border-color:#fb923c':''}" onclick="ARDB.season='${escAttr(sk)}';_renderArdbSeriesView(document.getElementById('ardbRoot'),ARDB.openSeries,ARDB.metaCache[ARDB.openSeries.id],${JSON.stringify(sKeys).replace(/"/g,'&quot;')})">الموسم ${sk} (${seasons[sk].length})</button>`).join('');
+  const sPills = sKeys.map(sk => `<button type="button" class="pill ${ARDB.season===sk?'on':''}" style="${ARDB.season===sk?'background:#f97316;color:#09090b;border-color:#fb923c':''}" onclick="ARDB.season='${escAttr(sk)}';_renderArdbSeriesView(document.getElementById('ardbSeriesWrap'),ARDB.openSeries,ARDB.metaCache[ARDB.openSeries.id],${JSON.stringify(sKeys).replace(/"/g,'&quot;')})">الموسم ${sk} (${seasons[sk].length})</button>`).join('');
   const epCards = eps.map(ep => {
     const epTitle = `${it.n} - S${ep.s}E${ep.e}`;
     const thumb = ep.thumb || it.p || '';
@@ -2880,83 +2943,95 @@ function _renderArdbSeriesView(root, it, meta, sKeys){
   <div class="vgrid">${epCards}</div>`;
 }
 
+function renderArdbGrid(){
+  const gr = document.getElementById('ardbGrid');
+  const pg = document.getElementById('ardbPager');
+  const hd = document.getElementById('ardbAllHd');
+  const cnt = document.getElementById('ardbAllCnt');
+  if(!gr) return;
+  const q = (ARDB.q || '').trim().toLowerCase();
+  const rc = (ARDB.railCat && _ardbRailLists[ARDB.railCat]) ? _ardbRailLists[ARDB.railCat] : null;
+  const base = rc ? rc.items : (ARDB.items || []);
+  const list = q ? base.filter(x => String(x.n || '').toLowerCase().includes(q)) : base;
+  const PER = PAGE_SIZE;
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  const cur = Math.min(Math.max(1, S.ardbPage || 1), pages);
+  S.ardbPage = cur;
+  const slice = list.slice((cur - 1) * PER, cur * PER);
+  if(hd) hd.textContent = rc ? rc.title : (q ? ('نتائج البحث عن: ' + ARDB.q) : 'كل أعمال .ARDB');
+  if(cnt) cnt.textContent = `(${list.length.toLocaleString()})`;
+  gr.innerHTML = slice.length
+    ? slice.map(it => _ardbCardHtml(it, '')).join('')
+    : '<div style="padding:32px;color:#94a3b8;text-align:center">لا توجد نتائج مطابقة</div>';
+  renderPager('ardbPager', cur, list.length, 'ardb');
+  // Hide hero & rows while searching so results appear immediately at top (exact Netflix behavior)
+  const hero = document.getElementById('ardbHero');
+  const rows = document.getElementById('ardbRows');
+  if(!ARDB.openSeries){
+    if(hero) hero.style.display = (!rc && !q && ARDB.heroList.length) ? 'block' : 'none';
+    if(rows) rows.style.display = (!rc && !q) ? '' : 'none';
+  }
+}
+
 function renderArdbHub(){
-  const root = document.getElementById('ardbRoot');
-  if(!root) return;
+  const hero = document.getElementById('ardbHero');
+  const rows = document.getElementById('ardbRows');
+  const bar = document.getElementById('ardbCatBar');
+  const sw = document.getElementById('ardbSeriesWrap');
+  const aw = document.getElementById('ardbAllWrap');
+  const gr = document.getElementById('ardbGrid');
+  const pg = document.getElementById('ardbPager');
+  if(!rows) return;
   if(!ARDB.loaded){
+    if(hero) hero.style.display = 'none';
+    if(bar) bar.style.display = 'none';
+    if(sw) sw.style.display = 'none';
+    if(aw) aw.style.display = 'none';
+    if(gr) gr.style.display = 'none';
+    if(pg) pg.style.display = 'none';
+    rows.style.display = '';
     if(ARDB.err){
-      root.innerHTML = `<div style="padding:44px 20px;text-align:center"><div style="color:#fb923c;font-size:15px;font-weight:800;margin-bottom:12px">${esc(ARDB.err)}</div><button type="button" class="pill on" style="background:#f97316;color:#09090b" onclick="loadArdbCatalog(true);renderArdbHub()">إعادة المحاولة</button></div>`;
+      rows.innerHTML = `<div style="padding:44px 20px;text-align:center"><div style="color:#fb923c;font-size:15px;font-weight:800;margin-bottom:12px">${esc(ARDB.err)}</div><button type="button" class="pill on" style="background:#f97316;color:#09090b" onclick="loadArdbCatalog(true);renderArdbHub()">إعادة المحاولة</button></div>`;
       return;
     }
     loadArdbCatalog();
-    root.innerHTML = `<div style="padding:44px 20px;text-align:center;color:#f97316;font-size:16px;font-weight:800">⏳ جاري تحميل مكتبة .ARDB الكاملة (5,695 عمل)...</div>`;
+    rows.innerHTML = `<div style="padding:44px 20px;text-align:center;color:#f97316;font-size:16px;font-weight:800">⏳ جاري تحميل مكتبة .ARDB الكاملة (5,695 عمل)...</div>`;
     return;
   }
   if(ARDB.openSeries && ARDB.metaCache[ARDB.openSeries.id]){
     const m = ARDB.metaCache[ARDB.openSeries.id];
     const sk = Object.keys(m.seasons || {}).sort((a,b) => Number(a) - Number(b));
-    if(sk.length){ _renderArdbSeriesView(root, ARDB.openSeries, m, sk); return; }
+    if(sk.length && sw){
+      if(hero) hero.style.display = 'none';
+      rows.style.display = 'none';
+      if(bar) bar.style.display = 'none';
+      if(aw) aw.style.display = 'none';
+      if(gr) gr.style.display = 'none';
+      if(pg) pg.style.display = 'none';
+      sw.style.display = 'block';
+      _renderArdbSeriesView(sw, ARDB.openSeries, m, sk);
+      return;
+    }
   }
+  if(sw) sw.style.display = 'none';
+  if(aw) aw.style.display = '';
+  if(gr) gr.style.display = '';
+  if(pg) pg.style.display = '';
+
   const all = ARDB.items || [];
-  const ql = (ARDB.q || '').trim().toLowerCase();
-
-  if(ARDB.railCat && _ardbRailLists[ARDB.railCat] && !ql){
-    const rc = _ardbRailLists[ARDB.railCat];
-    root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:${rc.color || '#f97316'}">
-      <button type="button" class="pill on" style="background:#f97316;color:#09090b" onclick="openArdbRailCat('')">◀ رجوع إلى .ARDB</button>
-      <div class="tr-cat-bar-title">${esc(rc.title)} (${rc.items.length})</div>
-    </div>
-    <div class="vgrid">${rc.items.slice(0, 240).map(it => _ardbCardHtml(it, '')).join('')}</div>`;
-    return;
-  }
-
-  // Mosaic poster hero inspired by ar-dbase.com (.ARDB black + glowing orange dot & bar)
-  const mosaicImgs = all.filter(x => x.p).slice(0, 14).map(x => `<img src="${escAttr(x.p)}" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.22;filter:saturate(1.1)"/>`).join('');
-  const filters = [
-    { id:'all', lbl:'الكل' },
-    { id:'ramadan', lbl:'🌙 رمضان 2026' },
-    { id:'series', lbl:'📺 المسلسلات' },
-    { id:'movie', lbl:'🎬 الأفلام' },
-    { id:'turkish', lbl:'🇹🇷 التركي' },
-    { id:'theatre', lbl:'🎭 المسرحيات' },
-    { id:'kids', lbl:'🧸 كرتون وعائلي' },
-  ];
-  const fPills = filters.map(f => `<button type="button" class="pill ${ARDB.filter===f.id?'on':''}" style="${ARDB.filter===f.id?'background:#f97316;color:#09090b;border-color:#fb923c;font-weight:900':'background:rgba(9,9,11,.78);border-color:rgba(249,115,22,.4);color:#f8fafc'}" onclick="ARDB.filter='${f.id}';renderArdbHub()">${f.lbl}</button>`).join('');
-
-  const hdr = `<div style="position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(249,115,22,.55);margin-bottom:18px;background:#09090b;box-shadow:0 10px 30px rgba(249,115,22,.16)">
-    <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;pointer-events:none">${mosaicImgs}</div>
-    <div style="position:relative;z-index:1;padding:18px 20px;background:linear-gradient(135deg,rgba(9,9,11,.94),rgba(28,15,5,.82) 55%,rgba(9,9,11,.95))">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-        <div style="display:flex;align-items:center;gap:14px">
-          <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1">
-            <span style="display:inline-flex;align-items:baseline;gap:4px"><b style="color:#fff;font-size:30px;font-weight:900;letter-spacing:1.5px;text-shadow:0 2px 16px rgba(249,115,22,.45)">ARDB</b><i style="width:9px;height:9px;border-radius:50%;background:#f97316;box-shadow:0 0 12px #f97316;display:inline-block"></i></span>
-            <span style="width:46px;height:3.5px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:4px"></span>
-          </div>
-          <div>
-            <div style="font-size:15px;font-weight:900;color:#fff">دليلك الشامل لأحدث الأفلام والمسلسلات العربية والتركية</div>
-            <div style="font-size:12.5px;color:#fdba74;font-weight:700;margin-top:2px">${all.length.toLocaleString()} عمل كامل · مسلسلات · أفلام · رمضان 2026 · تركي · مسرحيات · كرتون</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap">${fPills}</div>
-      </div>
-    </div>
-  </div>`;
-
+  const byTag = tag => all.filter(x => (x.c || []).includes(tag));
   const isKids = x => (x.g || []).some(g => /anim|family|kids|cartoon|كرتون|عائل|أطفال/i.test(g));
-  const matchF = x => {
-    if(ARDB.filter === 'ramadan') return (x.c || []).includes('ramadan');
-    if(ARDB.filter === 'series') return x.k === 's';
-    if(ARDB.filter === 'movie') return x.k === 'm';
-    if(ARDB.filter === 'turkish') return (x.c || []).includes('turkish_s') || (x.c || []).includes('turkish_m');
-    if(ARDB.filter === 'theatre') return (x.c || []).includes('theatre');
-    if(ARDB.filter === 'kids') return isKids(x);
-    return true;
-  };
-  const filtered = all.filter(x => matchF(x) && (!ql || String(x.n || '').toLowerCase().includes(ql)));
 
-  if(ql || ARDB.filter !== 'all'){
-    root.innerHTML = hdr + `<div class="vgrid">${filtered.slice(0, 180).map(it => _ardbCardHtml(it, '')).join('')}</div>`;
-    return;
+  // Build full-bleed cinematic Netflix-style hero list
+  ARDB.heroList = [
+    ...byTag('ramadan').slice(0, 4),
+    ...byTag('latest_ar_m').slice(0, 2),
+    ...byTag('turkish_s').slice(0, 2),
+  ].filter(x => x.p);
+  if(ARDB.heroIdx >= ARDB.heroList.length) ARDB.heroIdx = 0;
+  if(hero){
+    hero.innerHTML = _ardbHeroHtml();
+    hero.style.display = (!ARDB.railCat && !ARDB.q && ARDB.heroList.length) ? 'block' : 'none';
   }
 
   _ardbRailLists = {};
@@ -2968,24 +3043,30 @@ function renderArdbHub(){
     if(hasMore) _ardbRailLists[key] = { title, color, items: fullItems };
     const keyAttr = escAttr(key);
     const hd = hasMore
-      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openArdbRailCat(this.getAttribute('data-cat'))">${esc(title)}<span class="tr-tag">${fullItems.length}</span><span class="sh-cat-more">${moreTxt}</span></button></div>`
+      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openArdbRailCat(this.getAttribute('data-cat'))">${esc(title)} <small>(${fullItems.length})</small><span class="sh-cat-more">${moreTxt}</span></button></div>`
       : `<div class="sh-row-hd">${esc(title)}<span class="tr-tag">${isTop10 ? 'TOP 10' : (fullItems ? fullItems.length : '')}</span></div>`;
-    const moreCard = (hasMore && fullItems.length > 12)
+    const moreCard = (hasMore && fullItems.length > 10)
       ? `<div class="vposter sh-more-card" role="button" tabindex="0" data-cat="${keyAttr}" onclick="openArdbRailCat(this.getAttribute('data-cat'))"><b>${moreTxt}</b><small>${esc(title)} (${fullItems.length})</small></div>`
       : '';
     return `<div class="sh-row tr-row" style="--rc:${color};--rbg:${bg}">${hd}<div class="rail">${cards}${moreCard}</div></div>`;
   };
 
-  const byTag = tag => all.filter(x => (x.c || []).includes(tag));
-  let html = hdr;
-
+  let html = '';
+  // 1. .ARDB NEW · أحدث إصدارات 2026 (exact Netflix NEW rail)
+  const new2026 = all.filter(x => String(x.y || '').includes('2026') || (x.c || []).includes('ramadan'));
+  if(new2026.length){
+    html += rowHtml('new2026', '.ARDB new · أحدث إصدارات 2026', '#f97316',
+      'linear-gradient(135deg,rgba(249,115,22,.22),rgba(14,16,24,.92))',
+      new2026.slice(0, 14).map(it => _ardbCardHtml(it, 'جديد · 2026')).join(''), new2026, false);
+  }
+  // 2. Top 10
   const top10 = [...byTag('ramadan').slice(0, 5), ...byTag('latest_ar_m').slice(0, 3), ...byTag('turkish_s').slice(0, 2)].filter(x => x.p).slice(0, 10);
   if(top10.length){
     html += rowHtml('top10', '🏆 Top 10 الأكثر مشاهدة على .ARDB', '#f97316',
       'linear-gradient(135deg,rgba(249,115,22,.24),rgba(9,9,11,.92))',
       top10.map((it, i) => `<div class="top10-wrap"><div class="top10-num">${i + 1}</div>${_ardbCardHtml(it, 'TOP ' + (i + 1))}</div>`).join(''), top10, true);
   }
-
+  // 3. All category rails
   const rails = [
     { id:'ramadan', t:'🌙 مسلسلات رمضان 2026', items:byTag('ramadan'), c:'#f59e0b', bg:'linear-gradient(135deg,rgba(245,158,11,.22),rgba(14,16,24,.90))' },
     { id:'latest_s', t:'🆕 أحدث المسلسلات العربية', items:byTag('latest_ar_s'), c:'#10b981', bg:'linear-gradient(135deg,rgba(16,185,129,.20),rgba(14,16,24,.90))' },
@@ -2999,17 +3080,22 @@ function renderArdbHub(){
     { id:'leb_s', t:'🇱🇧 مسلسلات لبنانية', items:byTag('lebanese_s'), c:'#e879f9', bg:'linear-gradient(135deg,rgba(232,121,249,.18),rgba(14,16,24,.90))' },
     { id:'theatre', t:'🎭 مسرحيات عربية', items:byTag('theatre'), c:'#8b5cf6', bg:'linear-gradient(135deg,rgba(139,92,246,.18),rgba(14,16,24,.90))' },
     { id:'kids', t:'🧸 كرتون وأنيميشن وعائلي', items:all.filter(isKids), c:'#38bdf8', bg:'linear-gradient(135deg,rgba(56,189,248,.18),rgba(14,16,24,.90))' },
-    { id:'all_s', t:'📺 كل مسلسلات .ARDB الكاملة', items:all.filter(x => x.k === 's'), c:'#f97316', bg:'linear-gradient(135deg,rgba(249,115,22,.16),rgba(14,16,24,.90))' },
-    { id:'all_m', t:'🎬 كل أفلام .ARDB الكاملة', items:all.filter(x => x.k === 'm'), c:'#fbbf24', bg:'linear-gradient(135deg,rgba(251,191,36,.16),rgba(14,16,24,.90))' },
+    { id:'all_s', t:'📺 كل مسلسلات .ARDB', items:all.filter(x => x.k === 's'), c:'#f97316', bg:'linear-gradient(135deg,rgba(249,115,22,.16),rgba(14,16,24,.90))' },
+    { id:'all_m', t:'🎬 كل أفلام .ARDB', items:all.filter(x => x.k === 'm'), c:'#fbbf24', bg:'linear-gradient(135deg,rgba(251,191,36,.16),rgba(14,16,24,.90))' },
   ];
-
   rails.forEach(r => {
     if(r.items.length){
       html += rowHtml(r.id, r.t, r.c, r.bg,
         r.items.slice(0, 14).map(it => _ardbCardHtml(it, '')).join(''), r.items, false);
     }
   });
-  root.innerHTML = html;
+  rows.innerHTML = html;
+
+  const isCat = !!(ARDB.railCat && _ardbRailLists[ARDB.railCat]);
+  if(bar) bar.style.display = isCat ? 'flex' : 'none';
+  if(rows) rows.style.display = (!isCat && !ARDB.q) ? '' : 'none';
+  if(hero) hero.style.display = (!isCat && !ARDB.q && ARDB.heroList.length) ? 'block' : 'none';
+  renderArdbGrid();
 }
 
 function openVipRailCat(key){
