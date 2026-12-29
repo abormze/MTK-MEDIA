@@ -4,8 +4,8 @@
   "creator": "Formula 1 Official · تحديث يومي تلقائي",
   "category": "NEW · أحدث السباقات",
   "avatar": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
-  "updated_at": "2026-12-28T15:17:43Z",
-  "episode_count": 8,
+  "updated_at": "2026-12-29T14:22:02Z",
+  "episode_count": 7,
   "episodes": [
     {
       "id": "vEg5tEG0kSw",
@@ -83,17 +83,6 @@
       "duration_sec": 492,
       "published": "",
       "rank": 6
-    },
-    {
-      "id": "UWM8WvtjiYU",
-      "vid": "UWM8WvtjiYU",
-      "title": "F2 Feature Race Highlights | 2026 Abu Dhabi Grand Prix",
-      "url": "yt:UWM8WvtjiYU",
-      "thumb": "https://i.ytimg.com/vi/UWM8WvtjiYU/hqdefault.jpg",
-      "duration": "8:16",
-      "duration_sec": 496,
-      "published": "",
-      "rank": 7
     }
   ]
 }
