@@ -1178,6 +1178,7 @@ def main():
     prev_dead_t123: set[str] = set()
     prev_dead_yt: set[str] = set()
     prev_dead_urls: set[str] = set()
+    prev_h: dict = {}
     try:
         with open(out_path, encoding="utf-8") as f:
             prev_h = json.load(f)
@@ -1262,6 +1263,9 @@ def main():
         "hebrew_health": heb_info["hebrew_health"],
         "checks": checks,
     }
+    for _keep_k in ("dead_tmdb_ids", "netflix_audit", "platforms_audit", "hebrew_audit"):
+        if _keep_k in prev_h:
+            out[_keep_k] = prev_h[_keep_k]
 
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
