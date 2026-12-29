@@ -827,8 +827,8 @@ public class MainActivity extends Activity {
             @Override public void onTracksChanged(Tracks tracks) {
                 if (autoArTrackApplied || player == null || tracks == null) return;
                 boolean hasAnyAudio = false;
-                Tracks.Group arAudioGroup = null;
-                int arAudioIdx = -1;
+                Tracks.Group prefAudioGroup = null;
+                int prefAudioIdx = -1;
                 Tracks.Group targetSubGroup = null;
                 int targetSubIdx = -1;
                 boolean targetSubIsForced = true;
@@ -841,9 +841,12 @@ public class MainActivity extends Activity {
                             Format f = g.getTrackFormat(i);
                             String lg = f.language == null ? "" : f.language.trim().toLowerCase();
                             String lb = f.label == null ? "" : f.label.trim().toLowerCase();
-                            if (arAudioGroup == null && (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب"))) {
-                                arAudioGroup = g;
-                                arAudioIdx = i;
+                            boolean audioMatch = pendingVodForceHe
+                                    ? (lg.startsWith("he") || lg.startsWith("iw") || lb.contains("hebr") || lb.contains("עבר"))
+                                    : (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب"));
+                            if (prefAudioGroup == null && audioMatch) {
+                                prefAudioGroup = g;
+                                prefAudioIdx = i;
                             }
                         }
                     } else if (g.getType() == C.TRACK_TYPE_TEXT) {
@@ -867,12 +870,12 @@ public class MainActivity extends Activity {
                     }
                 }
                 if (!hasAnyAudio) return;
-                if (arAudioGroup != null && !pendingVodForceHe) {
+                if (prefAudioGroup != null) {
                     autoArTrackApplied = true;
                     subsEnabled = false;
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters()
                             .buildUpon()
-                            .setOverrideForType(new TrackSelectionOverride(arAudioGroup.getMediaTrackGroup(), arAudioIdx))
+                            .setOverrideForType(new TrackSelectionOverride(prefAudioGroup.getMediaTrackGroup(), prefAudioIdx))
                             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
                             .clearOverridesOfType(C.TRACK_TYPE_TEXT)
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
@@ -1896,10 +1899,18 @@ public class MainActivity extends Activity {
             } else {
                 int subsIdx = rawMedia.indexOf("#subs=");
                 if (subsIdx >= 0) {
+                    String rawSubTail = rawMedia.substring(subsIdx + 6);
+                    boolean hadHeFlag = rawSubTail.contains("&he_sub=1") || rawSubTail.contains("#he_sub");
+                    rawSubTail = rawSubTail.replace("&he_sub=1", "").replace("#he_sub=1", "").replace("#he_sub", "");
                     try {
-                        coverSub = java.net.URLDecoder.decode(rawMedia.substring(subsIdx + 6), "UTF-8");
+                        coverSub = java.net.URLDecoder.decode(rawSubTail, "UTF-8");
                     } catch (Exception ignored) {}
                     rawMedia = rawMedia.substring(0, subsIdx);
+                    pendingVodForceHe = hadHeFlag || coverSub.contains("lang=he") || (title != null && title.matches(".*[\\u0590-\\u05FF].*"));
+                } else {
+                    boolean hadHeFlag = rawMedia.contains("#he_sub");
+                    rawMedia = rawMedia.replace("#he_sub=1", "").replace("#he_sub", "");
+                    pendingVodForceHe = hadHeFlag || (title != null && title.matches(".*[\\u0590-\\u05FF].*"));
                 }
             }
             final String mediaUrl = rawMedia;
@@ -2513,7 +2524,7 @@ public class MainActivity extends Activity {
         boolean alreadyPanelVtt = subUrl != null && (subUrl.contains("/subtitles/he.vtt")
                 || subUrl.contains("/api/v1/expressdizi/sub")
                 || subUrl.contains("/api/v1/vidsrc/vtt"));
-        if (pendingVodForceHe && subUrl != null && !subUrl.isEmpty() && !alreadyPanelVtt) {
+        if (pendingVodForceHe && subUrl != null && !subUrl.isEmpty() && !alreadyPanelVtt && !subUrl.trim().startsWith("[")) {
             try {
                 subUrl = "https://panel.greentv.uk/api/v1/subtitles/he.vtt?src=" + java.net.URLEncoder.encode(subUrl, "UTF-8");
             } catch (Exception ignored) {}
@@ -2537,7 +2548,9 @@ public class MainActivity extends Activity {
                         String sl = so.optString("lang", "ar").trim();
                         String slbl = so.optString("label", friendlyLang(sl, "")).trim();
                         String mime = su.toLowerCase().contains(".srt") ? MimeTypes.APPLICATION_SUBRIP : MimeTypes.TEXT_VTT;
-                        int flags = (i == 0 || "ar".equalsIgnoreCase(sl) || "ara".equalsIgnoreCase(sl))
+                        int flags = (i == 0
+                                || (isHeSub && ("he".equalsIgnoreCase(sl) || "iw".equalsIgnoreCase(sl)))
+                                || (!isHeSub && ("ar".equalsIgnoreCase(sl) || "ara".equalsIgnoreCase(sl))))
                                 ? C.SELECTION_FLAG_DEFAULT : 0;
                         subList.add(new MediaItem.SubtitleConfiguration.Builder(Uri.parse(su))
                                 .setMimeType(mime)
@@ -2582,7 +2595,7 @@ public class MainActivity extends Activity {
                 .buildUpon()
                 .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
                 .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-                .setPreferredAudioLanguage("ar")
+                .setPreferredAudioLanguage(isHeSub ? "he" : "ar")
                 .setPreferredTextLanguage(isHeSub ? "he" : "ar")
                 .setSelectUndeterminedTextLanguage(true)
                 .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !subsEnabled)
@@ -2871,10 +2884,12 @@ public class MainActivity extends Activity {
                     String lg = f.language == null ? "" : f.language.trim().toLowerCase();
                     String lb = f.label == null ? "" : f.label.trim().toLowerCase();
                     boolean forced = lb.contains("forced") || (f.selectionFlags & C.SELECTION_FLAG_FORCED) != 0;
-                    int prio = (lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب")) ? 0
-                            : (lg.startsWith("en") || lb.contains("engl")) ? 1
-                            : (lg.startsWith("he") || lg.startsWith("iw") || lb.contains("hebr") || lb.contains("עבר")) ? 2
-                            : (forced ? 4 : 3);
+                    boolean isAr = lg.startsWith("ar") || lb.contains("arab") || lb.contains("عرب");
+                    boolean isEn = lg.startsWith("en") || lb.contains("engl");
+                    boolean isHe = lg.startsWith("he") || lg.startsWith("iw") || lb.contains("hebr") || lb.contains("עבר");
+                    int prio = pendingVodForceHe
+                            ? (isHe ? 0 : isEn ? 1 : isAr ? 2 : (forced ? 4 : 3))
+                            : (isAr ? 0 : isEn ? 1 : isHe ? 2 : (forced ? 4 : 3));
                     subEntries.add(new Object[]{prio, forced ? 1 : 0, g, i, f});
                 }
             }
