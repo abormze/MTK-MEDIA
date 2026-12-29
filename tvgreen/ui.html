@@ -704,7 +704,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
         <button type="button" class="pill on" style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;border-color:#fb923c;font-weight:900" onclick="closeArdbNewHub()">◀ رجوع</button>
         <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.1">
-          <span style="display:inline-flex;align-items:center;gap:6px"><b style="color:#fff;font-size:23px;font-weight:900;letter-spacing:.6px">NEW</b><span style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px">تحديثات يومية · API</span></span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><b style="color:#fff;font-size:23px;font-weight:900;letter-spacing:.6px">NEW</b><span style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px">تحديثات يومية</span></span>
           <span id="ardbNewUpdated" style="color:#94a3b8;font-size:11px;font-weight:700;margin-top:3px">تحديث تلقائي مباشر كل 30 دقيقة</span>
         </div>
         <button type="button" class="pill" style="border-color:rgba(249,115,22,.5);color:#fb923c;font-weight:800" onclick="loadArdbNewApi(true)">↻ تحديث الآن</button>
@@ -2929,32 +2929,34 @@ function clickArdbItem(key){
   }
 }
 
-async function playArdbStream(kind, idVal, s, e, title){
-  showToast('⏳ جاري تجهيز البث السريع 1080p (' + title + ')...');
+const _ARDB_URL_CACHE = {};
+async function playArdbStream(kind, idVal, s, e, title, preUrl){
+  if(preUrl && /^https?:\/\//i.test(preUrl)){
+    playVodUrl(title, 'direct:' + preUrl);
+    return;
+  }
+  const ck = `${kind}:${idVal}:${s || 0}:${e || 0}`;
+  const hit = _ARDB_URL_CACHE[ck];
+  if(hit && (Date.now() - hit.t) < 20 * 60 * 1000){
+    playVodUrl(title, 'direct:' + hit.u);
+    return;
+  }
+  showToast('⏳ جاري فتح البث (' + title + ')...');
   try {
     const qs = kind === 'series' ? (`?s=${s}&e=${e}`) : '';
     const r = await fetch(`https://edge1.greentv.uk/vip/aradeb/play/${kind}/${encodeURIComponent(idVal)}${qs}`);
     const d = await r.json();
     if(d && d.ok && d.url){
-      // Verify stream is real cached video (not Aradeb's tiny <30MB "not cached yet" video or 500)
-      try {
-        const h = await fetch(d.url, { method: 'HEAD' });
-        const cl = Number(h.headers.get('content-length') || 0);
-        if(!h.ok || (cl > 0 && cl < 30 * 1048576)){
-          showToast('⚠️ هذا العمل غير مخزّن حالياً — جرّب عملاً آخر');
-          setTimeout(() => showToast(''), 3200);
-          return;
-        }
-      } catch(_){}
+      _ARDB_URL_CACHE[ck] = { u: d.url, t: Date.now() };
       showToast('');
       playVodUrl(title, 'direct:' + d.url);
       return;
     }
-    showToast('⚠️ هذا العمل غير متوفر حالياً بجودة 1080p — جرّب عملاً آخر');
-    setTimeout(() => showToast(''), 3200);
+    showToast('⚠️ هذا العمل غير متوفر حالياً — جرّب عملاً آخر');
+    setTimeout(() => showToast(''), 2800);
   } catch(err){
     showToast('⚠️ تعذّر الاتصال بسيرفر البث الآن');
-    setTimeout(() => showToast(''), 3200);
+    setTimeout(() => showToast(''), 2800);
   }
 }
 
@@ -3304,10 +3306,10 @@ function _ardbNewHeroHtml(){
   const isEp = !!(ep.s && ep.e);
   const title = isEp ? `${ep.n} - م${ep.s} ح${ep.e}` : ep.n;
   const tagTxt = isEp ? `جديد · م${ep.s} ح${ep.e}` : 'NEW · فيلم جديد';
-  const info = ['حلقات منفصلة · API مباشر', ep.rel || ep.y || '', ep.r ? ('★ ' + ep.r) : '', (ep.g || []).slice(0, 3).join(' · ')].filter(Boolean).join('   |   ');
+  const info = ['حلقات منفصلة جديدة', ep.rel || ep.y || '', ep.r ? ('★ ' + ep.r) : '', (ep.g || []).slice(0, 3).join(' · ')].filter(Boolean).join('   |   ');
   const playCall = isEp
-    ? `playArdbStream('series','${escAttr(ep.id)}',${ep.s},${ep.e},'${escAttr(ep.n + ' - S' + ep.s + 'E' + ep.e)}')`
-    : `playArdbStream('movie','${escAttr(ep.id)}',0,0,'${escAttr(ep.n)}')`;
+    ? `playArdbStream('series','${escAttr(ep.id)}',${ep.s},${ep.e},'${escAttr(ep.n + ' - S' + ep.s + 'E' + ep.e)}','${escAttr(ep.play || '')}')`
+    : `playArdbStream('movie','${escAttr(ep.id)}',0,0,'${escAttr(ep.n)}','${escAttr(ep.play || '')}')`;
   return `<div class="sh-hero-bg" style="background-image:url('${escAttr(bg)}');background-position:center 22%"></div><div class="sh-hero-shade"></div>
     <div class="sh-hero-body">
       <div class="sh-hero-tag" style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-weight:900">${esc(tagTxt)}</div>
@@ -3339,7 +3341,7 @@ function _ardbNewEpCardHtml(ep){
   const img = poster
     ? `<img src="${escAttr(poster)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="this.remove()"/>`
     : '';
-  return `<div class="vposter" tabindex="0" onclick="playArdbStream('series','${escAttr(ep.id)}',${ep.s},${ep.e},'${escAttr(playTitle)}')">
+  return `<div class="vposter" tabindex="0" onclick="playArdbStream('series','${escAttr(ep.id)}',${ep.s},${ep.e},'${escAttr(playTitle)}','${escAttr(ep.play || '')}')">
     ${gen}${img}
     <span class="vposter-badge" style="z-index:2;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-weight:900">${esc(badge)}</span>
     <div class="vposter-info" style="z-index:2">
@@ -3372,7 +3374,7 @@ function renderArdbNewHub(){
   const updEl = document.getElementById('ardbNewUpdated');
   if(updEl && ARDB_NEW.updated){
     const dt = new Date(ARDB_NEW.updated * 1000);
-    updEl.textContent = 'آخر تحديث من API: ' + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' · تحديث تلقائي كل 30 دقيقة';
+    updEl.textContent = 'آخر تحديث: ' + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' · تحديث تلقائي كل 30 دقيقة';
   }
   const byEpTag = t => eps.filter(x => (x.c || []).includes(t));
   const pillsEl = document.getElementById('ardbNewPills');
@@ -3442,7 +3444,7 @@ function renderArdbNewGrid(){
   const cur = Math.min(Math.max(1, S.ardbNewPage || 1), pages);
   S.ardbNewPage = cur;
   const slice = list.slice((cur - 1) * PER, cur * PER);
-  if(hd) hd.textContent = q ? ('نتائج البحث: ' + ARDB_NEW.q) : (isMov ? 'أحدث الأفلام الجديدة (API مباشر)' : 'الحلقات اليومية المنفصلة (API مباشر)');
+  if(hd) hd.textContent = q ? ('نتائج البحث: ' + ARDB_NEW.q) : (isMov ? 'أحدث الأفلام الجديدة' : 'الحلقات اليومية المنفصلة');
   if(cnt) cnt.textContent = `(${list.length.toLocaleString()})`;
   gr.innerHTML = slice.length
     ? slice.map(it => isMov ? _ardbNewMovieCardHtml(it) : _ardbNewEpCardHtml(it)).join('')
