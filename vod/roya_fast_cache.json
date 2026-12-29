@@ -1,142 +1,142 @@
 {
-  "updated_at": 1798557492,
+  "updated_at": 1798557750,
   "count": 27,
   "fresh": 27,
   "channels": {
     "1": {
-      "url": "https://live.kwikmotion.com/royatvlive/royatv_360p/playlist.m3u8?hdnts=exp=1798557523~acl=/royatvlive/royatv_360p/hdntl=exp=1798643893~acl=%2froyatvlive%2froyatv_360p%2f*~data=hdntl~hmac=86294f4bc0de5123762ce9a952f5e651d9c3e06dd084929af524d68c9af962b7/chunks.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://live.kwikmotion.com/royatvlive/royatv_360p/hdntl=exp=1798644151~acl=%2froyatvlive%2froyatv_360p%2f*~data=hdntl~hmac=6df803d183e97937f8c254c23097cfe262b2e9696d83bc7b814b01a250b63b5e/chunks.m3u8",
+      "exp": 1798642351,
+      "ts": 1798557750
     },
     "21": {
-      "url": "https://live.kwikmotion.com/royanewslive/royanews_360p/playlist.m3u8?hdnts=exp=1798557524~acl=/royanewslive/royanews_360p/hdntl=exp=1798643894~acl=%2froyanewslive%2froyanews_360p%2f*~data=hdntl~hmac=a3f4419a81552da21503b0acc0e0a4759b11e32abc4a86a90d8547a29f5c1183/chunks.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://live.kwikmotion.com/royanewslive/royanews_360p/hdntl=exp=1798644152~acl=%2froyanewslive%2froyanews_360p%2f*~data=hdntl~hmac=17df2a980e290d09cb6aaf8d9ca2f4949547ee88e69dbf192853f1e2e102f571/chunks.m3u8",
+      "exp": 1798642352,
+      "ts": 1798557750
     },
     "48": {
-      "url": "https://fast.kwikmotion.com/roya/sport/playlist_360p.m3u8?hdnts=exp=1798557525~acl=/roya/sport/playlist/hdntl=exp=1798643895~acl=%2froya%2fsport%2f*~data=hdntl,otuGSIYAk22RrlTMb8PEgKebZ3h1ZJCA1w2JAJ41vN463tDc-7VR~hmac=798293d07faac7e7e8289936a108d8014a50964455fe7c52ed66ad566c65349b/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/sport/playlist/hdntl=exp=1798644153~acl=%2froya%2fsport%2f*~data=hdntl,6NPYe1OlbyVfHTARGM_n5GJezthd9xkRdlItrekoGfNaoQPWZBA4~hmac=5b1ef2021bd0a3a0c1ff9fb5972b4adfd8297bb6e44ddf2eb129c510afe71092/kmfast_4.m3u8",
+      "exp": 1798642353,
+      "ts": 1798557750
     },
     "50": {
-      "url": "https://fast.kwikmotion.com/roya/rfc_live/playlist_360p.m3u8?hdnts=exp=1798557526~acl=/roya/rfc_live/playlist/hdntl=exp=1798643896~acl=%2froya%2frfc_live%2f*~data=hdntl,3P-xjoJS7c7-q8q8yL-ZZj38OTm3BGRK-hQg8RfPklmxfi-jV9st~hmac=f903a6a596b1fdef0b2884fe673bec354099d27fcdfe05c13512d03847b60ca4/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/rfc_live/playlist/hdntl=exp=1798644154~acl=%2froya%2frfc_live%2f*~data=hdntl,lMseM_kEl9RP1yxVnDEqP-ekczQs1ZNOq8sd30N7wp9HtqPZ-4Nq~hmac=9bac5b4c34c11b297ead1f48b806e1c5d2e5a3a953c65a25f4eeb7325e747790/kmfast_4.m3u8",
+      "exp": 1798642354,
+      "ts": 1798557750
     },
     "3": {
-      "url": "https://fast.kwikmotion.com/roya/comedy/playlist_360p.m3u8?hdnts=exp=1798557527~acl=/roya/comedy/playlist/hdntl=exp=1798643898~acl=%2froya%2fcomedy%2f*~data=hdntl,e_STMSgOBPb5hVHs5JHOipQ9OEWSDDWnE0btiu2fAPV039r_FFOW~hmac=530513fb83c641b4414ee20c0088fdc8545b362cf515b23101f685b16d0d854d/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/comedy/playlist/hdntl=exp=1798644155~acl=%2froya%2fcomedy%2f*~data=hdntl,N5kB6QOxUFij8aWLGOZOQXhF-pvv4YrRpP8KDIZDG5VBeM03narX~hmac=3237070cec4cacdead6278da471ba56d2dd226c391bde074d9e8f47bf5300884/kmfast_4.m3u8",
+      "exp": 1798642355,
+      "ts": 1798557750
     },
     "4": {
-      "url": "https://fast.kwikmotion.com/roya/kitchen/playlist_360p.m3u8?hdnts=exp=1798557529~acl=/roya/kitchen/playlist/hdntl=exp=1798643899~acl=%2froya%2fkitchen%2f*~data=hdntl,pdRAe5-Q-CjiJyjZEhPYinyuP5h33ytRsZmKGAWyLvBgwVF00c9w~hmac=27f43c4455f7397bb90d19de83b38f790794855d1972e70d827090dd1771a6db/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/kitchen/playlist/hdntl=exp=1798644156~acl=%2froya%2fkitchen%2f*~data=hdntl,GyWQJzKg_Wfi5RJzvW4OVmKANGXOv0EyD4UtaHFXFXgZ0N_3LpAU~hmac=0af23f8152d95b944ff72d8045c332adfe44a67cd45b8231ad7f34621a47d6bc/kmfast_4.m3u8",
+      "exp": 1798642356,
+      "ts": 1798557750
     },
     "14": {
-      "url": "https://fast.kwikmotion.com/roya/kids/playlist_360p.m3u8?hdnts=exp=1798557530~acl=/roya/kids/playlist/hdntl=exp=1798643900~acl=%2froya%2fkids%2f*~data=hdntl,gQVCbHQhksnUfi7hkduODp-Yj_BrjcsXl-ujQeBBNRmxiUIwbITc~hmac=9d4f3eb944fdad4feafdf9dc8f6c6d09b700ddc6d582c361a22e69bc7fe7a990/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/kids/playlist/hdntl=exp=1798644157~acl=%2froya%2fkids%2f*~data=hdntl,ISJ9cy-iekWZoMUi6X4j0wZx92iW90a7HB9SwCz5Mj8-oZIMlkZi~hmac=269db6fec8daaa7186d8523f1ff52e104e68a7f500b86f89ea395109bb6802a5/kmfast_4.m3u8",
+      "exp": 1798642357,
+      "ts": 1798557750
     },
     "38": {
-      "url": "https://fast.kwikmotion.com/roya/roya_palestine/playlist_360p.m3u8?hdnts=exp=1798557531~acl=/roya/roya_palestine/playlist/hdntl=exp=1798643901~acl=%2froya%2froya_palestine%2f*~data=hdntl,RjaKnqdaTw581T0zFsVtU_8YSFLk7tVUCNUcAaHIL19W354cFyqM~hmac=b9c21dfc1caee4fb77dd75fc72207e401239b37bbb12c7369d1999dc9a99567b/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/roya_palestine/playlist/hdntl=exp=1798644158~acl=%2froya%2froya_palestine%2f*~data=hdntl,QstFCHveAur58qMkdZ4qEEqJuno3WQrs1ArEWsfNp0waNHAGe-by~hmac=b8a29a060b423848b2ddc3d47919fdc7456a34522a7e61ffabc3ad64e3789e8d/kmfast_4.m3u8",
+      "exp": 1798642358,
+      "ts": 1798557750
     },
     "40": {
-      "url": "https://fast.kwikmotion.com/roya/roya-production/playlist_360p.m3u8?hdnts=exp=1798557532~acl=/roya/roya-production/playlist/hdntl=exp=1798643902~acl=%2froya%2froya-production%2f*~data=hdntl,wIG77me5MQqL24Uhs9-vgQHlSQoVd8Sco11Kdxy9FAclmyz7YoGx~hmac=2d33227510eb2258e6ea3c156ebc712c03d965593e276424e5736d3789c38ec1/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/roya-production/playlist/hdntl=exp=1798644160~acl=%2froya%2froya-production%2f*~data=hdntl,7wuNluFrLY5TKe8iFH25Qohp7EbVa--YWV_0utZfyKskgP7x51Vz~hmac=2c1d75e969ba8246527c8de87f58d6697f87dd00abf9bfec390e81e0dece0a10/kmfast_4.m3u8",
+      "exp": 1798642360,
+      "ts": 1798557750
     },
     "41": {
-      "url": "https://fast.kwikmotion.com/roya/caravan/playlist_360p.m3u8?hdnts=exp=1798557533~acl=/roya/caravan/playlist/hdntl=exp=1798643903~acl=%2froya%2fcaravan%2f*~data=hdntl,KII2rvkfMhE96p9DM4XAWWYnObmpDMgL8Nd0yVJleBqTGk9I5KCJ~hmac=44b298a399c45495bd054e7b2473e846100306e5d87fbe3981581becd1a1ec67/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/caravan/playlist/hdntl=exp=1798644161~acl=%2froya%2fcaravan%2f*~data=hdntl,lSNthE-KQ9bB1DqhxxUPAE933WRNQb9z_j5Rxhnd8jODQSCyYNuR~hmac=1111c9188085891f9deb8c35ade7d8e79e6e36305cd9341d03b48827603fc2c4/kmfast_4.m3u8",
+      "exp": 1798642361,
+      "ts": 1798557750
     },
     "34": {
-      "url": "https://h1001.hibridcdn.net/alsharqiya/news_Dj941vfnohGWvmvJ/playlist.m3u8?hdnts=exp=1798557534~acl=/alsharqiya/news_Dj941vfnohGWvmvJ/*~hmac=9cd30af5e05495a2577b004a6bcb3f35a23d56907a956ee44c2f98a83050f0e9",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://h1001.hibridcdn.net/alsharqiya/news_Dj941vfnohGWvmvJ/playlist.m3u8?hdnts=exp=1798557792~acl=/alsharqiya/news_Dj941vfnohGWvmvJ/*~hmac=77e2cb9fc5927525a6968da40b545df2e7921993e3d443088e88fa9cce997f34",
+      "exp": 1798561350,
+      "ts": 1798557750
     },
     "35": {
-      "url": "https://h1001.hibridcdn.net/alsharqiya/tv_7ozfy41Qbf7EyB1n/playlist.m3u8?hdnts=exp=1798557536~acl=/alsharqiya/tv_7ozfy41Qbf7EyB1n/*~hmac=933d5b1d80f50655bf4d623067c45a192ac687de40c61078d61aa673d35b026b",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://h1001.hibridcdn.net/alsharqiya/tv_7ozfy41Qbf7EyB1n/playlist.m3u8?hdnts=exp=1798557793~acl=/alsharqiya/tv_7ozfy41Qbf7EyB1n/*~hmac=b8c1e370681cb22de5fdc3e18b550c5bf48dd4dec6507914e6f07ebd1a128eed",
+      "exp": 1798561350,
+      "ts": 1798557750
     },
     "16": {
-      "url": "https://fast.kwikmotion.com/roya/fantahi/playlist_360p.m3u8?hdnts=exp=1798557537~acl=/roya/fantahi/playlist/hdntl=exp=1798643907~acl=%2froya%2ffantahi%2f*~data=hdntl,YqKHpWwqQjcnLyAUdz40xu4KsjM-qie6dPWX0VasHsMMR9aRWvk-~hmac=3e6efcf14b381e0efaf94229053dc4f753f3e69ba351c3cae98e0fc7a4158415/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/fantahi/playlist/hdntl=exp=1798644164~acl=%2froya%2ffantahi%2f*~data=hdntl,12XFP7oEWhtK2UGlC7fp1BPjOC72c5Nck2TSg4J0cDmwA04uMZwT~hmac=d46775af64004723936044e78242fe5df44508294c8ad91bfec55244d6b77921/kmfast_4.m3u8",
+      "exp": 1798642364,
+      "ts": 1798557750
     },
     "13": {
-      "url": "https://fast.kwikmotion.com/roya/set_el_nakhat/playlist_360p.m3u8?hdnts=exp=1798557538~acl=/roya/set_el_nakhat/playlist/hdntl=exp=1798643908~acl=%2froya%2fset_el_nakhat%2f*~data=hdntl,EFPE9lrGX18MwEhp-sH-op2sQtmeKozlPUYOQTc4bgIWHxLM6Mcy~hmac=d751dc173f3200ad03222330ea80996eb1435e31ef6c684768c6cfd05e2206b7/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/set_el_nakhat/playlist/hdntl=exp=1798644165~acl=%2froya%2fset_el_nakhat%2f*~data=hdntl,_AijslRnnwqOeGgcMEjKQ9bi_LoSshdn3Mmdh1MFaSLN3qxGM-bL~hmac=6dd61abafe6b0c03ab8abfc6964a6ec49fe1cacb5389324ff44720c407dbb254/kmfast_4.m3u8",
+      "exp": 1798642365,
+      "ts": 1798557750
     },
     "8": {
-      "url": "https://fast.kwikmotion.com/roya/chefman/playlist_360p.m3u8?hdnts=exp=1798557539~acl=/roya/chefman/playlist/hdntl=exp=1798643909~acl=%2froya%2fchefman%2f*~data=hdntl,rkOLCazsZDfGkTLA20hA9Nrw4_ErA9zLcinxXWFPTozSl6frRkYY~hmac=0bddf9856426db7f4fc177f251f0aebe83227197d6b8bf7fbd75c6e149c5164c/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/chefman/playlist/hdntl=exp=1798644166~acl=%2froya%2fchefman%2f*~data=hdntl,oMEHI1a4FJDU5oWHxacLC0pmES1iXuIknPErRbPRoH1ePspTSrXX~hmac=c8e437cfa84678d3e77d65adbe6e5ac741015c0f40990825945736a836d8864c/kmfast_4.m3u8",
+      "exp": 1798642366,
+      "ts": 1798557750
     },
     "26": {
-      "url": "https://fast.kwikmotion.com/roya/roya_adventures/playlist_360p.m3u8?hdnts=exp=1798557540~acl=/roya/roya_adventures/playlist/hdntl=exp=1798643910~acl=%2froya%2froya_adventures%2f*~data=hdntl,dnvb7NFEPpSr-jHDNeRjh612aC-l7J8b-3qYNFzijRS5iBtiDVxW~hmac=c6591db6d87ab844b086bb0d313d464d52ae232dfbd50b549fde23358cab3877/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/roya_adventures/playlist/hdntl=exp=1798644167~acl=%2froya%2froya_adventures%2f*~data=hdntl,RbdmYMRzXSLPlMqWvyhZv7F1dcrgspCvo2SBsyJbCESdyEZJQ_0r~hmac=89e3ceb134562318c8763be34bb9dc04f959be433d7f4479b3f46486374c1ee2/kmfast_4.m3u8",
+      "exp": 1798642367,
+      "ts": 1798557750
     },
     "37": {
-      "url": "https://fast.kwikmotion.com/roya/around_the_world/playlist_360p.m3u8?hdnts=exp=1798557541~acl=/roya/around_the_world/playlist/hdntl=exp=1798643911~acl=%2froya%2faround_the_world%2f*~data=hdntl,9PCk2lkNJAth6TFxtyMd35mS4z_CYuN2iCslWRgTLwhEKuCV2_jb~hmac=4199c4e7f63bcc075413dce2b00b74aaa3591f219e9a9460dbd2f1a37607d1db/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/around_the_world/playlist/hdntl=exp=1798644168~acl=%2froya%2faround_the_world%2f*~data=hdntl,OpHAAqujOwc_PPzcg9sr9CcMaSG5wf1UJsyqQ5zkN_xR017mxnPR~hmac=40e6c643cdce8a482ab385d104d0cf30de672e0e07e9fcf7c92130f33ec46130/kmfast_4.m3u8",
+      "exp": 1798642368,
+      "ts": 1798557750
     },
     "30": {
-      "url": "https://fast.kwikmotion.com/roya/helwa_ya_donia/playlist_360p.m3u8?hdnts=exp=1798557542~acl=/roya/helwa_ya_donia/playlist/hdntl=exp=1798643912~acl=%2froya%2fhelwa_ya_donia%2f*~data=hdntl,S9LPdb86lCyFG2AoM7nWxH64GbXK87PC1QKeSFfbsfAmpJXroZR-~hmac=c11443b41e8ad7ffabd07ea79c03af822dd52884efbe9b1d70cdd1b0db90f7f3/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/helwa_ya_donia/playlist/hdntl=exp=1798644169~acl=%2froya%2fhelwa_ya_donia%2f*~data=hdntl,rm_yrfAVZ8H_UVhaoMwiQYUPnEqJ6EJQP9kee141YHhuvrFMsN7Y~hmac=7d335880ccdd346b0fe1f6e6728b2f1fd7a68d9aa9be295d8ca648b18122dcc2/kmfast_4.m3u8",
+      "exp": 1798642369,
+      "ts": 1798557750
     },
     "28": {
-      "url": "https://fast.kwikmotion.com/roya/big_world/playlist_360p.m3u8?hdnts=exp=1798557543~acl=/roya/big_world/playlist/hdntl=exp=1798643914~acl=%2froya%2fbig_world%2f*~data=hdntl,5oM1rYiXNa80ItJHB9Ybae8_FVpgrd--4L6RtVJRjyzdIpREXfFK~hmac=6e6585e1df2ab4dd8e7584996f872cdad6cc2f0d8ebe3cc2114562eb39f391c1/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/big_world/playlist/hdntl=exp=1798644170~acl=%2froya%2fbig_world%2f*~data=hdntl,L2vszH5MqoU63TFAIuWWjJg94vAN7mJa5n7mQs8sf2mI2ssd5ACZ~hmac=28a29928d87f3393162de9b7f65045ae8a64a6c8edce2a4100fadce45fa1368d/kmfast_4.m3u8",
+      "exp": 1798642370,
+      "ts": 1798557750
     },
     "31": {
-      "url": "https://fast.kwikmotion.com/roya/roya_911/playlist_360p.m3u8?hdnts=exp=1798557545~acl=/roya/roya_911/playlist/hdntl=exp=1798643915~acl=%2froya%2froya_911%2f*~data=hdntl,rvqyPdQw8wqlORUa2a18TwDdNrag84zpy9rWy-O0oqAkOgNI-ozw~hmac=fa652e45aabbf4c2d61a8a746b46069fb5818f5f8a7c1773dcc1c5745a95cf75/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/roya_911/playlist/hdntl=exp=1798644171~acl=%2froya%2froya_911%2f*~data=hdntl,qx6nZ0-QEEgV4AlaTJQ38wwp1xBp-rLSsuaNA33oedePpr-3sASC~hmac=c9206461f291df6bfce885d4344effba02a14f4b654e97bbe35d52587e406bab/kmfast_4.m3u8",
+      "exp": 1798642371,
+      "ts": 1798557750
     },
     "32": {
-      "url": "https://fast.kwikmotion.com/roya/saet_mahabba/playlist_360p.m3u8?hdnts=exp=1798557546~acl=/roya/saet_mahabba/playlist/hdntl=exp=1798643916~acl=%2froya%2fsaet_mahabba%2f*~data=hdntl,zwwtZUOsaMcmOkS2vyCHHCz3ulj8kEshdVoSD7PQWAV0TAqA9Hen~hmac=5765efce4c250096406a82599132e4cabaca410bd4f3a5f1380784987e674f59/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/saet_mahabba/playlist/hdntl=exp=1798644173~acl=%2froya%2fsaet_mahabba%2f*~data=hdntl,QZ_PhspUN17JvBhwA7EZ24vTJYMWSAPZ0e1rguxgbsvQ37nzhta7~hmac=07eed170f6c34ba3a4727883ee1b595b61f192f7d56fefc59985ec5f8a766366/kmfast_4.m3u8",
+      "exp": 1798642373,
+      "ts": 1798557750
     },
     "9": {
-      "url": "https://fast.kwikmotion.com/roya/jalta/playlist_360p.m3u8?hdnts=exp=1798557547~acl=/roya/jalta/playlist/hdntl=exp=1798643917~acl=%2froya%2fjalta%2f*~data=hdntl,IA6eDyTPQ9nhg6XmRuAAHjjUjgLzP77KL4L93jBru8WOa52ILri_~hmac=f44bdc451dbcd2c1adb808b3cb8214ddb8524007cda564a60486284e6e6756a3/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/jalta/playlist/hdntl=exp=1798644173~acl=%2froya%2fjalta%2f*~data=hdntl,0VOdGSGPIPEWNOCTRJBJfJnv-SPF0ZUxSYu1igUSrOyU4sWSy8qH~hmac=a14904cb09a272de4c8802185d3bf6f75abe4e350e22758296f909e5424ae2e8/kmfast_4.m3u8",
+      "exp": 1798642373,
+      "ts": 1798557750
     },
     "10": {
-      "url": "https://fast.kwikmotion.com/roya/watan-ala-watar/playlist_360p.m3u8?hdnts=exp=1798557548~acl=/roya/watan-ala-watar/playlist/hdntl=exp=1798643918~acl=%2froya%2fwatan-ala-watar%2f*~data=hdntl,V5Q6lAF6GkAO8Ysjj37xm9XvecS-mrRZjjpDlMUKnHa_EAaH1ljc~hmac=32762ba1d384ca572d2f6471a6b9d717bbbfc424ce56ba653e89e3dc18583809/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/watan-ala-watar/playlist/hdntl=exp=1798644174~acl=%2froya%2fwatan-ala-watar%2f*~data=hdntl,XIsliwRhEHnxz1pXi2zdu1GsG_eYZ8SA47AmDIkV__U6E4MPOzkl~hmac=427ceeed19969b11e68b97dc0dc81f708989b060dc6e6c0779ba74d6db72aa53/kmfast_4.m3u8",
+      "exp": 1798642374,
+      "ts": 1798557750
     },
     "33": {
-      "url": "https://fast.kwikmotion.com/roya/ana-bahkelak-elqessa/playlist_360p.m3u8?hdnts=exp=1798557549~acl=/roya/ana-bahkelak-elqessa/playlist/hdntl=exp=1798643919~acl=%2froya%2fana-bahkelak-elqessa%2f*~data=hdntl,_KIWdO5l5RRlC68xapDgwA-kB6DRiveb-ldrwqctReP9ZshZHVBX~hmac=8b7e444f1986df4be80788f42767fb617d9e25435ca1ae5901ab6cdca6da2791/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/ana-bahkelak-elqessa/playlist/hdntl=exp=1798644175~acl=%2froya%2fana-bahkelak-elqessa%2f*~data=hdntl,YJMHCuE_pQNUTlJPvdRrA9_3Dj9gchpBseJQSuEZAq-d2fwWP4Hz~hmac=d6881317a11967ac5d1e380cadf71b4048149cd87caead295d6e2edfc34a71dc/kmfast_4.m3u8",
+      "exp": 1798642375,
+      "ts": 1798557750
     },
     "36": {
-      "url": "https://fast.kwikmotion.com/roya/haki_munawwa3/playlist_360p.m3u8?hdnts=exp=1798557550~acl=/roya/haki_munawwa3/playlist/hdntl=exp=1798643921~acl=%2froya%2fhaki_munawwa3%2f*~data=hdntl,Mton72-_Y5gPAbNQgDGK8HG6oGgZTJM_G_2fSkPp-XaxyvI11bwU~hmac=0b57d5948ca3dc49dfd8dedb6c732f8f66a77582eb75b2303631b50fd20e09da/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/haki_munawwa3/playlist/hdntl=exp=1798644176~acl=%2froya%2fhaki_munawwa3%2f*~data=hdntl,6wu6DgBk8daP2lshUZYSCaRSDVB_lgk3IZh4nDs-uBgrMQFfXrSG~hmac=5961d3e869643c56cdc1de3759d16cc4e89d7547f1617f76970f5388eb2244c2/kmfast_4.m3u8",
+      "exp": 1798642376,
+      "ts": 1798557750
     },
     "22": {
-      "url": "https://fast.kwikmotion.com/roya/mojtama3y/playlist_360p.m3u8?hdnts=exp=1798557551~acl=/roya/mojtama3y/playlist/hdntl=exp=1798643922~acl=%2froya%2fmojtama3y%2f*~data=hdntl,jihs4rGMPao9vKPgacwlK8JvIrs2ezBqr7uZw6eDO8kPLsR4VB2U~hmac=ef27e637500a594cc822fef6a35a17fffcb0a111fd7c14c9a29a34e99435379a/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/mojtama3y/playlist/hdntl=exp=1798644177~acl=%2froya%2fmojtama3y%2f*~data=hdntl,MN7gaR6rrDmf3a4P-Mz9G9rluj3Lbi9zQtMioLOFSO0HsivcU7Tl~hmac=56b9e51f9b2f74a8ed99afd2bffc2111ae49c37ebbd7173572e85caeec080cdc/kmfast_4.m3u8",
+      "exp": 1798642377,
+      "ts": 1798557750
     },
     "6": {
-      "url": "https://fast.kwikmotion.com/roya/documentaries/playlist_360p.m3u8?hdnts=exp=1798557553~acl=/roya/documentaries/playlist/hdntl=exp=1798643923~acl=%2froya%2fdocumentaries%2f*~data=hdntl,6cOLb5ElSk03nfqnClCmuwNd5B_Wyh9nkBSxiuFMcEb3O9m6oPj8~hmac=0a2948f20bc924aa6355349945f5464f88b7ea07573d186616d84c44ddea158c/kmfast_4.m3u8",
-      "exp": 1798561092,
-      "ts": 1798557492
+      "url": "https://fast.kwikmotion.com/roya/documentaries/playlist/hdntl=exp=1798644179~acl=%2froya%2fdocumentaries%2f*~data=hdntl,l01nNKVqASXEVrA0mkggS9cGVmuptG1fp98_6ti0NGnvoT60QAN1~hmac=bd09f2b7abbb1a37053d3fa81713f1cdd359970a2677a401098dbf5e86fc66df/kmfast_4.m3u8",
+      "exp": 1798642379,
+      "ts": 1798557750
     }
   }
 }

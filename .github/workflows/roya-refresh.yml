@@ -2,7 +2,7 @@ name: Roya FAST Ticket Refresh
 
 on:
   schedule:
-    - cron: '17 */10 * * *'
+    - cron: '17 */8 * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,6 +19,7 @@ jobs:
       - name: Refresh Roya 24h hdntl tickets
         run: python3 tools/roya_ticket_refresh.py
       - name: Commit updated cache
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

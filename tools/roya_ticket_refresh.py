@@ -48,13 +48,9 @@ def promote_to_24h(raw_url):
                         best_bw = cur_bw
                         best = ln
             if best:
-                if best.startswith("/"):
-                    from urllib.parse import urlparse
-                    u = urlparse(raw_url)
-                    best = f"{u.scheme}://{u.netloc}{best}"
-                elif not best.startswith("http"):
-                    best = raw_url.rsplit("/", 1)[0] + "/" + best
-                em = re.search(r"exp=(\d+)", best)
+                from urllib.parse import urljoin
+                best = urljoin(raw_url.split("?", 1)[0], best)
+                em = re.search(r"hdntl=[^/]*?exp=(\d+)", best) or re.search(r"exp=(\d+)", best)
                 if em:
                     exp = int(em.group(1))
                 return best, exp
