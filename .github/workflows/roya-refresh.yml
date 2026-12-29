@@ -1,0 +1,30 @@
+name: Roya FAST Ticket Refresh
+
+on:
+  schedule:
+    - cron: '17 */10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Refresh Roya 24h hdntl tickets
+        run: python3 tools/roya_ticket_refresh.py
+      - name: Commit updated cache
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vod/roya_fast_cache.json
+          if ! git diff --cached --quiet; then
+            git commit -m "auto: refresh Roya FAST 24h hdntl tickets"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
