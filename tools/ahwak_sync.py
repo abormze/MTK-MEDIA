@@ -129,7 +129,10 @@ def fetch_cat_page(cat: str, page: int) -> list[dict]:
         seen.add(vid)
         ym = re.search(r"\b(19\d{2}|20\d{2})\b", title)
         yr = int(ym.group(1)) if ym else 0
-        poster = f"{AHWAK_BASE}/uploads/thumbs/{vid}-1.jpg"
+        em = re.search(r'(?:data-echo|data-src)="(https?://[^"]+)"', block, re.I)
+        poster = em.group(1).strip() if em else ""
+        if not poster or "echo-lzld" in poster:
+            poster = f"{AHWAK_BASE}/uploads/thumbs/{vid}-1.jpg"
         out.append({"vid": vid, "n": title, "y": yr, "p": poster})
     return out
 
