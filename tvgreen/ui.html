@@ -2508,8 +2508,32 @@ function switchTab(tab){
 
 const VIP = { loaded:false, loading:false, items:[], cat:'الكل', q:'', seriesOpen:'' };
 
+function _vipLoadPosters(){
+  if(VIP._postersLoaded || VIP._postersLoading) return;
+  VIP._postersLoading = true;
+  const bust = '?t=' + Math.floor(Date.now() / 300000);
+  const urls = [
+    'https://raw.githubusercontent.com/abormze/MTK-MEDIA/main/vod/vip_posters.json' + bust,
+    'https://abormze.github.io/MTK-MEDIA/vod/vip_posters.json' + bust,
+    '../vod/vip_posters.json' + bust
+  ];
+  const tryIdx = i => {
+    if(i >= urls.length){ VIP._postersLoading = false; return; }
+    fetch(urls[i]).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
+      if(m && typeof m === 'object'){
+        VIP.posters = m;
+        VIP._postersLoaded = true;
+        VIP._postersLoading = false;
+        if(VIP.loaded && S && S.tab === 'vip') renderVipHub();
+      } else tryIdx(i + 1);
+    }).catch(() => tryIdx(i + 1));
+  };
+  tryIdx(0);
+}
+
 function loadVipHub(force){
   if(typeof loadTopCinemaNetflix === 'function') loadTopCinemaNetflix();
+  _vipLoadPosters();
   if(VIP.loading) return;
   if(VIP.loaded && !force){ renderVipHub(); return; }
   VIP.loading = true;
@@ -3252,7 +3276,15 @@ function renderVipHub(){
   const sub = document.getElementById('vipSub');
   const heroEl = document.getElementById('vipHero');
   if(!root) return;
-  const cleanedItems = VIP.items.filter(_vipHasRealPoster).map(it => ({ ...it, group: _vipCleanGroup(it.group) }));
+  const _pm = VIP.posters || {};
+  const cleanedItems = VIP.items.map(it => {
+    let img = it.img || '';
+    if(!_vipHasRealPoster(it)){
+      const mapped = _pm[(it.series || it.name || '').trim()] || _pm[(it.name || '').trim()];
+      if(mapped) img = mapped;
+    }
+    return { ...it, img, group: _vipCleanGroup(it.group) };
+  });
   const { movies, series } = _vipGroupSeries(cleanedItems);
   if(sub) sub.textContent = `مكتبة VIP الخاصة • ${movies.length} فيلم • ${series.length} مسلسل`;
 
