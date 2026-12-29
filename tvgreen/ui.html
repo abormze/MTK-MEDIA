@@ -2617,43 +2617,78 @@ function _vipTop10CardHtml(it, isSeries, rank){
   </div>`;
 }
 
+const _VIP_SVGS = {
+  star: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
+  spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>',
+  netflix: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h4.2l5.6 13.6V2H19v20h-4.2L9.2 8.4V22H5V2z"/></svg>',
+  film: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>',
+  tv: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>',
+  globe: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  flame: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 3.5-2.5 5.5-2.5 8.5 0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0-.8-.3-1.5-.8-2.1 2.6 1.2 4.3 3.8 4.3 6.6 0 3.9-3.1 7-7 7s-7-3.1-7-7c0-3.8 2.6-6.9 6-8.6.5-1.5 1.3-3 2-4.4z"/></svg>',
+  smile: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
+  mic: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+  moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  trophy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+  eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  shield: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  hebrew: '<span style="font-weight:900;font-size:15px;line-height:1">עב</span>',
+  wwe: '<span style="font-weight:900;font-size:12px;letter-spacing:.5px;line-height:1">WWE</span>',
+  turk: '<span style="font-weight:900;font-size:12px;letter-spacing:.5px;line-height:1">TR</span>',
+  india: '<span style="font-weight:900;font-size:12px;letter-spacing:.5px;line-height:1">IN</span>',
+  asia: '<span style="font-weight:900;font-size:12px;letter-spacing:.5px;line-height:1">KR</span>',
+};
+function _vipIc(k){ return `<span style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle">${_VIP_SVGS[k] || _VIP_SVGS.star}</span>`; }
+function _vipHasRealPoster(it){
+  const img = (it && it.img ? String(it.img) : '').trim();
+  return /^https?:\/\//i.test(img) && !/placeholder/i.test(img);
+}
+function _vipIsWwe(it){ return /مصارعة|wwe|ufc/i.test((it.group || '') + ' ' + (it.name || '')); }
+function _vipIsHebrew(it){ return /عبري|עברית|ליגת|כאן|mako/i.test(it.group || ''); }
+function _vipIsIsolated(it){ return _vipIsWwe(it) || _vipIsHebrew(it); }
+
 const _VIP_PILL_CATS = [
-  { id: 'الكل', ic: '★', label: 'الكل · VIP', bg: 'linear-gradient(135deg,#b45309,#f59e0b 55%,#78350f)', bd: '#fbbf24', glow: 'rgba(245,158,11,.45)' },
-  { id: 'NEW', ic: '🆕', label: 'NEW · 2026', bg: 'linear-gradient(135deg,#047857,#10b981 55%,#064e3b)', bd: '#34d399', glow: 'rgba(16,185,129,.5)' },
-  { id: 'Netflix', ic: 'N', label: 'NETFLIX', rx: /netflix|نتفلكس/i, bg: 'linear-gradient(135deg,#7f1d1d,#e50914 55%,#450a0a)', bd: '#ef4444', glow: 'rgba(229,9,20,.65)' },
-  { id: 'أفلام', ic: '🎬', label: 'كل الأفلام', bg: 'linear-gradient(135deg,#991b1b,#e50914 55%,#450a0a)', bd: '#f87171', glow: 'rgba(229,9,20,.5)' },
-  { id: 'مسلسلات', ic: '📺', label: 'كل المسلسلات', bg: 'linear-gradient(135deg,#6b21a8,#a855f7 55%,#3b0764)', bd: '#c084fc', glow: 'rgba(168,85,247,.5)' },
-  { id: 'أفلام عربية', ic: '🎞️', label: 'أفلام عربية', rx: /أفلام عربية|عربي.*فيلم/i, kind: 'movie', bg: 'linear-gradient(135deg,#b91c1c,#ef4444 55%,#450a0a)', bd: '#fca5a5', glow: 'rgba(239,68,68,.45)' },
-  { id: 'أفلام أجنبية', ic: '🌍', label: 'أفلام أجنبية', rx: /أفلام أجنبية|أجنبي.*فيلم/i, kind: 'movie', bg: 'linear-gradient(135deg,#1d4ed8,#3b82f6 55%,#172554)', bd: '#93c5fd', glow: 'rgba(59,130,246,.45)' },
-  { id: 'مسلسلات عربية', ic: '🎭', label: 'مسلسلات عربية', rx: /مسلسلات عربية|عربي.*مسلسل/i, kind: 'series', bg: 'linear-gradient(135deg,#7e22ce,#9333ea 55%,#3b0764)', bd: '#d8b4fe', glow: 'rgba(147,51,234,.45)' },
-  { id: 'مسلسلات أجنبية', ic: '🔥', label: 'مسلسلات أجنبية', rx: /مسلسلات أجنبية|أجنبي.*مسلسل/i, kind: 'series', bg: 'linear-gradient(135deg,#c2410c,#f97316 55%,#431407)', bd: '#fdba74', glow: 'rgba(249,115,22,.45)' },
-  { id: 'تركي', ic: '🇹🇷', label: 'تركي', rx: /تركي/i, bg: 'linear-gradient(135deg,#be185d,#ec4899 55%,#500724)', bd: '#f9a8d4', glow: 'rgba(236,72,153,.45)' },
-  { id: 'هندي', ic: '🇮🇳', label: 'هندي', rx: /هندي/i, bg: 'linear-gradient(135deg,#a16207,#eab308 55%,#422006)', bd: '#fde047', glow: 'rgba(234,179,8,.45)' },
-  { id: 'آسيوي', ic: '🌏', label: 'آسيوي وكوري', rx: /آسيوي|كوري|صيني|ياباني/i, bg: 'linear-gradient(135deg,#0e7490,#06b6d4 55%,#083344)', bd: '#67e8f9', glow: 'rgba(6,182,212,.45)' },
-  { id: 'أطفال', ic: '🧸', label: 'أطفال وعائلي', rx: /أطفال|عائل|ديزني|بيكسار|كرتون|كارتون|ميكي|توم وجيري|سبونج|أميرات|kids|family|disney|pixar|cartoon/i, bg: 'linear-gradient(135deg,#0284c7,#38bdf8 55%,#082f49)', bd: '#7dd3fc', glow: 'rgba(56,189,248,.45)' },
-  { id: 'أنمي', ic: '🍥', label: 'أنمي وكرتون', rx: /أنمي|انمي|كرتون|anime|animation/i, bg: 'linear-gradient(135deg,#4338ca,#6366f1 55%,#1e1b4b)', bd: '#a5b4fc', glow: 'rgba(99,102,241,.45)' },
-  { id: 'مدبلج', ic: '🎙️', label: 'مدبلج', rx: /مدبلج|دبلجة|dubbed/i, bg: 'linear-gradient(135deg,#0f766e,#14b8a6 55%,#042f2e)', bd: '#5eead4', glow: 'rgba(20,184,166,.45)' },
-  { id: 'وثائقي', ic: '🎥', label: 'وثائقيات', rx: /وثائقي|تاريخي|تاريخ|documentary/i, bg: 'linear-gradient(135deg,#3f6212,#84cc16 55%,#1a2e05)', bd: '#bef264', glow: 'rgba(132,204,22,.45)' },
-  { id: 'رمضان', ic: '🌙', label: 'رمضان', rx: /رمضان|ramadan/i, bg: 'linear-gradient(135deg,#92400e,#d97706 55%,#451a03)', bd: '#fcd34d', glow: 'rgba(217,119,6,.45)' },
-  { id: 'برامج ومسرح', ic: '🎤', label: 'برامج ومسرح', rx: /برامج|مسرح|ستاند|تلفزيون/i, bg: 'linear-gradient(135deg,#5b21b6,#8b5cf6 55%,#2e1065)', bd: '#c4b5fd', glow: 'rgba(139,92,246,.45)' },
-  { id: 'مصارعة', ic: '🥊', label: 'مصارعة', rx: /مصارعة|wwe|ufc/i, bg: 'linear-gradient(135deg,#9f1239,#f43f5e 55%,#4c0519)', bd: '#fda4af', glow: 'rgba(244,63,94,.45)' },
+  { id: 'الكل', ic: _vipIc('star'), label: 'الكل · VIP', bg: 'linear-gradient(135deg,#b45309,#f59e0b 55%,#78350f)', bd: '#fbbf24', glow: 'rgba(245,158,11,.45)' },
+  { id: 'NEW', ic: _vipIc('spark'), label: 'NEW · 2026', bg: 'linear-gradient(135deg,#047857,#10b981 55%,#064e3b)', bd: '#34d399', glow: 'rgba(16,185,129,.5)' },
+  { id: 'Netflix', ic: _vipIc('netflix'), label: 'NETFLIX', rx: /netflix|نتفلكس/i, bg: 'linear-gradient(135deg,#7f1d1d,#e50914 55%,#450a0a)', bd: '#ef4444', glow: 'rgba(229,9,20,.65)' },
+  { id: 'أفلام', ic: _vipIc('film'), label: 'كل الأفلام', bg: 'linear-gradient(135deg,#991b1b,#e50914 55%,#450a0a)', bd: '#f87171', glow: 'rgba(229,9,20,.5)' },
+  { id: 'مسلسلات', ic: _vipIc('tv'), label: 'كل المسلسلات', bg: 'linear-gradient(135deg,#6b21a8,#a855f7 55%,#3b0764)', bd: '#c084fc', glow: 'rgba(168,85,247,.5)' },
+  { id: 'أفلام عربية', ic: _vipIc('play'), label: 'أفلام عربية', rx: /أفلام عربية|عربي.*فيلم/i, kind: 'movie', bg: 'linear-gradient(135deg,#b91c1c,#ef4444 55%,#450a0a)', bd: '#fca5a5', glow: 'rgba(239,68,68,.45)' },
+  { id: 'أفلام أجنبية', ic: _vipIc('globe'), label: 'أفلام أجنبية', rx: /أفلام أجنبية|أجنبي.*فيلم/i, kind: 'movie', bg: 'linear-gradient(135deg,#1d4ed8,#3b82f6 55%,#172554)', bd: '#93c5fd', glow: 'rgba(59,130,246,.45)' },
+  { id: 'مسلسلات عربية', ic: _vipIc('tv'), label: 'مسلسلات عربية', rx: /مسلسلات عربية|عربي.*مسلسل/i, kind: 'series', bg: 'linear-gradient(135deg,#7e22ce,#9333ea 55%,#3b0764)', bd: '#d8b4fe', glow: 'rgba(147,51,234,.45)' },
+  { id: 'مسلسلات أجنبية', ic: _vipIc('flame'), label: 'مسلسلات أجنبية', rx: /مسلسلات أجنبية|أجنبي.*مسلسل/i, kind: 'series', bg: 'linear-gradient(135deg,#c2410c,#f97316 55%,#431407)', bd: '#fdba74', glow: 'rgba(249,115,22,.45)' },
+  { id: 'تركي', ic: _vipIc('turk'), label: 'تركي', rx: /تركي/i, bg: 'linear-gradient(135deg,#be185d,#ec4899 55%,#500724)', bd: '#f9a8d4', glow: 'rgba(236,72,153,.45)' },
+  { id: 'هندي', ic: _vipIc('india'), label: 'هندي', rx: /هندي/i, bg: 'linear-gradient(135deg,#a16207,#eab308 55%,#422006)', bd: '#fde047', glow: 'rgba(234,179,8,.45)' },
+  { id: 'آسيوي', ic: _vipIc('asia'), label: 'آسيوي وكوري', rx: /آسيوي|كوري|صيني|ياباني/i, bg: 'linear-gradient(135deg,#0e7490,#06b6d4 55%,#083344)', bd: '#67e8f9', glow: 'rgba(6,182,212,.45)' },
+  { id: 'أطفال', ic: _vipIc('smile'), label: 'أطفال وعائلي', rx: /أطفال|عائل|ديزني|بيكسار|كرتون|كارتون|ميكي|توم وجيري|سبونج|أميرات|kids|family|disney|pixar|cartoon/i, bg: 'linear-gradient(135deg,#0284c7,#38bdf8 55%,#082f49)', bd: '#7dd3fc', glow: 'rgba(56,189,248,.45)' },
+  { id: 'أنمي', ic: _vipIc('bolt'), label: 'أنمي وكرتون', rx: /أنمي|انمي|كرتون|anime|animation/i, bg: 'linear-gradient(135deg,#4338ca,#6366f1 55%,#1e1b4b)', bd: '#a5b4fc', glow: 'rgba(99,102,241,.45)' },
+  { id: 'مدبلج', ic: _vipIc('mic'), label: 'مدبلج', rx: /مدبلج|دبلجة|dubbed/i, bg: 'linear-gradient(135deg,#0f766e,#14b8a6 55%,#042f2e)', bd: '#5eead4', glow: 'rgba(20,184,166,.45)' },
+  { id: 'وثائقي', ic: _vipIc('eye'), label: 'وثائقيات', rx: /وثائقي|تاريخي|تاريخ|documentary/i, bg: 'linear-gradient(135deg,#3f6212,#84cc16 55%,#1a2e05)', bd: '#bef264', glow: 'rgba(132,204,22,.45)' },
+  { id: 'رمضان', ic: _vipIc('moon'), label: 'رمضان', rx: /رمضان|ramadan/i, bg: 'linear-gradient(135deg,#92400e,#d97706 55%,#451a03)', bd: '#fcd34d', glow: 'rgba(217,119,6,.45)' },
+  { id: 'برامج ومسرح', ic: _vipIc('star'), label: 'برامج ومسرح', rx: /برامج|مسرح|ستاند|تلفزيون/i, bg: 'linear-gradient(135deg,#5b21b6,#8b5cf6 55%,#2e1065)', bd: '#c4b5fd', glow: 'rgba(139,92,246,.45)' },
+  { id: 'مصارعة', ic: _vipIc('wwe'), label: 'WWE · مصارعة', rx: /مصارعة|wwe|ufc/i, isolated: true, bg: 'linear-gradient(135deg,#9f1239,#f43f5e 55%,#4c0519)', bd: '#fda4af', glow: 'rgba(244,63,94,.55)' },
+  { id: 'عبري', ic: _vipIc('hebrew'), label: 'עברית · VIP', rx: /عبري|עברית|ליגת|כאן|mako/i, isolated: true, bg: 'linear-gradient(135deg,#1e3a8a,#2563eb 55%,#172554)', bd: '#60a5fa', glow: 'rgba(37,99,235,.55)' },
 ];
 
 const _VIP_GROUP_THEMES = [
   { rx: /netflix|نتفلكس/i, icon: 'N', c: '#e50914', bg: 'linear-gradient(135deg,rgba(229,9,20,.24),rgba(14,16,24,.90))' },
-  { rx: /أفلام عربية|عربي.*فيلم/i, icon: '🎬', c: '#ef4444', bg: 'linear-gradient(135deg,rgba(239,68,68,.18),rgba(14,16,24,.86))' },
-  { rx: /مسلسلات عربية|عربي.*مسلسل/i, icon: '📺', c: '#a855f7', bg: 'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.86))' },
-  { rx: /أفلام أجنبية|أجنبي.*فيلم/i, icon: '🌍', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.18),rgba(14,16,24,.86))' },
-  { rx: /مسلسلات أجنبية|أجنبي.*مسلسل/i, icon: '🔥', c: '#f97316', bg: 'linear-gradient(135deg,rgba(249,115,22,.18),rgba(14,16,24,.86))' },
-  { rx: /تركي/i, icon: '🇹🇷', c: '#ec4899', bg: 'linear-gradient(135deg,rgba(236,72,153,.18),rgba(14,16,24,.86))' },
-  { rx: /هندي/i, icon: '🇮🇳', c: '#eab308', bg: 'linear-gradient(135deg,rgba(234,179,8,.18),rgba(14,16,24,.86))' },
-  { rx: /آسيوي|كوري|صيني|ياباني/i, icon: '🌏', c: '#06b6d4', bg: 'linear-gradient(135deg,rgba(6,182,212,.18),rgba(14,16,24,.86))' },
-  { rx: /أطفال|عائل|ديزني/i, icon: '🧸', c: '#22d3ee', bg: 'linear-gradient(135deg,rgba(34,211,238,.18),rgba(14,16,24,.86))' },
-  { rx: /أنمي|كرتون|مدبلج/i, icon: '🍥', c: '#38bdf8', bg: 'linear-gradient(135deg,rgba(56,189,248,.18),rgba(14,16,24,.86))' },
-  { rx: /وثائقي/i, icon: '🎥', c: '#14b8a6', bg: 'linear-gradient(135deg,rgba(20,184,166,.18),rgba(14,16,24,.86))' },
-  { rx: /رمضان/i, icon: '🌙', c: '#f59e0b', bg: 'linear-gradient(135deg,rgba(245,158,11,.18),rgba(14,16,24,.86))' },
-  { rx: /برامج|مسرح/i, icon: '🎭', c: '#8b5cf6', bg: 'linear-gradient(135deg,rgba(139,92,246,.18),rgba(14,16,24,.86))' },
-  { rx: /مصارعة|wwe|ufc/i, icon: '🥊', c: '#f43f5e', bg: 'linear-gradient(135deg,rgba(244,63,94,.18),rgba(14,16,24,.86))' },
+  { rx: /أفلام عربية|عربي.*فيلم/i, icon: '★', c: '#ef4444', bg: 'linear-gradient(135deg,rgba(239,68,68,.18),rgba(14,16,24,.86))' },
+  { rx: /مسلسلات عربية|عربي.*مسلسل/i, icon: '★', c: '#a855f7', bg: 'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.86))' },
+  { rx: /أفلام أجنبية|أجنبي.*فيلم/i, icon: '★', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.18),rgba(14,16,24,.86))' },
+  { rx: /مسلسلات أجنبية|أجنبي.*مسلسل/i, icon: '★', c: '#f97316', bg: 'linear-gradient(135deg,rgba(249,115,22,.18),rgba(14,16,24,.86))' },
+  { rx: /تركي/i, icon: 'TR', c: '#ec4899', bg: 'linear-gradient(135deg,rgba(236,72,153,.18),rgba(14,16,24,.86))' },
+  { rx: /هندي/i, icon: 'IN', c: '#eab308', bg: 'linear-gradient(135deg,rgba(234,179,8,.18),rgba(14,16,24,.86))' },
+  { rx: /آسيوي|كوري|صيني|ياباني/i, icon: 'KR', c: '#06b6d4', bg: 'linear-gradient(135deg,rgba(6,182,212,.18),rgba(14,16,24,.86))' },
+  { rx: /أطفال|عائل|ديزني/i, icon: '★', c: '#22d3ee', bg: 'linear-gradient(135deg,rgba(34,211,238,.18),rgba(14,16,24,.86))' },
+  { rx: /أنمي|كرتون|مدبلج/i, icon: '★', c: '#38bdf8', bg: 'linear-gradient(135deg,rgba(56,189,248,.18),rgba(14,16,24,.86))' },
+  { rx: /وثائقي/i, icon: '★', c: '#14b8a6', bg: 'linear-gradient(135deg,rgba(20,184,166,.18),rgba(14,16,24,.86))' },
+  { rx: /رمضان/i, icon: '★', c: '#f59e0b', bg: 'linear-gradient(135deg,rgba(245,158,11,.18),rgba(14,16,24,.86))' },
+  { rx: /برامج|مسرح/i, icon: '★', c: '#8b5cf6', bg: 'linear-gradient(135deg,rgba(139,92,246,.18),rgba(14,16,24,.86))' },
+  { rx: /مصارعة|wwe|ufc/i, icon: 'WWE', c: '#f43f5e', bg: 'linear-gradient(135deg,rgba(244,63,94,.18),rgba(14,16,24,.86))' },
+  { rx: /عبري|עברית|ליגת/i, icon: 'עב', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.18),rgba(14,16,24,.86))' },
 ];
 const _VIP_FALLBACK_COLORS = [
   { c: '#38bdf8', bg: 'linear-gradient(135deg,rgba(56,189,248,.16),rgba(14,16,24,.86))' },
@@ -2662,23 +2697,23 @@ const _VIP_FALLBACK_COLORS = [
   { c: '#fb923c', bg: 'linear-gradient(135deg,rgba(251,146,60,.16),rgba(14,16,24,.86))' },
 ];
 const _VIP_GENRE_DEFS = [
-  { id: 'action', t: '💥 أكشن وإثارة', c: '#ef4444', bg: 'linear-gradient(135deg,rgba(239,68,68,.16),rgba(14,16,24,.86))',
+  { id: 'action', t: 'أكشن وإثارة', c: '#ef4444', bg: 'linear-gradient(135deg,rgba(239,68,68,.16),rgba(14,16,24,.86))',
     rx: /أكشن|حرب|قتال|مهمة|عصابة|انتقام|هروب|المقاتل|الكلاب|الذئاب|الرصاص|الشبح|الصقر|النسر|العاصفة|مطاردة|شرطة|الضابط|البلطجي|العميل|قناص|action|war|killer|agent/i },
-  { id: 'crime', t: '🕵️ جريمة وتحقيق', c: '#f97316', bg: 'linear-gradient(135deg,rgba(249,115,22,.16),rgba(14,16,24,.86))',
+  { id: 'crime', t: 'جريمة وتحقيق', c: '#f97316', bg: 'linear-gradient(135deg,rgba(249,115,22,.16),rgba(14,16,24,.86))',
     rx: /جريمة|سرقة|تحقيق|محقق|مخابرات|مافيا|تصفية|قضية|محكمة|السجن|سجين|خطف|مجهول|crime|heist|mafia|detective/i },
-  { id: 'comedy', t: '😂 كوميديا وضحك', c: '#eab308', bg: 'linear-gradient(135deg,rgba(234,179,8,.16),rgba(14,16,24,.86))',
+  { id: 'comedy', t: 'كوميديا وضحك', c: '#eab308', bg: 'linear-gradient(135deg,rgba(234,179,8,.16),rgba(14,16,24,.86))',
     rx: /كوميد|ضحك|مقلب|عريس|فرح|جواز|حما|ماما|بابا|عمو|خالو|اللمبي|بوحة|تيتة|نوم التلات|أهلا|عسل|شلب|شنب|فول|كابتن|حظ|مستر|comedy|funny/i },
-  { id: 'kids', t: '🧸 أطفال وعائلي', c: '#06b6d4', bg: 'linear-gradient(135deg,rgba(6,182,212,.16),rgba(14,16,24,.86))',
+  { id: 'kids', t: 'أطفال وعائلي', c: '#06b6d4', bg: 'linear-gradient(135deg,rgba(6,182,212,.16),rgba(14,16,24,.86))',
     rx: /أطفال|عائل|أسرة|ديزني|بيكسار|كرتون|كارتون|أنمي|انمي|مدبلج|مغامرات|الأمير|الأميرة|ميكي|توم وجيري|سبونج|kids|family|disney|cartoon|anime/i },
-  { id: 'horror', t: '👻 رعب وغموض', c: '#8b5cf6', bg: 'linear-gradient(135deg,rgba(139,92,246,.16),rgba(14,16,24,.86))',
+  { id: 'horror', t: 'رعب وغموض', c: '#8b5cf6', bg: 'linear-gradient(135deg,rgba(139,92,246,.16),rgba(14,16,24,.86))',
     rx: /رعب|شبح|عفريت|جن|لعنة|الشيطان|الظلام|المسكون|المقبرة|موت|قاتل|سر|لغز|غامض|ليل|دماء|horror|ghost|devil|dark/i },
-  { id: 'romance', t: '❤️ رومانسية', c: '#ec4899', bg: 'linear-gradient(135deg,rgba(236,72,153,.16),rgba(14,16,24,.86))',
+  { id: 'romance', t: 'رومانسية', c: '#ec4899', bg: 'linear-gradient(135deg,rgba(236,72,153,.16),rgba(14,16,24,.86))',
     rx: /حب|غرام|عشق|قلب|حبيب|رومانس|زواج|قصة حب|الورد|عمر وسلمى|أحبك|love|heart|romance/i },
-  { id: 'drama', t: '🎭 دراما وتشويق', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.16),rgba(14,16,24,.86))',
+  { id: 'drama', t: 'دراما وتشويق', c: '#3b82f6', bg: 'linear-gradient(135deg,rgba(59,130,246,.16),rgba(14,16,24,.86))',
     rx: /دراما|حكاية|قصة|أيام|زمن|الشارع|الحارة|البيت|صوت|دموع|رحلة|حياة|الماضي|المصير|drama|story/i },
-  { id: 'scifi', t: '🚀 خيال علمي وفانتازيا', c: '#6366f1', bg: 'linear-gradient(135deg,rgba(99,102,241,.16),rgba(14,16,24,.86))',
+  { id: 'scifi', t: 'خيال علمي وفانتازيا', c: '#6366f1', bg: 'linear-gradient(135deg,rgba(99,102,241,.16),rgba(14,16,24,.86))',
     rx: /خيال|فضاء|كوكب|مستقبل|عالم افتراضي|سحر|أسطورة|تنين|وحش|بطل خارق|sci-?fi|fantasy|space|future/i },
-  { id: 'doc', t: '🎥 وثائقيات وتاريخي', c: '#14b8a6', bg: 'linear-gradient(135deg,rgba(20,184,166,.16),rgba(14,16,24,.86))',
+  { id: 'doc', t: 'وثائقيات وتاريخي', c: '#14b8a6', bg: 'linear-gradient(135deg,rgba(20,184,166,.16),rgba(14,16,24,.86))',
     rx: /وثائقي|تاريخ|تاريخي|سيرة|حضارة|مصر القديمة|فرعون|وثائق|documentary|history/i },
 ];
 let _vipRailLists = {};
@@ -2690,6 +2725,9 @@ function _vipIs2026(it){
 }
 
 function _vipMatchCat(it, catId){
+  if(catId === 'مصارعة') return _vipIsWwe(it);
+  if(catId === 'عبري') return _vipIsHebrew(it);
+  if(_vipIsIsolated(it)) return false;
   if(!catId || catId === 'الكل') return true;
   if(catId === 'NEW') return _vipIs2026(it);
   if(catId === 'أفلام') return !it._isSeries;
@@ -2704,7 +2742,7 @@ function _vipMatchCat(it, catId){
   return it.group === catId;
 }
 
-const ARDB = { items: [], loaded: false, loading: false, err: '', q: '', railCat: '', backTab: 'series', openSeries: null, metaCache: {}, season: '1', heroList: [], heroIdx: 0 };
+const ARDB = { items: [], loaded: false, loading: false, err: '', q: '', railCat: '', newSub: 'all', backTab: 'series', openSeries: null, metaCache: {}, season: '1', heroList: [], heroIdx: 0 };
 const _ARDB_BY_KEY = {};
 let _ardbRailLists = {};
 
@@ -2952,7 +2990,43 @@ function renderArdbGrid(){
   if(!gr) return;
   const q = (ARDB.q || '').trim().toLowerCase();
   const rc = (ARDB.railCat && _ardbRailLists[ARDB.railCat]) ? _ardbRailLists[ARDB.railCat] : null;
-  const base = rc ? rc.items : (ARDB.items || []);
+  let base = rc ? rc.items : (ARDB.items || []);
+  const bar = document.getElementById('ardbCatBar');
+  if(bar){
+    const subWrap = document.getElementById('ardbNewSubPills') || (() => {
+      const d = document.createElement('div');
+      d.id = 'ardbNewSubPills';
+      d.className = 'pills';
+      d.style.cssText = 'margin:8px 0 0;width:100%';
+      bar.appendChild(d);
+      return d;
+    })();
+    if(ARDB.railCat === 'ardb::new2026'){
+      const subs = [
+        { id:'all', lbl:'الكل' },
+        { id:'ramadan', lbl:'رمضان 2026' },
+        { id:'latest_ar_s', lbl:'عربي يومي' },
+        { id:'turkish_s', lbl:'تركي يومي' },
+        { id:'egyptian_s', lbl:'مصري' },
+        { id:'syrian_s', lbl:'سوري' },
+        { id:'gulf_s', lbl:'خليجي' },
+        { id:'lebanese_s', lbl:'لبناني' },
+      ];
+      subWrap.style.display = 'flex';
+      subWrap.innerHTML = subs.map(sb => {
+        const cnt = sb.id === 'all' ? base.length : base.filter(x => (x.c || []).includes(sb.id)).length;
+        if(sb.id !== 'all' && !cnt) return '';
+        const on = (ARDB.newSub || 'all') === sb.id;
+        return `<button type="button" class="pill ${on?'on':''}" style="${on?'background:#f97316;color:#09090b;border-color:#fb923c':''}" onclick="ARDB.newSub='${sb.id}';S.ardbPage=1;renderArdbGrid()">${sb.lbl} (${cnt})</button>`;
+      }).join('');
+      if(ARDB.newSub && ARDB.newSub !== 'all'){
+        base = base.filter(x => (x.c || []).includes(ARDB.newSub));
+      }
+    } else {
+      subWrap.style.display = 'none';
+      subWrap.innerHTML = '';
+    }
+  }
   const list = q ? base.filter(x => String(x.n || '').toLowerCase().includes(q)) : base;
   const PER = PAGE_SIZE;
   const pages = Math.max(1, Math.ceil(list.length / PER));
@@ -3053,12 +3127,12 @@ function renderArdbHub(){
   };
 
   let html = '';
-  // 1. .ARDB NEW · أحدث إصدارات 2026 (exact Netflix NEW rail)
-  const new2026 = all.filter(x => String(x.y || '').includes('2026') || (x.c || []).includes('ramadan'));
-  if(new2026.length){
-    html += rowHtml('new2026', '.ARDB new · أحدث إصدارات 2026', '#f97316',
+  // 1. .ARDB NEW · الحلقات اليومية الجديدة (عربي · رمضان · تركي · مصري · سوري · خليجي · لبناني)
+  const newDaily = all.filter(x => x.k === 's' && ((x.c || []).includes('ramadan') || (x.c || []).includes('latest_ar_s') || (x.c || []).includes('turkish_s') || String(x.y || '').includes('2026')));
+  if(newDaily.length){
+    html += rowHtml('new2026', '.ARDB NEW · الحلقات اليومية الجديدة', '#f97316',
       'linear-gradient(135deg,rgba(249,115,22,.22),rgba(14,16,24,.92))',
-      new2026.slice(0, 14).map(it => _ardbCardHtml(it, 'جديد · 2026')).join(''), new2026, false);
+      newDaily.slice(0, 14).map(it => _ardbCardHtml(it, 'حلقات جديدة')).join(''), newDaily, false);
   }
   // 2. Top 10
   const top10 = [...byTag('ramadan').slice(0, 5), ...byTag('latest_ar_m').slice(0, 3), ...byTag('turkish_s').slice(0, 2)].filter(x => x.p).slice(0, 10);
@@ -3178,7 +3252,7 @@ function renderVipHub(){
   const sub = document.getElementById('vipSub');
   const heroEl = document.getElementById('vipHero');
   if(!root) return;
-  const cleanedItems = VIP.items.map(it => ({ ...it, group: _vipCleanGroup(it.group) }));
+  const cleanedItems = VIP.items.filter(_vipHasRealPoster).map(it => ({ ...it, group: _vipCleanGroup(it.group) }));
   const { movies, series } = _vipGroupSeries(cleanedItems);
   if(sub) sub.textContent = `مكتبة VIP الخاصة • ${movies.length} فيلم • ${series.length} مسلسل`;
 
@@ -3226,13 +3300,14 @@ function renderVipHub(){
   if(pillsEl){
     const _tcNfCnt = (typeof _tcNetflixItems === 'function') ? _tcNetflixItems().length : 0;
     pillsEl.innerHTML = allPills.map((p, idx) => {
-      const baseCnt = p.id === 'الكل' ? allEntries.length : allEntries.filter(it => _vipMatchCat(it, p.id)).length;
+      const baseCnt = allEntries.filter(it => _vipMatchCat(it, p.id)).length;
       const cnt = p.id === 'Netflix' ? (baseCnt + _tcNfCnt) : baseCnt;
+      if(cnt === 0 && p.id !== 'الكل') return '';
       const bg = p.bg || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].bg;
       const bd = p.bd || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].c;
       const glow = p.glow || 'rgba(245,158,11,.35)';
-      const ic = p.ic || '★';
-      return `<button type="button" class="pill vip-cat-card ${VIP.cat===p.id?'on':''}" style="--vcbg:${bg};--vcbd:${bd};--vcglow:${glow}" onclick="VIP.cat=${JSON.stringify(p.id).replace(/"/g,'&quot;')};VIP.railCat='';renderVipHub()">
+      const ic = p.ic || _vipIc('star');
+      return `<button type="button" class="pill vip-cat-card ${VIP.cat===p.id?'on':''}" style="--vcbg:${bg};--vcbd:${bd};--vcglow:${glow}" onclick="VIP.cat=${JSON.stringify(p.id).replace(/"/g,'&quot;')};VIP.railCat='';S.vipPage=1;renderVipHub()">
         <span class="vc-top"><span class="vc-ic">${ic}</span><span class="vc-cnt">${cnt}</span></span>
         <span class="vc-lbl">${esc(p.label)}</span>
       </button>`;
@@ -3240,12 +3315,12 @@ function renderVipHub(){
   }
 
   const q = (VIP.q || '').trim().toLowerCase();
-  // Full-bleed Netflix-style VIP hero banner (prioritize working HD posters like TMDB/CDN over blocked ak.sv)
-  const _goodHeroImg = x => !!(x && x.img && /^https?:\/\//i.test(x.img) && !/ak\.sv|akwam/i.test(x.img));
+  // Full-bleed Netflix-style VIP hero banner (real HD posters only, excluding isolated WWE/Hebrew)
+  const _goodHeroImg = x => _vipHasRealPoster(x) && !_vipIsIsolated(x) && !/ak\.sv|akwam/i.test(x.img);
   const _heroPool = allEntries.filter(x => _vipIs2026(x) && _goodHeroImg(x))
     .concat(allEntries.filter(x => !_vipIs2026(x) && _goodHeroImg(x)))
-    .concat(allEntries.filter(x => _vipIs2026(x) && x.img))
-    .concat(allEntries.filter(x => !_vipIs2026(x) && x.img));
+    .concat(allEntries.filter(x => _vipIs2026(x) && _vipHasRealPoster(x) && !_vipIsIsolated(x)))
+    .concat(allEntries.filter(x => _vipHasRealPoster(x) && !_vipIsIsolated(x)));
   const _seenHero = new Set();
   _vipHeroList = _heroPool.filter(x => { const k = x.name || x.id; if(_seenHero.has(k)) return false; _seenHero.add(k); return true; }).slice(0, 8);
   if(_vipHeroIdx >= _vipHeroList.length) _vipHeroIdx = 0;
@@ -3417,9 +3492,9 @@ function _renderVipNetflixHub(root, cloudNfList, q){
   // Dedicated NEW view shows strictly 2026 releases only (with pagination)
   if(VIP.cat === 'NEW' && !q){
     root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:#10b981">
-      <div class="tr-cat-bar-title">🆕 NEW · أحدث إصدارات 2026 فقط (${list.length})</div>
+      <div class="tr-cat-bar-title">★ NEW · أحدث إصدارات 2026 فقط (${list.length})</div>
     </div>`;
-    _vipGridSource = { title: '🆕 NEW · أحدث إصدارات 2026 فقط', items: list, mode: 'vip', badge: '2026' };
+    _vipGridSource = { title: 'NEW · أحدث إصدارات 2026 فقط', items: list, mode: 'vip', badge: '2026' };
     renderVipGrid();
     return;
   }
@@ -3445,41 +3520,41 @@ function _renderVipNetflixHub(root, cloudNfList, q){
 
     let html = '';
 
-    // 1. 🆕 NEW · Strictly 2026 movies & releases FIRST at the very top (emerald)
+    // 1. NEW · Strictly 2026 movies & releases FIRST at the very top (emerald)
     const only2026 = list.filter(_vipIs2026);
     if(only2026.length){
-      html += rowHtml('new2026', '🆕 أفلام وإصدارات 2026 · أول القائمة', '#10b981',
+      html += rowHtml('new2026', 'NEW · أفلام وإصدارات 2026', '#10b981',
         'linear-gradient(135deg,rgba(16,185,129,.20),rgba(14,16,24,.86))',
         only2026.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '2026')).join(''), only2026, false);
     }
 
-    // 2. 🏆 Top 10 Netflix-style numbered rail (gold — prioritizes 2026 releases first)
-    const top10Pool = list.filter(x => _vipIs2026(x) && x.img)
-      .concat(list.filter(x => !_vipIs2026(x) && x.img))
-      .concat(list.filter(x => !x.img));
+    // 2. Top 10 Netflix-style numbered rail (gold — prioritizes 2026 releases first)
+    const top10Pool = list.filter(x => _vipIs2026(x) && _vipHasRealPoster(x))
+      .concat(list.filter(x => !_vipIs2026(x) && _vipHasRealPoster(x)));
     const top10 = top10Pool.slice(0, 10);
-    html += rowHtml('top10', '🏆 Top 10 الأكثر مشاهدة في VIP', '#f59e0b',
+    html += rowHtml('top10', 'Top 10 الأكثر مشاهدة في VIP', '#f59e0b',
       'linear-gradient(135deg,rgba(245,158,11,.20),rgba(14,16,24,.86))',
       top10.map((it, i) => _vipTop10CardHtml(it, it._isSeries, i + 1)).join(''), top10, true);
 
-    // 3. Dedicated Category rails when viewing 'الكل'
+    // 3. Dedicated Category rails when viewing 'الكل' (excluding isolated WWE & Hebrew)
     if(VIP.cat === 'الكل'){
       const serOnly = list.filter(x => x._isSeries);
       if(serOnly.length >= 2){
-        html += rowHtml('vip_series', '📺 مسلسلات VIP الكاملة', '#a855f7',
+        html += rowHtml('vip_series', 'مسلسلات VIP الكاملة', '#a855f7',
           'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.86))',
           serOnly.slice(0, 14).map(it => _vipPosterHtml(it, true, '')).join(''), serOnly, false);
       }
       dynGroups.forEach((g, idx) => {
+        if(/مصارعة|wwe|ufc|عبري|עברית|ליגת/i.test(g)) return;
         const subItems = list.filter(x => x.group === g);
         if(!subItems.length) return;
         const th = _VIP_GROUP_THEMES.find(t => t.rx.test(g)) || { icon: '★', ..._VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length] };
-        html += rowHtml('grp_' + idx, `${th.icon} ${g}`, th.c, th.bg,
+        html += rowHtml('grp_' + idx, `${g}`, th.c, th.bg,
           subItems.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '')).join(''), subItems, false);
       });
     }
 
-    // 4. Smart Netflix Genre rails (Action, Crime, Comedy, Kids & Family, Horror, Romance, Drama, Sci-Fi, Documentary)
+    // 4. Smart Netflix Genre rails
     _VIP_GENRE_DEFS.forEach(gd => {
       const bucket = list.filter(it => gd.rx.test((it.name || '') + ' ' + (it.group || '')));
       if(bucket.length >= 3){
@@ -3489,7 +3564,7 @@ function _renderVipNetflixHub(root, cloudNfList, q){
     });
 
     // 5. Full catalog rail so every item is accessible with 1 click
-    html += rowHtml('all', '📚 كل مكتبة VIP كاملة', '#94a3b8',
+    html += rowHtml('all', 'كل مكتبة VIP كاملة', '#94a3b8',
       'linear-gradient(135deg,rgba(148,163,184,.14),rgba(14,16,24,.86))',
       list.slice(0, 14).map(it => _vipPosterHtml(it, it._isSeries, '')).join(''), list, false);
 
