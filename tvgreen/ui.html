@@ -3278,11 +3278,8 @@ function renderVipHub(){
   if(!root) return;
   const _pm = VIP.posters || {};
   const cleanedItems = VIP.items.map(it => {
-    let img = it.img || '';
-    if(!_vipHasRealPoster(it)){
-      const mapped = _pm[(it.series || it.name || '').trim()] || _pm[(it.name || '').trim()];
-      if(mapped) img = mapped;
-    }
+    const mapped = _pm[(it.series || it.name || '').trim()] || _pm[(it.name || '').trim()];
+    const img = mapped || it.img || '';
     return { ...it, img, group: _vipCleanGroup(it.group) };
   });
   const { movies, series } = _vipGroupSeries(cleanedItems);
