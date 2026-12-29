@@ -1,7 +1,7 @@
 {
-  "versionCode": 66,
-  "versionName": "5.32",
+  "versionCode": 67,
+  "versionName": "5.33",
   "url": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
   "apkUrl": "https://abormze.github.io/MTK-MEDIA/tvgreen/TV-GREEN.apk",
-  "notes": "TV GREEN v5.32 — إصلاح الترجمة العبرية واختيار الصوت/الترجمة العبرية تلقائياً في قسم עברית بنفس منطق العربي تماماً"
+  "notes": "TV GREEN v5.33 — تحويل زر الصوت والترجمة إلى Audio & Subs وإصلاح تنقّل أسهم الريموت وإزالة رسائل التحميل"
 }
