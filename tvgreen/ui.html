@@ -282,7 +282,7 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 /* Android TV Remote Focus Ring (Zero-Lag) */
 :focus{outline:none!important}
 .tv-focus{outline:3px solid var(--red)!important;outline-offset:0!important}
-.nav-item.tv-focus{color:#fff!important;padding:6px 10px!important}
+.nav-item.tv-focus{color:#fff!important;padding:6px 10px!important;background:rgba(16,185,129,.22)!important;border-radius:8px!important;box-shadow:0 0 0 2px var(--red)!important}
 /* TOD LIVE MATCHES & BEIN/YES QUICK RAIL */
 .match-card{flex:0 0 286px;background:linear-gradient(155deg,#131b26,#0b1018);border:2px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
 .match-card:hover,.match-card.tv-focus{border-color:var(--red)}
@@ -597,13 +597,13 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="md-pill" onclick="loadHighlights(true)">↻ تحديث</button>
     </div>
     <div class="pills" id="hlPills" style="margin-bottom:14px"></div>
-    <div class="vgrid" id="hlGrid"><div style="opacity:.7;padding:24px">جاري تحميل الأهداف والملخصات...</div></div>
+    <div class="vgrid" id="hlGrid"></div>
     <div class="pager" id="hlPager"></div>
     <div id="fmBox" style="margin-top:26px;padding:18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)">
       <div class="sec-hd" style="margin-bottom:12px">
         <div><div class="sec-title" style="font-size:20px">مباريات كاملة</div><div class="sec-sub">أرشيف المباريات الكاملة (الشوط الأول والثاني)</div></div>
       </div>
-      <div class="vgrid" id="fmGrid"><div style="opacity:.7;padding:18px">جاري تحميل المباريات الكاملة...</div></div>
+      <div class="vgrid" id="fmGrid"></div>
       <div class="pager" id="fmPager"></div>
     </div>
   </div>
@@ -700,22 +700,22 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
 
   <!-- PODCAST -->
   <div id="view-podcast" class="view">
-    <div class="pod-wrap" id="podRoot"><div class="pod-sub">جاري تحميل مكتبة البودكاست العربي...</div></div>
+    <div class="pod-wrap" id="podRoot"></div>
   </div>
 
   <!-- PROGRAMS & THEATER -->
   <div id="view-programs" class="view">
-    <div class="pod-wrap" id="prgRoot"><div class="pod-sub">جاري تحميل مكتبة البرامج والمسرحيات العربية...</div></div>
+    <div class="pod-wrap" id="prgRoot"></div>
   </div>
 
   <!-- WWE · UFC WRESTLING & MMA -->
   <div id="view-wrestling" class="view">
-    <div class="pod-wrap" id="wrsRoot"><div class="pod-sub">جاري تحميل أكبر مكتبة مصارعة وUFC (WWE · UFC · WCW · AEW · TNA)...</div></div>
+    <div class="pod-wrap" id="wrsRoot"></div>
   </div>
 
   <!-- FORMULA 1 -->
   <div id="view-f1" class="view">
-    <div class="pod-wrap" id="f1Root"><div class="pod-sub">جاري تحميل مكتبة Formula 1 وأحدث السباقات...</div></div>
+    <div class="pod-wrap" id="f1Root"></div>
   </div>
 
   <!-- HEBREW -->
@@ -1697,7 +1697,7 @@ function renderShahidGrid(){
   const start = (page - 1) * PAGE_SIZE;
   const shown = list.slice(start, start + PAGE_SIZE);
   const g = document.getElementById('shGrid');
-  if(g) g.innerHTML = shown.length ? shown.map(s => _shCard(s, PP[S.pp || 'shahid'].badge)).join('') : '<div class="empty">جاري التحميل...</div>';
+  if(g) g.innerHTML = shown.length ? shown.map(s => _shCard(s, PP[S.pp || 'shahid'].badge)).join('') : '';
   const c = document.getElementById('shAllCnt');
   if(c) c.textContent = '(' + list.length + ')';
   renderPager('shPager', page, list.length, 'sh');
@@ -2542,7 +2542,6 @@ function loadVipHub(force){
   if(VIP.loaded && !force){ renderVipHub(); return; }
   VIP.loading = true;
   const root = document.getElementById('vipRoot');
-  if(root && !VIP.items.length) root.innerHTML = '<div style="padding:36px;text-align:center;color:#fbbf24;font-weight:700">جاري تحميل مكتبة VIP-MOVIES-SERIES...</div>';
   fetch('https://edge1.greentv.uk/vip/catalog.json?t=' + Date.now())
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .catch(() => fetch('https://abormze.github.io/MTK-MEDIA/vod/vip_telegram.json?t=' + Date.now()).then(r => r.json()))
@@ -2853,6 +2852,10 @@ function openArdbHub(){
   renderArdbHub();
   const v = document.getElementById('view-ardb');
   if(v) v.scrollTop = 0;
+  setTimeout(() => {
+    const first = document.querySelector('#ardbHero .sh-play, #ardbRows .vposter, #ardbRows .top10-wrap, #view-ardb button');
+    if(first && window.tvSetFocus) window.tvSetFocus(first);
+  }, 30);
 }
 
 function closeArdbHub(){
@@ -2947,7 +2950,7 @@ async function openArdbSeries(it){
   if(gr) gr.style.display = 'none';
   if(pg) pg.style.display = 'none';
   sw.style.display = 'block';
-  sw.innerHTML = `<div style="padding:36px 20px;text-align:center;color:#f97316;font-size:15px;font-weight:700">⏳ جاري تحميل حلقات ${esc(it.n)}...</div>`;
+  sw.innerHTML = '';
   let meta = ARDB.metaCache[it.id];
   if(!meta){
     try {
@@ -3098,7 +3101,7 @@ function renderArdbHub(){
       return;
     }
     loadArdbCatalog();
-    rows.innerHTML = `<div style="padding:44px 20px;text-align:center;color:#f97316;font-size:16px;font-weight:800">⏳ جاري تحميل مكتبة .ARDB الكاملة (5,695 عمل)...</div>`;
+    rows.innerHTML = '';
     return;
   }
   if(ARDB.openSeries && ARDB.metaCache[ARDB.openSeries.id]){
@@ -3650,8 +3653,6 @@ function loadYtHub(k, force){
   if(!st || st.loading) return;
   if(st.loaded && !force){ renderYtHub(k); return; }
   st.loading = true;
-  const root = document.getElementById(st.rootId);
-  if(root && !st.data) root.innerHTML = '<div class="pod-sub">جاري التحميل...</div>';
   const bust = Date.now();
   fetch(st.base + 'catalog.json?v=' + bust, {cache:'no-store'})
     .then(r => r.json())
@@ -3753,7 +3754,7 @@ function renderYtHub(k){
             <button class="pill${st.showSort==='views'?' on':''}" onclick="YTH.${k}.showSort='views';YTH.${k}.epPage=1;renderYtHub('${k}')">الأكثر مشاهدة</button>
           </div>
         </div>
-        ${!full && !eps.length ? '<div class="pod-sub">جاري تحميل جميع الحلقات...</div>' : `
+        ${!full && !eps.length ? '' : `
         <div class="pod-ep-grid">
           ${epShown.map((e, i) => `
             <div class="pod-ep-card" tabindex="0" onclick="playPodEp('${escAttr(e.vid || e.id)}','${escAttr(meta.name + ' - ' + e.title)}')">
@@ -5197,7 +5198,7 @@ function renderMoviesGrid(){
     }).join('')}</div>`;
     grid.innerHTML = pillsHtml + (shown.length
       ? shown.map(m => vodCardHtml(m, m.badge || 'مدبلج')).join('')
-      : `<div class="empty">${_dubMovLoaded ? 'لا توجد أفلام مدبلجة مطابقة' : 'جاري تحميل الأفلام المدبلجة...'}</div>`);
+      : (_dubMovLoaded ? '<div class="empty">لا توجد أفلام مدبلجة مطابقة</div>' : ''));
     renderPager('movPager', page, list.length, 'mov');
     return;
   }
@@ -6461,6 +6462,15 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
           return prevGrid.children[prevGrid.children.length - 1];
         }
       }
+      if((pbox.classList.contains("plat-rail") || pbox.classList.contains("pills")) && dir === "up"){
+        const pr = pbox.getBoundingClientRect();
+        const above = focusablesInView().some(k => {
+          if(k.closest(".plat-rail, .pills") === pbox) return false;
+          const r = k.getBoundingClientRect();
+          return (r.top + r.height/2) < (pr.top - 6);
+        });
+        if(!above) return _activeNavItem();
+      }
     }
     const card = _cardOf(el);
     if(!card || !card.matches(_FOC)) return null;
@@ -6468,7 +6478,7 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     const isGrid = box.classList.contains("vgrid");
     if(dir === "left" || dir === "right"){
       let step = dir === "right" ? 1 : -1;
-      if(box.closest("#view-shahid")) step = -step;
+      if(getComputedStyle(box).direction === "rtl") step = -step;
       const n = kids[idx + step];
       if(n && n.matches(_FOC) && (!isGrid || Math.abs(n.offsetTop - card.offsetTop) < 4)) return n;
       return card;
@@ -6551,7 +6561,9 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
 
   function navItems(){ return Array.from(document.querySelectorAll(".nav-item")).filter(isVisible); }
   function _activeNavItem(){
-    const tab = (S && S.tab === "shahid") ? (S._prevTab || "series") : (S && S.tab);
+    const tab = (S && (S.tab === "shahid" || S.tab === "ardb"))
+      ? (S.tab === "ardb" ? ((typeof ARDB !== "undefined" && ARDB.backTab) || "series") : (S._prevTab || "series"))
+      : (S && S.tab);
     return (tab && document.querySelector(`.nav-item[data-tab="${tab}"]`))
       || document.querySelector(".nav-item.on")
       || navItems()[0];
@@ -6570,7 +6582,8 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
     }
     const view = document.querySelector(".view.on");
     if(!view) return navItems();
-    return Array.from(view.querySelectorAll("button:not([disabled]), .plat-item, .match-card, .by-card, .vposter, .vcard, .pod-show-card, .pod-ep-card, .pod-back-btn, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row")).filter(isVisible);
+    return Array.from(view.querySelectorAll("button:not([disabled]), .plat-item, .match-card, .by-card, .vposter, .vcard, .pod-show-card, .pod-ep-card, .pod-back-btn, .lcard, .top10-wrap, .pill, .set-btn, .cat-row, .ch-row"))
+      .filter(el => isVisible(el) && (el.classList.contains("top10-wrap") || !el.closest(".top10-wrap")));
   }
 
   function moveSpatial(fromEl, list, dir){
@@ -6729,6 +6742,10 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
         }
         curEl.focus();
         return;
+      }
+      if(curEl.classList.contains("top10-wrap") && !curEl.getAttribute("onclick")){
+        const inner = curEl.querySelector(".vposter");
+        if(inner){ inner.click(); return; }
       }
       curEl.click();
       return;
@@ -7197,6 +7214,10 @@ function renderMatchdayDetail(){
   <div>${body}</div>`;
 }
 
+setTimeout(() => {
+  try { if(typeof loadArdbCatalog === 'function') loadArdbCatalog(); } catch(e){}
+  try { if(typeof loadVipHub === 'function' && !VIP.loaded && !VIP.loading) loadVipHub(); } catch(e){}
+}, 1500);
 </script>
 </body>
 </html>

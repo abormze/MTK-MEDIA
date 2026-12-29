@@ -728,7 +728,7 @@ public class MainActivity extends Activity {
         acts.addView(hudBtn("+15s ⏩", false, v -> seekBy(15000)));
         acts.addView(hudBtn("◀ Prev", false, v -> zapChannel(-1)));
         acts.addView(hudBtn("Next ▶", false, v -> zapChannel(1)));
-        acts.addView(hudBtn("🔊 الصوت والترجمة", false, v -> showAudioSubDialog()));
+        acts.addView(hudBtn("🔊 Audio & Subs", false, v -> showAudioSubDialog()));
         fsAspectBtn = hudBtn("Aspect: " + aspectLabel(), false, v -> cycleAspect());
         fsFavBtn = hudBtn("☆ Fav", false, v -> toggleFavoriteByName(currentChannel != null ? currentChannel.name : ""));
         acts.addView(fsAspectBtn);
@@ -2739,7 +2739,7 @@ public class MainActivity extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView titleTv = new TextView(this);
-        titleTv.setText("الصوت والترجمة  ·  Audio & Subtitles");
+        titleTv.setText("Audio & Subtitles");
         titleTv.setTextColor(Color.WHITE);
         titleTv.setTextSize(17);
         titleTv.setTypeface(Typeface.DEFAULT_BOLD);
