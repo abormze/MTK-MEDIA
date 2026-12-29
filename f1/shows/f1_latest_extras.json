@@ -3,10 +3,21 @@
   "name": "Formula 1 · أخبار وكواليس السائقين (NEW)",
   "creator": "Formula 1 Official · Paddock & Interviews",
   "category": "NEW · أحدث السباقات",
-  "avatar": "https://i.ytimg.com/vi/-alshl-fGt0/hqdefault.jpg",
-  "updated_at": "2026-12-29T14:22:02Z",
-  "episode_count": 15,
+  "avatar": "https://i.ytimg.com/vi/pzDQfewsGlo/hqdefault.jpg",
+  "updated_at": "2026-12-29T22:59:26Z",
+  "episode_count": 16,
   "episodes": [
+    {
+      "id": "pzDQfewsGlo",
+      "vid": "pzDQfewsGlo",
+      "title": "Explained: Manufacturing | F1 Car vs Road Car | Aramco",
+      "url": "yt:pzDQfewsGlo",
+      "thumb": "https://i.ytimg.com/vi/pzDQfewsGlo/hqdefault.jpg",
+      "duration": "8:40",
+      "duration_sec": 520,
+      "published": "",
+      "rank": 0
+    },
     {
       "id": "-alshl-fGt0",
       "vid": "-alshl-fGt0",
@@ -16,7 +27,7 @@
       "duration": "1:58:08",
       "duration_sec": 7088,
       "published": "",
-      "rank": 0
+      "rank": 1
     },
     {
       "id": "VauCbJ1lKJA",
@@ -27,7 +38,7 @@
       "duration": "16:42",
       "duration_sec": 1002,
       "published": "",
-      "rank": 1
+      "rank": 2
     },
     {
       "id": "lMZk4Clv6RU",
@@ -38,7 +49,7 @@
       "duration": "32:06",
       "duration_sec": 1926,
       "published": "",
-      "rank": 2
+      "rank": 3
     },
     {
       "id": "-lhC55rjgf8",
@@ -49,7 +60,7 @@
       "duration": "44:46",
       "duration_sec": 2686,
       "published": "",
-      "rank": 3
+      "rank": 4
     },
     {
       "id": "EgJy-s1D194",
@@ -60,7 +71,7 @@
       "duration": "9:41",
       "duration_sec": 581,
       "published": "",
-      "rank": 4
+      "rank": 5
     },
     {
       "id": "1_QDZU_scos",
@@ -71,7 +82,7 @@
       "duration": "40:35",
       "duration_sec": 2435,
       "published": "",
-      "rank": 5
+      "rank": 6
     },
     {
       "id": "7WNQ7gfnv6E",
@@ -82,7 +93,7 @@
       "duration": "11:46",
       "duration_sec": 706,
       "published": "",
-      "rank": 6
+      "rank": 7
     },
     {
       "id": "1hAWuKaGkyI",
@@ -93,7 +104,7 @@
       "duration": "32:10",
       "duration_sec": 1930,
       "published": "",
-      "rank": 7
+      "rank": 8
     },
     {
       "id": "8O9FVa-OE-s",
@@ -104,7 +115,7 @@
       "duration": "9:42",
       "duration_sec": 582,
       "published": "",
-      "rank": 8
+      "rank": 9
     },
     {
       "id": "-IQaTiYfF54",
@@ -115,7 +126,7 @@
       "duration": "4:45",
       "duration_sec": 285,
       "published": "",
-      "rank": 9
+      "rank": 10
     },
     {
       "id": "jVLBTdbMxzs",
@@ -126,7 +137,7 @@
       "duration": "6:10",
       "duration_sec": 370,
       "published": "",
-      "rank": 10
+      "rank": 11
     },
     {
       "id": "r8I-z77bQzA",
@@ -137,7 +148,7 @@
       "duration": "58:05",
       "duration_sec": 3485,
       "published": "",
-      "rank": 11
+      "rank": 12
     },
     {
       "id": "wE0eOWTJi3E",
@@ -148,7 +159,7 @@
       "duration": "6:08",
       "duration_sec": 368,
       "published": "",
-      "rank": 12
+      "rank": 13
     },
     {
       "id": "gpgHGEl2lOA",
@@ -159,7 +170,7 @@
       "duration": "37:54",
       "duration_sec": 2274,
       "published": "",
-      "rank": 13
+      "rank": 14
     },
     {
       "id": "_95aLN4dezE",
@@ -170,7 +181,7 @@
       "duration": "1:06:41",
       "duration_sec": 4001,
       "published": "",
-      "rank": 14
+      "rank": 15
     }
   ]
 }
