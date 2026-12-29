@@ -1,7 +1,7 @@
 name: Sync .ARDB Catalog (Aradeb)
 on:
   schedule:
-    - cron: '15 3 * * *'
+    - cron: '15 */4 * * *'
   workflow_dispatch:
 permissions:
   contents: write
