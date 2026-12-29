@@ -788,6 +788,7 @@ try { const _sx = localStorage.getItem('mtk_shahid_meta_v1'); if(_sx) SHAHID_MET
 try { const _sm = localStorage.getItem('mtk_shahid_map_v1'); if(_sm) SHAHID_MAP = JSON.parse(_sm); } catch(e){}
 const PLAT_DEFS = [
   {id:'netflix',   name:'NETFLIX',     ar:'نتفلكس',      bg:'radial-gradient(circle at 30% 25%,#23090c,#09090d 72%)', html:'<span style="color:#e50914;font-size:32px;font-weight:900;letter-spacing:-1px;text-shadow:0 2px 12px rgba(229,9,20,.65)">N</span>'},
+  {id:'ardb',      name:'.ARDB',       ar:'ARDB عربي وتركي', bg:'radial-gradient(circle at 30% 25%,#2a1606,#09090b 72%)', html:'<div style="display:flex;flex-direction:column;align-items:center;line-height:1"><span style="display:inline-flex;align-items:baseline;gap:2px"><b style="color:#fff;font-size:15px;font-weight:900;letter-spacing:.3px">ARDB</b><i style="width:6px;height:6px;border-radius:50%;background:#f97316;box-shadow:0 0 8px #f97316;display:inline-block"></i></span><span style="width:26px;height:3px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:3px"></span></div>'},
   {id:'shahid',    name:'Shahid VIP',  ar:'شاهد VIP',    bg:'linear-gradient(135deg,#00e084,#00a862)', html:'<div style="display:flex;gap:3px;margin-bottom:3px"><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span></div><span style="color:#fff;font-size:11px;font-weight:900;letter-spacing:.3px">SHAHID</span>'},
   {id:'shahid_new', name:'Shahid New', ar:'شاهد new', bg:'linear-gradient(135deg,#00e084,#00a862)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">NEW</span><span style="color:#eafff5;font-size:11px;font-weight:800">شاهد</span>'},
   {id:'hbomax',    name:'HBO Max',     ar:'HBO Max',     bg:'radial-gradient(circle at 30% 25%,#3b146b,#12071f 75%)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">HBO</span><span style="color:#c084fc;font-size:12px;font-weight:800;line-height:1">max</span>'},
@@ -905,6 +906,7 @@ function renderPlatformBars(){
     if(pid) counts[pid] = (counts[pid] || 0) + 1;
   });
   counts.shahid_new = _getShahidNewEpisodes().length;
+  counts.ardb = (typeof ARDB !== 'undefined' && ARDB.items && ARDB.items.length) ? ARDB.items.length : 5695;
   ['disney', 'netflix'].forEach(pid => {
     loadBrandMap(pid);
     if(!counts[pid] && BRAND[pid]) counts[pid] = 1;
@@ -1672,6 +1674,7 @@ function renderShahidGrid(){
   renderPager('shPager', page, list.length, 'sh');
 }
 function openHomePlatform(pid){
+  if(pid === 'ardb'){ openArdbHub(); return; }
   if(PP[pid]){ openPlatPage(pid); return; }
   S.serPlat = pid;
   S.serCat = 'All';
@@ -1682,6 +1685,7 @@ function openHomePlatform(pid){
   renderSeriesGrid();
 }
 function pickSerPlatform(pid){
+  if(pid === 'ardb'){ openArdbHub(); return; }
   if(PP[pid]){ openPlatPage(pid); return; }
   S.serPlat = (S.serPlat === pid && pid) ? '' : pid;
   if(S.serPlat) S.serCat = 'All';
@@ -2592,6 +2596,7 @@ const _VIP_PILL_CATS = [
   { id: 'الكل', ic: '★', label: 'الكل · VIP', bg: 'linear-gradient(135deg,#b45309,#f59e0b 55%,#78350f)', bd: '#fbbf24', glow: 'rgba(245,158,11,.45)' },
   { id: 'NEW', ic: '🆕', label: 'NEW · 2026', bg: 'linear-gradient(135deg,#047857,#10b981 55%,#064e3b)', bd: '#34d399', glow: 'rgba(16,185,129,.5)' },
   { id: 'Netflix', ic: 'N', label: 'NETFLIX', rx: /netflix|نتفلكس/i, bg: 'linear-gradient(135deg,#7f1d1d,#e50914 55%,#450a0a)', bd: '#ef4444', glow: 'rgba(229,9,20,.65)' },
+  { id: 'ARDB', ic: '<span style="display:inline-flex;align-items:baseline;gap:2px;font-weight:900;letter-spacing:.4px">ARDB<i style="width:6px;height:6px;border-radius:50%;background:#f97316;box-shadow:0 0 8px #f97316;display:inline-block"></i></span>', label: '.ARDB', bg: 'linear-gradient(135deg,#09090b,#231206 55%,#3b1a06)', bd: '#f97316', glow: 'rgba(249,115,22,.65)' },
   { id: 'أفلام', ic: '🎬', label: 'كل الأفلام', bg: 'linear-gradient(135deg,#991b1b,#e50914 55%,#450a0a)', bd: '#f87171', glow: 'rgba(229,9,20,.5)' },
   { id: 'مسلسلات', ic: '📺', label: 'كل المسلسلات', bg: 'linear-gradient(135deg,#6b21a8,#a855f7 55%,#3b0764)', bd: '#c084fc', glow: 'rgba(168,85,247,.5)' },
   { id: 'أفلام عربية', ic: '🎞️', label: 'أفلام عربية', rx: /أفلام عربية|عربي.*فيلم/i, kind: 'movie', bg: 'linear-gradient(135deg,#b91c1c,#ef4444 55%,#450a0a)', bd: '#fca5a5', glow: 'rgba(239,68,68,.45)' },
@@ -2675,6 +2680,267 @@ function _vipMatchCat(it, catId){
   return it.group === catId;
 }
 
+const ARDB = { items: [], loaded: false, loading: false, filter: 'all', openSeries: null, metaCache: {}, season: '1' };
+const _ARDB_BY_KEY = {};
+
+function loadArdbCatalog(){
+  if(ARDB.loaded || ARDB.loading) return;
+  ARDB.loading = true;
+  fetch('../vod/ardb_catalog.json?t=' + Math.floor(Date.now() / 300000))
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      ARDB.loading = false;
+      if(d && Array.isArray(d.items)){
+        ARDB.items = d.items;
+        ARDB.loaded = true;
+        d.items.forEach(x => { _ARDB_BY_KEY[x.k + ':' + x.id] = x; });
+        if(VIP.cat === 'ARDB') renderVipHub();
+      }
+    })
+    .catch(() => { ARDB.loading = false; });
+}
+
+function openArdbHub(){
+  VIP.cat = 'ARDB';
+  VIP.railCat = '';
+  ARDB.openSeries = null;
+  ARDB.filter = 'all';
+  loadArdbCatalog();
+  switchTab('vip');
+  renderVipHub();
+  const root = document.getElementById('vipRoot');
+  if(root) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function _ardbCardHtml(x, badgeOverride){
+  const key = x.k + ':' + x.id;
+  _ARDB_BY_KEY[key] = x;
+  const poster = x.p || '';
+  const badge = badgeOverride || (x.y ? ('★ ' + x.y) : '.ARDB');
+  const sub = x.k === 's' ? '.ARDB · مسلسل' : ((x.c || []).includes('theatre') ? '.ARDB · مسرحية' : '.ARDB · فيلم');
+  const gen = `<div class="vposter-gen" style="--gh:${_genHue(x.n)}"><i>.ARDB</i><b>${esc(x.n)}</b></div>`;
+  const img = poster
+    ? `<img src="${escAttr(poster)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="this.remove()"/>`
+    : '';
+  return `<div class="vposter" tabindex="0" onclick="clickArdbItem('${escAttr(key)}')">
+    ${gen}${img}
+    <span class="vposter-badge" style="z-index:2;background:#f97316;color:#09090b;font-weight:900">${esc(badge)}</span>
+    <div class="vposter-info" style="z-index:2">
+      <div class="vposter-title">${esc(x.n)}</div>
+      <div class="vposter-sub">${esc(sub)}</div>
+    </div>
+  </div>`;
+}
+
+function clickArdbItem(key){
+  const it = _ARDB_BY_KEY[key];
+  if(!it) return;
+  if(it.k === 's'){
+    openArdbSeries(it);
+  } else {
+    playArdbStream('movie', it.id, 0, 0, it.n);
+  }
+}
+
+async function playArdbStream(kind, idVal, s, e, title){
+  showToast('⏳ جاري تجهيز البث السريع 1080p (' + title + ')...');
+  try {
+    const qs = kind === 'series' ? (`?s=${s}&e=${e}`) : '';
+    const r = await fetch(`https://edge1.greentv.uk/vip/aradeb/play/${kind}/${encodeURIComponent(idVal)}${qs}`);
+    const d = await r.json();
+    if(d && d.ok && d.url){
+      showToast('');
+      playVodUrl(title, 'direct:' + d.url);
+      return;
+    }
+    showToast('⚠️ هذا العمل غير متوفر حالياً بجودة 1080p — جرّب عملاً آخر');
+    setTimeout(() => showToast(''), 3200);
+  } catch(err){
+    showToast('⚠️ تعذّر الاتصال بسيرفر البث الآن');
+    setTimeout(() => showToast(''), 3200);
+  }
+}
+
+async function openArdbSeries(it){
+  ARDB.openSeries = it;
+  ARDB.season = '1';
+  const root = document.getElementById('vipRoot');
+  if(!root) return;
+  root.innerHTML = `<div style="padding:36px 20px;text-align:center;color:#f97316;font-size:15px;font-weight:700">⏳ جاري تحميل حلقات ${esc(it.n)}...</div>`;
+  let meta = ARDB.metaCache[it.id];
+  if(!meta){
+    try {
+      const r = await fetch(`https://edge1.greentv.uk/vip/aradeb/meta/series/${encodeURIComponent(it.id)}`);
+      meta = await r.json();
+      if(meta && meta.ok) ARDB.metaCache[it.id] = meta;
+    } catch(e){ meta = null; }
+  }
+  const seasons = (meta && meta.seasons) ? meta.seasons : {};
+  const sKeys = Object.keys(seasons).sort((a,b) => Number(a) - Number(b));
+  if(!sKeys.length){
+    ARDB.openSeries = null;
+    showToast('⚠️ لم تُحمّل حلقات هذا المسلسل حالياً');
+    setTimeout(() => showToast(''), 3000);
+    renderVipHub();
+    return;
+  }
+  if(!seasons[ARDB.season]) ARDB.season = sKeys[0];
+  _renderArdbSeriesView(root, it, meta, sKeys);
+}
+
+function _renderArdbSeriesView(root, it, meta, sKeys){
+  const seasons = (meta && meta.seasons) ? meta.seasons : {};
+  const eps = seasons[ARDB.season] || [];
+  const sPills = sKeys.map(sk => `<button type="button" class="pill ${ARDB.season===sk?'on':''}" style="${ARDB.season===sk?'background:#f97316;color:#09090b;border-color:#fb923c':''}" onclick="ARDB.season='${escAttr(sk)}';_renderArdbSeriesView(document.getElementById('vipRoot'),ARDB.openSeries,ARDB.metaCache[ARDB.openSeries.id],${JSON.stringify(sKeys).replace(/"/g,'&quot;')})">الموسم ${sk} (${seasons[sk].length})</button>`).join('');
+  const epCards = eps.map(ep => {
+    const epTitle = `${it.n} - S${ep.s}E${ep.e}`;
+    const thumb = ep.thumb || it.p || '';
+    return `<div class="vposter" tabindex="0" onclick="playArdbStream('series','${escAttr(it.id)}',${ep.s},${ep.e},'${escAttr(epTitle)}')">
+      <div class="vposter-gen" style="--gh:${_genHue(it.n)}"><i>.ARDB</i><b>الحلقة ${ep.e}</b></div>
+      ${thumb ? `<img src="${escAttr(thumb)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="this.remove()"/>` : ''}
+      <span class="vposter-badge" style="z-index:2;background:#f97316;color:#09090b;font-weight:900">حلقة ${ep.e}</span>
+      <div class="vposter-info" style="z-index:2">
+        <div class="vposter-title">${esc(ep.title || ('الحلقة ' + ep.e))}</div>
+        <div class="vposter-sub">${esc(ep.runtime || ('الموسم ' + ep.s))}</div>
+      </div>
+    </div>`;
+  }).join('');
+  root.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;margin-bottom:14px;border-radius:14px;background:linear-gradient(135deg,rgba(249,115,22,.22),rgba(9,9,11,.96));border:1px solid rgba(249,115,22,.55)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <button type="button" class="pill on" style="background:#f97316;color:#09090b;border-color:#fb923c" onclick="ARDB.openSeries=null;renderVipHub()">◀ رجوع إلى .ARDB</button>
+      <div style="font-size:20px;font-weight:900;color:#fff">${esc(it.n)} <span style="color:#fb923c;font-size:14px">(${eps.length} حلقة)</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${sPills}</div>
+  </div>
+  <div class="vgrid">${epCards}</div>`;
+}
+
+function _renderVipArdbHub(root, q){
+  if(!ARDB.loaded){
+    loadArdbCatalog();
+    root.innerHTML = `<div style="padding:44px 20px;text-align:center;color:#f97316;font-size:16px;font-weight:800">⏳ جاري تحميل مكتبة .ARDB الكاملة (5,695 عمل)...</div>`;
+    return;
+  }
+  if(ARDB.openSeries && ARDB.metaCache[ARDB.openSeries.id]){
+    const m = ARDB.metaCache[ARDB.openSeries.id];
+    const sk = Object.keys(m.seasons || {}).sort((a,b) => Number(a) - Number(b));
+    if(sk.length){ _renderArdbSeriesView(root, ARDB.openSeries, m, sk); return; }
+  }
+  const all = ARDB.items || [];
+  const ql = (q || '').trim().toLowerCase();
+
+  if(VIP.railCat && _vipRailLists[VIP.railCat] && !ql){
+    const rc = _vipRailLists[VIP.railCat];
+    root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:${rc.color || '#f97316'}">
+      <button type="button" class="pill on" style="background:#f97316;color:#09090b" onclick="openVipRailCat('')">◀ رجوع إلى .ARDB</button>
+      <div class="tr-cat-bar-title">${esc(rc.title)} (${rc.items.length})</div>
+    </div>
+    <div class="vgrid">${rc.items.slice(0, 240).map(it => _ardbCardHtml(it, '')).join('')}</div>`;
+    return;
+  }
+
+  // Mosaic poster hero inspired by ar-dbase.com (.ARDB black + glowing orange dot & bar)
+  const mosaicImgs = all.filter(x => x.p).slice(0, 14).map(x => `<img src="${escAttr(x.p)}" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.22;filter:saturate(1.1)"/>`).join('');
+  const filters = [
+    { id:'all', lbl:'الكل' },
+    { id:'ramadan', lbl:'🌙 رمضان 2026' },
+    { id:'series', lbl:'📺 المسلسلات' },
+    { id:'movie', lbl:'🎬 الأفلام' },
+    { id:'turkish', lbl:'🇹🇷 التركي' },
+    { id:'theatre', lbl:'🎭 المسرحيات' },
+    { id:'kids', lbl:'🧸 كرتون وعائلي' },
+  ];
+  const fPills = filters.map(f => `<button type="button" class="pill ${ARDB.filter===f.id?'on':''}" style="${ARDB.filter===f.id?'background:#f97316;color:#09090b;border-color:#fb923c;font-weight:900':'background:rgba(9,9,11,.78);border-color:rgba(249,115,22,.4);color:#f8fafc'}" onclick="ARDB.filter='${f.id}';renderVipHub()">${f.lbl}</button>`).join('');
+
+  const hdr = `<div style="position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(249,115,22,.55);margin-bottom:18px;background:#09090b;box-shadow:0 10px 30px rgba(249,115,22,.16)">
+    <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;pointer-events:none">${mosaicImgs}</div>
+    <div style="position:relative;z-index:1;padding:18px 20px;background:linear-gradient(135deg,rgba(9,9,11,.94),rgba(28,15,5,.82) 55%,rgba(9,9,11,.95))">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1">
+            <span style="display:inline-flex;align-items:baseline;gap:4px"><b style="color:#fff;font-size:30px;font-weight:900;letter-spacing:1.5px;text-shadow:0 2px 16px rgba(249,115,22,.45)">ARDB</b><i style="width:9px;height:9px;border-radius:50%;background:#f97316;box-shadow:0 0 12px #f97316;display:inline-block"></i></span>
+            <span style="width:46px;height:3.5px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:4px"></span>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:900;color:#fff">دليلك الشامل لأحدث الأفلام والمسلسلات العربية والتركية</div>
+            <div style="font-size:12.5px;color:#fdba74;font-weight:700;margin-top:2px">${all.length.toLocaleString()} عمل كامل · مسلسلات · أفلام · رمضان 2026 · تركي · مسرحيات · كرتون</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">${fPills}</div>
+      </div>
+    </div>
+  </div>`;
+
+  const isKids = x => (x.g || []).some(g => /anim|family|kids|cartoon|كرتون|عائل|أطفال/i.test(g));
+  const matchF = x => {
+    if(ARDB.filter === 'ramadan') return (x.c || []).includes('ramadan');
+    if(ARDB.filter === 'series') return x.k === 's';
+    if(ARDB.filter === 'movie') return x.k === 'm';
+    if(ARDB.filter === 'turkish') return (x.c || []).includes('turkish_s') || (x.c || []).includes('turkish_m');
+    if(ARDB.filter === 'theatre') return (x.c || []).includes('theatre');
+    if(ARDB.filter === 'kids') return isKids(x);
+    return true;
+  };
+  const filtered = all.filter(x => matchF(x) && (!ql || String(x.n || '').toLowerCase().includes(ql)));
+
+  if(ql || ARDB.filter !== 'all'){
+    root.innerHTML = hdr + `<div class="vgrid">${filtered.slice(0, 180).map(it => _ardbCardHtml(it, '')).join('')}</div>`;
+    return;
+  }
+
+  _vipRailLists = {};
+  const moreTxt = 'عرض الكل ‹';
+  const rowHtml = (id, title, color, bg, cards, fullItems, isTop10) => {
+    if(!cards) return '';
+    const key = 'ardb::' + id;
+    const hasMore = !isTop10 && fullItems && fullItems.length > 0;
+    if(hasMore) _vipRailLists[key] = { title, color, items: fullItems };
+    const keyAttr = escAttr(key);
+    const hd = hasMore
+      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))">${esc(title)}<span class="tr-tag">${fullItems.length}</span><span class="sh-cat-more">${moreTxt}</span></button></div>`
+      : `<div class="sh-row-hd">${esc(title)}<span class="tr-tag">${isTop10 ? 'TOP 10' : (fullItems ? fullItems.length : '')}</span></div>`;
+    const moreCard = (hasMore && fullItems.length > 12)
+      ? `<div class="vposter sh-more-card" role="button" tabindex="0" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))"><b>${moreTxt}</b><small>${esc(title)} (${fullItems.length})</small></div>`
+      : '';
+    return `<div class="sh-row tr-row" style="--rc:${color};--rbg:${bg}">${hd}<div class="rail">${cards}${moreCard}</div></div>`;
+  };
+
+  const byTag = tag => all.filter(x => (x.c || []).includes(tag));
+  let html = hdr;
+
+  const top10 = [...byTag('ramadan').slice(0, 5), ...byTag('latest_ar_m').slice(0, 3), ...byTag('turkish_s').slice(0, 2)].filter(x => x.p).slice(0, 10);
+  if(top10.length){
+    html += rowHtml('top10', '🏆 Top 10 الأكثر مشاهدة على .ARDB', '#f97316',
+      'linear-gradient(135deg,rgba(249,115,22,.24),rgba(9,9,11,.92))',
+      top10.map((it, i) => `<div class="top10-wrap"><div class="top10-num">${i + 1}</div>${_ardbCardHtml(it, 'TOP ' + (i + 1))}</div>`).join(''), top10, true);
+  }
+
+  const rails = [
+    { id:'ramadan', t:'🌙 مسلسلات رمضان 2026', items:byTag('ramadan'), c:'#f59e0b', bg:'linear-gradient(135deg,rgba(245,158,11,.22),rgba(14,16,24,.90))' },
+    { id:'latest_s', t:'🆕 أحدث المسلسلات العربية', items:byTag('latest_ar_s'), c:'#10b981', bg:'linear-gradient(135deg,rgba(16,185,129,.20),rgba(14,16,24,.90))' },
+    { id:'latest_m', t:'🎬 أحدث الأفلام العربية', items:byTag('latest_ar_m'), c:'#f97316', bg:'linear-gradient(135deg,rgba(249,115,22,.20),rgba(14,16,24,.90))' },
+    { id:'turk_s', t:'🇹🇷 مسلسلات تركية · مترجم ومدبلج', items:byTag('turkish_s'), c:'#ec4899', bg:'linear-gradient(135deg,rgba(236,72,153,.20),rgba(14,16,24,.90))' },
+    { id:'turk_m', t:'🎬 أفلام تركية', items:byTag('turkish_m'), c:'#f43f5e', bg:'linear-gradient(135deg,rgba(244,63,94,.18),rgba(14,16,24,.90))' },
+    { id:'egy_s', t:'🇪🇬 مسلسلات مصرية', items:byTag('egyptian_s'), c:'#ef4444', bg:'linear-gradient(135deg,rgba(239,68,68,.18),rgba(14,16,24,.90))' },
+    { id:'egy_m', t:'🎞️ أفلام مصرية', items:byTag('egyptian_m'), c:'#fb923c', bg:'linear-gradient(135deg,rgba(251,146,60,.18),rgba(14,16,24,.90))' },
+    { id:'syr_s', t:'🇸🇾 مسلسلات سورية', items:byTag('syrian_s'), c:'#a855f7', bg:'linear-gradient(135deg,rgba(168,85,247,.18),rgba(14,16,24,.90))' },
+    { id:'gulf_s', t:'🌴 مسلسلات خليجية', items:byTag('gulf_s'), c:'#06b6d4', bg:'linear-gradient(135deg,rgba(6,182,212,.18),rgba(14,16,24,.90))' },
+    { id:'leb_s', t:'🇱🇧 مسلسلات لبنانية', items:byTag('lebanese_s'), c:'#e879f9', bg:'linear-gradient(135deg,rgba(232,121,249,.18),rgba(14,16,24,.90))' },
+    { id:'theatre', t:'🎭 مسرحيات عربية', items:byTag('theatre'), c:'#8b5cf6', bg:'linear-gradient(135deg,rgba(139,92,246,.18),rgba(14,16,24,.90))' },
+    { id:'kids', t:'🧸 كرتون وأنيميشن وعائلي', items:all.filter(isKids), c:'#38bdf8', bg:'linear-gradient(135deg,rgba(56,189,248,.18),rgba(14,16,24,.90))' },
+    { id:'all_s', t:'📺 كل مسلسلات .ARDB الكاملة', items:all.filter(x => x.k === 's'), c:'#f97316', bg:'linear-gradient(135deg,rgba(249,115,22,.16),rgba(14,16,24,.90))' },
+    { id:'all_m', t:'🎬 كل أفلام .ARDB الكاملة', items:all.filter(x => x.k === 'm'), c:'#fbbf24', bg:'linear-gradient(135deg,rgba(251,191,36,.16),rgba(14,16,24,.90))' },
+  ];
+
+  rails.forEach(r => {
+    if(r.items.length){
+      html += rowHtml(r.id, r.t, r.c, r.bg,
+        r.items.slice(0, 14).map(it => _ardbCardHtml(it, '')).join(''), r.items, false);
+    }
+  });
+  root.innerHTML = html;
+}
+
 function openVipRailCat(key){
   VIP.railCat = key || '';
   renderVipHub();
@@ -2735,14 +3001,15 @@ function renderVipHub(){
 
   if(pillsEl){
     const _tcNfCnt = (typeof _tcNetflixItems === 'function') ? _tcNetflixItems().length : 0;
+    const _ardbCnt = (typeof ARDB !== 'undefined' && ARDB.items && ARDB.items.length) ? ARDB.items.length : 5695;
     pillsEl.innerHTML = allPills.map((p, idx) => {
       const baseCnt = p.id === 'الكل' ? allEntries.length : allEntries.filter(it => _vipMatchCat(it, p.id)).length;
-      const cnt = p.id === 'Netflix' ? (baseCnt + _tcNfCnt) : baseCnt;
+      const cnt = p.id === 'Netflix' ? (baseCnt + _tcNfCnt) : (p.id === 'ARDB' ? _ardbCnt : baseCnt);
       const bg = p.bg || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].bg;
       const bd = p.bd || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].c;
       const glow = p.glow || 'rgba(245,158,11,.35)';
       const ic = p.ic || '★';
-      return `<button type="button" class="pill vip-cat-card ${VIP.cat===p.id?'on':''}" style="--vcbg:${bg};--vcbd:${bd};--vcglow:${glow}" onclick="VIP.cat=${JSON.stringify(p.id).replace(/"/g,'&quot;')};VIP.railCat='';renderVipHub()">
+      return `<button type="button" class="pill vip-cat-card ${VIP.cat===p.id?'on':''}" style="--vcbg:${bg};--vcbd:${bd};--vcglow:${glow}" onclick="VIP.cat=${JSON.stringify(p.id).replace(/"/g,'&quot;')};VIP.railCat='';if(VIP.cat==='ARDB'){ARDB.openSeries=null;}renderVipHub()">
         <span class="vc-top"><span class="vc-ic">${ic}</span><span class="vc-cnt">${cnt}</span></span>
         <span class="vc-lbl">${esc(p.label)}</span>
       </button>`;
@@ -2752,6 +3019,10 @@ function renderVipHub(){
   const q = (VIP.q || '').trim().toLowerCase();
   if(VIP.cat === 'Netflix'){
     _renderVipNetflixHub(root, allEntries.filter(it => _vipMatchCat(it, 'Netflix')), VIP.q);
+    return;
+  }
+  if(VIP.cat === 'ARDB'){
+    _renderVipArdbHub(root, VIP.q);
     return;
   }
   let list = allEntries.filter(it => {
@@ -2905,6 +3176,7 @@ function _renderVipNetflixHub(root, cloudNfList, q){
   }
   root.innerHTML = html;
 }
+
 
   // Dedicated NEW view shows strictly 2026 releases only
   if(VIP.cat === 'NEW' && !q){
