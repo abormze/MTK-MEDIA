@@ -2389,7 +2389,7 @@ function playVodUrl(title, pageUrl, keepModal){
     if(parts[1] === 'movie' || parts[1] === 'ep'){
       const _isMov = parts[1] === 'movie';
       const _lang = _isMov ? (parts[3] || (S.tab === 'hebrew' ? 'he' : 'ar')) : (parts[5] || (S.tab === 'hebrew' ? 'he' : 'ar'));
-      const _wantHe = (_lang === 'he' || S.tab === 'hebrew');
+      const _wantHe = (_lang === 'he' || S.tab === 'hebrew' || /[\u0590-\u05FF]/.test(title || ''));
       const _dbUrl = _isMov
         ? ('https://edge1.greentv.uk/vip/debrid/movie/' + encodeURIComponent(parts[2]))
         : ('https://edge1.greentv.uk/vip/debrid/tv/' + encodeURIComponent(parts[2]) + '?s=' + encodeURIComponent(parts[3] || '1') + '&e=' + encodeURIComponent(parts[4] || '1'));
@@ -2397,13 +2397,17 @@ function playVodUrl(title, pageUrl, keepModal){
         .then(r => r.ok ? r.json() : Promise.reject(r.status))
         .then(d => {
           if(d && d.ok && d.url){
-            let subs = Array.isArray(d.subs) ? d.subs.slice() : [];
+            let subs = Array.isArray(d.subs) ? d.subs.map(s => Object.assign({}, s)) : [];
             if(_wantHe && subs.length){
-              subs.sort((a, b) => (a.lang === 'he' ? -1 : b.lang === 'he' ? 1 : 0));
+              subs.sort((a, b) => (a.lang === 'he' ? -1 : b.lang === 'he' ? 1 : a.lang === 'en' ? -1 : b.lang === 'en' ? 1 : 0));
+              subs.forEach(s => {
+                if(s.lang === 'he' && s.url && !s.url.includes('lang=he')){
+                  s.url += (s.url.includes('?') ? '&' : '?') + 'lang=he';
+                }
+              });
             }
             const subFrag = subs.length ? ('#subs=' + encodeURIComponent(JSON.stringify(subs))) : '';
-            const heFrag = _wantHe ? (subFrag ? '&he_sub=1' : '#he_sub=1') : '';
-            playVodUrl(title, 'direct:' + d.url + subFrag + heFrag, keepModal);
+            playVodUrl(title, 'direct:' + d.url + subFrag, keepModal);
           } else {
             showToast('هذا العمل غير متوفر حالياً');
           }
