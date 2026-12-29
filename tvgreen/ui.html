@@ -671,6 +671,21 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="pager" id="shPager"></div>
   </div>
 
+  <!-- .ARDB PLATFORM -->
+  <div id="view-ardb" class="view">
+    <div class="sh-top" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" class="pill on" style="background:#f97316;color:#09090b;border-color:#fb923c;font-weight:900" onclick="closeArdbHub()">◀ رجوع</button>
+        <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1">
+          <span style="display:inline-flex;align-items:baseline;gap:3px"><b style="color:#fff;font-size:22px;font-weight:900;letter-spacing:.8px">ARDB</b><i style="width:7px;height:7px;border-radius:50%;background:#f97316;box-shadow:0 0 10px #f97316;display:inline-block"></i></span>
+          <span style="width:36px;height:3px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:3px"></span>
+        </div>
+      </div>
+      <input id="ardbSearch" class="search-inp" style="max-width:340px;direction:rtl" placeholder="ابحث في أفلام ومسلسلات .ARDB..." oninput="ARDB.q=this.value;ARDB.railCat='';ARDB.openSeries=null;renderArdbHub()"/>
+    </div>
+    <div id="ardbRoot"></div>
+  </div>
+
   <!-- PODCAST -->
   <div id="view-podcast" class="view">
     <div class="pod-wrap" id="podRoot"><div class="pod-sub">جاري تحميل مكتبة البودكاست العربي...</div></div>
@@ -2596,7 +2611,6 @@ const _VIP_PILL_CATS = [
   { id: 'الكل', ic: '★', label: 'الكل · VIP', bg: 'linear-gradient(135deg,#b45309,#f59e0b 55%,#78350f)', bd: '#fbbf24', glow: 'rgba(245,158,11,.45)' },
   { id: 'NEW', ic: '🆕', label: 'NEW · 2026', bg: 'linear-gradient(135deg,#047857,#10b981 55%,#064e3b)', bd: '#34d399', glow: 'rgba(16,185,129,.5)' },
   { id: 'Netflix', ic: 'N', label: 'NETFLIX', rx: /netflix|نتفلكس/i, bg: 'linear-gradient(135deg,#7f1d1d,#e50914 55%,#450a0a)', bd: '#ef4444', glow: 'rgba(229,9,20,.65)' },
-  { id: 'ARDB', ic: '<span style="display:inline-flex;align-items:baseline;gap:2px;font-weight:900;letter-spacing:.4px">ARDB<i style="width:6px;height:6px;border-radius:50%;background:#f97316;box-shadow:0 0 8px #f97316;display:inline-block"></i></span>', label: '.ARDB', bg: 'linear-gradient(135deg,#09090b,#231206 55%,#3b1a06)', bd: '#f97316', glow: 'rgba(249,115,22,.65)' },
   { id: 'أفلام', ic: '🎬', label: 'كل الأفلام', bg: 'linear-gradient(135deg,#991b1b,#e50914 55%,#450a0a)', bd: '#f87171', glow: 'rgba(229,9,20,.5)' },
   { id: 'مسلسلات', ic: '📺', label: 'كل المسلسلات', bg: 'linear-gradient(135deg,#6b21a8,#a855f7 55%,#3b0764)', bd: '#c084fc', glow: 'rgba(168,85,247,.5)' },
   { id: 'أفلام عربية', ic: '🎞️', label: 'أفلام عربية', rx: /أفلام عربية|عربي.*فيلم/i, kind: 'movie', bg: 'linear-gradient(135deg,#b91c1c,#ef4444 55%,#450a0a)', bd: '#fca5a5', glow: 'rgba(239,68,68,.45)' },
@@ -2680,35 +2694,72 @@ function _vipMatchCat(it, catId){
   return it.group === catId;
 }
 
-const ARDB = { items: [], loaded: false, loading: false, filter: 'all', openSeries: null, metaCache: {}, season: '1' };
+const ARDB = { items: [], loaded: false, loading: false, err: '', filter: 'all', q: '', railCat: '', backTab: 'series', openSeries: null, metaCache: {}, season: '1' };
 const _ARDB_BY_KEY = {};
+let _ardbRailLists = {};
 
-function loadArdbCatalog(){
-  if(ARDB.loaded || ARDB.loading) return;
+function loadArdbCatalog(force){
+  if(ARDB.loaded && !force) return;
+  if(ARDB.loading) return;
   ARDB.loading = true;
-  fetch('../vod/ardb_catalog.json?t=' + Math.floor(Date.now() / 300000))
-    .then(r => r.ok ? r.json() : null)
-    .then(d => {
+  ARDB.err = '';
+  const bust = '?t=' + Math.floor(Date.now() / 300000);
+  const urls = [
+    'https://raw.githubusercontent.com/abormze/MTK-MEDIA/main/vod/ardb_catalog.json' + bust,
+    'https://abormze.github.io/MTK-MEDIA/vod/ardb_catalog.json' + bust,
+    '../vod/ardb_catalog.json' + bust
+  ];
+  const tryIdx = (i) => {
+    if(i >= urls.length){
       ARDB.loading = false;
-      if(d && Array.isArray(d.items)){
-        ARDB.items = d.items;
-        ARDB.loaded = true;
-        d.items.forEach(x => { _ARDB_BY_KEY[x.k + ':' + x.id] = x; });
-        if(VIP.cat === 'ARDB') renderVipHub();
-      }
-    })
-    .catch(() => { ARDB.loading = false; });
+      ARDB.err = 'تعذّر تحميل مكتبة .ARDB — اضغط لإعادة المحاولة';
+      if(S && S.tab === 'ardb') renderArdbHub();
+      return;
+    }
+    fetch(urls[i])
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+      .then(d => {
+        if(d && Array.isArray(d.items) && d.items.length){
+          ARDB.loading = false;
+          ARDB.items = d.items;
+          ARDB.loaded = true;
+          d.items.forEach(x => { _ARDB_BY_KEY[x.k + ':' + x.id] = x; });
+          if(S && S.tab === 'ardb') renderArdbHub();
+          return;
+        }
+        tryIdx(i + 1);
+      })
+      .catch(() => tryIdx(i + 1));
+  };
+  tryIdx(0);
 }
 
 function openArdbHub(){
-  VIP.cat = 'ARDB';
-  VIP.railCat = '';
+  if(S && S.tab && S.tab !== 'ardb') ARDB.backTab = S.tab;
   ARDB.openSeries = null;
+  ARDB.railCat = '';
   ARDB.filter = 'all';
+  ARDB.q = '';
+  const inp = document.getElementById('ardbSearch');
+  if(inp) inp.value = '';
   loadArdbCatalog();
-  switchTab('vip');
-  renderVipHub();
-  const root = document.getElementById('vipRoot');
+  switchTab('ardb');
+  renderArdbHub();
+  const root = document.getElementById('ardbRoot');
+  if(root) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeArdbHub(){
+  if(ARDB.openSeries){ ARDB.openSeries = null; renderArdbHub(); return; }
+  if(ARDB.railCat){ ARDB.railCat = ''; renderArdbHub(); return; }
+  const backTab = ARDB.backTab || 'series';
+  switchTab(backTab);
+}
+
+function openArdbRailCat(key){
+  ARDB.railCat = key || '';
+  renderArdbHub();
+  const root = document.getElementById('ardbRoot');
   if(root) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -2764,14 +2815,28 @@ async function playArdbStream(kind, idVal, s, e, title){
 async function openArdbSeries(it){
   ARDB.openSeries = it;
   ARDB.season = '1';
-  const root = document.getElementById('vipRoot');
+  const root = document.getElementById('ardbRoot');
   if(!root) return;
   root.innerHTML = `<div style="padding:36px 20px;text-align:center;color:#f97316;font-size:15px;font-weight:700">⏳ جاري تحميل حلقات ${esc(it.n)}...</div>`;
   let meta = ARDB.metaCache[it.id];
   if(!meta){
     try {
-      const r = await fetch(`https://edge1.greentv.uk/vip/aradeb/meta/series/${encodeURIComponent(it.id)}`);
-      meta = await r.json();
+      const idStr = String(it.id || '');
+      if(idStr.startsWith('tmdb:')){
+        const tid = idStr.slice(5);
+        const r = await fetch('https://panel.greentv.uk/api/v1/vidsrc/tv/' + encodeURIComponent(tid) + '?lang=ar');
+        const d = await r.json();
+        const seasons = {};
+        for(const ep of (d && d.episodes ? d.episodes : [])){
+          const sk = String(ep.season || 1);
+          if(!seasons[sk]) seasons[sk] = [];
+          seasons[sk].push({ s: Number(ep.season || 1), e: Number(ep.episode || 1), title: ep.title || ('الحلقة ' + (ep.episode || 1)), thumb: it.p || '', runtime: '' });
+        }
+        if(Object.keys(seasons).length) meta = { ok: true, id: idStr, name: it.n, seasons };
+      } else {
+        const r = await fetch(`https://edge1.greentv.uk/vip/aradeb/meta/series/${encodeURIComponent(idStr)}`);
+        meta = await r.json();
+      }
       if(meta && meta.ok) ARDB.metaCache[it.id] = meta;
     } catch(e){ meta = null; }
   }
@@ -2781,7 +2846,7 @@ async function openArdbSeries(it){
     ARDB.openSeries = null;
     showToast('⚠️ لم تُحمّل حلقات هذا المسلسل حالياً');
     setTimeout(() => showToast(''), 3000);
-    renderVipHub();
+    renderArdbHub();
     return;
   }
   if(!seasons[ARDB.season]) ARDB.season = sKeys[0];
@@ -2791,7 +2856,7 @@ async function openArdbSeries(it){
 function _renderArdbSeriesView(root, it, meta, sKeys){
   const seasons = (meta && meta.seasons) ? meta.seasons : {};
   const eps = seasons[ARDB.season] || [];
-  const sPills = sKeys.map(sk => `<button type="button" class="pill ${ARDB.season===sk?'on':''}" style="${ARDB.season===sk?'background:#f97316;color:#09090b;border-color:#fb923c':''}" onclick="ARDB.season='${escAttr(sk)}';_renderArdbSeriesView(document.getElementById('vipRoot'),ARDB.openSeries,ARDB.metaCache[ARDB.openSeries.id],${JSON.stringify(sKeys).replace(/"/g,'&quot;')})">الموسم ${sk} (${seasons[sk].length})</button>`).join('');
+  const sPills = sKeys.map(sk => `<button type="button" class="pill ${ARDB.season===sk?'on':''}" style="${ARDB.season===sk?'background:#f97316;color:#09090b;border-color:#fb923c':''}" onclick="ARDB.season='${escAttr(sk)}';_renderArdbSeriesView(document.getElementById('ardbRoot'),ARDB.openSeries,ARDB.metaCache[ARDB.openSeries.id],${JSON.stringify(sKeys).replace(/"/g,'&quot;')})">الموسم ${sk} (${seasons[sk].length})</button>`).join('');
   const epCards = eps.map(ep => {
     const epTitle = `${it.n} - S${ep.s}E${ep.e}`;
     const thumb = ep.thumb || it.p || '';
@@ -2807,7 +2872,7 @@ function _renderArdbSeriesView(root, it, meta, sKeys){
   }).join('');
   root.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;margin-bottom:14px;border-radius:14px;background:linear-gradient(135deg,rgba(249,115,22,.22),rgba(9,9,11,.96));border:1px solid rgba(249,115,22,.55)">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <button type="button" class="pill on" style="background:#f97316;color:#09090b;border-color:#fb923c" onclick="ARDB.openSeries=null;renderVipHub()">◀ رجوع إلى .ARDB</button>
+      <button type="button" class="pill on" style="background:#f97316;color:#09090b;border-color:#fb923c" onclick="ARDB.openSeries=null;renderArdbHub()">◀ رجوع إلى .ARDB</button>
       <div style="font-size:20px;font-weight:900;color:#fff">${esc(it.n)} <span style="color:#fb923c;font-size:14px">(${eps.length} حلقة)</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${sPills}</div>
@@ -2815,8 +2880,14 @@ function _renderArdbSeriesView(root, it, meta, sKeys){
   <div class="vgrid">${epCards}</div>`;
 }
 
-function _renderVipArdbHub(root, q){
+function renderArdbHub(){
+  const root = document.getElementById('ardbRoot');
+  if(!root) return;
   if(!ARDB.loaded){
+    if(ARDB.err){
+      root.innerHTML = `<div style="padding:44px 20px;text-align:center"><div style="color:#fb923c;font-size:15px;font-weight:800;margin-bottom:12px">${esc(ARDB.err)}</div><button type="button" class="pill on" style="background:#f97316;color:#09090b" onclick="loadArdbCatalog(true);renderArdbHub()">إعادة المحاولة</button></div>`;
+      return;
+    }
     loadArdbCatalog();
     root.innerHTML = `<div style="padding:44px 20px;text-align:center;color:#f97316;font-size:16px;font-weight:800">⏳ جاري تحميل مكتبة .ARDB الكاملة (5,695 عمل)...</div>`;
     return;
@@ -2827,12 +2898,12 @@ function _renderVipArdbHub(root, q){
     if(sk.length){ _renderArdbSeriesView(root, ARDB.openSeries, m, sk); return; }
   }
   const all = ARDB.items || [];
-  const ql = (q || '').trim().toLowerCase();
+  const ql = (ARDB.q || '').trim().toLowerCase();
 
-  if(VIP.railCat && _vipRailLists[VIP.railCat] && !ql){
-    const rc = _vipRailLists[VIP.railCat];
+  if(ARDB.railCat && _ardbRailLists[ARDB.railCat] && !ql){
+    const rc = _ardbRailLists[ARDB.railCat];
     root.innerHTML = `<div class="tr-cat-bar" style="display:flex;margin-bottom:14px;--rc:${rc.color || '#f97316'}">
-      <button type="button" class="pill on" style="background:#f97316;color:#09090b" onclick="openVipRailCat('')">◀ رجوع إلى .ARDB</button>
+      <button type="button" class="pill on" style="background:#f97316;color:#09090b" onclick="openArdbRailCat('')">◀ رجوع إلى .ARDB</button>
       <div class="tr-cat-bar-title">${esc(rc.title)} (${rc.items.length})</div>
     </div>
     <div class="vgrid">${rc.items.slice(0, 240).map(it => _ardbCardHtml(it, '')).join('')}</div>`;
@@ -2850,7 +2921,7 @@ function _renderVipArdbHub(root, q){
     { id:'theatre', lbl:'🎭 المسرحيات' },
     { id:'kids', lbl:'🧸 كرتون وعائلي' },
   ];
-  const fPills = filters.map(f => `<button type="button" class="pill ${ARDB.filter===f.id?'on':''}" style="${ARDB.filter===f.id?'background:#f97316;color:#09090b;border-color:#fb923c;font-weight:900':'background:rgba(9,9,11,.78);border-color:rgba(249,115,22,.4);color:#f8fafc'}" onclick="ARDB.filter='${f.id}';renderVipHub()">${f.lbl}</button>`).join('');
+  const fPills = filters.map(f => `<button type="button" class="pill ${ARDB.filter===f.id?'on':''}" style="${ARDB.filter===f.id?'background:#f97316;color:#09090b;border-color:#fb923c;font-weight:900':'background:rgba(9,9,11,.78);border-color:rgba(249,115,22,.4);color:#f8fafc'}" onclick="ARDB.filter='${f.id}';renderArdbHub()">${f.lbl}</button>`).join('');
 
   const hdr = `<div style="position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(249,115,22,.55);margin-bottom:18px;background:#09090b;box-shadow:0 10px 30px rgba(249,115,22,.16)">
     <div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;pointer-events:none">${mosaicImgs}</div>
@@ -2888,19 +2959,19 @@ function _renderVipArdbHub(root, q){
     return;
   }
 
-  _vipRailLists = {};
+  _ardbRailLists = {};
   const moreTxt = 'عرض الكل ‹';
   const rowHtml = (id, title, color, bg, cards, fullItems, isTop10) => {
     if(!cards) return '';
     const key = 'ardb::' + id;
     const hasMore = !isTop10 && fullItems && fullItems.length > 0;
-    if(hasMore) _vipRailLists[key] = { title, color, items: fullItems };
+    if(hasMore) _ardbRailLists[key] = { title, color, items: fullItems };
     const keyAttr = escAttr(key);
     const hd = hasMore
-      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))">${esc(title)}<span class="tr-tag">${fullItems.length}</span><span class="sh-cat-more">${moreTxt}</span></button></div>`
+      ? `<div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" data-cat="${keyAttr}" onclick="openArdbRailCat(this.getAttribute('data-cat'))">${esc(title)}<span class="tr-tag">${fullItems.length}</span><span class="sh-cat-more">${moreTxt}</span></button></div>`
       : `<div class="sh-row-hd">${esc(title)}<span class="tr-tag">${isTop10 ? 'TOP 10' : (fullItems ? fullItems.length : '')}</span></div>`;
     const moreCard = (hasMore && fullItems.length > 12)
-      ? `<div class="vposter sh-more-card" role="button" tabindex="0" data-cat="${keyAttr}" onclick="openVipRailCat(this.getAttribute('data-cat'))"><b>${moreTxt}</b><small>${esc(title)} (${fullItems.length})</small></div>`
+      ? `<div class="vposter sh-more-card" role="button" tabindex="0" data-cat="${keyAttr}" onclick="openArdbRailCat(this.getAttribute('data-cat'))"><b>${moreTxt}</b><small>${esc(title)} (${fullItems.length})</small></div>`
       : '';
     return `<div class="sh-row tr-row" style="--rc:${color};--rbg:${bg}">${hd}<div class="rail">${cards}${moreCard}</div></div>`;
   };
@@ -3001,15 +3072,14 @@ function renderVipHub(){
 
   if(pillsEl){
     const _tcNfCnt = (typeof _tcNetflixItems === 'function') ? _tcNetflixItems().length : 0;
-    const _ardbCnt = (typeof ARDB !== 'undefined' && ARDB.items && ARDB.items.length) ? ARDB.items.length : 5695;
     pillsEl.innerHTML = allPills.map((p, idx) => {
       const baseCnt = p.id === 'الكل' ? allEntries.length : allEntries.filter(it => _vipMatchCat(it, p.id)).length;
-      const cnt = p.id === 'Netflix' ? (baseCnt + _tcNfCnt) : (p.id === 'ARDB' ? _ardbCnt : baseCnt);
+      const cnt = p.id === 'Netflix' ? (baseCnt + _tcNfCnt) : baseCnt;
       const bg = p.bg || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].bg;
       const bd = p.bd || _VIP_FALLBACK_COLORS[idx % _VIP_FALLBACK_COLORS.length].c;
       const glow = p.glow || 'rgba(245,158,11,.35)';
       const ic = p.ic || '★';
-      return `<button type="button" class="pill vip-cat-card ${VIP.cat===p.id?'on':''}" style="--vcbg:${bg};--vcbd:${bd};--vcglow:${glow}" onclick="VIP.cat=${JSON.stringify(p.id).replace(/"/g,'&quot;')};VIP.railCat='';if(VIP.cat==='ARDB'){ARDB.openSeries=null;}renderVipHub()">
+      return `<button type="button" class="pill vip-cat-card ${VIP.cat===p.id?'on':''}" style="--vcbg:${bg};--vcbd:${bd};--vcglow:${glow}" onclick="VIP.cat=${JSON.stringify(p.id).replace(/"/g,'&quot;')};VIP.railCat='';renderVipHub()">
         <span class="vc-top"><span class="vc-ic">${ic}</span><span class="vc-cnt">${cnt}</span></span>
         <span class="vc-lbl">${esc(p.label)}</span>
       </button>`;
@@ -3019,10 +3089,6 @@ function renderVipHub(){
   const q = (VIP.q || '').trim().toLowerCase();
   if(VIP.cat === 'Netflix'){
     _renderVipNetflixHub(root, allEntries.filter(it => _vipMatchCat(it, 'Netflix')), VIP.q);
-    return;
-  }
-  if(VIP.cat === 'ARDB'){
-    _renderVipArdbHub(root, VIP.q);
     return;
   }
   let list = allEntries.filter(it => {
@@ -6343,6 +6409,11 @@ function escAttr(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\
       if(S && S.tab === "hebrew" && S.trCat && S.trCat.heb){ closeTrCat('heb'); return; }
       if(S && S.tab === "series" && S.ruShowId){ openRuShow(''); return; }
       if(S && S.tab === "series" && S.irShowId){ openIrShow(''); return; }
+      if(S && S.tab === "ardb"){
+        closeArdbHub();
+        if(S.tab !== "ardb") setFocus(document.querySelector(`.nav-item[data-tab="${S.tab}"]`) || document.querySelector(".nav-item.on"));
+        return;
+      }
       if(S && S.tab === "shahid"){
         if(S.shCat){ closeShCat(); return; }
         const backTab = S._prevTab || "series";
