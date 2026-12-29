@@ -2241,6 +2241,25 @@ function openYtOverlay(title, vid){
   const isHe = (S.tab === 'hebrew') || /[\u0590-\u05FF]/.test(title || '');
   openEmbedOverlay(title, `https://panel.greentv.uk/yt/${encodeURIComponent(vid)}?he=${isHe?1:0}`);
 }
+function _normUpgradeTitle(s){
+  return String(s || '').toLowerCase().replace(/[\u0591-\u05C7\u064B-\u065F]/g, '').replace(/[—–\-:|·]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function _findLb1Upgrade(title, u){
+  if(!u || u.startsWith('vip:') || u.startsWith('direct:') || u.startsWith('vidsrc:')) return null;
+  const nt = _normUpgradeTitle(title);
+  if(!nt) return null;
+  if(typeof VIP !== 'undefined' && Array.isArray(VIP.items) && VIP.items.length){
+    const hit = VIP.items.find(x => _normUpgradeTitle(x && x.name) === nt);
+    if(hit && hit.id) return { kind: 'vip', id: hit.id };
+  }
+  if(/iwaatch\.com/i.test(u)){
+    const base = _normUpgradeTitle(String(title || '').replace(/\s*\(\d{4}\)\s*$/, ''));
+    const pool = [...(S.vsHeMovies || []), ...(S.churrosVip || []).filter(x => x.kind === 'movie')].filter(_isItemHealthy);
+    const hitM = pool.find(x => x.tmdb_id && (_normUpgradeTitle(x.name) === base || _normUpgradeTitle(x.en_name || x.orig_name) === base));
+    if(hitM) return { kind: 'debrid_movie', tmdb_id: hitM.tmdb_id };
+  }
+  return null;
+}
 function playVodUrl(title, pageUrl, keepModal){
   _cancelUpNext();
   if(!keepModal) closeEpModal();
@@ -2250,6 +2269,11 @@ function playVodUrl(title, pageUrl, keepModal){
     if(qi >= 0) window._epQueue.idx = qi;
   }
   _recordTaste({ name: title, pageUrl: u, group: S.tab });
+  const _upg = _findLb1Upgrade(title, u);
+  if(_upg){
+    if(_upg.kind === 'vip'){ playVipItem(title, _upg.id, null); return; }
+    if(_upg.kind === 'debrid_movie'){ u = 'vidsrc:movie:' + _upg.tmdb_id + ':he'; }
+  }
   if(u.startsWith('vip:')){
     playVipItem(title, u.slice(4), null);
     return;
@@ -5491,6 +5515,7 @@ function renderHebrewSection(){
   loadTurkish123Catalog();
   loadVidsrcHeCatalog();
   loadExpressDiziCatalog();
+  if(typeof loadVipCatalog === 'function' && !VIP.loaded && !VIP.loading) loadVipCatalog();
   renderHebrewPills();
   renderHebrewGenres();
   renderHebrewGrid();
