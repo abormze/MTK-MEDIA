@@ -279,13 +279,32 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 .set-btn.danger{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.5);color:#34D399}
 
 @media (max-width:780px){
-  .topbar{padding:0 12px;height:52px}
-  .nav{justify-content:flex-start;gap:14px}
-  .view{padding:12px 14px 20px}
-  .hero{height:245px;padding:18px}
-  .hero-title{font-size:24px}
+  .topbar{padding:0 10px;height:52px;gap:8px}
+  .nav{justify-content:flex-start;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav::-webkit-scrollbar{display:none}
+  .view{padding:12px 12px 24px}
+  .hero{height:245px;padding:16px}
+  .hero-title{font-size:22px}
   .live-cats-card{width:175px}
   .live-list-card{width:220px}
+}
+@media (max-width:640px) and (orientation:portrait){
+  .topbar{height:50px;padding:0 8px}
+  .brand-txt{font-size:15px}
+  .nav-item{font-size:12.5px;padding:5px 9px}
+  .hero,.sh-hero{height:auto!important;min-height:220px;padding:16px 14px!important}
+  .hero-title,.sh-hero-title{font-size:20px!important}
+  .hero-desc,.sh-hero-desc{font-size:12.5px!important;-webkit-line-clamp:3}
+  .live-shell{flex-direction:column;height:auto;overflow-y:auto}
+  .live-cats-card,.live-list-card{width:100%!important;max-height:240px}
+  .live-stage{min-height:220px;order:-1}
+  .grid,.sh-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:10px!important}
+  .vposter{flex:0 0 124px;height:186px}
+  .top10-wrap .vposter{width:124px;height:186px}
+  .top10-num{font-size:72px;margin-right:-12px}
+  .match-card{flex:0 0 250px}
+  .sh-bar{flex-wrap:wrap;gap:8px}
+  .sh-search{width:100%!important;min-width:0!important}
 }
 
 /* Android TV Remote Focus Ring (Zero-Lag) */
