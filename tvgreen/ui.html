@@ -648,7 +648,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <input id="nftgSearch" class="search-inp" style="max-width:300px;margin:0;direction:rtl" placeholder="ابحث في أفلام ومسلسلات NETFLIX..." oninput="NFTG.q=this.value;NFTG.page=1;renderNfTgHub()"/>
-        <button class="pill" style="border-color:rgba(229,9,20,.65);color:#ff4d55" onclick="loadNfTgHub(true)">↻ تحديث</button>
+        <button id="nftgRefreshBtn" class="pill" style="border-color:rgba(229,9,20,.65);color:#ff4d55" onclick="loadNfTgHub(true)">↻ تحديث</button>
       </div>
     </div>
     <div class="sh-hero" id="nftgHero" style="display:none"></div>
@@ -2710,8 +2710,14 @@ function loadNfTgHub(force){
   if(NFTG.loaded && !force){ renderNfTgHub(); return; }
   NFTG.loading = true;
   const root = document.getElementById('nftgRoot');
+  const btn = document.getElementById('nftgRefreshBtn');
   if(root && !NFTG.loaded) root.innerHTML = '<div class="empty">جاري تحميل مكتبة NETFLIX...</div>';
-  if(force && typeof showToast === 'function') showToast('جاري تحديث مكتبة NETFLIX...');
+  if(btn && force){
+    btn.disabled = true;
+    btn.style.color = '#fbbf24';
+    btn.style.borderColor = '#fbbf24';
+    btn.textContent = '⟳ جاري التحديث...';
+  }
   const url = 'https://edge1.greentv.uk/vip/netflix_tg.json?' + (force ? 'refresh=1&' : '') + 't=' + Date.now();
   fetch(url, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
@@ -2721,14 +2727,38 @@ function loadNfTgHub(force){
       NFTG.loaded = true;
       NFTG.loading = false;
       renderNfTgHub();
-      if(force && typeof showToast === 'function'){
-        const eps = NFTG.series.reduce((a, s) => a + (s.ep_count || s.episodes.length), 0);
-        showToast(`تم التحديث: ${NFTG.movies.length} فيلم • ${NFTG.series.length} مسلسل (${eps} حلقة)`);
+      if(btn && force){
+        btn.disabled = false;
+        btn.style.color = '#4ade80';
+        btn.style.borderColor = '#22c55e';
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2,'0');
+        const mm = String(now.getMinutes()).padStart(2,'0');
+        btn.textContent = `✓ تم التحديث (${hh}:${mm})`;
+        setTimeout(() => {
+          if(btn && !NFTG.loading){
+            btn.style.color = '#ff4d55';
+            btn.style.borderColor = 'rgba(229,9,20,.65)';
+            btn.textContent = '↻ تحديث';
+          }
+        }, 3500);
       }
     })
     .catch(() => {
       NFTG.loading = false;
-      if(force && typeof showToast === 'function') showToast('تعذّر التحديث — حاول مجدداً');
+      if(btn && force){
+        btn.disabled = false;
+        btn.style.color = '#f87171';
+        btn.style.borderColor = '#ef4444';
+        btn.textContent = '✕ حاول مجدداً';
+        setTimeout(() => {
+          if(btn && !NFTG.loading){
+            btn.style.color = '#ff4d55';
+            btn.style.borderColor = 'rgba(229,9,20,.65)';
+            btn.textContent = '↻ تحديث';
+          }
+        }, 3000);
+      }
       if(root && !NFTG.loaded) root.innerHTML = '<div class="empty">تعذّر تحميل مكتبة NETFLIX — اضغط ↻ تحديث</div>';
     });
 }
