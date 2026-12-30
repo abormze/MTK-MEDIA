@@ -3,10 +3,21 @@
   "name": "Formula 1 · أحدث ملخصات السباقات والتصفيات (NEW)",
   "creator": "Formula 1 Official · تحديث يومي تلقائي",
   "category": "NEW · أحدث السباقات",
-  "avatar": "https://i.ytimg.com/vi/vEg5tEG0kSw/hqdefault.jpg",
-  "updated_at": "2026-12-30T13:30:16Z",
+  "avatar": "https://i.ytimg.com/vi/GezVhhDOAfI/hqdefault.jpg",
+  "updated_at": "2026-12-30T23:11:22Z",
   "episode_count": 6,
   "episodes": [
+    {
+      "id": "GezVhhDOAfI",
+      "vid": "GezVhhDOAfI",
+      "title": "ALL Race Highlights From The 2026 F2 Season!",
+      "url": "yt:GezVhhDOAfI",
+      "thumb": "https://i.ytimg.com/vi/GezVhhDOAfI/hqdefault.jpg",
+      "duration": "4:12:43",
+      "duration_sec": 15163,
+      "published": "",
+      "rank": 0
+    },
     {
       "id": "vEg5tEG0kSw",
       "vid": "vEg5tEG0kSw",
@@ -16,7 +27,7 @@
       "duration": "3:04:44",
       "duration_sec": 11084,
       "published": "",
-      "rank": 0
+      "rank": 1
     },
     {
       "id": "eDNx6UaAM0Q",
@@ -27,7 +38,7 @@
       "duration": "13:00",
       "duration_sec": 780,
       "published": "",
-      "rank": 1
+      "rank": 2
     },
     {
       "id": "9IZhWJIVIOo",
@@ -38,7 +49,7 @@
       "duration": "12:22",
       "duration_sec": 742,
       "published": "",
-      "rank": 2
+      "rank": 3
     },
     {
       "id": "tanMSD59hc8",
@@ -49,7 +60,7 @@
       "duration": "12:43",
       "duration_sec": 763,
       "published": "",
-      "rank": 3
+      "rank": 4
     },
     {
       "id": "AZ_fHCThJtE",
@@ -59,17 +70,6 @@
       "thumb": "https://i.ytimg.com/vi/AZ_fHCThJtE/hqdefault.jpg",
       "duration": "15:56",
       "duration_sec": 956,
-      "published": "",
-      "rank": 4
-    },
-    {
-      "id": "LRkncdPXkcw",
-      "vid": "LRkncdPXkcw",
-      "title": "Drivers React After The Race | 2026 Abu Dhabi Grand Prix",
-      "url": "yt:LRkncdPXkcw",
-      "thumb": "https://i.ytimg.com/vi/LRkncdPXkcw/hqdefault.jpg",
-      "duration": "12:48",
-      "duration_sec": 768,
       "published": "",
       "rank": 5
     }
