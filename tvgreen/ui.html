@@ -725,12 +725,13 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
   <!-- .ARDB PLATFORM -->
   <div id="view-ardb" class="view" style="--p:#f97316;--p2:#fb923c;--pglow:rgba(249,115,22,.45)">
     <div class="sh-top" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
-      <div style="display:flex;align-items:center;gap:12px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
         <button type="button" class="pill on" style="background:#f97316;color:#09090b;border-color:#fb923c;font-weight:900" onclick="closeArdbHub()">◀ رجوع</button>
         <div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1">
           <span style="display:inline-flex;align-items:baseline;gap:3px"><b style="color:#fff;font-size:24px;font-weight:900;letter-spacing:.8px">ARDB</b><i style="width:8px;height:8px;border-radius:50%;background:#f97316;box-shadow:0 0 10px #f97316;display:inline-block"></i></span>
           <span style="width:38px;height:3px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:3px"></span>
         </div>
+        <button type="button" class="pill on" style="background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;border-color:#fb923c;font-weight:900" onclick="openArdbNewHub()">🔥 NEW اليومي (حلقات يومية)</button>
       </div>
       <input id="ardbSearch" class="search-inp" style="max-width:340px;direction:rtl" placeholder="ابحث في أفلام ومسلسلات .ARDB..." oninput="ARDB.q=this.value;S.ardbPage=1;ARDB.openSeries=null;renderArdbGrid()"/>
     </div>
@@ -884,7 +885,6 @@ try { const _sm = localStorage.getItem('mtk_shahid_map_v1'); if(_sm) SHAHID_MAP 
 const PLAT_DEFS = [
   {id:'netflix',   name:'NETFLIX',     ar:'نتفلكس',      bg:'radial-gradient(circle at 30% 25%,#23090c,#09090d 72%)', html:'<span style="color:#e50914;font-size:32px;font-weight:900;letter-spacing:-1px;text-shadow:0 2px 12px rgba(229,9,20,.65)">N</span>'},
   {id:'ardb',      name:'.ARDB',       ar:'ARDB عربي وتركي', bg:'radial-gradient(circle at 30% 25%,#2a1606,#09090b 72%)', html:'<div style="display:flex;flex-direction:column;align-items:center;line-height:1"><span style="display:inline-flex;align-items:baseline;gap:2px"><b style="color:#fff;font-size:15px;font-weight:900;letter-spacing:.3px">ARDB</b><i style="width:6px;height:6px;border-radius:50%;background:#f97316;box-shadow:0 0 8px #f97316;display:inline-block"></i></span><span style="width:26px;height:3px;border-radius:99px;background:linear-gradient(90deg,#f97316,#fb923c);margin-top:3px"></span></div>'},
-  {id:'ardb_new',  name:'NEW اليومي',  ar:'تحديثات يومية',   bg:'linear-gradient(135deg,#ef4444,#f97316)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1;letter-spacing:.4px">NEW</span><span style="color:#fff7ed;font-size:10px;font-weight:800;margin-top:2px">يومي LIVE</span>'},
   {id:'shahid',    name:'Shahid VIP',  ar:'شاهد VIP',    bg:'linear-gradient(135deg,#00e084,#00a862)', html:'<div style="display:flex;gap:3px;margin-bottom:3px"><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span></div><span style="color:#fff;font-size:11px;font-weight:900;letter-spacing:.3px">SHAHID</span>'},
   {id:'shahid_new', name:'Shahid New', ar:'شاهد new', bg:'linear-gradient(135deg,#00e084,#00a862)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">NEW</span><span style="color:#eafff5;font-size:11px;font-weight:800">شاهد</span>'},
   {id:'hbomax',    name:'HBO Max',     ar:'HBO Max',     bg:'radial-gradient(circle at 30% 25%,#3b146b,#12071f 75%)', html:'<span style="color:#fff;font-size:16px;font-weight:900;line-height:1">HBO</span><span style="color:#c084fc;font-size:12px;font-weight:800;line-height:1">max</span>'},
@@ -1920,6 +1920,7 @@ function onVodLoaded(jsonStr){
   _mergeExpressDiziAr();
   _tabDirty.home = _tabDirty.movies = _tabDirty.series = _tabDirty.fav = true;
   _renderActiveTabIfDirty();
+  if(S.tab === 'daily-new') renderDailyNewHub();
 }
 
 function onWatchState(cwStr, tasteStr){
@@ -2606,7 +2607,8 @@ function _dailyNewData(){
   const allMov = (S.movies || []).filter(okImg);
   const newSer = dedup([
     ...allSer.filter(x => x.group === 'حلقات جديدة · New'),
-    ...allSer.filter(x => !isKidsGroup(x.group) && /2026|2025/.test(String(x.name || '') + ' ' + String(x.group || ''))),
+    ...allSer.filter(x => !isKidsGroup(x.group) && /2026|2025|رمضان|جديد|new/i.test(String(x.name || '') + ' ' + String(x.group || ''))),
+    ...allSer.filter(x => !isKidsGroup(x.group)).slice(0, 80),
   ]).slice(0, 120);
   const newMov = dedup([
     ...allMov.filter(x => !isKidsGroup(x.group) && /2026|2025/.test(String(x.name || '') + ' ' + String(x.group || ''))),
