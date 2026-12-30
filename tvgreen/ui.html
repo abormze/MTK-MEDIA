@@ -465,6 +465,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
       <button class="nav-item" data-tab="nftg" onclick="switchTab('nftg')" style="background:linear-gradient(135deg,#991b1b,#e50914);color:#fff;font-weight:900;border-color:#ef4444;letter-spacing:.7px">NETFLIX</button>
+      <button class="nav-item" data-tab="ardb-new" onclick="openArdbNewHub()" style="background:linear-gradient(135deg,#ea580c,#ef4444);color:#fff;font-weight:900;border-color:#fb923c;letter-spacing:.5px">🔥 NEW</button>
       <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
       <button class="nav-item" data-tab="programs" onclick="switchTab('programs')">برامج ومسرح</button>
       <button class="nav-item" data-tab="wrestling" onclick="switchTab('wrestling')">WWE · UFC</button>
@@ -2578,7 +2579,9 @@ function loadNfTgHub(force){
   NFTG.loading = true;
   const root = document.getElementById('nftgRoot');
   if(root && !NFTG.loaded) root.innerHTML = '<div class="empty">جاري تحميل مكتبة NETFLIX...</div>';
-  fetch('https://edge1.greentv.uk/vip/netflix_tg.json?t=' + Date.now())
+  if(force && typeof showToast === 'function') showToast('جاري تحديث مكتبة NETFLIX...');
+  const url = 'https://edge1.greentv.uk/vip/netflix_tg.json?' + (force ? 'refresh=1&' : '') + 't=' + Date.now();
+  fetch(url, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(d => {
       NFTG.movies = (d && Array.isArray(d.movies)) ? d.movies.filter(x => x && /^https?:\/\//i.test(x.img || '')) : [];
@@ -2586,10 +2589,15 @@ function loadNfTgHub(force){
       NFTG.loaded = true;
       NFTG.loading = false;
       renderNfTgHub();
+      if(force && typeof showToast === 'function'){
+        const eps = NFTG.series.reduce((a, s) => a + (s.ep_count || s.episodes.length), 0);
+        showToast(`تم التحديث: ${NFTG.movies.length} فيلم • ${NFTG.series.length} مسلسل (${eps} حلقة)`);
+      }
     })
     .catch(() => {
       NFTG.loading = false;
-      if(root) root.innerHTML = '<div class="empty">تعذّر تحميل مكتبة NETFLIX — اضغط ↻ تحديث</div>';
+      if(force && typeof showToast === 'function') showToast('تعذّر التحديث — حاول مجدداً');
+      if(root && !NFTG.loaded) root.innerHTML = '<div class="empty">تعذّر تحميل مكتبة NETFLIX — اضغط ↻ تحديث</div>';
     });
 }
 
@@ -2728,9 +2736,7 @@ function renderNfTgHub(){
       if(allWrap) allWrap.style.display = 'none';
       if(grid) grid.innerHTML = '';
       if(pager) pager.innerHTML = '';
-      const seasons = Array.from(new Set(ser.episodes.map(e => e.s))).sort((a, b) => a - b);
-      const activeSeason = (NFTG.seasonNum && seasons.includes(NFTG.seasonNum)) ? NFTG.seasonNum : seasons[0];
-      const eps = ser.episodes.filter(e => e.s === activeSeason).sort((a, b) => a.e - b.e);
+      const eps = ser.episodes.slice().sort((a, b) => (a.s - b.s) || (a.e - b.e));
       const bg = ser.backdrop || ser.img;
       root.innerHTML = `
         <div style="margin-bottom:14px">
@@ -2746,16 +2752,13 @@ function renderNfTgHub(){
             ${ser.overview ? `<div class="sh-hero-desc">${esc(ser.overview)}</div>` : ''}
           </div>
         </div>
-        <div class="pills" style="margin-bottom:14px">
-          ${seasons.map(sn => `<button class="pill ${sn===activeSeason?'on':''}" style="${sn===activeSeason?'background:#e50914;border-color:#e50914;color:#fff':''}" onclick="setNfTgSeason(${sn})">الموسم ${sn} (${ser.episodes.filter(e=>e.s===sn).length})</button>`).join('')}
-        </div>
         <div class="vgrid">
-          ${eps.map(ep => `<div class="vposter" tabindex="0" onclick='_nftgPlayEp(${JSON.stringify(ser.imdb).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.id).replace(/'/g,"&#39;")})'>
+          ${eps.map((ep, idx) => `<div class="vposter" tabindex="0" onclick='_nftgPlayEp(${JSON.stringify(ser.imdb).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.id).replace(/'/g,"&#39;")})'>
             <img src="${escAttr(ser.img)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1"/>
             <span class="vposter-badge" style="z-index:2;background:#e50914;color:#fff">S${String(ep.s).padStart(2,'0')}E${String(ep.e).padStart(2,'0')}</span>
             <div class="vposter-info" style="z-index:2">
-              <div class="vposter-title">الحلقة ${ep.e}</div>
-              <div class="vposter-sub">${esc(ser.title)} • الموسم ${ep.s}</div>
+              <div class="vposter-title">الحلقة ${idx + 1}</div>
+              <div class="vposter-sub">${esc(ser.title)}</div>
             </div>
           </div>`).join('')}
         </div>`;
@@ -2887,7 +2890,7 @@ function loadVipHub(force){
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .catch(() => fetch('https://abormze.github.io/MTK-MEDIA/vod/vip_telegram.json?t=' + Date.now()).then(r => r.json()))
     .then(d => {
-      VIP.items = (d && Array.isArray(d.items)) ? d.items : [];
+      VIP.items = (d && Array.isArray(d.items)) ? d.items.filter(x => x && !String(x.id || '').startsWith('nf_')) : [];
       VIP.loaded = true;
       VIP.loading = false;
       renderVipHub();
@@ -3682,22 +3685,53 @@ function _ardbNewMovieCardHtml(x){
   </div>`;
 }
 
+function _ardbNewKidsList(){
+  const rx = /أطفال|اطفال|كرتون|كارتون|انمي|أنمي|ديزني|kids|cartoon|anime|animation|disney|pixar/i;
+  const seen = new Set();
+  const out = [];
+  const pools = [...(S.series || []), ...(S.movies || [])];
+  for(const x of pools){
+    if(!x || !x.id || !/^https?:\/\//i.test(x.poster || '') || _isHebItem(x)) continue;
+    const blob = `${x.group || ''} ${x.name || ''}`;
+    if(!rx.test(blob)) continue;
+    const key = String(x.name || '').trim().toLowerCase();
+    if(!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(x);
+  }
+  return out;
+}
+
+function _ardbNewVodCardHtml(m, badge){
+  if(!m || !/^https?:\/\//i.test(m.poster || '')) return '';
+  return `<div class="vposter" tabindex="0" onclick="clickVod('${escAttr(m.id)}','')">
+    <img src="${escAttr(m.poster)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="var c=this.closest('.vposter');if(c)c.remove();"/>
+    <span class="vposter-badge" style="z-index:2;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;font-weight:900">${esc(badge || 'كرتون')}</span>
+    <div class="vposter-info" style="z-index:2">
+      <div class="vposter-title">${esc(m.name)}</div>
+      <div class="vposter-sub">${esc(m.group || 'كرتون وأطفال')}</div>
+    </div>
+  </div>`;
+}
+
 function renderArdbNewHub(){
   const eps = ARDB_NEW.episodes || [];
   const movies = (ARDB_NEW.items || []).filter(x => x.k === 'm');
+  const kidsList = _ardbNewKidsList();
   const updEl = document.getElementById('ardbNewUpdated');
   if(updEl && ARDB_NEW.updated){
     const dt = new Date(ARDB_NEW.updated * 1000);
-    updEl.textContent = 'آخر تحديث: ' + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' · تحديث تلقائي كل 30 دقيقة';
+    updEl.textContent = 'آخر تحديث: ' + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' · مسلسلات وأفلام وكرتون يومياً';
   }
   const byEpTag = t => eps.filter(x => (x.c || []).includes(t));
   const pillsEl = document.getElementById('ardbNewPills');
   const cats = [
-    { id:'all', lbl:'كل الحلقات الجديدة', cnt: eps.length },
-    { id:'latest_ar_s', lbl:'حلقات عربية جديدة', cnt: byEpTag('latest_ar_s').length },
-    { id:'ramadan', lbl:'حلقات رمضان 2026', cnt: byEpTag('ramadan').length },
-    { id:'turkish_s', lbl:'حلقات تركية جديدة', cnt: byEpTag('turkish_s').length },
-    { id:'movies', lbl:'أفلام جديدة', cnt: movies.length },
+    { id:'all', lbl:'الكل (تحديث يومي)', cnt: eps.length + movies.length + kidsList.length },
+    { id:'latest_ar_s', lbl:'📺 حلقات عربية', cnt: byEpTag('latest_ar_s').length },
+    { id:'ramadan', lbl:'🌙 رمضان 2026', cnt: byEpTag('ramadan').length },
+    { id:'turkish_s', lbl:'🇹🇷 حلقات تركية', cnt: byEpTag('turkish_s').length },
+    { id:'movies', lbl:'🎬 أفلام جديدة', cnt: movies.length },
+    { id:'kids', lbl:'🧸 كرتون وأطفال', cnt: kidsList.length },
   ];
   if(pillsEl){
     pillsEl.innerHTML = cats.map(c => {
@@ -3720,18 +3754,19 @@ function renderArdbNewHub(){
   }
   const rows = document.getElementById('ardbNewRows');
   if(rows){
-    if(ARDB_NEW.cat === 'all' && !ARDB_NEW.q && (eps.length || movies.length)){
+    if(ARDB_NEW.cat === 'all' && !ARDB_NEW.q && (eps.length || movies.length || kidsList.length)){
       const sec = [
-        { id:'latest_ar_s', t:'أحدث الحلقات العربية المنفصلة', list:byEpTag('latest_ar_s'), isMov:false, c:'#ef4444', bg:'linear-gradient(135deg,rgba(239,68,68,.20),rgba(14,16,24,.92))' },
-        { id:'ramadan', t:'حلقات رمضان 2026 الجديدة', list:byEpTag('ramadan'), isMov:false, c:'#f59e0b', bg:'linear-gradient(135deg,rgba(245,158,11,.20),rgba(14,16,24,.92))' },
-        { id:'turkish_s', t:'أحدث الحلقات التركية الجديدة', list:byEpTag('turkish_s'), isMov:false, c:'#ec4899', bg:'linear-gradient(135deg,rgba(236,72,153,.20),rgba(14,16,24,.92))' },
-        { id:'movies', t:'أحدث الأفلام العربية والتركية', list:movies, isMov:true, c:'#f97316', bg:'linear-gradient(135deg,rgba(249,115,22,.20),rgba(14,16,24,.92))' },
+        { id:'latest_ar_s', t:'📺 أحدث الحلقات العربية المنفصلة', list:byEpTag('latest_ar_s'), mode:'ep', c:'#ef4444', bg:'linear-gradient(135deg,rgba(239,68,68,.20),rgba(14,16,24,.92))' },
+        { id:'ramadan', t:'🌙 حلقات رمضان 2026 الجديدة', list:byEpTag('ramadan'), mode:'ep', c:'#f59e0b', bg:'linear-gradient(135deg,rgba(245,158,11,.20),rgba(14,16,24,.92))' },
+        { id:'turkish_s', t:'🇹🇷 أحدث الحلقات التركية الجديدة', list:byEpTag('turkish_s'), mode:'ep', c:'#ec4899', bg:'linear-gradient(135deg,rgba(236,72,153,.20),rgba(14,16,24,.92))' },
+        { id:'movies', t:'🎬 أحدث الأفلام الجديدة (تحديث يومي)', list:movies, mode:'mov', c:'#f97316', bg:'linear-gradient(135deg,rgba(249,115,22,.20),rgba(14,16,24,.92))' },
+        { id:'kids', t:'🧸 أحدث الكرتون والأطفال والأنمي', list:kidsList, mode:'kids', c:'#38bdf8', bg:'linear-gradient(135deg,rgba(56,189,248,.20),rgba(14,16,24,.92))' },
       ];
       rows.style.display = '';
       rows.innerHTML = sec.filter(r => r.list.length).map(r => `
         <div class="sh-row tr-row" style="--rc:${r.c};--rbg:${r.bg}">
           <div style="text-align:right;direction:rtl"><button type="button" class="sh-row-hd sh-row-btn" onclick="ARDB_NEW.cat='${r.id}';S.ardbNewPage=1;renderArdbNewHub()">${esc(r.t)} <small>(${r.list.length})</small><span class="sh-cat-more">عرض الكل ‹</span></button></div>
-          <div class="rail">${r.list.slice(0, 14).map(it => r.isMov ? _ardbNewMovieCardHtml(it) : _ardbNewEpCardHtml(it)).join('')}</div>
+          <div class="rail">${r.list.slice(0, 14).map(it => r.mode === 'mov' ? _ardbNewMovieCardHtml(it) : (r.mode === 'kids' ? _ardbNewVodCardHtml(it, 'كرتون') : _ardbNewEpCardHtml(it))).join('')}</div>
         </div>`).join('');
     } else {
       rows.style.display = 'none';
@@ -3747,21 +3782,22 @@ function renderArdbNewGrid(){
   const cnt = document.getElementById('ardbNewAllCnt');
   if(!gr) return;
   const isMov = ARDB_NEW.cat === 'movies';
-  let base = isMov
-    ? (ARDB_NEW.items || []).filter(x => x.k === 'm')
-    : (ARDB_NEW.episodes || []);
-  if(!isMov && ARDB_NEW.cat && ARDB_NEW.cat !== 'all') base = base.filter(x => (x.c || []).includes(ARDB_NEW.cat));
+  const isKids = ARDB_NEW.cat === 'kids';
+  let base = isKids
+    ? _ardbNewKidsList()
+    : (isMov ? (ARDB_NEW.items || []).filter(x => x.k === 'm') : (ARDB_NEW.episodes || []));
+  if(!isMov && !isKids && ARDB_NEW.cat && ARDB_NEW.cat !== 'all') base = base.filter(x => (x.c || []).includes(ARDB_NEW.cat));
   const q = (ARDB_NEW.q || '').trim().toLowerCase();
-  const list = q ? base.filter(x => String(x.n || '').toLowerCase().includes(q)) : base;
+  const list = q ? base.filter(x => String(x.n || x.name || '').toLowerCase().includes(q)) : base;
   const PER = PAGE_SIZE;
   const pages = Math.max(1, Math.ceil(list.length / PER));
   const cur = Math.min(Math.max(1, S.ardbNewPage || 1), pages);
   S.ardbNewPage = cur;
   const slice = list.slice((cur - 1) * PER, cur * PER);
-  if(hd) hd.textContent = q ? ('نتائج البحث: ' + ARDB_NEW.q) : (isMov ? 'أحدث الأفلام الجديدة' : 'الحلقات اليومية المنفصلة');
+  if(hd) hd.textContent = q ? ('نتائج البحث: ' + ARDB_NEW.q) : (isKids ? 'أحدث الكرتون والأطفال والأنمي' : (isMov ? 'أحدث الأفلام الجديدة' : 'الحلقات اليومية المنفصلة'));
   if(cnt) cnt.textContent = `(${list.length.toLocaleString()})`;
   gr.innerHTML = slice.length
-    ? slice.map(it => isMov ? _ardbNewMovieCardHtml(it) : _ardbNewEpCardHtml(it)).join('')
+    ? slice.map(it => isKids ? _ardbNewVodCardHtml(it, 'كرتون') : (isMov ? _ardbNewMovieCardHtml(it) : _ardbNewEpCardHtml(it))).join('')
     : '<div style="padding:28px;color:#94a3b8;text-align:center">لا توجد نتائج مطابقة</div>';
   renderPager('ardbNewPager', cur, list.length, 'ardb_new');
   const hero = document.getElementById('ardbNewHero');
