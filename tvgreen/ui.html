@@ -2825,7 +2825,12 @@ function renderNfTgHub(){
 
   // Home 1-to-1 Netflix rows
   if(!q && NFTG.cat === 'الكل'){
-    const top10 = allEntries.slice().sort((a, b) => (Number(b.rating || 0) - Number(a.rating || 0))).slice(0, 10);
+    const pinnedImdbs = _PINNED_TOP.map(x => x.i);
+    const byImdb = new Map(allSeries.map(s => [s.imdb, s]));
+    const pinnedUploaded = pinnedImdbs.map(id => byImdb.get(id)).filter(Boolean);
+    const pinnedSet = new Set(pinnedUploaded.map(x => x.imdb));
+    const fillerTop = allEntries.filter(x => !pinnedSet.has(x.imdb)).sort((a, b) => (Number(b.rating || 0) - Number(a.rating || 0)));
+    const top10 = [...pinnedUploaded, ...fillerTop].slice(0, 10);
     const newest = allEntries.slice().sort((a, b) => (b.added_at || 0) - (a.added_at || 0)).slice(0, 24);
     const actionList = allEntries.filter(x => matchCat(x, 'أكشن'));
     const dramaList = allEntries.filter(x => matchCat(x, 'دراما'));
