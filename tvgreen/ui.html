@@ -455,6 +455,7 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
       <button class="nav-item" data-tab="vip" onclick="switchTab('vip')" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b120e;font-weight:900;border-color:#fbbf24">★ VIP-MOVIES-SERIES</button>
       <button class="nav-item" data-tab="movies" onclick="switchTab('movies')">Movies</button>
       <button class="nav-item" data-tab="series" onclick="switchTab('series')">Series</button>
+      <button class="nav-item" data-tab="nftg" onclick="switchTab('nftg')" style="background:linear-gradient(135deg,#991b1b,#e50914);color:#fff;font-weight:900;border-color:#ef4444;letter-spacing:.7px">NETFLIX</button>
       <button class="nav-item" data-tab="podcast" onclick="switchTab('podcast')">بودكاست</button>
       <button class="nav-item" data-tab="programs" onclick="switchTab('programs')">برامج ومسرح</button>
       <button class="nav-item" data-tab="wrestling" onclick="switchTab('wrestling')">WWE · UFC</button>
@@ -626,6 +627,26 @@ body.live-zen.zen-quiet .lmd-bar,.lmd-bar.idle-hide{opacity:0;pointer-events:non
     <div class="sh-row-hd" id="vipAllWrap" style="display:none"><span id="vipAllHd">كل مكتبة VIP</span> <small id="vipAllCnt"></small></div>
     <div class="vgrid" id="vipGrid"></div>
     <div class="pager" id="vipPager"></div>
+  </div>
+
+  <!-- STANDALONE NETFLIX (Uploaded Telegram Library Only — 1-to-1 Netflix Layout) -->
+  <div id="view-nftg" class="view" style="--p:#e50914;--p2:#ff1e27;--pglow:rgba(229,9,20,.45)">
+    <div class="sh-top" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="sh-logo" style="color:#e50914;letter-spacing:1.5px;font-weight:900">NETFLIX <span style="background:rgba(229,9,20,.16);color:#fff;border:1px solid rgba(229,9,20,.55);padding:2px 8px;border-radius:6px;font-size:11px;letter-spacing:.6px">ORIGINAL · VIP</span></div>
+        <div id="nftgSub" style="font-size:12.5px;color:#d1d5db;margin-top:3px">مكتبة NETFLIX الخاصة المحمّلة • بث فوري</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <input id="nftgSearch" class="search-inp" style="max-width:300px;margin:0;direction:rtl" placeholder="ابحث في أفلام ومسلسلات NETFLIX..." oninput="NFTG.q=this.value;NFTG.page=1;renderNfTgHub()"/>
+        <button class="pill" style="border-color:rgba(229,9,20,.65);color:#ff4d55" onclick="loadNfTgHub(true)">↻ تحديث</button>
+      </div>
+    </div>
+    <div class="sh-hero" id="nftgHero" style="display:none"></div>
+    <div class="pills" id="nftgPills" style="margin-bottom:14px"></div>
+    <div id="nftgRoot"></div>
+    <div class="sh-row-hd" id="nftgAllWrap" style="display:none"><span id="nftgAllHd">مكتبة NETFLIX</span> <small id="nftgAllCnt"></small></div>
+    <div class="vgrid" id="nftgGrid"></div>
+    <div class="pager" id="nftgPager"></div>
   </div>
 
   <!-- MOVIES -->
@@ -2508,6 +2529,7 @@ function switchTab(tab){
     else if(prevTab === 'wrestling'){ _clr('wrsRoot'); }
     else if(prevTab === 'f1'){ _clr('f1Root'); }
     else if(prevTab === 'vip'){ _clr('vipRoot'); }
+    else if(prevTab === 'nftg'){ _clr('nftgRoot'); _clr('nftgGrid'); }
     else if(prevTab === 'shahid'){ _clr('shRows'); _clr('shGrid'); }
     else if(prevTab === 'islamic'){ _clr('gridIslamic'); }
   }
@@ -2533,7 +2555,285 @@ function switchTab(tab){
   if(tab === 'wrestling') loadYtHub('wrestling', !YTH.wrestling.loaded);
   if(tab === 'f1') loadYtHub('f1', !YTH.f1.loaded);
   if(tab === 'vip') loadVipHub(!VIP.loaded);
+  if(tab === 'nftg') loadNfTgHub(!NFTG.loaded);
   syncPreviewHole();
+}
+
+/* ===== STANDALONE NETFLIX TELEGRAM LIBRARY (1-to-1 NETFLIX LAYOUT) ===== */
+const NFTG = { loaded:false, loading:false, movies:[], series:[], cat:'الكل', q:'', page:1, seriesImdb:'', seasonNum:0, heroIdx:0, heroList:[] };
+const _NFTG_PER_PAGE = 48;
+
+function loadNfTgHub(force){
+  if(NFTG.loading) return;
+  if(NFTG.loaded && !force){ renderNfTgHub(); return; }
+  NFTG.loading = true;
+  const root = document.getElementById('nftgRoot');
+  if(root && !NFTG.loaded) root.innerHTML = '<div class="empty">جاري تحميل مكتبة NETFLIX...</div>';
+  fetch('https://edge1.greentv.uk/vip/netflix_tg.json?t=' + Date.now())
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => {
+      NFTG.movies = (d && Array.isArray(d.movies)) ? d.movies.filter(x => x && /^https?:\/\//i.test(x.img || '')) : [];
+      NFTG.series = (d && Array.isArray(d.series)) ? d.series.filter(x => x && /^https?:\/\//i.test(x.img || '') && Array.isArray(x.episodes) && x.episodes.length) : [];
+      NFTG.loaded = true;
+      NFTG.loading = false;
+      renderNfTgHub();
+    })
+    .catch(() => {
+      NFTG.loading = false;
+      if(root) root.innerHTML = '<div class="empty">تعذّر تحميل مكتبة NETFLIX — اضغط ↻ تحديث</div>';
+    });
+}
+
+function openNfTgSeries(imdbId){
+  NFTG.seriesImdb = imdbId || '';
+  NFTG.seasonNum = 0;
+  renderNfTgHub();
+  const v = document.getElementById('view-nftg');
+  if(v) v.scrollTop = 0;
+}
+
+function setNfTgSeason(sNum){
+  NFTG.seasonNum = sNum;
+  renderNfTgHub();
+}
+
+function _nftgCycleHero(delta){
+  if(!NFTG.heroList.length) return;
+  NFTG.heroIdx = (NFTG.heroIdx + delta + NFTG.heroList.length) % NFTG.heroList.length;
+  const el = document.getElementById('nftgHero');
+  if(el) el.innerHTML = _nftgHeroHtml();
+}
+
+function _nftgCardHtml(it, badgeOverride){
+  if(!it || !/^https?:\/\//i.test(it.img || '')) return '';
+  const isSer = it.kind === 'series';
+  const badge = badgeOverride || (isSer ? (`${it.ep_count || (it.episodes ? it.episodes.length : 0)} حلقة`) : (it.rating ? `★ ${it.rating}` : (it.year || 'HD')));
+  const sub = isSer
+    ? `${it.year ? it.year + ' • ' : ''}${it.seasons_count > 1 ? (it.seasons_count + ' مواسم') : 'مسلسل'}`
+    : `${it.year || ''}${it.genres && it.genres[0] ? ' • ' + it.genres[0] : ''}`;
+  const titleShow = it.ar_title ? `${it.title} · ${it.ar_title}` : it.title;
+  const onclick = isSer
+    ? `openNfTgSeries(${JSON.stringify(it.imdb)})`
+    : `playVipItem(${JSON.stringify(it.title)}, ${JSON.stringify(it.id)}, null)`;
+  return `<div class="vposter" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}'>
+    <img src="${escAttr(it.img)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="var c=this.closest('.top10-wrap,.vposter');if(c)c.remove();"/>
+    <span class="vposter-badge" style="z-index:2;background:rgba(229,9,20,.92);color:#fff">${esc(badge)}</span>
+    <div class="vposter-info" style="z-index:2">
+      <div class="vposter-title">${esc(titleShow)}</div>
+      <div class="vposter-sub">${esc(sub)}</div>
+    </div>
+  </div>`;
+}
+
+function _nftgTop10Html(it, rank){
+  if(!it || !/^https?:\/\//i.test(it.img || '')) return '';
+  const isSer = it.kind === 'series';
+  const onclick = isSer
+    ? `openNfTgSeries(${JSON.stringify(it.imdb)})`
+    : `playVipItem(${JSON.stringify(it.title)}, ${JSON.stringify(it.id)}, null)`;
+  return `<div class="top10-wrap" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}'>
+    <div class="top10-num">${rank}</div>
+    ${_nftgCardHtml(it, 'TOP ' + rank)}
+  </div>`;
+}
+
+function _nftgHeroHtml(){
+  const it = NFTG.heroList[NFTG.heroIdx] || NFTG.heroList[0];
+  if(!it) return '';
+  const isSer = it.kind === 'series';
+  const bg = it.backdrop || it.img;
+  const playAct = isSer
+    ? `openNfTgSeries(${JSON.stringify(it.imdb)})`
+    : `playVipItem(${JSON.stringify(it.title)}, ${JSON.stringify(it.id)}, null)`;
+  const metaParts = [];
+  if(it.rating) metaParts.push('★ ' + it.rating);
+  if(it.year) metaParts.push(it.year);
+  if(isSer) metaParts.push((it.ep_count || 0) + ' حلقة');
+  if(it.genres && it.genres.length) metaParts.push(it.genres.slice(0, 3).join(' • '));
+  return `<img class="sh-hero-bg" src="${escAttr(bg)}" alt="" onerror="this.src='${escAttr(it.img)}'"/>
+    <div class="sh-hero-grad"></div>
+    <div class="sh-hero-body">
+      <div class="sh-hero-tag" style="background:#e50914;color:#fff">N SERIES · NETFLIX ORIGINAL</div>
+      <div class="sh-hero-title">${esc(it.title)}${it.ar_title ? ' <span style="font-size:18px;opacity:.85">(' + esc(it.ar_title) + ')</span>' : ''}</div>
+      <div style="font-size:13px;color:#e5e7eb;margin-bottom:8px;font-weight:700">${esc(metaParts.join('  •  '))}</div>
+      ${it.overview ? `<div style="font-size:13px;color:#d1d5db;max-width:640px;line-height:1.5;margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(it.overview)}</div>` : ''}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn-play" style="background:#e50914;color:#fff" onclick='${playAct.replace(/'/g,"&#39;")}'>${isSer ? '📺 عرض الحلقات' : '▶ تشغيل الآن'}</button>
+        ${NFTG.heroList.length > 1 ? `<button class="pill" onclick="_nftgCycleHero(1)">التالي ◀</button>` : ''}
+      </div>
+    </div>`;
+}
+
+function _nftgRowHtml(title, items, catId){
+  if(!items || !items.length) return '';
+  const moreBtn = catId ? `<button class="pill" style="font-size:11.5px;padding:4px 10px" onclick="NFTG.cat=${JSON.stringify(catId).replace(/"/g,'&quot;')};NFTG.page=1;renderNfTgHub()">عرض الكل (${items.length})</button>` : '';
+  return `<div class="sh-row">
+    <div class="sh-row-hd"><span>${esc(title)}</span>${moreBtn}</div>
+    <div class="sh-scroll">${items.slice(0, 24).map(it => _nftgCardHtml(it)).join('')}</div>
+  </div>`;
+}
+
+function _nftgPlayEp(imdbId, epId){
+  const ser = NFTG.series.find(s => s.imdb === imdbId);
+  if(!ser) return;
+  const q = ser.episodes.map(e => ({
+    id: e.id,
+    name: `${ser.title} S${String(e.s).padStart(2,'0')}E${String(e.e).padStart(2,'0')}`
+  }));
+  const cur = q.find(e => e.id === epId) || q[0];
+  if(cur) playVipItem(cur.name, cur.id, q);
+}
+
+function renderNfTgHub(){
+  const root = document.getElementById('nftgRoot');
+  const pillsEl = document.getElementById('nftgPills');
+  const heroEl = document.getElementById('nftgHero');
+  const sub = document.getElementById('nftgSub');
+  const grid = document.getElementById('nftgGrid');
+  const pager = document.getElementById('nftgPager');
+  const allWrap = document.getElementById('nftgAllWrap');
+  const allHd = document.getElementById('nftgAllHd');
+  const allCnt = document.getElementById('nftgAllCnt');
+  if(!root) return;
+
+  const allMovies = NFTG.movies;
+  const allSeries = NFTG.series;
+  const totalEps = allSeries.reduce((a, s) => a + (s.ep_count || s.episodes.length), 0);
+  const allEntries = [...allSeries, ...allMovies].sort((a, b) => (Number(b.year || 0) - Number(a.year || 0)) || ((b.added_at || 0) - (a.added_at || 0)));
+  const kidsEntries = allEntries.filter(x => x.is_kids);
+
+  if(sub) sub.textContent = `مكتبة NETFLIX المحمّلة • ${allMovies.length} فيلم • ${allSeries.length} مسلسل (${totalEps} حلقة) • ${kidsEntries.length} أطفال`;
+
+  // Series detail view (Netflix-style backdrop + Season tabs + Uploaded Episodes only)
+  if(NFTG.seriesImdb){
+    const ser = allSeries.find(s => s.imdb === NFTG.seriesImdb);
+    if(ser){
+      if(heroEl) heroEl.style.display = 'none';
+      if(pillsEl) pillsEl.innerHTML = '';
+      if(allWrap) allWrap.style.display = 'none';
+      if(grid) grid.innerHTML = '';
+      if(pager) pager.innerHTML = '';
+      const seasons = Array.from(new Set(ser.episodes.map(e => e.s))).sort((a, b) => a - b);
+      const activeSeason = (NFTG.seasonNum && seasons.includes(NFTG.seasonNum)) ? NFTG.seasonNum : seasons[0];
+      const eps = ser.episodes.filter(e => e.s === activeSeason).sort((a, b) => a.e - b.e);
+      const bg = ser.backdrop || ser.img;
+      root.innerHTML = `
+        <div style="margin-bottom:14px">
+          <button class="pill" style="border-color:rgba(229,9,20,.6);color:#ff4d55" onclick="openNfTgSeries('')">◀ رجوع إلى NETFLIX</button>
+        </div>
+        <div class="sh-hero" style="display:block;min-height:240px;margin-bottom:16px">
+          <img class="sh-hero-bg" src="${escAttr(bg)}" alt="" onerror="this.src='${escAttr(ser.img)}'"/>
+          <div class="sh-hero-grad"></div>
+          <div class="sh-hero-body">
+            <div class="sh-hero-tag" style="background:#e50914;color:#fff">NETFLIX SERIES • ${ser.ep_count} حلقة جاهزة</div>
+            <div class="sh-hero-title">${esc(ser.title)}${ser.ar_title ? ' (' + esc(ser.ar_title) + ')' : ''}</div>
+            <div style="font-size:13px;color:#e5e7eb;margin-bottom:8px;font-weight:700">${esc([ser.rating ? '★ ' + ser.rating : '', ser.year, (ser.genres || []).join(' • ')].filter(Boolean).join('  •  '))}</div>
+            ${ser.overview ? `<div style="font-size:13px;color:#d1d5db;max-width:680px;line-height:1.5">${esc(ser.overview)}</div>` : ''}
+          </div>
+        </div>
+        <div class="pills" style="margin-bottom:14px">
+          ${seasons.map(sn => `<button class="pill ${sn===activeSeason?'on':''}" style="${sn===activeSeason?'background:#e50914;border-color:#e50914;color:#fff':''}" onclick="setNfTgSeason(${sn})">الموسم ${sn} (${ser.episodes.filter(e=>e.s===sn).length})</button>`).join('')}
+        </div>
+        <div class="vgrid">
+          ${eps.map(ep => `<div class="vposter" tabindex="0" onclick='_nftgPlayEp(${JSON.stringify(ser.imdb).replace(/'/g,"&#39;")}, ${JSON.stringify(ep.id).replace(/'/g,"&#39;")})'>
+            <img src="${escAttr(ser.img)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1"/>
+            <span class="vposter-badge" style="z-index:2;background:#e50914;color:#fff">S${String(ep.s).padStart(2,'0')}E${String(ep.e).padStart(2,'0')}</span>
+            <div class="vposter-info" style="z-index:2">
+              <div class="vposter-title">الحلقة ${ep.e}</div>
+              <div class="vposter-sub">${esc(ser.title)} • الموسم ${ep.s}</div>
+            </div>
+          </div>`).join('')}
+        </div>`;
+      return;
+    }
+    NFTG.seriesImdb = '';
+  }
+
+  // Category pills (Home, Movies, Series, Kids & Animation, + Top Genres)
+  const catDefs = [
+    { id:'الكل', label:'الرئيسية', cnt: allEntries.length },
+    { id:'الأفلام', label:'🎬 الأفلام', cnt: allMovies.length },
+    { id:'المسلسلات', label:'📺 المسلسلات', cnt: allSeries.length },
+    { id:'الأطفال', label:'🧸 الأطفال والعائلة', cnt: kidsEntries.length },
+    { id:'أكشن', label:'⚡ أكشن ومغامرة', cnt: allEntries.filter(x => (x.genres||[]).some(g => /أكشن|مغامرة|إثارة/.test(g))).length },
+    { id:'دراما', label:'🎭 دراما', cnt: allEntries.filter(x => (x.genres||[]).includes('دراما')).length },
+    { id:'كوميديا', label:'😂 كوميديا', cnt: allEntries.filter(x => (x.genres||[]).includes('كوميديا')).length },
+    { id:'رعب', label:'👻 رعب وغموض', cnt: allEntries.filter(x => (x.genres||[]).some(g => /رعب|غموض|جريمة/.test(g))).length },
+    { id:'وثائقي', label:'🎥 وثائقي', cnt: allEntries.filter(x => (x.genres||[]).includes('وثائقي')).length },
+  ];
+  if(pillsEl){
+    pillsEl.innerHTML = catDefs.filter(c => c.cnt > 0 || c.id === 'الكل').map(c =>
+      `<button type="button" class="pill ${NFTG.cat===c.id?'on':''}" style="${NFTG.cat===c.id?'background:#e50914;border-color:#e50914;color:#fff;font-weight:900':''}" onclick="NFTG.cat=${JSON.stringify(c.id).replace(/"/g,'&quot;')};NFTG.page=1;renderNfTgHub()">${esc(c.label)} <small style="opacity:.8">(${c.cnt})</small></button>`
+    ).join('');
+  }
+
+  const q = (NFTG.q || '').trim().toLowerCase();
+  const matchCat = (it, c) => {
+    if(c === 'الكل') return true;
+    if(c === 'الأفلام') return it.kind === 'movie';
+    if(c === 'المسلسلات') return it.kind === 'series';
+    if(c === 'الأطفال') return !!it.is_kids;
+    if(c === 'أكشن') return (it.genres||[]).some(g => /أكشن|مغامرة|إثارة/.test(g));
+    if(c === 'رعب') return (it.genres||[]).some(g => /رعب|غموض|جريمة/.test(g));
+    return (it.genres||[]).includes(c);
+  };
+
+  // Hero Banner (shown on Home without search)
+  NFTG.heroList = allEntries.filter(x => x.backdrop && Number(x.rating || 0) >= 6.5).slice(0, 10);
+  if(!NFTG.heroList.length) NFTG.heroList = allEntries.slice(0, 8);
+  if(NFTG.heroIdx >= NFTG.heroList.length) NFTG.heroIdx = 0;
+  if(heroEl){
+    heroEl.innerHTML = _nftgHeroHtml();
+    heroEl.style.display = (!q && NFTG.cat === 'الكل' && NFTG.heroList.length) ? 'block' : 'none';
+  }
+
+  // Home 1-to-1 Netflix rows
+  if(!q && NFTG.cat === 'الكل'){
+    const top10 = allEntries.slice().sort((a, b) => (Number(b.rating || 0) - Number(a.rating || 0))).slice(0, 10);
+    const newest = allEntries.slice().sort((a, b) => (b.added_at || 0) - (a.added_at || 0)).slice(0, 24);
+    const actionList = allEntries.filter(x => matchCat(x, 'أكشن'));
+    const dramaList = allEntries.filter(x => matchCat(x, 'دراما'));
+    const comedyList = allEntries.filter(x => matchCat(x, 'كوميديا'));
+    root.innerHTML = `
+      ${top10.length ? `<div class="sh-row"><div class="sh-row-hd"><span>🔥 TOP 10 على NETFLIX</span></div><div class="sh-scroll">${top10.map((it, i) => _nftgTop10Html(it, i + 1)).join('')}</div></div>` : ''}
+      ${_nftgRowHtml('✨ أُضيف حديثاً', newest, '')}
+      ${_nftgRowHtml('🎬 أفلام NETFLIX', allMovies, 'الأفلام')}
+      ${_nftgRowHtml('📺 مسلسلات NETFLIX', allSeries, 'المسلسلات')}
+      ${_nftgRowHtml('🧸 الأطفال والعائلة والأنيميشن', kidsEntries, 'الأطفال')}
+      ${_nftgRowHtml('⚡ أكشن ومغامرة وإثارة', actionList, 'أكشن')}
+      ${_nftgRowHtml('🎭 دراما', dramaList, 'دراما')}
+      ${_nftgRowHtml('😂 كوميديا', comedyList, 'كوميديا')}
+    `;
+  } else {
+    root.innerHTML = '';
+  }
+
+  // Filtered paginated grid
+  const filtered = allEntries.filter(it => {
+    if(!matchCat(it, NFTG.cat)) return false;
+    if(q){
+      const hay = ((it.title || '') + ' ' + (it.ar_title || '') + ' ' + (it.year || '') + ' ' + (it.genres || []).join(' ')).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if(allWrap) allWrap.style.display = 'flex';
+  if(allHd) allHd.textContent = q ? (`نتائج البحث عن "${NFTG.q}"`) : (NFTG.cat === 'الكل' ? 'كل مكتبة NETFLIX المحمّلة' : NFTG.cat);
+  if(allCnt) allCnt.textContent = `(${filtered.length})`;
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / _NFTG_PER_PAGE));
+  if(NFTG.page > totalPages) NFTG.page = 1;
+  const slice = filtered.slice((NFTG.page - 1) * _NFTG_PER_PAGE, NFTG.page * _NFTG_PER_PAGE);
+  if(grid) grid.innerHTML = slice.length ? slice.map(it => _nftgCardHtml(it)).join('') : '<div class="empty">لا توجد نتائج مطابقة</div>';
+  if(pager){
+    if(totalPages <= 1){ pager.innerHTML = ''; }
+    else {
+      pager.innerHTML = `<button class="pill" ${NFTG.page<=1?'disabled':''} onclick="NFTG.page=Math.max(1,NFTG.page-1);renderNfTgHub()">◀ السابق</button>
+        <span style="padding:0 10px;color:#d1d5db;font-weight:700">${NFTG.page} / ${totalPages}</span>
+        <button class="pill" ${NFTG.page>=totalPages?'disabled':''} onclick="NFTG.page=Math.min(${totalPages},NFTG.page+1);renderNfTgHub()">التالي ▶</button>`;
+    }
+  }
 }
 
 const VIP = { loaded:false, loading:false, items:[], cat:'الكل', q:'', seriesOpen:'' };
