@@ -205,8 +205,7 @@
       "avatar": "https://images.metahub.space/poster/small/tt36711188/img",
       "backdrop": "https://images.metahub.space/background/medium/tt36711188/img",
       "episode_count": 7,
-      "episodes": [],
-      "hidden": true
+      "episodes": []
     },
     {
       "id": "f1_brawn_plus",
@@ -220,7 +219,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt22297946/img",
       "backdrop": "https://images.metahub.space/background/medium/tt22297946/img",
       "episode_count": 4,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "f1_senna_plus",

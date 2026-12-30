@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-30T10:34:59Z",
-  "elapsed_sec": 711.02,
+  "updated_at": "2026-12-30T23:29:08Z",
+  "elapsed_sec": 751.17,
   "summary": {
     "catalogs_ok": 26,
     "catalogs_fail": 1,
     "btolat_alive": 25,
     "btolat_total": 45,
     "btolat_dead_filtered": 20,
-    "yt_alive": 302,
-    "yt_total": 302,
+    "yt_alive": 283,
+    "yt_total": 283,
     "yt_dead_filtered": 0,
     "direct_vod_alive": 40,
     "direct_vod_total": 40,
     "direct_vod_dead_filtered": 0,
-    "plus_hub_alive": 24,
+    "plus_hub_alive": 19,
     "plus_hub_total": 77,
-    "plus_movie_ok": true,
+    "plus_movie_ok": false,
     "plus_movie_server": "vidfast",
     "plus_ar_sub_ok": true
   },
@@ -42,18 +42,18 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 2.96
+      "sec": 3.55
     },
     "vidnest": {
       "ok": false,
       "mode": "chrome_media",
       "status": 200,
-      "media_ok": false,
+      "media_ok": true,
       "seg_ok": false,
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.33
+      "sec": 1.36
     },
     "vidzee": {
       "ok": false,
@@ -64,7 +64,7 @@
       "media_err": 0,
       "ready_state": 0,
       "video_w": 0,
-      "sec": 2.18
+      "sec": 2.06
     },
     "vidlink": {
       "ok": false,
@@ -75,7 +75,7 @@
       "media_err": 428,
       "ready_state": 0,
       "video_w": 0,
-      "sec": 9.44
+      "sec": 9.34
     },
     "vidfast": {
       "ok": true,
@@ -86,8 +86,8 @@
       "media_err": 0,
       "ready_state": 0,
       "video_w": 0,
-      "sec": 3.68,
-      "netflix_top_ok": 2,
+      "sec": 3.01,
+      "netflix_top_ok": 3,
       "netflix_top_total": 3
     },
     "vidsrcsu": {
@@ -99,7 +99,7 @@
       "media_err": 0,
       "ready_state": 0,
       "video_w": 0,
-      "sec": 4.72,
+      "sec": 4.87,
       "netflix_top_ok": 1,
       "netflix_top_total": 3
     },
@@ -112,7 +112,7 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.54
+      "sec": 9.28
     },
     "primesrc": {
       "ok": false,
@@ -123,7 +123,7 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.5
+      "sec": 9.53
     },
     "vidsrcsh": {
       "ok": false,
@@ -134,30 +134,34 @@
       "media_err": 0,
       "ready_state": -1,
       "video_w": 0,
-      "sec": 9.49
+      "sec": 9.36
     }
   },
   "hidden_plus_tmdb_ids": [
     174,
     320,
-    517,
     708,
     1837,
     1976,
     3944,
     4437,
     4638,
+    4709,
     8269,
     12278,
     12877,
     16247,
     31991,
+    40058,
+    56942,
+    70923,
     72801,
     84737,
     85826,
     91555,
     94209,
     94327,
+    98123,
     98766,
     105644,
     106449,
@@ -178,6 +182,7 @@
     222783,
     225458,
     230246,
+    233254,
     235489,
     238975,
     239320,
@@ -189,8 +194,8 @@
     274149,
     282136,
     288404,
-    289742,
-    305386
+    305386,
+    1303336
   ],
   "dead_btolat_ids": [
     "97293",
@@ -218,6 +223,95 @@
   "dead_vod_urls": [],
   "dead_vod_prefixes": [],
   "dead_ahwak_ids": [
+    "ahwak_00fa0e910",
+    "ahwak_00fb7c2ee",
+    "ahwak_01d273b3c",
+    "ahwak_04f6ddf56",
+    "ahwak_0884bde92",
+    "ahwak_0981f1a33",
+    "ahwak_09e6f3fba",
+    "ahwak_0a870f825",
+    "ahwak_0d1a9b9b0",
+    "ahwak_11955e39c",
+    "ahwak_12553aeaf",
+    "ahwak_135b3dcdf",
+    "ahwak_1D154ce4a",
+    "ahwak_1aef22f84",
+    "ahwak_2Bb1a3fb1",
+    "ahwak_2c11ca612",
+    "ahwak_38984b3fe",
+    "ahwak_39Ed9b984",
+    "ahwak_39d7c89a8",
+    "ahwak_408ffdac9",
+    "ahwak_42867d46b",
+    "ahwak_4781e1f0e",
+    "ahwak_478b67bc0",
+    "ahwak_49bdc76dd",
+    "ahwak_4be636a5a",
+    "ahwak_4d2430076",
+    "ahwak_52f5fdc69",
+    "ahwak_53f5263a4",
+    "ahwak_556f115c7",
+    "ahwak_561b3a263",
+    "ahwak_57d1f15af",
+    "ahwak_5b3b97e71",
+    "ahwak_5b8475989",
+    "ahwak_5fa0a7215",
+    "ahwak_60Ef17474",
+    "ahwak_626adcbda",
+    "ahwak_6468e974f",
+    "ahwak_69d6e5fcd",
+    "ahwak_6B8307fde",
+    "ahwak_6a2606cc7",
+    "ahwak_6b768a32a",
+    "ahwak_6b8ad36a9",
+    "ahwak_6bb15dffb",
+    "ahwak_6ff0f0a21",
+    "ahwak_71c2807c6",
+    "ahwak_740e3a8ff",
+    "ahwak_7832638e4",
+    "ahwak_786314afa",
+    "ahwak_7b9cd22b5",
+    "ahwak_7d723e579",
+    "ahwak_817d312c3",
+    "ahwak_82f4aaaae",
+    "ahwak_841e57fd8",
+    "ahwak_84d7cf377",
+    "ahwak_86e0f5cf5",
+    "ahwak_899011B95",
+    "ahwak_9c8420c68",
+    "ahwak_9e59a8b4f",
+    "ahwak_9f6187814",
+    "ahwak_Bbe7b1d5b",
+    "ahwak_C102a5483",
+    "ahwak_Cdec18532",
+    "ahwak_a3d563a19",
+    "ahwak_a807cf9f7",
+    "ahwak_ab95d1732",
+    "ahwak_ad39d6555",
+    "ahwak_ad9080c68",
+    "ahwak_b08c7a693",
+    "ahwak_b09d40907",
+    "ahwak_c03bebd9a",
+    "ahwak_c785b204f",
+    "ahwak_c8ba2919e",
+    "ahwak_c99b155fa",
+    "ahwak_cb8b6f3c4",
+    "ahwak_cf65e3561",
+    "ahwak_cfe1c1d02",
+    "ahwak_d3834a8e9",
+    "ahwak_d50b83690",
+    "ahwak_d5166a1dc",
+    "ahwak_d64fbdd63",
+    "ahwak_e9a7be4f7",
+    "ahwak_eab872207",
+    "ahwak_eb127cb01",
+    "ahwak_eb8cbba8a",
+    "ahwak_eb9bf974d",
+    "ahwak_ec167d4ff",
+    "ahwak_ec2e9a10e",
+    "ahwak_edf96ca55",
+    "ahwak_f56e20650",
     "ahwak_m_70e077f65",
     "ahwak_m_72c6c37df",
     "ahwak_m_7401a0f7f",
@@ -225,9 +319,7 @@
     "ahwak_m_78903ac81",
     "ahwak_m_78e1ba7a5",
     "ahwak_m_7aab9463d",
-    "ahwak_m_7d723e579",
     "ahwak_m_8035031eb",
-    "ahwak_m_817d312c3",
     "ahwak_m_82d1fd4a5",
     "ahwak_m_856d0fa9e",
     "ahwak_m_85f0f04d5",
@@ -238,9 +330,7 @@
     "ahwak_m_910cea454",
     "ahwak_m_937668d1f",
     "ahwak_m_97f88956f",
-    "ahwak_m_9f6187814",
     "ahwak_m_9f9577189",
-    "ahwak_m_D7904e3ae",
     "ahwak_m_D8482dee2",
     "ahwak_m_F2343b2ae",
     "ahwak_m_F396fc262",
@@ -251,19 +341,14 @@
     "ahwak_m_a4d1257bf",
     "ahwak_m_a694ac86f",
     "ahwak_m_a6f21a7dd",
-    "ahwak_m_a807cf9f7",
-    "ahwak_m_ab95d1732",
     "ahwak_m_abc82b251",
     "ahwak_m_af395100a",
     "ahwak_m_b0821029e",
-    "ahwak_m_b08c7a693",
-    "ahwak_m_b09d40907",
     "ahwak_m_b11e2ffb5",
     "ahwak_m_b47cd44a1",
     "ahwak_m_b6962682f",
     "ahwak_m_bc26830f5",
     "ahwak_m_be9d5a1ec",
-    "ahwak_m_bf7886ca4",
     "ahwak_m_c0f51437b",
     "ahwak_m_c1ad7a868",
     "ahwak_m_c433b2888",
@@ -271,16 +356,13 @@
     "ahwak_m_c8e8969c2",
     "ahwak_m_cdeb19179",
     "ahwak_m_d35b99f78",
-    "ahwak_m_d3834a8e9",
     "ahwak_m_d3c244b86",
     "ahwak_m_d44d8b776",
-    "ahwak_m_d5166a1dc",
     "ahwak_m_d71c62dcd",
     "ahwak_m_d751a4fc9",
     "ahwak_m_d9197d5ec",
     "ahwak_m_db4e79d51",
     "ahwak_m_dc46d73bc",
-    "ahwak_m_e302e9281",
     "ahwak_m_e5659cf88",
     "ahwak_m_e56aa1cb0",
     "ahwak_m_e63c638e0",
@@ -295,13 +377,11 @@
     "ahwak_m_eb9541132",
     "ahwak_m_ebf7da02c",
     "ahwak_m_eccc2be70",
-    "ahwak_m_ecf0a37a1",
     "ahwak_m_ecf8c92b8",
     "ahwak_m_ed0f09cf8",
     "ahwak_m_ed241fce7",
     "ahwak_m_ed45aa3f7",
     "ahwak_m_edbf8be44",
-    "ahwak_m_edf96ca55",
     "ahwak_m_ee01c7642",
     "ahwak_m_ee138ae43",
     "ahwak_m_ee1fe1f3c",
@@ -332,7 +412,6 @@
     "ahwak_m_f4ab05505",
     "ahwak_m_f5199f555",
     "ahwak_m_f51a605a5",
-    "ahwak_m_f56e20650",
     "ahwak_m_f5913cb63",
     "ahwak_m_f5ac57cb5",
     "ahwak_m_f5f7eaf8c",
@@ -341,7 +420,6 @@
     "ahwak_m_f63da41a5",
     "ahwak_m_f6511216f",
     "ahwak_m_f6524295c",
-    "ahwak_m_f6aa186bd",
     "ahwak_m_f6cc17a51",
     "ahwak_m_f70d38505",
     "ahwak_m_f73273e3b",
@@ -394,7 +472,6 @@
     "ahwak_s_Fbce48a1f",
     "ahwak_s_Fc5eb61ff",
     "ahwak_s_Fc75a53fd",
-    "ahwak_s_Fcf49a151",
     "ahwak_s_Fdc4d4aa7",
     "ahwak_s_Fe08406eb",
     "ahwak_s_Ff2957bb5",
@@ -456,12 +533,10 @@
     "ahwak_s_fca5d666d",
     "ahwak_s_fcd903854",
     "ahwak_s_fcfa92382",
-    "ahwak_s_fcfcb58b5",
     "ahwak_s_fd019bcd2",
     "ahwak_s_fd04fde9a",
     "ahwak_s_fd2267187",
     "ahwak_s_fd26603f6",
-    "ahwak_s_fd2669fa7",
     "ahwak_s_fd2a43def",
     "ahwak_s_fd39333c3",
     "ahwak_s_fd3a49db8",
@@ -693,49 +768,49 @@
     "highlights": {
       "ok": true,
       "status": 200,
-      "sec": 1.98,
-      "count": 110
+      "sec": 2.06,
+      "count": 107
     },
     "ipfl_highlights": {
       "ok": true,
       "status": 200,
-      "sec": 0.2,
-      "count": 217
+      "sec": 0.27,
+      "count": 207
     },
     "matchday": {
       "ok": true,
       "status": 200,
-      "sec": 0.81,
+      "sec": 0.88,
       "count": 7
     },
     "platforms": {
       "ok": true,
       "status": 200,
-      "sec": 0.55,
+      "sec": 0.57,
       "count": 348
     },
     "shahid_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.26,
+      "sec": 0.22,
       "count": 615
     },
     "netflix_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.22,
+      "sec": 0.35,
       "count": 3698
     },
     "disney_map": {
       "ok": true,
       "status": 200,
-      "sec": 0.21,
+      "sec": 0.36,
       "count": 7789
     },
     "disney_catalog": {
       "ok": true,
       "status": 200,
-      "sec": 0.21,
+      "sec": 0.18,
       "count": 412
     },
     "laroza_disney": {
@@ -747,108 +822,108 @@
     "viola_platforms": {
       "ok": true,
       "status": 200,
-      "sec": 0.11,
+      "sec": 0.23,
       "count": 4
     },
     "topcinema_netflix": {
       "ok": true,
       "status": 200,
-      "sec": 0.15,
+      "sec": 0.19,
       "count": 962
     },
     "churros_vip": {
       "ok": true,
       "status": 200,
-      "sec": 0.09,
+      "sec": 0.12,
       "count": 275
     },
     "plat_series": {
       "ok": true,
       "status": 200,
-      "sec": 0.19,
+      "sec": 0.21,
       "count": 11
     },
     "dubbed_movies": {
       "ok": true,
       "status": 200,
-      "sec": 0.09,
-      "count": 26
+      "sec": 0.27,
+      "count": 328
     },
     "bilibili_catalog": {
       "ok": true,
       "status": 200,
-      "sec": 0.11,
+      "sec": 0.17,
       "count": 41
     },
     "ahwak_catalog": {
       "ok": true,
       "status": 200,
-      "sec": 0.23,
-      "count": 786
+      "sec": 0.43,
+      "count": 783
     },
     "new_episodes": {
       "ok": true,
       "status": 200,
-      "sec": 0.66,
-      "count": 94
+      "sec": 0.74,
+      "count": 105
     },
     "podcast": {
       "ok": true,
       "status": 200,
-      "sec": 0.09,
+      "sec": 0.22,
       "count": 54
     },
     "programs": {
       "ok": true,
       "status": 200,
-      "sec": 0.1,
+      "sec": 0.23,
       "count": 141
     },
     "islamic": {
       "ok": true,
       "status": 200,
-      "sec": 0.08,
+      "sec": 0.2,
       "count": 133
     },
     "hebrew_series": {
       "ok": true,
       "status": 200,
-      "sec": 1.29,
-      "count": 1652
+      "sec": 1.19,
+      "count": 1653
     },
     "hebrew_movies": {
       "ok": true,
       "status": 200,
-      "sec": 1.19,
+      "sec": 1.2,
       "count": 1685
     },
     "hebrew_en": {
       "ok": false,
       "status": "TimeoutError",
-      "sec": 15.05
+      "sec": 15.06
     },
     "plus_he": {
       "ok": true,
       "status": 200,
-      "sec": 1.18,
-      "count": 417
+      "sec": 1.17,
+      "count": 412
     },
     "plus_ar": {
       "ok": true,
       "status": 200,
       "sec": 1.25,
-      "count": 1452
+      "count": 1443
     },
     "expressdizi": {
       "ok": true,
       "status": 200,
-      "sec": 0.97,
-      "count": 111
+      "sec": 0.65,
+      "count": 92
     },
     "turkish123": {
       "ok": true,
       "status": 200,
-      "sec": 0.91,
+      "sec": 0.92,
       "count": 395
     }
   },
