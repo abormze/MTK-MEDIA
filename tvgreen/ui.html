@@ -2640,18 +2640,16 @@ function _vipCleanGroup(g){
 }
 
 function _vipPosterHtml(it, isSeries, badgeOverride){
-  const poster = it.img || '';
+  if(!_vipHasRealPoster(it)) return '';
+  const poster = String(it.img || '').trim();
   const grp = _vipCleanGroup(it.group);
   const badge = badgeOverride || (isSeries ? (`${it.episodes.length} حلقة`) : (it.year ? `★ ${it.year}` : '★ VIP'));
   const onclick = isSeries
     ? `openVipSeries(${JSON.stringify(it.name)})`
     : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.id)}, null)`;
-  const gen = `<div class="vposter-gen" style="--gh:${_genHue(it.name)}"><i>${esc(grp)}</i><b>${esc(it.name)}</b></div>`;
-  const img = poster
-    ? `<img src="${escAttr(poster)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="this.remove()"/>`
-    : '';
+  const img = `<img src="${escAttr(poster)}" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onerror="var c=this.closest('.top10-wrap,.vposter');if(c)c.remove();"/>`;
   return `<div class="vposter" tabindex="0" onclick='${onclick.replace(/'/g,"&#39;")}'>
-    ${gen}${img}
+    ${img}
     <span class="vposter-badge" style="z-index:2">${esc(badge)}</span>
     <div class="vposter-info" style="z-index:2">
       <div class="vposter-title">${esc(it.name)}</div>
@@ -2661,6 +2659,7 @@ function _vipPosterHtml(it, isSeries, badgeOverride){
 }
 
 function _vipTop10CardHtml(it, isSeries, rank){
+  if(!_vipHasRealPoster(it)) return '';
   const onclick = isSeries
     ? `openVipSeries(${JSON.stringify(it.name)})`
     : `playVipItem(${JSON.stringify(it.name)}, ${JSON.stringify(it.id)}, null)`;
@@ -2697,7 +2696,7 @@ const _VIP_SVGS = {
 function _vipIc(k){ return `<span style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle">${_VIP_SVGS[k] || _VIP_SVGS.star}</span>`; }
 function _vipHasRealPoster(it){
   const img = (it && it.img ? String(it.img) : '').trim();
-  return /^https?:\/\//i.test(img) && !/placeholder/i.test(img);
+  return /^https?:\/\//i.test(img) && !/placeholder|no[-_]?image|ahwaktv\.net|cimanow/i.test(img);
 }
 function _vipIsWwe(it){ return /مصارعة|wwe|ufc/i.test((it.group || '') + ' ' + (it.name || '')); }
 function _vipIsHebrew(it){ return /عبري|עברית|ליגת|כאן|mako/i.test(it.group || ''); }
@@ -3573,7 +3572,7 @@ function renderVipHub(){
   const allEntries = [
     ...movies.map(m => ({ ...m, _isSeries:false })),
     ...series.map(s => ({ ...s, _isSeries:true })),
-  ].sort((a, b) => {
+  ].filter(_vipHasRealPoster).sort((a, b) => {
     const a26 = _vipIs2026(a) ? 1 : 0;
     const b26 = _vipIs2026(b) ? 1 : 0;
     if(b26 !== a26) return b26 - a26;
