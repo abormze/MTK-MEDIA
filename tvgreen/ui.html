@@ -235,6 +235,13 @@ body.live-zen.zen-quiet .float-info{opacity:0;pointer-events:none}
 #view-shahid.pp-disney{--pp:#2b9bff;--pp-ink:#fff;--pp-soft:#9cc9ff;background:linear-gradient(180deg,#0c1a45 0%,#070c1f 55%,#05070f 100%)}
 #view-shahid.pp-netflix{--pp:#e50914;--pp-ink:#fff;--pp-soft:#fca5a5;background:#0a0a0a}
 #view-shahid.pp-netflix .sh-logo{color:#e50914;letter-spacing:3px}
+#view-nftg{--pp:#e50914;--pp-ink:#fff;--pp-soft:#fca5a5;background:#0a0a0a}
+#view-nftg .rail,#view-nftg .vgrid{direction:rtl}
+#view-nftg .rail{display:flex;flex-direction:row;flex-wrap:nowrap;gap:14px;overflow-x:auto;padding:10px 6px 12px;scrollbar-width:none}
+#view-nftg .rail::-webkit-scrollbar{display:none}
+#view-nftg .sh-row-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#view-nftg .vposter:hover,#view-nftg .vposter:focus,#view-nftg .vposter.tv-focus,#view-nftg .top10-wrap.tv-focus .vposter{border-color:#e50914;z-index:3}
+#view-nftg .pg-btn.on{background:#e50914;border-color:#e50914;color:#fff}
 #view-shahid.pp-appletv{--pp:#f5f5f7;--pp-ink:#000;--pp-soft:#d1d5db;background:linear-gradient(180deg,#1c1c1e 0%,#0b0b0c 60%,#000 100%)}
 #view-shahid.pp-appletv .sh-logo{color:#fff;font-family:'Outfit',sans-serif;letter-spacing:-.5px}
 #view-shahid.pp-prime{--pp:#00a8e1;--pp-ink:#fff;--pp-soft:#7dd3fc;background:linear-gradient(180deg,#0f1a2a 0%,#0a121c 60%,#05080d 100%)}
@@ -2669,7 +2676,7 @@ function _nftgRowHtml(title, items, catId){
   const moreBtn = catId ? `<button class="pill" style="font-size:11.5px;padding:4px 10px" onclick="NFTG.cat=${JSON.stringify(catId).replace(/"/g,'&quot;')};NFTG.page=1;renderNfTgHub()">عرض الكل (${items.length})</button>` : '';
   return `<div class="sh-row">
     <div class="sh-row-hd"><span>${esc(title)}</span>${moreBtn}</div>
-    <div class="sh-scroll">${items.slice(0, 24).map(it => _nftgCardHtml(it)).join('')}</div>
+    <div class="rail">${items.slice(0, 24).map(it => _nftgCardHtml(it)).join('')}</div>
   </div>`;
 }
 
@@ -2795,7 +2802,7 @@ function renderNfTgHub(){
     const dramaList = allEntries.filter(x => matchCat(x, 'دراما'));
     const comedyList = allEntries.filter(x => matchCat(x, 'كوميديا'));
     root.innerHTML = `
-      ${top10.length ? `<div class="sh-row"><div class="sh-row-hd"><span>🔥 TOP 10 على NETFLIX</span></div><div class="sh-scroll">${top10.map((it, i) => _nftgTop10Html(it, i + 1)).join('')}</div></div>` : ''}
+      ${top10.length ? `<div class="sh-row"><div class="sh-row-hd"><span>🔥 TOP 10 على NETFLIX</span></div><div class="rail">${top10.map((it, i) => _nftgTop10Html(it, i + 1)).join('')}</div></div>` : ''}
       ${_nftgRowHtml('✨ أُضيف حديثاً', newest, '')}
       ${_nftgRowHtml('🎬 أفلام NETFLIX', allMovies, 'الأفلام')}
       ${_nftgRowHtml('📺 مسلسلات NETFLIX', allSeries, 'المسلسلات')}
