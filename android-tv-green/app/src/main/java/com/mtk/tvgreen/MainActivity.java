@@ -3,8 +3,11 @@ package com.mtk.tvgreen;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.UiModeManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -289,6 +292,15 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (SecurityGuard.enforceOrKill(this)) return;
+        try {
+            UiModeManager umm = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+            boolean isTv = (umm != null && umm.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION)
+                    || (getPackageManager().hasSystemFeature("android.software.leanback")
+                        && !getPackageManager().hasSystemFeature("android.hardware.touchscreen"));
+            setRequestedOrientation(isTv
+                    ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+        } catch (Throwable ignored) {}
         ui.postDelayed(secWatchdog, 1500);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = getSharedPreferences("tvonair_prefs", MODE_PRIVATE);
