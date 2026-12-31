@@ -144,7 +144,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt36711188/img",
       "backdrop": "https://images.metahub.space/background/medium/tt36711188/img",
       "episode_count": 7,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "f1_brawn_plus",
