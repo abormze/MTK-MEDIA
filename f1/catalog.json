@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated_at": "2026-12-31T13:45:38Z",
+  "updated_at": "2026-12-31T23:01:54Z",
   "total_shows": 7,
-  "total_episodes": 125,
+  "total_episodes": 126,
   "categories": [
     "الكل",
     "NEW · أحدث السباقات",
@@ -102,9 +102,9 @@
       "orig_name": "Formula 1 · Radio Rewind · Top 10 · Onboards",
       "creator": "Formula 1 Official · تحليلات ولقطات حصرية",
       "category": "لقطات وتحليلات F1",
-      "avatar": "https://i.ytimg.com/vi/AEdL5zvVRm8/hqdefault.jpg",
-      "backdrop": "https://i.ytimg.com/vi/AEdL5zvVRm8/hqdefault.jpg",
-      "episode_count": 7,
+      "avatar": "https://i.ytimg.com/vi/sZzYLoUtH6g/hqdefault.jpg",
+      "backdrop": "https://i.ytimg.com/vi/sZzYLoUtH6g/hqdefault.jpg",
+      "episode_count": 8,
       "file": "shows/f1_radio_onboards.json"
     },
     {

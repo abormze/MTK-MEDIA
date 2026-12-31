@@ -3,10 +3,21 @@
   "name": "Formula 1 · Radio Rewind · Top 10 · Onboards",
   "creator": "Formula 1 Official · تحليلات ولقطات حصرية",
   "category": "لقطات وتحليلات F1",
-  "avatar": "https://i.ytimg.com/vi/AEdL5zvVRm8/hqdefault.jpg",
-  "updated_at": "2026-12-31T13:45:38Z",
-  "episode_count": 7,
+  "avatar": "https://i.ytimg.com/vi/sZzYLoUtH6g/hqdefault.jpg",
+  "updated_at": "2026-12-31T23:01:54Z",
+  "episode_count": 8,
   "episodes": [
+    {
+      "id": "sZzYLoUtH6g",
+      "vid": "sZzYLoUtH6g",
+      "title": "The Best Battles Of The 2026 Season!",
+      "url": "yt:sZzYLoUtH6g",
+      "thumb": "https://i.ytimg.com/vi/sZzYLoUtH6g/hqdefault.jpg",
+      "duration": "31:56",
+      "duration_sec": 1916,
+      "published": "",
+      "rank": 0
+    },
     {
       "id": "AEdL5zvVRm8",
       "vid": "AEdL5zvVRm8",
@@ -16,7 +27,7 @@
       "duration": "1:25:40",
       "duration_sec": 5140,
       "published": "",
-      "rank": 0
+      "rank": 1
     },
     {
       "id": "mU-B9I7pnGc",
@@ -27,7 +38,7 @@
       "duration": "40:05",
       "duration_sec": 2405,
       "published": "",
-      "rank": 1
+      "rank": 2
     },
     {
       "id": "ibQvoJZsPYo",
@@ -38,7 +49,7 @@
       "duration": "1:12:47",
       "duration_sec": 4367,
       "published": "",
-      "rank": 2
+      "rank": 3
     },
     {
       "id": "eFeqpSTpNCA",
@@ -49,7 +60,7 @@
       "duration": "6:31",
       "duration_sec": 391,
       "published": "",
-      "rank": 3
+      "rank": 4
     },
     {
       "id": "qh_ThKx5EZE",
@@ -60,7 +71,7 @@
       "duration": "1:09:57",
       "duration_sec": 4197,
       "published": "",
-      "rank": 4
+      "rank": 5
     },
     {
       "id": "R4rFolPz_sc",
@@ -71,7 +82,7 @@
       "duration": "9:18",
       "duration_sec": 558,
       "published": "",
-      "rank": 5
+      "rank": 6
     },
     {
       "id": "h_ftejhIp1M",
@@ -82,7 +93,7 @@
       "duration": "13:56",
       "duration_sec": 836,
       "published": "",
-      "rank": 6
+      "rank": 7
     }
   ]
 }
