@@ -333,8 +333,7 @@
       "avatar": "https://images.metahub.space/poster/small/tt0227972/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0227972/img",
       "episode_count": 1434,
-      "episodes": [],
-      "hidden": true
+      "episodes": []
     },
     {
       "id": "wwe_nxt_plus",
@@ -393,7 +392,8 @@
       "avatar": "https://images.metahub.space/poster/small/tt0445912/img",
       "backdrop": "https://images.metahub.space/background/medium/tt0445912/img",
       "episode_count": 476,
-      "episodes": []
+      "episodes": [],
+      "hidden": true
     },
     {
       "id": "ufc_dwcs_plus",
@@ -467,8 +467,7 @@
       "avatar": "https://images.metahub.space/poster/small/tt27776045/img",
       "backdrop": "https://images.metahub.space/background/medium/tt27776045/img",
       "episode_count": 198,
-      "episodes": [],
-      "hidden": true
+      "episodes": []
     },
     {
       "id": "aew_rampage_plus",
